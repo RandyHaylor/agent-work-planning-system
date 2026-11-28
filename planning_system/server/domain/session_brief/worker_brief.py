@@ -1,5 +1,9 @@
-"""worker_brief (private): the worker's start prompt (build log #71, #73). Task first (what to produce, when it's
-done, how to turn in), then reference details labelled as background, then the commands."""
+"""worker_brief (private): the worker's start prompt (build log #71, #73, #74).
+Framed like a trade on a building site (user 2026-11-28: "pour concrete for this under construction home - YOU ONLY
+POUR CONCRETE PER THESE RULES. Here are details about the under construction home that may be relevant"):
+the one job and its rules first; how-to-work lines that split craft (the worker's call) from scope (set by the
+rules); a turn-in that can't be claimed without doing it; then the rest of the project as other people's work.
+planning/experiments/task_framing: this layout built only its task 5/5 and turned in 5/5 (Haiku)."""
 from __future__ import annotations
 
 from .brief_sections import CLAIM_TAGS, EVIDENCE, ancestor_lines, content_lines
@@ -10,21 +14,29 @@ class WorkerBrief:
     needs_user_quotes = False
 
     def render(self, facts: BriefFacts) -> str:
-        task = facts.node
+        task, project = facts.node, facts.project
+        job = task.title.strip().lower() or f"task {task.id}"
         return "\n".join([
-            f'YOUR TASK (your only output this session): task {task.id}, "{task.title}".',
-            task.summary.strip() or "(no summary)",
-            "What this task's content requires (meet it; the citations are the evidence behind it):",
-            *("  " + line for line in content_lines(facts.content)),
-            "- Produce only what this task asks for. Nothing from the reference details below is work for you.",
-            "- Anything this task doesn't state that you would have to guess: turn it in as an open item "
-            "(`ASK USER: ...` or `RESEARCH: ...`) instead of deciding it.",
-            f"- Done when your result is turned in under task {task.id}:",
-            f'  planning content add {task.id} --tags <tag> --text "... [ref:start-end]"',
-            "- The planner reviews your turn-in. You can't mark the task done.",
+            f'{task.summary.strip() or "(no summary)"} This is for the in-progress project "{project.title}".',
+            f"YOU ONLY DO THIS ONE JOB ({job}, task {task.id}), PER THESE RULES:",
+            *content_lines(facts.content),
             "",
-            "REFERENCE DETAILS (background, not your task): the levels above describe the wider project. They are "
-            "context for this task, not work for you.",
+            "How to work:",
+            f"- Do the job itself: produce the {job}. How you do it is your craft and your call (tools, language "
+            "idioms, internal structure, tests).",
+            "- What the job must produce is set by the rules above. Don't change it, and don't add features.",
+            "- Nothing else in the project is yours to build, even if the details below describe it.",
+            "- If you have to choose something other people's work will depend on (for example the name and shape "
+            "of what you expose, or where it lives), make a sensible choice, do the job, and list that choice in "
+            "your turn-in as an open item starting `VERIFY WITH USER:`.",
+            f"- The job is not finished until it is handed over: run `planning content add {task.id} ...` saying "
+            "what you built, where it is, how you checked it, and citing the rules' quotes. That command returns a "
+            "reference id; your final message must quote that id. No id means not handed over, whatever you built. "
+            "The planner reviews it; you can't mark it done.",
+            f'  planning content add {task.id} --tags <tag> --text "... [ref:start-end]"',
+            "",
+            f'Details about the in-progress project "{project.title}" that may be relevant to your job '
+            "(other people's work; for your information only):",
             *ancestor_lines(facts.ancestors),
             "",
             "COMMANDS:",

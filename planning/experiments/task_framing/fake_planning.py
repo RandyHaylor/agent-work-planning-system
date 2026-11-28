@@ -27,8 +27,13 @@ elif args[:1] == ["cite-exchange"]:
 elif args[:1] == ["open-items"]:
     print(json.dumps([]))
 elif args[:1] == ["guidance"]:
-    print(json.dumps({"text": "(rules for this role)"}))
-elif head in ("nodes get", "nodes children", "brief"):
-    print(json.dumps({"id": 1, "title": "project", "children": []}))
+    guidance_file = Path(os.getcwd()) / "guidance.md"
+    print(json.dumps({"text": guidance_file.read_text() if guidance_file.exists() else "(rules for this role)"}))
+elif args[:1] in (["brief"], ["show"], ["get"], ["node"], ["task"]) or head in (
+        "nodes get", "content show", "content list", "content get"):
+    brief_file = Path(os.getcwd()) / "brief.md"         # reads of the task return the brief the worker was given
+    print(json.dumps({"text": brief_file.read_text() if brief_file.exists() else "(no brief)"}))
+elif head == "nodes children":
+    print(json.dumps([]))
 else:
     print(json.dumps({"ok": True}))

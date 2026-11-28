@@ -32,13 +32,16 @@ def test_1_worker_brief_names_role_task_and_turn_in(env):
     briefs, (project, l2, task), _ = env
     brief = briefs.brief(task.id, WORKER, LEVELS)
     assert (brief.node_id, brief.role) == (task.id, WORKER)
-    assert brief.text.startswith(f'YOUR TASK (your only output this session): task {task.id}, "Pick the grid size"')
+    assert brief.text.startswith("TASK-SUMMARY This is for the in-progress project \"Maze game\".")
+    assert f"YOU ONLY DO THIS ONE JOB (pick the grid size, task {task.id}), PER THESE RULES:" in brief.text
     assert f"planning content add {task.id} --tags" in brief.text
-    # build log #73: the task first; the levels above are labelled background, not work
-    assert brief.text.index("YOUR TASK") < brief.text.index("REFERENCE DETAILS (background, not your task)")
-    assert "Produce only what this task asks for" in brief.text and "not work for you" in brief.text
+    # build log #74: the job first; craft vs scope; a turn-in that must return an id; the rest is other people's work
+    text = brief.text
+    assert text.index("YOU ONLY DO THIS ONE JOB") < text.index("other people's work; for your information only")
+    assert "How you do it is your craft and your call" in text and "don't add features" in text
+    assert "VERIFY WITH USER:" in text and "your final message must quote that id" in text
     assert "planning guidance worker" in brief.text
-    assert "can't mark the task done" in brief.text
+    assert "you can't mark it done" in brief.text
 
 
 def test_2_worker_brief_has_own_content_with_quotes_and_ancestor_summaries_only(env):

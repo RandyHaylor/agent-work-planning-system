@@ -458,7 +458,7 @@ def test_session_brief_route_and_task_session_start_prompt(api):
     guidance = worker.guidance("worker")["text"]
     assert prompt == f"{brief['text']}\n\n{guidance}"                # the brief FIRST, then the role guidance
     head = prompt.index(guidance)
-    assert prompt.index(f'YOUR TASK (your only output this session): task {task["id"]}, "Grid size"') < head
+    assert prompt.index(f'YOU ONLY DO THIS ONE JOB (grid size, task {task["id"]})') < head
     assert prompt.index(f"planning content add {task['id']} --tags") < head
     assert "Decide the maze grid size." in prompt and "Make it a ten by ten grid." in prompt
     assert "A browser maze game for kids." in prompt                 # ancestors' summaries

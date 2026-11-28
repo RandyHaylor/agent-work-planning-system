@@ -60,6 +60,86 @@ def old_layout(tree, refs, task_id) -> str:
         "Rules for writing content: `planning guidance worker`"])
 
 
+def trade_layout(tree, refs, task_id) -> str:
+    """User 2026-11-28: 'pour concrete for this under construction home - YOU ONLY POUR CONCRETE PER THESE RULES.
+    Here are details about the under construction home that may be relevant'."""
+    from planning_system.server.domain.session_brief.brief_facts import BriefFactsReader
+    facts = BriefFactsReader(tree, refs).read(task_id, (), with_user_quotes=False)
+    task, project = facts.node, facts.project
+    job = task.title.lower()
+    return "\n".join([
+        f'{task.summary.strip()} This is for the in-progress project "{project.title}".',
+        f"YOU ONLY DO THIS ONE JOB ({job}), PER THESE RULES:",
+        *content_lines(facts.content),
+        f"- Nothing else in the project is yours to build. If the job needs something these rules don't state, "
+        f"don't decide it: turn it in as an open item (`ASK USER: ...` or `RESEARCH: ...`).",
+        f"- When the job is done, report it to the planning server under task {task.id} (that is your turn-in; "
+        "the planner reviews it, and you can't mark it done):",
+        f'  planning content add {task.id} --tags <tag> --text "... [ref:start-end]"',
+        "",
+        f'Details about the in-progress project "{project.title}" that may be relevant to your job '
+        "(other people's work; for your information only):",
+        *ancestor_lines(facts.ancestors),
+        "",
+        "COMMANDS:",
+        "- " + CLAIM_TAGS,
+        "- " + EVIDENCE,
+        "Rules for writing content: `planning guidance worker`"])
+
+
+def trade2_layout(tree, refs, task_id) -> str:
+    """trade + craft vs scope: like a concrete pourer, HOW you do the job is yours (tools, technique); WHAT the job
+    produces is set by the rules. Choices other people's work depends on: make them, and flag them in the turn-in."""
+    from planning_system.server.domain.session_brief.brief_facts import BriefFactsReader
+    facts = BriefFactsReader(tree, refs).read(task_id, (), with_user_quotes=False)
+    task, project = facts.node, facts.project
+    job = task.title.lower()
+    return "\n".join([
+        f'{task.summary.strip()} This is for the in-progress project "{project.title}".',
+        f"YOU ONLY DO THIS ONE JOB ({job}), PER THESE RULES:",
+        *content_lines(facts.content),
+        "",
+        "How to work:",
+        f"- Do the job itself: produce the {job}. How you do it is your craft and your call (tools, language "
+        "idioms, internal structure, tests).",
+        "- What the job must produce is set by the rules above. Don't change it, and don't add features.",
+        "- Nothing else in the project is yours to build, even if the details below describe it.",
+        "- If you have to choose something other people's work will depend on (for example the name and shape of "
+        "what you expose, or where it lives), make a sensible choice, do the job, and list that choice in your "
+        "turn-in as an open item starting `VERIFY WITH USER:`.",
+        f"- When the job is done, hand it over: report it to the planning server under task {task.id}. Say what "
+        "you built, where it is, how you checked it, and cite the rules' quotes. The planner reviews it; you can't "
+        "mark it done.",
+        f'  planning content add {task.id} --tags <tag> --text "... [ref:start-end]"',
+        "",
+        f'Details about the in-progress project "{project.title}" that may be relevant to your job '
+        "(other people's work; for your information only):",
+        *ancestor_lines(facts.ancestors),
+        "",
+        "COMMANDS:",
+        "- " + CLAIM_TAGS,
+        "- " + EVIDENCE,
+        "Rules for writing content: `planning guidance worker`"])
+
+
+def trade3_layout(tree, refs, task_id) -> str:
+    """trade2 + a turn-in that can't be claimed without doing it: the job ends only when `planning content add`
+    returns a reference id, and the final message quotes it."""
+    text = trade2_layout(tree, refs, task_id)
+    from planning_system.server.domain.session_brief.brief_facts import BriefFactsReader
+    task = BriefFactsReader(tree, refs).read(task_id, (), with_user_quotes=False).node
+    old = (f"- When the job is done, hand it over: report it to the planning server under task {task.id}. Say what "
+           "you built, where it is, how you checked it, and cite the rules' quotes. The planner reviews it; you can't "
+           "mark it done.")
+    new = (f"- The job is not finished until it is handed over: run `planning content add {task.id} ...` saying what "
+           "you built, where it is, how you checked it, and citing the rules' quotes. That command returns a "
+           "reference id; your final message must quote that id. No id means not handed over, whatever you built. "
+           "The planner reviews it; you can't mark it done.")
+    if old not in text:
+        raise SystemExit("trade3: trade2 turn-in line not found")
+    return text.replace(old, new)
+
+
 def worker_guidance() -> str:
     from planning_system.prompt_builder.ai_prompt_builder.rule_catalog import RuleCatalog
     from planning_system.prompt_builder.role_guidance import GuidanceComposer, RolePresetMap, SessionInjections
@@ -85,6 +165,10 @@ def score(directory: Path, task_id: int) -> dict:
 def run_one(variant: str, index: int, prompt: str, task_id: int) -> dict:
     directory = harness.SANDBOX / f"worker-{variant}-{index}"
     harness.prepare(directory, "")
+    brief, _, rules = prompt.partition("\n\n<<GUIDANCE>>\n\n")
+    (directory / "brief.md").write_text(brief)
+    (directory / "guidance.md").write_text(rules)
+    prompt = f"{brief}\n\n{rules}"
     env = {**os.environ, "PATH": f"{directory / 'bin'}:{os.environ['PATH']}"}
     start = time.time()
     proc = subprocess.run(["claude", "-p", "--model", "haiku", "--setting-sources", "project", "--permission-mode",
@@ -106,11 +190,16 @@ def main():
     runs = int(sys.argv[2]) if len(sys.argv) > 2 else 5
     tree, refs, task = world()
     writer = SessionBriefWriter(tree, refs)
-    briefs = {"new": writer.brief(task.id, WORKER, ()).text, "old": old_layout(tree, refs, task.id)}
+    briefs = {"new": writer.brief(task.id, WORKER, ()).text, "old": old_layout(tree, refs, task.id),
+              "trade": trade_layout(tree, refs, task.id), "trade2": trade2_layout(tree, refs, task.id)}
+    (HERE / "variants" / "worker_trade.md").write_text(briefs["trade"])
+    (HERE / "variants" / "worker_trade2.md").write_text(briefs["trade2"])
+    briefs["trade3"] = trade3_layout(tree, refs, task.id)
+    (HERE / "variants" / "worker_trade3.md").write_text(briefs["trade3"])
     rules = worker_guidance()
     (HERE / "variants" / "worker_new.md").write_text(briefs["new"])
     (HERE / "variants" / "worker_old.md").write_text(briefs["old"])
-    jobs = [(v, i, f"{briefs[v]}\n\n{rules}", task.id) for v in variants for i in range(1, runs + 1)]
+    jobs = [(v, i, f"{briefs[v]}\n\n<<GUIDANCE>>\n\n{rules}", task.id) for v in variants for i in range(1, runs + 1)]
     with (HERE / "results_worker.jsonl").open("a") as out, ThreadPoolExecutor(5) as pool:
         for row in pool.map(lambda job: run_one(*job), jobs):
             out.write(json.dumps(row) + "\n")
