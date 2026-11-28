@@ -10,6 +10,7 @@ from planning_system.document_extraction.extraction_interface import DocumentExt
 from ..interface import TempCache
 from ..ports import ReferenceStoragePort
 from .source_fetcher_port import SourceFetcher, SourceRequest
+from .user_exchange_layout import user_exchange_text
 from ..types import (ORIGIN_NODE, ORIGIN_PROPOSAL_RESPONSE, ORIGIN_USER_EXCHANGE, AgentId, Reference,
                     TempCacheEntry)
 
@@ -45,8 +46,8 @@ class Ingestion:
         return ref
 
     def store_user_exchange(self, session_id, user_message, pre_text):
-        text = f"{pre_text}\n{user_message}" if pre_text else user_message
-        return self.store(ORIGIN_USER_EXCHANGE, text, {"session_id": session_id})
+        return self.store(ORIGIN_USER_EXCHANGE, user_exchange_text(pre_text, user_message),
+                          {"session_id": session_id})
 
     def store_proposal_response(self, node_id, text):
         return self.store(ORIGIN_PROPOSAL_RESPONSE, text, {"node_id": str(node_id)})

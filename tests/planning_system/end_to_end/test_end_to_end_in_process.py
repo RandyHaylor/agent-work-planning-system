@@ -144,6 +144,9 @@ def test_walkthrough(api):
     first = quote.store_user_exchange("session-1", "Use 72 hours.", "How long should entries live?")
     again = quote.store_user_exchange("session-1", "Use 72 hours.", "How long should entries live?")
     assert first["reference_id"] == again["reference_id"]
+    # build log #78: the returned citation covers exactly the user's line, not the agent's pre-text
+    assert first["citation"] == f"[{first['reference_id']}:2-2]"
+    assert planner.render_citation(first["citation"])["text"] == "Use 72 hours."
     with pytest.raises(Forbidden):
         worker.store_user_exchange("s", "m", "p")
 

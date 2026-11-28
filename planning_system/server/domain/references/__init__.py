@@ -7,7 +7,7 @@ domain packages and http_api depend on it alone), `reader` (all fastReader/quick
 Shared at this level: `interface`, `ports`, `types`, `line_range_mapping`."""
 from .citation_syntax import citations_in, cites, format_citation, parse_citation, slice_lines
 from .ingestion import (FetchFailed, Ingestion, SourceFetcher, SourceRequest, UploadRequest, UrlRequest,
-    WebSearchRequest)
+    WebSearchRequest, user_exchange_text, user_message_lines)
 from .interface import Reader, ReferenceLibrary, TempCache
 from .library import ReferenceLibraryService
 from .line_range_mapping import map_line_range
@@ -31,4 +31,4 @@ __all__ = ["CANDIDATE_STATUSES", "FOUND_PROPOSED", "FOUND_QUOTE_CHECK", "FOUND_S
            "RelatedReferenceFinder", "RelatedReferences", "SourceFetcher", "SourceRequest", "TempCache",
            "TempCacheEntry", "TempCacheLifecycle", "TempCacheStoragePort", "UploadRequest", "UrlRequest",
            "WebSearchRequest", "citations_in", "cites", "format_citation", "map_line_range", "numbered",
-           "parse_citation", "slice_lines"]
+           "parse_citation", "slice_lines", "user_exchange_text", "user_message_lines"]

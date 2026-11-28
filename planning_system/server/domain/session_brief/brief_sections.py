@@ -10,7 +10,8 @@ CLAIM_TAGS = ("Claim tags (one per item, in --tags): requirement / decision = ci
 EVIDENCE = ("Evidence: `planning load <url-or-file>` -> reader id; `planning search`/`planning lines` to find the "
             "lines; `planning cite <reader-id> <start> <end>` -> a [ref:start-end] citation to paste into --text.")
 USER_QUOTES = ("User quotes: `planning client exchanges` lists what the user said; "
-               "`planning cite-exchange <local-id>` stores one and gives its reference id to cite as [ref:start-end].")
+               "`planning cite-exchange <local-id>` stores one and prints its citation, e.g. [ref-...:3-3], covering "
+               "exactly the user's words: paste it as is (don't change the line numbers).")
 
 
 def one_line(text: str, limit: int) -> str:

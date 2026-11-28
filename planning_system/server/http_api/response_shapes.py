@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from planning_system.server.domain.references import Citation, user_message_lines
 from planning_system.server.domain.references.citation_syntax import format_citation
 
 from .json_encoding import to_json
@@ -31,6 +32,15 @@ def assembled_context(context) -> dict:
 
 def citation(cited) -> dict:
     return {**to_json(cited), "citation": format_citation(cited)}
+
+
+def user_exchange(pre_text: str, user_message: str):
+    """{reference_id, citation, ...}: `citation` covers exactly the user's lines (build log #78), ready to paste."""
+    def shape(reference) -> dict:
+        start, end = user_message_lines(pre_text, user_message)
+        return {**reference_id(reference),
+                "citation": format_citation(Citation(reference.id, start, end))}
+    return shape
 
 
 def rendered(citation_text: str):

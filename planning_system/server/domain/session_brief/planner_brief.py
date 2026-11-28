@@ -28,7 +28,7 @@ class PlannerBrief:
             f'YOUR TASK (your only output this session): write the "{node.level_label}" node {node.id} '
             f'("{node.title}") of planning project {project.id} on the planning server.',
             f"- Record what the user tells you as requirement or decision content on node {node.id}, citing their "
-            "words (`planning client exchanges`, then `planning cite-exchange <local-id>` for the reference id).",
+            "words (`planning client exchanges`, then `planning cite-exchange <local-id>` prints the citation).",
             f"- Anything you would otherwise have to guess goes in as an open item on node {node.id} "
             "(`ASK USER: ...` or `RESEARCH: ...`), then you ask the user those questions or do that research.",
             "- When this level is settled, create the next level's node(s) under it and continue there.",

@@ -135,8 +135,9 @@ class FakeReferenceLibrary(ReferenceLibrary):
         return _lines(self.get(ref_id, follow_superseded=False).text, start, end)
 
     def store_user_exchange(self, session_id, user_message, pre_text):
-        text = f"{pre_text}\n{user_message}" if pre_text else user_message
-        return self._store(ORIGIN_USER_EXCHANGE, text, {"session_id": session_id})
+        from .ingestion import user_exchange_text
+        return self._store(ORIGIN_USER_EXCHANGE, user_exchange_text(pre_text, user_message),
+                           {"session_id": session_id})
 
     def store_proposal_response(self, node_id, text):
         return self._store(ORIGIN_PROPOSAL_RESPONSE, text, {"node_id": str(node_id)})

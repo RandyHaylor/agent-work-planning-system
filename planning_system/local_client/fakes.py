@@ -38,7 +38,7 @@ class FakeReferenceSync(ReferenceSyncPort):
         exchange = self._cache.exchanges[local_exchange_id]
         quote_client = self._api.with_token(self._credentials.read_quote_key())
         return quote_client.store_user_exchange(exchange["session_id"], exchange["user_message"],
-                                                exchange["pre_text"])["reference_id"]
+                                                exchange["pre_text"])["citation"]
 
 
 class FakeHookInstaller(HookInstallerPort):

@@ -15,8 +15,9 @@ class ApiServerReferences(ServerReferencesPort):
         self._api = api
 
     def store_user_exchange(self, credential, session_id, user_message, pre_text):
+        """The citation of the user's own lines, ready to paste (build log #78)."""
         return self._api.with_token(credential).store_user_exchange(session_id, user_message,
-                                                                    pre_text)["reference_id"]
+                                                                    pre_text)["citation"]
 
 
 class StoredQuoteKey(ClientCredentialsPort):

@@ -312,12 +312,15 @@ class FakePlanningServer:
         if principal["role"] != "quote_client":
             raise _Status(403, "quote key only")
         digest = hashlib.sha256(f"{body['user_message']}\0{body['pre_text']}".encode()).hexdigest()
+        # same layout rule as the server (references user_exchange_layout, build log #78)
+        before = len(f"{body['pre_text']}\n".splitlines()) if body["pre_text"] else 0
+        lines = f"{before + 1}-{before + max(1, len(body['user_message'].splitlines()))}"
         for reference in self.references.values():
             if reference.get("hash") == digest:
-                return {"reference_id": reference["id"]}
+                return {"reference_id": reference["id"], "citation": f"[{reference['id']}:{lines}]"}
         reference_id = next(self._ids)
         self.references[reference_id] = {"id": reference_id, "hash": digest, **body}
-        return {"reference_id": reference_id}
+        return {"reference_id": reference_id, "citation": f"[{reference_id}:{lines}]"}
 
 
     def _open_items(self, principal, body, query, project_id):

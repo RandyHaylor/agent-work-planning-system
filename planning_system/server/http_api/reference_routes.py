@@ -107,7 +107,7 @@ def render_citation(body: RenderBody, principal: Principal = Who, runner=Runner)
 @router.post("/references/user-exchange")
 def store_user_exchange(body: UserExchangeBody, principal: Principal = Who, runner=Runner):
     return _run(runner, C.StoreUserExchange(body.session_id, body.user_message, body.pre_text), principal,
-                shapes.reference_id)
+                shapes.user_exchange(body.pre_text, body.user_message))
 
 
 @router.get("/references/search")
