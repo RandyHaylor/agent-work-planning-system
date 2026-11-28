@@ -1,10 +1,10 @@
-"""FakeReviewModeLoop: minimal working loop (no logging, no API-error tolerance)."""
+"""FakeReviewModeLoop: minimal working loop (no logging; keeps serving through API errors like the real loop)."""
 from __future__ import annotations
 
 from threading import Event
 from typing import Optional
 
-from planning_system.api_client import PlanningApiClientInterface
+from planning_system.api_client import ApiError, PlanningApiClientInterface
 
 from .interface import ReviewModeInterface
 from .reviewer_backends.interface import ReviewerBackend
@@ -35,5 +35,9 @@ class FakeReviewModeLoop(ReviewModeInterface):
 
     def serve(self, stop: Event) -> None:
         while not stop.is_set():
-            if self.run_once() is None:
+            try:
+                handled = self.run_once()
+            except ApiError:                     # server unreachable or a hiccup: keep serving (build log #80)
+                handled = None
+            if handled is None:
                 stop.wait(self._poll)

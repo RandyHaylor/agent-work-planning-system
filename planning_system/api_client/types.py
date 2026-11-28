@@ -31,3 +31,11 @@ class ApiError(Exception):
         super().__init__(f"server returned {status}: {body}")
         self.status = status
         self.body = body
+
+
+class ServerUnreachable(ApiError):
+    """The server could not be reached at all (connection refused, timeout, TLS failure): status 0. Callers that
+    keep serving (review mode) treat it like any server hiccup and retry (build log #80)."""
+
+    def __init__(self, detail: str):
+        super().__init__(0, f"server unreachable: {detail}")

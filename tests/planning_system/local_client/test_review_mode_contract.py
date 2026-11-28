@@ -110,6 +110,44 @@ def test_18_serve_handles_one_at_a_time_and_stops_gracefully(loop_class, server,
     assert server.reviews[second["id"]]["status"] == "passed"
 
 
+def test_serve_keeps_polling_when_the_server_is_briefly_unreachable(loop_class, server, review_task):
+    """Build log #80: a server restart refused connections and both live review loops died with httpx.ConnectError.
+    The api_client now raises ServerUnreachable (an ApiError); the loop keeps polling and reviews after restart."""
+    record = server.seed_review(review_task[0], review_task[1])
+    calls = {"n": 0}
+    healthy = server.transport()
+
+    def flaky(request):
+        calls["n"] += 1
+        if calls["n"] <= 2:
+            raise httpx.ConnectError("Connection refused", request=request)
+        return healthy.handle_request(request)
+
+    api = FakePlanningApiClient(ClientSettings("https://127.0.0.1:8443", None, review_task[2]),
+                                transport=httpx.MockTransport(flaky))
+    stop = threading.Event()
+
+    class StopAfterOne(FakeReviewerBackend):
+        def _ask(self, prompt):
+            stop.set()
+            return super()._ask(prompt)
+
+    loop_class(api, StopAfterOne([verdict_json(True)]), review_task[0], poll_seconds=0.01).serve(stop)
+    assert server.reviews[record["id"]]["status"] == "passed"
+
+
+def test_api_client_maps_unreachable_server_to_server_unreachable():
+    from planning_system.api_client import ApiError, ServerUnreachable
+
+    def refuse(request):
+        raise httpx.ConnectError("Connection refused", request=request)
+    api = FakePlanningApiClient(ClientSettings("https://127.0.0.1:8443", None, "t"),
+                                transport=httpx.MockTransport(refuse))
+    with pytest.raises(ServerUnreachable) as caught:
+        api.me()
+    assert isinstance(caught.value, ApiError) and caught.value.status == 0
+
+
 def test_serve_returns_promptly_when_stopped_while_idle(loop_class, reviewer_api, review_task):
     stop = threading.Event()
     thread = threading.Thread(target=loop_class(reviewer_api, FakeReviewerBackend(), review_task[0],

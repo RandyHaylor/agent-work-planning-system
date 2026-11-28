@@ -8,7 +8,7 @@ import httpx
 from planning_system.errors import Halted, Forbidden, Invalid, NotFound
 
 from .client_settings import tls_verify_for
-from .types import ApiError, ClientSettings
+from .types import ApiError, ClientSettings, ServerUnreachable
 
 _CONTRACT_ERRORS = {404: NotFound, 403: Forbidden, 422: Invalid, 423: Halted}
 
@@ -33,10 +33,13 @@ class HttpTransport:
                 params: Optional[dict] = None) -> Any:
         headers = {"Authorization": f"Bearer {self._settings.token}"} if self._settings.token else {}
         clean_params = {k: v for k, v in (params or {}).items() if v is not None}
-        with httpx.Client(base_url=self._settings.base_url, transport=self._transport,
-                          verify=tls_verify_for(self._settings),
-                          timeout=self._settings.timeout_seconds) as client:
-            response = client.request(method, path, json=json, params=clean_params, headers=headers)
+        try:
+            with httpx.Client(base_url=self._settings.base_url, transport=self._transport,
+                              verify=tls_verify_for(self._settings),
+                              timeout=self._settings.timeout_seconds) as client:
+                response = client.request(method, path, json=json, params=clean_params, headers=headers)
+        except httpx.TransportError as error:
+            raise ServerUnreachable(f"{type(error).__name__}: {error}") from error
         return self._decode(response)
 
     def _decode(self, response: httpx.Response) -> Any:

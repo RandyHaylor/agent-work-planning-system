@@ -23,7 +23,7 @@ import httpx
 from planning_system.errors import Forbidden, Halted, Invalid, NotFound
 
 from .interface import PlanningApiClientInterface
-from .types import ApiError, ClientSettings
+from .types import ApiError, ClientSettings, ServerUnreachable
 
 NODE_STATES = ("open", "assigned", "in_progress", "done", "abandoned")
 
@@ -411,10 +411,13 @@ class FakePlanningApiClient(PlanningApiClientInterface):
 
     def _call(self, method: str, path: str, json: Any = None, params: Optional[dict] = None) -> Any:
         headers = {"Authorization": f"Bearer {self._settings.token}"} if self._settings.token else {}
-        with httpx.Client(base_url=self._settings.base_url, transport=self._transport,
-                          verify=self.tls_verify, timeout=self._settings.timeout_seconds) as client:
-            clean_params = {k: v for k, v in (params or {}).items() if v is not None}
-            response = client.request(method, path, json=json, params=clean_params, headers=headers)
+        try:
+            with httpx.Client(base_url=self._settings.base_url, transport=self._transport,
+                              verify=self.tls_verify, timeout=self._settings.timeout_seconds) as client:
+                clean_params = {k: v for k, v in (params or {}).items() if v is not None}
+                response = client.request(method, path, json=json, params=clean_params, headers=headers)
+        except httpx.TransportError as error:
+            raise ServerUnreachable(f"{type(error).__name__}: {error}") from error
         try:
             body = response.json()
         except ValueError:
