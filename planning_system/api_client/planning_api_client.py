@@ -107,6 +107,9 @@ class PlanningApiClient(PlanningApiClientInterface):
     def context(self, node_id):
         return self._call("GET", f"/nodes/{node_id}/context")
 
+    def brief(self, node_id, role="worker"):
+        return self._call("GET", f"/nodes/{node_id}/brief", params={"role": role})
+
     # reader + references
     def reader_load(self, *, url=None, file_path=None, search_terms=None, strategy=None, line_start=None,
                     line_count=None):

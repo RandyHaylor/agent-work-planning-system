@@ -20,6 +20,7 @@ from .list_nodes_by_state import ListNodesByState
 from .list_open_items import ListOpenItems
 from .list_ready_children import ListReadyChildren
 from .get_review import GetReview
+from .get_session_brief import GetSessionBrief
 from .list_reviews import ListReviews
 from .release_review import ReleaseReview
 from .submit_review_verdict import SubmitReviewVerdict
@@ -71,6 +72,7 @@ CORE_ROUTES = {
     ("POST", "/nodes/{node_id}/content"): AddNodeContent,
     ("PUT", "/nodes/{node_id}/content/{reference_id}"): ReplaceNodeContent,
     ("GET", "/nodes/{node_id}/context"): AssembleNodeContext,
+    ("GET", "/nodes/{node_id}/brief"): GetSessionBrief,             # build log #72
     ("GET", "/projects/{project_id}/open-items"): ListOpenItems,     # build log #61
     # content review (05-spec-citation-enforcement-and-review.md "Routes")
     ("GET", "/reviews"): ListReviews,

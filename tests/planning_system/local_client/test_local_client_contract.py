@@ -69,12 +69,13 @@ def test_2_stop_task_terminates_without_server(facade_class, api, settings, part
     assert len(server.requests) == before
 
 
-def test_3_role_selects_guidance(facade_class, api, settings, parts, task_node, server):
+def test_3_role_selects_the_brief(facade_class, api, settings, parts, task_node, server):
     client = _build(facade_class, api, settings, parts, FakeAiCliAdapter())
     client.start_task(_request(task_node, "planner"))
     client.start_task(_request(task_node, "worker"))
-    guidance_paths = [r.path for r in server.requests if r.path.startswith("/guidance/")]
-    assert guidance_paths == ["/guidance/planner", "/guidance/worker"]
+    briefs = [r.params.get("role") for r in server.requests if r.path == f"/nodes/{task_node['id']}/brief"]
+    assert briefs == ["planner", "worker"]
+    assert not any(r.path.startswith("/guidance/") for r in server.requests)   # build log #71: no rule set
 
 
 def test_4_ask_reviewer_reuses_then_rotates(facade_class, api, settings, parts):

@@ -98,6 +98,10 @@ class PlanningApiClientInterface(ABC):
     @abstractmethod
     def context(self, node_id: int) -> dict: ...                       # GET /nodes/{id}/context
 
+    @abstractmethod
+    def brief(self, node_id: int, role: str = "worker") -> dict:
+        """GET /nodes/{id}/brief?role=: {"node_id", "role", "text"}, a session's short start prompt (log #72)."""
+
     # reader + references
     @abstractmethod
     def reader_load(self, *, url: Optional[str] = None, file_path: Optional[Path] = None,

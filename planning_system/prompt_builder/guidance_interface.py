@@ -21,6 +21,10 @@ class GuidanceService(ABC):
     def rules(self) -> list:
         """Every category with its options."""
 
+    @abstractmethod
+    def planning_levels(self) -> tuple[str, ...]:
+        """The planning level names, top down, from the shipped "Planning levels" rule (for session briefs)."""
+
 
 class GuidanceEditorLauncher(ABC):
     """Starts the copied website on the server's preset folder."""

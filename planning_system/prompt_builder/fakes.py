@@ -13,6 +13,7 @@ from .ai_prompt_builder.local_web_server import RuleBuilderSession, start_server
 from .ai_prompt_builder.rule_catalog import RuleCatalog
 from .guidance_interface import GuidanceEditorLauncher, GuidanceService
 from .guidance_types import EditorSession, GuidanceRole, RoleGuidance
+from .planning_levels import planning_level_names
 
 
 class FakeGuidanceService(GuidanceService):
@@ -40,6 +41,9 @@ class FakeGuidanceService(GuidanceService):
 
     def rules(self) -> list:
         return self._catalog().list_categories()
+
+    def planning_levels(self) -> tuple[str, ...]:
+        return planning_level_names(self.rules())
 
 
 class FakeGuidanceEditor(GuidanceEditorLauncher):

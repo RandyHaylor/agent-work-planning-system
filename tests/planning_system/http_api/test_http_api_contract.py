@@ -25,6 +25,7 @@ from planning_system.server.domain.authentication.types import IssuedCredential
 from planning_system.server.domain.content_review import ReviewedWith
 from planning_system.server.domain.context_assembly.types import AssembledContext
 from planning_system.server.domain.references.types import Citation, Reference
+from planning_system.server.domain.session_brief import SessionBrief
 from planning_system.server.http_api import create_app, serve
 from planning_system.server.http_api import dependencies as http_dependencies
 from planning_system.server.http_api.tls import ensure_self_signed_cert
@@ -46,8 +47,12 @@ class StubGuidance(GuidanceService):
     def rules(self):
         return []
 
+    def planning_levels(self):
+        return ("One", "Two")
+
 
 SAMPLE_RESULTS = {
+    C.GetSessionBrief: SessionBrief(5, "worker", "You are the WORKER"),
     C.RotateCredential: IssuedCredential("tok", "cred-1", Principal("a", "worker")),
     C.AssembleNodeContext: AssembledContext(5, "text", (1, 5)),
     C.CiteCacheItem: Citation("tmp-1", 1, 2),
@@ -127,6 +132,8 @@ CASES = [
     ("GET", "/references/search", None, {"q": "cache ttl", "limit": 3}, C.SearchReferences("cache ttl", 3)),
     ("GET", "/reviews/rev-1", None, None, C.GetReview("rev-1")),
     ("GET", "/nodes/5/context", None, None, C.AssembleNodeContext(5)),
+    ("GET", "/nodes/5/brief", None, None, C.GetSessionBrief(5, "worker", ("One", "Two"))),
+    ("GET", "/nodes/5/brief", None, {"role": "planner"}, C.GetSessionBrief(5, "planner", ("One", "Two"))),
     ("POST", "/reader/load", {"url": "https://x"}, None, C.LoadIntoReader(url="https://x")),
     ("GET", "/reader/tmp-1/toc", None, None, C.ReaderToc("tmp-1")),
     ("GET", "/reader/tmp-1/get", None, {"section": "2"}, C.ReaderGet("tmp-1", {"section": "2"})),
@@ -158,6 +165,11 @@ def test_1_every_route_hands_its_command_and_principal_to_the_runner(server):
     assert response.status_code == 200 and runner.last == (C.StartAdminSession("pw"), None)
     covered.add(C.StartAdminSession)
     assert covered == set(ROUTES.values())
+
+
+def test_1e_brief_returns_its_text(server):
+    client, _, _ = server
+    assert client.get("/nodes/5/brief").json()["text"] == "You are the WORKER"
 
 
 def test_1c_take_review_with_nothing_pending_is_204(server):
@@ -261,7 +273,8 @@ SAMPLE_ARGS = {
     "create_node": (1, "t", "build", "c"), "nodes_by_state": (1, "done"), "get_node": (5,),
     "children": (5,), "ancestors": (5,), "ready_children": (5,), "update_node": (5,), "move_node": (5, 2, 1),
     "set_state": (5, "done"), "assign": (5, "a", "b"), "create_supplementary_task": (5, "tech_spike", "t", "c"),
-    "add_content": (5, "x"), "replace_content": (5, 9, "y"), "context": (5,), "reader_toc": ("r",),
+    "add_content": (5, "x"), "replace_content": (5, 9, "y"), "context": (5,), "brief": (5, "planner"),
+    "reader_toc": ("r",),
     "reader_get": ("r",), "reader_search": ("q",), "reader_json": ("r", ["--keys"]), "reader_lines": ("r", 1, 2),
     "reader_cite": ("r", 1, 2), "get_reference": (9,), "reference_lines": (9,), "render_citation": ("c",),
     "store_user_exchange": ("s", "m", "p"), "guidance": ("worker",), "guidance_templates": (),

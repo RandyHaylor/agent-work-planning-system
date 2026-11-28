@@ -16,6 +16,7 @@ from planning_system.server.domain.context_assembly import ContextAssembler
 from planning_system.server.domain.project_tree import ProjectTree
 from planning_system.server.domain.references import (Reader, ReferenceLibrary, RelatedReferences,
                                                       SupersedeCandidates, TempCache)
+from planning_system.server.domain.session_brief import SessionBriefs
 from planning_system.server.domain.system_halt import HaltSwitch
 from planning_system.server.domain.task_assignment import TaskAssigner
 from planning_system.server.storage.storage import Stores
@@ -38,6 +39,7 @@ class Services:
     candidates: Optional[SupersedeCandidates] = None     # supersede candidates (05-spec-reference-supersede.md)
     related: Optional[RelatedReferences] = None          # same-source / same-topic lookup ("search first")
     halt: Optional[HaltSwitch] = None                    # the admin's stop switch (build log #68)
+    briefs: Optional[SessionBriefs] = None               # session start prompts (build log #72)
 
 
 class ServicesFactory(ABC):

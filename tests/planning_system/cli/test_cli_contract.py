@@ -83,6 +83,8 @@ SERVER_COMMANDS = [
      {"node_id": 3, "new_parent_id": 1, "position": 2}),
     (["nodes", "state", "3", "done"], "set_state", {"node_id": 3, "state": "done"}),
     (["nodes", "context", "3"], "context", {"node_id": 3}),
+    (["brief", "3"], "brief", {"node_id": 3, "role": "worker"}),
+    (["brief", "3", "--role", "planner"], "brief", {"node_id": 3, "role": "planner"}),
     (["content", "add", "3", "--text", "hello", "--tags", "verdict"], "add_content",
      {"node_id": 3, "text": "hello", "tags": ["verdict"]}),
     (["content", "replace", "3", "ref-9", "--text", "v2"], "replace_content",

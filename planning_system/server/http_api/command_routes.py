@@ -10,7 +10,8 @@ from pydantic import BaseModel, Field
 from planning_system.contract import Principal
 from planning_system.server import commands as C
 from planning_system.server.domain.content_review import ReviewedWith
-from planning_system.server.http_api.dependencies import command_runner, current_principal
+from planning_system.prompt_builder.guidance_interface import GuidanceService
+from planning_system.server.http_api.dependencies import command_runner, current_principal, guidance_service
 from planning_system.server.http_api import response_shapes as shapes
 from planning_system.server.http_api.json_encoding import to_json
 
@@ -288,6 +289,13 @@ def replace_node_content(node_id: int, reference_id: str, body: ReplaceContentBo
 @router.get("/nodes/{node_id}/context")
 def assemble_node_context(node_id: int, principal: Principal = Who, runner=Runner):
     return _run(runner, C.AssembleNodeContext(node_id), principal, shapes.assembled_context)
+
+
+@router.get("/nodes/{node_id}/brief")
+def get_session_brief(node_id: int, role: str = "worker", principal: Principal = Who, runner=Runner,
+                      guidance: GuidanceService = Depends(guidance_service)):
+    """The short start prompt of a session (build log #72); the planning levels come from the guidance files."""
+    return _run(runner, C.GetSessionBrief(node_id, role, tuple(guidance.planning_levels())), principal)
 
 
 @router.get("/projects/{project_id}/open-items")

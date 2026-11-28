@@ -17,6 +17,7 @@ from planning_system.server.domain.citation_enforcement import CitationEnforceme
 from planning_system.server.domain.content_review import DEFAULT_LEASE, ReviewLedgerService
 from planning_system.server.domain.context_assembly import ContextAssemblerService
 from planning_system.server.domain.project_tree import ProjectTreeService
+from planning_system.server.domain.session_brief import SessionBriefWriter
 from planning_system.server.domain.system_halt import HaltSwitchService
 from planning_system.server.domain.task_assignment import TaskAssignerService
 from planning_system.server.domain.references import (Clock, Ingestion, ReaderService, ReferenceLibraryService,
@@ -71,7 +72,8 @@ class DomainServicesFactory(ServicesFactory):
             reader=ReaderService(temp_cache, references, ingestion, s.scanner_config, s.json_reader),
             candidates=SupersedeCandidateRegistry(stores.supersede_candidates, references, s.clock),
             related=RelatedReferenceFinder(stores.references),
-            halt=HaltSwitchService(stores.halts, s.clock) if stores.halts is not None else None)
+            halt=HaltSwitchService(stores.halts, s.clock) if stores.halts is not None else None,
+            briefs=SessionBriefWriter(tree, references))
 
 
 __all__ = ["DomainServicesFactory", "DomainSettings", "SystemClock"]

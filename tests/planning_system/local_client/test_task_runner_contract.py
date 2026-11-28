@@ -52,22 +52,22 @@ def test_start_registers_agent_launches_one_session_and_returns_without_waiting(
     assert [(s.agent_id, s.node_id, s.alive) for s in runner.running_tasks()] == [("worker-1", task_node["id"], True)]
 
 
-def test_token_only_in_environment_and_prompt_has_guidance_and_context(build_runner, task_node):
+def test_token_only_in_environment_and_prompt_is_only_the_brief(build_runner, server, task_node):
     adapter = FakeAiCliAdapter()
     build_runner(adapter).start_task(_request(task_node))
     handle = adapter.sessions[0]
     prompt = _wait_for_prompt(handle)
     assert handle.spec.environment["PLANNING_TOKEN"] == WORKER_TOKEN
     assert WORKER_TOKEN not in prompt
-    assert "worker guidance" in prompt
-    assert "context for Build the thing" in prompt
+    assert prompt == "brief for worker on Build the thing"        # build log #71: the brief and nothing else
+    assert not any(r.path.startswith(("/guidance", f"/nodes/{task_node['id']}/context")) for r in server.requests)
 
 
-def test_planner_role_uses_planner_guidance(build_runner, server, task_node):
+def test_planner_role_gets_the_planner_brief(build_runner, server, task_node):
     adapter = FakeAiCliAdapter()
     build_runner(adapter).start_task(_request(task_node, role="planner", agent="devmgr-1"))
-    assert "planner guidance" in _wait_for_prompt(adapter.sessions[0])
-    assert any(r.path == "/guidance/planner" for r in server.requests)
+    assert _wait_for_prompt(adapter.sessions[0]) == "brief for planner on Build the thing"
+    assert any(r.path == f"/nodes/{task_node['id']}/brief" for r in server.requests)
 
 
 def test_stop_terminates_marks_not_alive_and_never_calls_server(build_runner, server, task_node):

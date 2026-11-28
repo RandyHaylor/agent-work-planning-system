@@ -52,6 +52,9 @@ COMMANDS: tuple[CommandSpec, ...] = (
         Arg("--position", "position", "int", required=True))),
     CommandSpec(("nodes", "state"), TARGET_API, "set_state", (NODE_ID, Arg("state", "state"))),
     CommandSpec(("nodes", "context"), TARGET_API, "context", (NODE_ID,)),
+    # a session's short start prompt (build log #72)
+    CommandSpec(("brief",), TARGET_API, "brief", (
+        NODE_ID, Arg("--role", "role", default="worker", help="worker | planner"))),
     CommandSpec(("content", "add"), TARGET_API, "add_content", (
         NODE_ID, Arg("--text", "text"), Arg("--file", "file"), Arg("--tags", "tags", "strs")), mapper="text_or_file"),
     CommandSpec(("content", "replace"), TARGET_API, "replace_content", (

@@ -7,7 +7,7 @@ This script only prepares infrastructure, then exits:
   - a standing "citation review" task with a worker token, and a Haiku review loop (profile haiku-compare) started
     detached and registered in the client home, so `planning halt` covers it
   - work folder OUTSIDE the repo: .claude/settings.json with the two capture hooks + permission to run `planning`,
-    bin/planning wrapper, planner system prompt (the server's normal planner guidance + project context),
+    bin/planning wrapper, planner system prompt (the server's short planner brief for the project, build log #72),
     start-planner.sh (launches `claude --model haiku` with that prompt), state.json (ids, pids; no secrets)
 Usage: uv run python -I scripts/live_maze_setup.py
 Teardown: uv run python -I scripts/live_maze_setup.py --teardown   (halts the client, stops the server, drops the db)
@@ -110,10 +110,9 @@ def setup() -> None:
     settings_path.write_text(json.dumps(settings, indent=2))
     write_executable(WORK / "bin" / "planning", f'#!/bin/sh\nexec "{PLANNING_BIN}" "$@"\n')
 
-    guidance = cli(planner, "guidance", "planner")["text"]
-    context = cli(planner, "nodes", "get", str(project["id"]))
-    (WORK / "planner-system-prompt.md").write_text(
-        f"{guidance}\n\nYour project (node {project['id']}):\n{json.dumps(context, indent=2)}\n")
+    # build log #71/#72: the planner's prompt is ONLY the server's short brief (rules stay in `planning guidance`)
+    brief = cli(planner, "brief", str(project["id"]), "--role", "planner")["text"]
+    (WORK / "planner-system-prompt.md").write_text(brief + "\n")
     env_lines = {"PLANNING_URL": url, "PLANNING_CA_CERT": str(CERT), "PLANNING_TOKEN": planner_cred["token"],
                  "PLANNING_CLIENT_HOME": str(CLIENT_HOME), "PATH": f"{WORK / 'bin'}:{os.environ['PATH']}"}
     (WORK / "planner.env").write_text("".join(f"export {k}='{v}'\n" for k, v in env_lines.items()))

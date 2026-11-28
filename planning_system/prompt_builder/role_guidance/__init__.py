@@ -11,6 +11,7 @@ from ..ai_prompt_builder import ruleset
 from ..ai_prompt_builder.rule_catalog import RuleCatalog, SHIPPED_DATA_FOLDER, read_json
 from ..guidance_interface import GuidanceService
 from ..guidance_types import GuidanceRole, RoleGuidance
+from ..planning_levels import planning_level_names
 
 ROLE_PRESETS_FILE = SHIPPED_DATA_FOLDER / "role-presets.json"
 SESSION_INJECTIONS_FILE = SHIPPED_DATA_FOLDER / "session-injections.json"
@@ -69,3 +70,6 @@ class GuidanceComposer(GuidanceService):
 
     def rules(self) -> list:
         return self._fresh_catalog().list_categories()
+
+    def planning_levels(self) -> tuple[str, ...]:
+        return planning_level_names(self.rules())

@@ -409,3 +409,58 @@ def test_document_reload_candidate_search_and_reject(api, http, tmp_path):
     assert planner.propose_supersede(project["id"], cited["reference_id"], newer["reference_id"])["status"] == \
         "rejected"
     assert planner.get_reference(cited["reference_id"]).get("superseded_note") is None
+
+
+def _brief_world(api):
+    admin = api.with_token(api.start_admin_session(ADMIN_PASSWORD)["token"])
+    project = admin.create_project("Maze game", "A browser maze game for kids.")
+    done = admin.create_node(project["id"], "Done", "definition of done", "What finished means.")
+    plan = admin.create_node(done["id"], "Plan", "high-level plan", "The pieces of the game.")
+    walk = admin.create_node(plan["id"], "Walkthroughs", "walkthroughs", "How a player moves through it.")
+    task = admin.create_node(walk["id"], "Grid size", "module specs", "Decide the maze grid size.")
+    other = admin.create_node(walk["id"], "Scoring", "module specs", "Decide scoring.")
+    planner = api.with_token(admin.mint_credential("planner", project["id"], None, "planner-1")["token"])
+    quote = api.with_token(admin.mint_quote_key("laptop")["token"]).store_user_exchange(
+        "s-1", "Make it a ten by ten grid.", "How big should the maze be?")
+    planner.add_content(task["id"], f"The grid is 10x10 [{quote['reference_id']}:2-2]", ["requirement"])
+    worker_token = planner.assign(task["id"], "4b0c6a43-2f6e-4a39-9d36-9b1b8f3f6f10", "feat/grid")["worker_token"]
+    return project, task, other, planner, api.with_token(worker_token), quote
+
+
+def test_session_brief_route_and_task_session_start_prompt(api):
+    """Build log #71/#72: the start prompt is ONLY a short brief: no guidance rule set, no JSON dump."""
+    from planning_system.api_client import ClientSettings as Settings
+    from planning_system.local_client.harness_adapters.fakes import FakeAiCliAdapter
+    from planning_system.local_client.task_runner import TaskSessionLauncher, TaskStartRequest
+
+    project, task, other, planner, worker, quote = _brief_world(api)
+    brief = worker.brief(task["id"])
+    assert (brief["node_id"], brief["role"]) == (task["id"], "worker")
+    with pytest.raises(Forbidden):
+        worker.brief(other["id"])                                   # a worker gets only its own task's brief
+    with pytest.raises(Invalid):
+        planner.brief(task["id"], "admin")
+
+    planner_text = planner.brief(task["id"], "planner")["text"]
+    assert f'PLANNER for project {project["id"]}, "Maze game"' in planner_text
+    assert "1. What we're doing" in planner_text and "Module specs" in planner_text   # levels from shipped guidance
+    assert quote["reference_id"] in planner_text and "Make it a ten by ten grid." in planner_text
+
+    adapter = FakeAiCliAdapter()
+    request = TaskStartRequest(task["id"], "4b0c6a43-2f6e-4a39-9d36-9b1b8f3f6f10", "worker", "unused",
+                               Path("/tmp/wt"), ())
+    handle = TaskSessionLauncher(worker, adapter, Settings("http://testserver")).launch(request)
+    import time
+    deadline = time.monotonic() + 2
+    while not handle.prompts and time.monotonic() < deadline:
+        time.sleep(0.01)
+    prompt = handle.prompts[0]
+    assert prompt == brief["text"]
+    assert f'WORKER for task {task["id"]}, "Grid size"' in prompt
+    assert f"planning content add {task['id']} --tags" in prompt
+    assert "Decide the maze grid size." in prompt and "Make it a ten by ten grid." in prompt
+    assert "A browser maze game for kids." in prompt                 # ancestors' summaries
+    guidance = worker.guidance("worker")["text"]
+    assert guidance[:200] not in prompt                              # not the rule set
+    assert '"context_summary"' not in prompt and not prompt.lstrip().startswith("{")   # not a JSON dump
+    assert len(prompt.splitlines()) < 80 and len(guidance.splitlines()) > len(prompt.splitlines())

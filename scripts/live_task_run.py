@@ -90,6 +90,8 @@ def main() -> int:
             "\"worker online\"` (PLANNING_URL, PLANNING_TOKEN and PLANNING_CA_CERT are already set in your "
             "environment). Then reply DONE. Do nothing else.")
         assigned = cli(env, "task", "assign", node_id, "--agent", agent_id, "--branch", "none")
+        brief = cli({**env, "PLANNING_TOKEN": assigned["worker_token"]}, "brief", node_id)["text"]
+        print("--- worker start prompt (the brief, build log #72) ---\n" + brief + "\n---")
         cli(env, "task", "start", node_id, "--agent", agent_id, "--token", assigned["worker_token"],
             "--dir", str(REPO), "--model", "haiku", "--allow-tools", "Bash(uv run planning:*)")
         deadline = time.monotonic() + WAIT_SECONDS

@@ -24,6 +24,7 @@ from planning_system.server.domain.project_tree.fakes import FakeProjectTree, Ti
 from planning_system.server.domain.references.fakes import FakeClock as ReferenceClock
 from planning_system.server.domain.references.fakes import (FakeReferenceLibrary, FakeRelatedReferences,
                                                             FakeSupersedeCandidates, FakeTempCache)
+from planning_system.server.domain.session_brief.fakes import FakeSessionBriefs
 from planning_system.server.domain.system_halt import HaltSwitchService
 from planning_system.server.domain.system_halt.fakes import InMemoryHaltStore
 from planning_system.server.domain.task_assignment.fakes import FakeTaskAssigner
@@ -56,7 +57,8 @@ def fake_services(stores=None) -> Services:
                     enforcement=FakeCitationEnforcement(references), reviews=FakeReviewLedger(references, tree),
                     reader=reader, candidates=FakeSupersedeCandidates(references),
                     related=FakeRelatedReferences(stores.references),
-                    halt=HaltSwitchService(stores.halts or InMemoryHaltStore(), TickingClock()))
+                    halt=HaltSwitchService(stores.halts or InMemoryHaltStore(), TickingClock()),
+                    briefs=FakeSessionBriefs(tree, references))
 
 
 class FixedServicesFactory(ServicesFactory):

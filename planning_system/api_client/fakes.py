@@ -206,6 +206,9 @@ class FakePlanningServer:
              lambda p, b, q, i, r: {"node_id": int(i), "reference_id": int(r), "text": b["text"]}),
             ("GET", f"/nodes/{n}/context", True, lambda p, b, q, i: {
                 "node": self._node(i), "context": f"context for {self._node(i)['title']}"}),
+            ("GET", f"/nodes/{n}/brief", True, lambda p, b, q, i: {
+                "node_id": int(i), "role": q.get("role", "worker"),
+                "text": f"brief for {q.get('role', 'worker')} on {self._node(i)['title']}"}),
             ("POST", "/reader/load", True, self._reader_load),
             ("GET", f"/reader/{rid}/toc", True, lambda p, b, q, i: {"id": i, "toc": []}),
             ("GET", f"/reader/{rid}/get", True, lambda p, b, q, i: {"id": i, "params": q, "text": ""}),
@@ -495,6 +498,9 @@ class FakePlanningApiClient(PlanningApiClientInterface):
 
     def context(self, node_id):
         return self._call("GET", f"/nodes/{node_id}/context")
+
+    def brief(self, node_id, role="worker"):
+        return self._call("GET", f"/nodes/{node_id}/brief", params={"role": role})
 
     def reader_load(self, *, url=None, file_path=None, search_terms=None, strategy=None, line_start=None,
                     line_count=None):

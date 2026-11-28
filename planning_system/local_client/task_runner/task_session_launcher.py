@@ -1,7 +1,6 @@
-"""task_session_launcher: TaskStartRequest -> start prompt (guidance + context via api_client) -> adapter session."""
+"""task_session_launcher: TaskStartRequest -> start prompt (the node's brief via api_client) -> adapter session."""
 from __future__ import annotations
 
-import json
 import threading
 import time
 
@@ -35,9 +34,9 @@ class TaskSessionLauncher:
         return handle
 
     def _start_prompt(self, request: TaskStartRequest) -> str:
-        guidance = self._api.guidance(request.role)["text"]
-        context = self._api.context(request.node_id)
-        return f"{guidance}\n\n{json.dumps(context, indent=2)}"
+        """Only the server's short brief (build log #71/#72): no rule set, no JSON. The rules stay one
+        `planning guidance <role>` away."""
+        return self._api.brief(request.node_id, request.role)["text"]
 
     def _session_environment(self, request: TaskStartRequest) -> dict[str, str]:
         """The task token goes only here, never into the prompt."""
