@@ -1,15 +1,17 @@
-YOUR TASK (your only output this session): task 4, "Maze generator".
-Write the maze generator module: a function that returns a grid maze with a path from the start cell to the exit cell.
-What this task's content requires (meet it; the citations are the evidence behind it):
-  - [requirement] The maze is a 10 by 10 grid and always solvable [ref-1:2-2]
-      quote [ref-1:2-2]: "a 10 by 10 grid is fine, and every maze must be solvable"
-- Produce only what this task asks for. Nothing from the reference details below is work for you.
-- Anything this task doesn't state that you would have to guess: turn it in as an open item (`ASK USER: ...` or `RESEARCH: ...`) instead of deciding it.
-- Done when your result is turned in under task 4:
-  planning content add 4 --tags <tag> --text "... [ref:start-end]"
-- The planner reviews your turn-in. You can't mark the task done.
+Write the maze generator module: a function that returns a grid maze with a path from the start cell to the exit cell. This is for the in-progress project "3D maze app".
+YOU ONLY DO THIS ONE JOB (maze generator, task 4), PER THESE RULES:
+- [requirement] The maze is a 10 by 10 grid and always solvable [ref-1:2-2]
+    quote [ref-1:2-2]: "a 10 by 10 grid is fine, and every maze must be solvable"
 
-REFERENCE DETAILS (background, not your task): the levels above describe the wider project. They are context for this task, not work for you.
+How to work:
+- Do the job itself: produce the maze generator. How you do it is your craft and your call (tools, language idioms, internal structure, tests).
+- What the job must produce is set by the rules above. Don't change it, and don't add features.
+- Nothing else in the project is yours to build, even if the details below describe it.
+- If you have to choose something other people's work will depend on (for example the name and shape of what you expose, or where it lives), make a sensible choice, do the job, and list that choice in your turn-in as an open item starting `VERIFY WITH USER:`.
+- The job is not finished until it is handed over: run `planning content add 4 ...` saying what you built, where it is, how you checked it, and citing the rules' quotes. That command returns a reference id; your final message must quote that id. No id means not handed over, whatever you built. The planner reviews it; you can't mark it done.
+  planning content add 4 --tags <tag> --text "... [ref:start-end]"
+
+Details about the in-progress project "3D maze app" that may be relevant to your job (other people's work; for your information only):
 - what we're doing 1 "3D maze app": a 3js 3d maze app where You can turn up down left right and the first person view rotates
 - high-level plan 2 "Design": Three.js first-person view; arrow keys turn the camera up, down, left and right; a grid maze is generated when the page loads.
 - module specs 3 "Modules": Three modules: maze generator, renderer, input controls.

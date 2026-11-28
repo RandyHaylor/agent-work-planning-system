@@ -33,6 +33,10 @@ class WorkerBrief:
             "what you built, where it is, how you checked it, and citing the rules' quotes. That command returns a "
             "reference id; your final message must quote that id. No id means not handed over, whatever you built. "
             "The planner reviews it; you can't mark it done.",
+            "- Evidence for your turn-in: every claim about your work (tests pass, files written, what you "
+            "checked) needs a citation. Save the test run's output to a file, `planning load <file>`, then "
+            "`planning cite <reader-id> <start> <end>` the lines that show the result, and put that "
+            "[ref:start-end] after the claim. A claim with no citation will fail review.",
             f'  planning content add {task.id} --tags <tag> --text "... [ref:start-end]"',
             "",
             f'Details about the in-progress project "{project.title}" that may be relevant to your job '

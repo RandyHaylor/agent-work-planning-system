@@ -140,6 +140,30 @@ def trade3_layout(tree, refs, task_id) -> str:
     return text.replace(old, new)
 
 
+def trade4_layout(tree, refs, task_id) -> str:
+    """trade3 + evidence for the turn-in (maze test: workers stated 'tests pass' / commits without citing the test
+    run, so reviewers failed them and the planner deleted the facts): save the test run's output to a file, load it
+    with `planning load`, cite its lines with `planning cite`, and put that citation on every claim about the work."""
+    text = trade3_layout(tree, refs, task_id)
+    anchor = "  planning content add"
+    evidence = ("- Evidence for your turn-in: every claim about your work (tests pass, files written, what you "
+                "checked) needs a citation. Save the test run's output to a file, `planning load <file>`, then "
+                "`planning cite <reader-id> <start> <end>` the lines that show the result, and put that "
+                "[ref:start-end] after the claim. A claim with no citation will fail review.\n")
+    index = text.index(anchor)
+    return text[:index] + evidence + text[index:]
+
+
+def score_evidence(directory: Path) -> dict:
+    """Did the turn-in cite loaded evidence? (a `planning cite` call, and a content add text with a ref-d citation)"""
+    calls = [json.loads(line) for line in (directory / "calls.jsonl").read_text().splitlines()] \
+        if (directory / "calls.jsonl").exists() else []
+    loaded = any(c[:1] == ["load"] for c in calls)
+    cited = any(c[:1] == ["cite"] for c in calls)
+    turn_in_text = " ".join(" ".join(c) for c in calls if c[:2] == ["content", "add"])
+    return {"loaded": loaded, "cited": cited, "turn_in_cites_evidence": "[ref-d" in turn_in_text}
+
+
 def worker_guidance() -> str:
     from planning_system.prompt_builder.ai_prompt_builder.rule_catalog import RuleCatalog
     from planning_system.prompt_builder.role_guidance import GuidanceComposer, RolePresetMap, SessionInjections
@@ -169,7 +193,7 @@ def run_one(variant: str, index: int, prompt: str, task_id: int) -> dict:
     (directory / "brief.md").write_text(brief)
     (directory / "guidance.md").write_text(rules)
     prompt = f"{brief}\n\n{rules}"
-    env = {**os.environ, "PATH": f"{directory / 'bin'}:{os.environ['PATH']}"}
+    env = {**os.environ, "PATH": f"{directory / 'bin'}:{os.environ['PATH']}", "FAKE_ROOT": str(directory)}
     start = time.time()
     proc = subprocess.run(["claude", "-p", "--model", "haiku", "--setting-sources", "project", "--permission-mode",
                            "auto", "--output-format", "json"], input=prompt, cwd=directory, env=env,
@@ -181,8 +205,8 @@ def run_one(variant: str, index: int, prompt: str, task_id: int) -> dict:
         final = str(data.get("result", ""))
     except ValueError:
         final = "ERR " + (proc.stderr or proc.stdout)[-300:]
-    return {"variant": f"worker_{variant}", "run": index, **score(directory, task_id), "final": final[:500],
-            "seconds": round(time.time() - start, 1)}
+    return {"variant": f"worker_{variant}", "run": index, **score(directory, task_id), **score_evidence(directory),
+            "final": final[:500], "seconds": round(time.time() - start, 1)}
 
 
 def main():
@@ -196,6 +220,8 @@ def main():
     (HERE / "variants" / "worker_trade2.md").write_text(briefs["trade2"])
     briefs["trade3"] = trade3_layout(tree, refs, task.id)
     (HERE / "variants" / "worker_trade3.md").write_text(briefs["trade3"])
+    briefs["trade4"] = trade4_layout(tree, refs, task.id)
+    (HERE / "variants" / "worker_trade4.md").write_text(briefs["trade4"])
     rules = worker_guidance()
     (HERE / "variants" / "worker_new.md").write_text(briefs["new"])
     (HERE / "variants" / "worker_old.md").write_text(briefs["old"])
@@ -205,7 +231,7 @@ def main():
             out.write(json.dumps(row) + "\n")
             out.flush()
             print(row["variant"], row["run"], row["outcome"], row["overbuilt_with"], "turned_in", row["turned_in"],
-                  row["files"][:6], row["seconds"], flush=True)
+                  "evidence", row["turn_in_cites_evidence"], row["files"][:6], row["seconds"], flush=True)
 
 
 if __name__ == "__main__":
