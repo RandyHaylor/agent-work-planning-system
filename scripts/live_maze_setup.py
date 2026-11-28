@@ -1,0 +1,147 @@
+"""Live maze test setup (build log #67): the main session is the test user; a Haiku planner runs as an ORDINARY
+interactive Claude Code session (in tmux) with the planning capture hooks, exactly like real use.
+
+This script only prepares infrastructure, then exits:
+  - throwaway db `planning_system_maze` + throwaway admin password (never printed), server started detached
+  - project node, planner credential, quote key stored in the run's client home
+  - a standing "citation review" task with a worker token, and a Haiku review loop (profile haiku-compare) started
+    detached and registered in the client home, so `planning halt` covers it
+  - work folder OUTSIDE the repo: .claude/settings.json with the two capture hooks + permission to run `planning`,
+    bin/planning wrapper, planner system prompt (the server's normal planner guidance + project context),
+    start-planner.sh (launches `claude --model haiku` with that prompt), state.json (ids, pids; no secrets)
+Usage: uv run python -I scripts/live_maze_setup.py
+Teardown: uv run python -I scripts/live_maze_setup.py --teardown   (halts the client, stops the server, drops the db)
+"""
+import json
+import os
+import secrets
+import signal
+import stat
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import httpx
+
+REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO / "scripts"))
+from live_halt_run import db_password, port_open, wait_for  # noqa: E402
+
+import live_halt_run  # noqa: E402
+
+DB = "planning_system_maze"
+PORT = 8788
+CERT = REPO / "certs" / "server.crt"
+WORK = Path("/tmp/maze-planner")
+CLIENT_HOME = WORK / "client-home"
+STATE = WORK / "state.json"
+PLANNING_BIN = REPO / ".venv" / "bin" / "planning"
+
+
+def drop_db(pw: str) -> None:
+    live_halt_run.DB = DB
+    live_halt_run.drop_db(pw)
+
+
+def cli(env: dict, *args: str) -> dict:
+    proc = subprocess.run([str(PLANNING_BIN), *args], cwd=WORK, env=env, capture_output=True, text=True)
+    if proc.returncode != 0:
+        raise SystemExit(f"planning {args[:2]} failed: {proc.stderr.strip()[-600:]}")
+    return json.loads(proc.stdout)
+
+
+def write_executable(path: Path, text: str) -> None:
+    path.write_text(text)
+    path.chmod(path.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP)
+
+
+def setup() -> None:
+    if port_open():
+        raise SystemExit(f"port {PORT} already in use; stop the other server first")
+    pw, admin_pw = db_password(), secrets.token_urlsafe(24)
+    WORK.mkdir(parents=True, exist_ok=True)
+    (WORK / "bin").mkdir(exist_ok=True)
+    (WORK / ".claude").mkdir(exist_ok=True)
+    base = {**os.environ, "PLANNING_DSN": f"postgresql+psycopg://planner:{pw}@127.0.0.1:5433/{DB}",
+            "PLANNING_CLIENT_HOME": str(CLIENT_HOME)}
+    drop_db(pw)
+    boot = subprocess.run(["uv", "run", "planning-server", "bootstrap"], cwd=REPO,
+                          env={**base, "PLANNING_ADMIN_PASSWORD": admin_pw}, capture_output=True, text=True)
+    if boot.returncode != 0:
+        raise SystemExit("bootstrap failed: " + boot.stderr[-800:])
+    server = subprocess.Popen(["uv", "run", "planning-server", "run"], cwd=REPO, env=base, start_new_session=True,
+                              stdout=open(WORK / "server.log", "w"), stderr=subprocess.STDOUT)
+    if not wait_for(port_open, 40, 0.5):
+        raise SystemExit("server did not start; see server.log")
+
+    url = f"https://127.0.0.1:{PORT}"
+    admin_token = httpx.post(f"{url}/admin/sessions", json={"password": admin_pw}, verify=str(CERT)).json()["token"]
+    common = {**base, "PLANNING_URL": url, "PLANNING_CA_CERT": str(CERT)}
+    common.pop("PLANNING_DSN")
+    admin = {**common, "PLANNING_TOKEN": admin_token}
+
+    project = cli(admin, "projects", "create", "--title", "3D maze app",
+                  "--summary", "A browser 3D maze game; requirements come from the user.")
+    planner_cred = cli(admin, "credentials", "mint", "--role", "planner", "--project", str(project["id"]),
+                       "--agent", "planner-1")
+    cli(admin, "credentials", "quote-key", "--label", "maze-live")
+    planner = {**common, "PLANNING_TOKEN": planner_cred["token"]}
+
+    review_node = cli(planner, "nodes", "create", "--parent", str(project["id"]), "--title", "citation review",
+                      "--level", "build", "--summary", "Standing task: review cited claims.", "--labels", "review")
+    review_assign = cli(planner, "task", "assign", str(review_node["id"]), "--agent", "reviewer-1",
+                        "--branch", "main")
+    cli(planner, "nodes", "state", str(review_node["id"]), "in_progress")
+    reviewer = {**common, "PLANNING_TOKEN": review_assign["worker_token"]}
+    loop = subprocess.Popen([str(PLANNING_BIN), "review", "serve", "--project", str(project["id"]),
+                             "--profile", "haiku-compare", "--poll-seconds", "3"], cwd=WORK, env=reviewer,
+                            start_new_session=True, stdout=open(WORK / "review-loop.log", "w"),
+                            stderr=subprocess.STDOUT)
+
+    # the planner's ordinary Claude Code session: hooks + permission to use the planning CLI, nothing else special
+    sys.path.insert(0, str(REPO))
+    from planning_system.local_client.harness_adapters.claude_code.install import ClaudeCodeHookInstaller
+    settings_path = WORK / ".claude" / "settings.json"
+    ClaudeCodeHookInstaller(settings_path=settings_path, python_executable=str(REPO / ".venv" / "bin" / "python3")
+                            ).ensure_hook_entries()
+    settings = json.loads(settings_path.read_text())
+    settings["permissions"] = {"allow": ["Bash(planning:*)"]}
+    settings_path.write_text(json.dumps(settings, indent=2))
+    write_executable(WORK / "bin" / "planning", f'#!/bin/sh\nexec "{PLANNING_BIN}" "$@"\n')
+
+    guidance = cli(planner, "guidance", "planner")["text"]
+    context = cli(planner, "nodes", "get", str(project["id"]))
+    (WORK / "planner-system-prompt.md").write_text(
+        f"{guidance}\n\nYour project (node {project['id']}):\n{json.dumps(context, indent=2)}\n")
+    env_lines = {"PLANNING_URL": url, "PLANNING_CA_CERT": str(CERT), "PLANNING_TOKEN": planner_cred["token"],
+                 "PLANNING_CLIENT_HOME": str(CLIENT_HOME), "PATH": f"{WORK / 'bin'}:{os.environ['PATH']}"}
+    (WORK / "planner.env").write_text("".join(f"export {k}='{v}'\n" for k, v in env_lines.items()))
+    (WORK / "planner.env").chmod(0o600)
+    write_executable(WORK / "start-planner.sh",
+                     "#!/bin/bash\ncd /tmp/maze-planner\n. ./planner.env\n"
+                     'exec claude --model haiku --setting-sources project '
+                     '--append-system-prompt "$(cat planner-system-prompt.md)"\n')
+    STATE.write_text(json.dumps({"project_id": project["id"], "review_node": review_node["id"],
+                                 "server_pid": server.pid, "review_loop_pid": loop.pid, "url": url}, indent=2))
+    print(json.dumps({"ready": True, "project_id": project["id"], "work": str(WORK),
+                      "server_pid": server.pid, "review_loop_pid": loop.pid}))
+
+
+def teardown() -> None:
+    env = {**os.environ, "PLANNING_CLIENT_HOME": str(CLIENT_HOME)}
+    subprocess.run([str(PLANNING_BIN), "halt"], cwd=WORK, env=env)
+    state = json.loads(STATE.read_text()) if STATE.exists() else {}
+    for key in ("review_loop_pid", "server_pid"):
+        if state.get(key):
+            try:
+                os.killpg(state[key], signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+    wait_for(lambda: not port_open(), 20, 0.5)
+    drop_db(db_password())
+    print(json.dumps({"torn_down": True}))
+
+
+if __name__ == "__main__":
+    teardown() if "--teardown" in sys.argv else setup()
