@@ -455,12 +455,12 @@ def test_session_brief_route_and_task_session_start_prompt(api):
     while not handle.prompts and time.monotonic() < deadline:
         time.sleep(0.01)
     prompt = handle.prompts[0]
-    assert prompt == brief["text"]
-    assert f'WORKER for task {task["id"]}, "Grid size"' in prompt
-    assert f"planning content add {task['id']} --tags" in prompt
+    guidance = worker.guidance("worker")["text"]
+    assert prompt == f"{brief['text']}\n\n{guidance}"                # the brief FIRST, then the role guidance
+    head = prompt.index(guidance)
+    assert prompt.index(f'WORKER for task {task["id"]}, "Grid size"') < head
+    assert prompt.index(f"planning content add {task['id']} --tags") < head
     assert "Decide the maze grid size." in prompt and "Make it a ten by ten grid." in prompt
     assert "A browser maze game for kids." in prompt                 # ancestors' summaries
-    guidance = worker.guidance("worker")["text"]
-    assert guidance[:200] not in prompt                              # not the rule set
-    assert '"context_summary"' not in prompt and not prompt.lstrip().startswith("{")   # not a JSON dump
-    assert len(prompt.splitlines()) < 80 and len(guidance.splitlines()) > len(prompt.splitlines())
+    assert '"context_summary"' not in prompt and not prompt.lstrip().startswith("{")   # no JSON dump
+    assert len(brief["text"].splitlines()) < 80

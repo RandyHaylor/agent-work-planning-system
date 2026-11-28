@@ -41,7 +41,8 @@ class FakeTaskRunner(TaskRunnerInterface):
 
     def start_task(self, request: TaskStartRequest) -> str:
         self._api.register_agent(request.agent_id, path=str(request.working_directory))
-        prompt = self._api.brief(request.node_id, request.role)["text"]
+        prompt = (self._api.brief(request.node_id, request.role)["text"] + "\n\n"
+                  + self._api.guidance(request.role)["text"])
         environment = {ENV_URL: self._settings.base_url, ENV_TOKEN: request.token,
                        ENV_CA_CERT: str(self._settings.ca_cert_path or "")}
         handle = self._adapter.spawn_headless_session(HeadlessSessionSpec(

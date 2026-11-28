@@ -75,7 +75,8 @@ def test_3_role_selects_the_brief(facade_class, api, settings, parts, task_node,
     client.start_task(_request(task_node, "worker"))
     briefs = [r.params.get("role") for r in server.requests if r.path == f"/nodes/{task_node['id']}/brief"]
     assert briefs == ["planner", "worker"]
-    assert not any(r.path.startswith("/guidance/") for r in server.requests)   # build log #71: no rule set
+    guidance_paths = [r.path for r in server.requests if r.path.startswith("/guidance/")]
+    assert guidance_paths == ["/guidance/planner", "/guidance/worker"]
 
 
 def test_4_ask_reviewer_reuses_then_rotates(facade_class, api, settings, parts):
