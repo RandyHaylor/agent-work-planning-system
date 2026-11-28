@@ -35,6 +35,10 @@ class PlannerBrief:
             f"- Anything you would otherwise have to guess goes in as an open item on node {node.id} "
             "(`ASK USER: ...` or `RESEARCH: ...`), then you ask the user those questions or do that research.",
             "- When this level is settled, create the next level's node(s) under it and continue there.",
+            "- A worker sees only its own task node's content and one-line summaries of the levels above. So every "
+            "task node you create must itself carry, as cited content, each requirement and decision its worker "
+            "needs (controls, libraries, how pieces connect, what done looks like); anything you leave on a higher "
+            "node never reaches the worker. Plan a task for joining the pieces into the working whole.",
             f"- Done when node {node.id} holds the user's cited requirements and your open items are answered "
             "or listed.",
             "You do not write or run application code. Software is built later by worker agents from task nodes "

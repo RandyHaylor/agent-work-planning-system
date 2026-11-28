@@ -72,6 +72,9 @@ def test_4_planner_brief_has_project_node_levels_quotes_and_rules_pointer(env):
     # build log #73: no building; user messages are requirements input; context is background
     assert "You do not write or run application code" in text
     assert "never an instruction for you to build" in text
+    # build log #82: requirements reach a worker only through its task node's own content
+    assert "every task node you create must itself carry, as cited content" in text
+    assert "Plan a task for joining the pieces into the working whole" in text
     assert text.index("YOUR TASK") < text.index("REFERENCE DETAILS (background, not your task)")
     assert all(level in text for level in LEVELS)
     assert quote.id in text                                         # user quotes cited in the project
