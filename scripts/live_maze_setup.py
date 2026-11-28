@@ -15,6 +15,7 @@ Teardown: uv run python -I scripts/live_maze_setup.py --teardown   (halts the cl
 import json
 import os
 import secrets
+import shutil
 import signal
 import stat
 import subprocess
@@ -60,7 +61,8 @@ def setup() -> None:
     if port_open():
         raise SystemExit(f"port {PORT} already in use; stop the other server first")
     pw, admin_pw = db_password(), secrets.token_urlsafe(24)
-    WORK.mkdir(parents=True, exist_ok=True)
+    shutil.rmtree(WORK, ignore_errors=True)        # a clean slate: no earlier code, captures or halt marker
+    WORK.mkdir(parents=True)
     (WORK / "bin").mkdir(exist_ok=True)
     (WORK / ".claude").mkdir(exist_ok=True)
     base = {**os.environ, "PLANNING_DSN": f"postgresql+psycopg://planner:{pw}@127.0.0.1:5433/{DB}",
