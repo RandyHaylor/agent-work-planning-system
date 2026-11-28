@@ -3,9 +3,11 @@ from __future__ import annotations
 
 import os
 import signal
+from dataclasses import replace
 from typing import Callable, Optional
 
 from ..harness_adapters import PersistentReviewerSessionHandle
+from ..process_liveness import is_alive
 from .interface import RunningSessionsRegistryInterface, TaskRunnerInterface
 from .task_session_launcher import TaskSessionLauncher
 from .types import RunningSession, TaskStartRequest
@@ -40,7 +42,10 @@ class TaskRunner(TaskRunnerInterface):
         self._registry.mark_stopped(agent_id)
 
     def running_tasks(self) -> list[RunningSession]:
-        return self._registry.all()
+        """Each session's `alive` is checked against the real process (build log #76: a worker that died at once
+        stayed `alive: true` in the registry); a session marked stopped stays not alive."""
+        return [replace(s, alive=s.alive and is_alive(s.pid, s.process_group)) if s.pid is not None else s
+                for s in self._registry.all()]
 
     def _kill_recorded_process(self, agent_id: str) -> None:
         pid = next((s.pid for s in self._registry.all() if s.agent_id == agent_id), None)

@@ -6,13 +6,15 @@ import os
 import signal
 import time
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Callable, Optional, Sequence
 
+from ..process_liveness import is_alive, live_members
 from .types import ALREADY_GONE, KILLED, NO_PID, TERMINATED
 
 DEFAULT_GRACE_SECONDS = 3.0
 POLL_SECONDS = 0.05
+
+__all__ = ["KillTarget", "ProcessKiller", "live_members"]
 
 
 @dataclass(frozen=True)
@@ -62,41 +64,4 @@ _SIGKILL = getattr(signal, "SIGKILL", signal.SIGTERM)
 
 
 def _alive(target: KillTarget) -> bool:
-    """A live (non-zombie) process is the target pid or, for a group, any member of the group. Linux reads /proc so
-    exited-but-unreaped members (zombies) do not count; elsewhere a signal-0 probe."""
-    if Path("/proc/self/stat").exists():
-        return any(True for _ in live_members(target.pid)) if target.process_group else _live_pid(target.pid)
-    try:
-        if target.process_group and hasattr(os, "killpg"):
-            os.killpg(target.pid, 0)
-        else:
-            os.kill(target.pid, 0)
-    except OSError:
-        return False
-    return True
-
-
-def live_members(process_group: int):
-    """pids of non-zombie processes in the group (Linux /proc)."""
-    for entry in Path("/proc").iterdir():
-        if not entry.name.isdigit():
-            continue
-        stat = _stat_fields(entry)
-        if stat is not None and stat[2] != "Z" and int(stat[4]) == process_group:
-            yield int(entry.name)
-
-
-def _live_pid(pid: int) -> bool:
-    stat = _stat_fields(Path("/proc") / str(pid))
-    return stat is not None and stat[2] != "Z"
-
-
-def _stat_fields(entry: Path) -> Optional[list[str]]:
-    """/proc/<pid>/stat split after the command name (which may hold spaces): [pid, comm, state, ppid, pgrp, ...]."""
-    try:
-        text = (entry / "stat").read_text()
-    except OSError:
-        return None
-    head, _, tail = text.rpartition(")")
-    pid, _, comm = head.partition(" (")
-    return [pid, comm, *tail.split()]
+    return is_alive(target.pid, target.process_group)

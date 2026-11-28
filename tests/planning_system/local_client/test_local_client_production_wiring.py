@@ -68,6 +68,49 @@ def test_headless_session_uses_session_id_then_resume_in_working_dir_with_env(fa
 
 
 @posix_only
+def test_any_agent_id_gets_a_stable_uuid_claude_session_id(fake_claude, tmp_path):
+    """Build log #76: the maze test's planner named a worker `worker-m1-scaffold`; claude needs a UUID session id
+    and the worker died at once. The Claude adapter maps any agent id to a stable UUID (a UUID id is kept)."""
+    import json
+    import uuid
+    work = tmp_path / "work"
+    work.mkdir()
+    adapter = ClaudeCodeAdapter(session_logs_directory=tmp_path / "logs")
+    handle = adapter.spawn_headless_session(HeadlessSessionSpec("worker-m1-scaffold", work, {}))
+    handle.send_prompt_and_await_response("one")
+    handle.send_prompt_and_await_response("two")
+    first, second = [json.loads(line)["argv"] for line in fake_claude.read_text().splitlines()]
+    claude_id = first[first.index("--session-id") + 1]
+    assert str(uuid.UUID(claude_id)) == claude_id                    # a valid UUID
+    assert second[second.index("--resume") + 1] == claude_id        # the same session on later turns
+    again = adapter.spawn_headless_session(HeadlessSessionSpec("worker-m1-scaffold", work, {}))
+    again.send_prompt_and_await_response("three")
+    third = json.loads(fake_claude.read_text().splitlines()[2])["argv"]
+    assert third[third.index("--session-id") + 1] == claude_id      # stable for the same agent id
+    real_uuid = str(uuid.uuid4())
+    adapter.spawn_headless_session(HeadlessSessionSpec(real_uuid, work, {})).send_prompt_and_await_response("x")
+    fourth = json.loads(fake_claude.read_text().splitlines()[3])["argv"]
+    assert fourth[fourth.index("--session-id") + 1] == real_uuid    # a UUID agent id is used as is
+
+
+@posix_only
+def test_task_list_reports_a_dead_session_as_not_alive(fake_claude, tmp_path, server, api, settings, task_node):
+    """Build log #76: the dead worker stayed `alive: true` in the registry, so the planner thought it was running."""
+    adapter = ClaudeCodeAdapter(session_logs_directory=tmp_path / "logs")
+    runner = TaskRunner(TaskSessionLauncher(api, adapter, settings), RunningSessionsRegistry(tmp_path / "s.json"))
+    runner.start_task(TaskStartRequest(task_node["id"], "worker-quick", "worker", "tok-w", tmp_path))
+    [session] = runner.running_tasks()
+    deadline = time.monotonic() + 10                                  # the fake claude exits right away
+    while time.monotonic() < deadline and runner.running_tasks()[0].alive:
+        try:
+            os.waitpid(session.pid, os.WNOHANG)
+        except ChildProcessError:
+            pass
+        time.sleep(0.05)
+    assert runner.running_tasks()[0].alive is False
+
+
+@posix_only
 def test_start_returns_while_session_runs_and_stop_works_from_a_new_runner(fake_claude, tmp_path, monkeypatch,
                                                                            server, api, settings, task_node):
     monkeypatch.setenv("FAKE_CLAUDE_SLEEP", "30")
