@@ -15,6 +15,9 @@ COMMANDS = (
     "list them: `planning open-items --project <id>`",
     "- Tasks: `planning task assign <node> --agent <id> --branch <b>`, then "
     "`planning task start <node> --agent <id> --token <worker token> --dir <dir>`",
+    "- Waiting on a worker or on reviews: run `planning wait --project <id> --node <node>` (it blocks until the "
+    "node's worker has exited and its reviews are decided, up to 9 minutes, then reports failed reviews). Nothing "
+    "wakes you up later, so wait with this command instead of saying you'll check back.",
 )
 
 

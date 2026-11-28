@@ -74,6 +74,10 @@ COMMANDS: tuple[CommandSpec, ...] = (
         mapper="task_start_request"),
     CommandSpec(("task", "stop"), TARGET_LOCAL, "stop_task", (Arg("agent_id", "agent_id"),), authenticated=False),
     CommandSpec(("task", "list"), TARGET_LOCAL, "running_tasks", authenticated=False),
+    CommandSpec(("wait",), TARGET_LOCAL, "wait_node", (
+        Arg("--project", "project_id", "int", required=True), Arg("--node", "node_id", "int", required=True),
+        Arg("--timeout", "timeout_seconds", "float", default=540.0,
+            help="seconds; returns early once the node's worker has exited and its reviews are decided"))),
     # Halt (build log #68): this client kills everything it started and starts nothing until `planning resume`
     CommandSpec(("halt",), TARGET_LOCAL, "halt", authenticated=False),
     CommandSpec(("resume",), TARGET_LOCAL, "resume", authenticated=False),

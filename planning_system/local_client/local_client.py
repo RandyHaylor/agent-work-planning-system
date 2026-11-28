@@ -8,6 +8,7 @@ from typing import Optional, Sequence
 from planning_system.api_client import ClientSettings
 
 from .halt import ClientSessionTracker, SessionHalter
+from .node_waiter import NodeWaiter
 from .interface import (ExchangeReaderPort, HookInstallerPort, LocalClientInterface, ReferenceId,
                         ReferenceSyncPort, ReviewModeFactory)
 from .review_mode import ReviewerChoice
@@ -23,7 +24,8 @@ class LocalClient(LocalClientInterface):
                  reference_sync: ReferenceSyncPort, exchange_reader: ExchangeReaderPort,
                  hook_installer: HookInstallerPort, review_mode_factory: Optional[ReviewModeFactory] = None,
                  session_tracker: Optional[ClientSessionTracker] = None,
-                 session_halter: Optional[SessionHalter] = None, review_log: Optional[ReviewLogFile] = None):
+                 session_halter: Optional[SessionHalter] = None, review_log: Optional[ReviewLogFile] = None,
+                 node_waiter: Optional[NodeWaiter] = None):
         self._task_runner = task_runner
         self._review_worker = review_worker
         self._reference_sync = reference_sync
@@ -33,6 +35,12 @@ class LocalClient(LocalClientInterface):
         self._session_tracker = session_tracker
         self._session_halter = session_halter
         self._review_log = review_log
+        self._node_waiter = node_waiter
+
+    def wait_node(self, project_id: int, node_id: int, timeout_seconds: float = 540) -> dict:
+        if self._node_waiter is None:
+            raise RuntimeError("this local client was built without a node waiter")
+        return self._node_waiter.wait(project_id, node_id, timeout_seconds)
 
     def install_hooks(self) -> None:
         self._hook_installer.install()
@@ -107,9 +115,11 @@ def build_local_client(settings: ClientSettings) -> LocalClientInterface:
     adapter = adapter_for(AdapterConfig(), session_logs_directory=paths.session_logs_directory,
                           process_tracker=tracker)
     cache = JsonlExchangeCache(paths.exchange_cache_file)
+    task_runner = TaskRunner(TaskSessionLauncher(api, adapter, settings),
+                             RunningSessionsRegistry(paths.running_sessions_file), tracker.ensure_not_halted)
     return LocalClient(
-        task_runner=TaskRunner(TaskSessionLauncher(api, adapter, settings),
-                               RunningSessionsRegistry(paths.running_sessions_file), tracker.ensure_not_halted),
+        task_runner=task_runner,
+        node_waiter=NodeWaiter(api, task_runner),
         review_worker=ReviewWorker(adapter, thinking_log_path=paths.reviewer_thinking_log_file),
         reference_sync=ReferenceSyncAdapter(ReferenceSyncService(
             cache, ApiServerReferences(api), StoredQuoteKey(FileClientCredentials(paths.home)))),

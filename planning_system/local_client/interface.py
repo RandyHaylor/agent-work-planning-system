@@ -70,6 +70,12 @@ class LocalClientInterface(ABC):
         Raises ClientHalted while the client is halted."""
 
     @abstractmethod
+    def wait_node(self, project_id: int, node_id: int, timeout_seconds: float = 540) -> dict:
+        """`planning wait`: blocks until the node's worker (started by this client) has exited and none of its
+        reviews are pending or taken, or until the timeout. Returns {node_id, workers_running, open_reviews,
+        failed_reviews, settled, timed_out} (build log #81)."""
+
+    @abstractmethod
     def halt(self) -> dict:
         """`planning halt`: sets the halt marker, then kills every live process this client started (task sessions,
         review loops, reviewer processes), each by its whole process group, SIGTERM then SIGKILL after a short

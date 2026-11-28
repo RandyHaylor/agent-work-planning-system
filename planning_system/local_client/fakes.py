@@ -102,6 +102,12 @@ class FakeLocalClient(LocalClientInterface):
     def review_log(self, review_id=None, last=20):
         return []
 
+    def wait_node(self, project_id, node_id, timeout_seconds=540):
+        """In memory: reports right away (no waiting)."""
+        running = [s.agent_id for s in self._task_runner.running_tasks() if s.node_id == node_id and s.alive]
+        return {"node_id": node_id, "workers_running": running, "open_reviews": 0, "failed_reviews": [],
+                "settled": not running, "timed_out": bool(running)}
+
 
 class RecordingLocalClient(LocalClientInterface):
     """Records (method, arguments); for cli tests."""
@@ -147,3 +153,6 @@ class RecordingLocalClient(LocalClientInterface):
 
     def review_log(self, review_id=None, last=20):
         return self._record("review_log", review_id=review_id, last=last)
+
+    def wait_node(self, project_id, node_id, timeout_seconds=540):
+        return self._record("wait_node", project_id=project_id, node_id=node_id, timeout_seconds=timeout_seconds)
