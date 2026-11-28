@@ -53,6 +53,17 @@ def test_1_levels_1_to_4_take_one_main_child_supplementary_exempt_level_5_branch
     assert len(tree.children(l4.id)) == 3
 
 
+def test_1b_standing_review_task_does_not_take_the_main_slot(tree):
+    """Build log #75: the project's standing `review` task (#49) sits beside the level chain like a supplementary
+    task, before or after the next level's main child is created."""
+    project = tree.create(None, "project", "what we're doing", "build X")
+    tree.create(project.id, "citation review", "build", "reviews", labels=("review",))
+    l2 = tree.create(project.id, "done means", "definition of done", "s2")      # the main child still fits
+    tree.create(l2.id, "citation review 2", "build", "reviews", labels=("review",))
+    with pytest.raises(Invalid):
+        tree.create(project.id, "second", "x", "s")                              # but only one main child
+
+
 def test_2_children_in_position_order_and_move_renumbers(tree):
     parent, (a, b, c) = siblings(tree, 3)
     assert [n.id for n in tree.children(parent.id)] == [a.id, b.id, c.id]

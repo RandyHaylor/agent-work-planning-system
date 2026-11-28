@@ -8,7 +8,7 @@ from planning_system.errors import Invalid, NotFound
 from .interface import ProjectTree
 from .ports import Clock, TreeStoragePort
 from .types import (ABANDONED, ASSIGNED, DONE, EDITABLE_FIELDS, LINEAR_LEVELS, STATES,
-                    SUPPLEMENTARY_LABELS, Node, NodeContent)
+                    SIDE_TASK_LABELS, Node, NodeContent)
 
 
 class TickingClock(Clock):
@@ -61,7 +61,7 @@ class InMemoryTreeStorage(TreeStoragePort):
 
 
 def _is_main(node):
-    return not (node.labels & SUPPLEMENTARY_LABELS) and node.state != ABANDONED
+    return not (node.labels & SIDE_TASK_LABELS) and node.state != ABANDONED
 
 
 class FakeProjectTree(ProjectTree):
@@ -127,7 +127,7 @@ class FakeProjectTree(ProjectTree):
         if parent_id is None:
             return
         child_level = len(self.ancestors(parent_id)) + 2
-        if child_level > LINEAR_LEVELS or (frozenset(labels) & SUPPLEMENTARY_LABELS):
+        if child_level > LINEAR_LEVELS or (frozenset(labels) & SIDE_TASK_LABELS):
             return
         if any(_is_main(c) for c in self.children(parent_id) if c.id != ignore_id):
             raise Invalid(f"level {child_level} takes one main child; branching starts at level 5")

@@ -145,5 +145,29 @@ def teardown() -> None:
     print(json.dumps({"torn_down": True}))
 
 
+def restart_server() -> None:
+    """Restart only the server (picks up code changes); the db, tokens, planner session and review loop stay."""
+    state = json.loads(STATE.read_text())
+    try:
+        os.killpg(state["server_pid"], signal.SIGTERM)
+    except ProcessLookupError:
+        pass
+    wait_for(lambda: not port_open(), 30, 0.5)
+    base = {**os.environ, "PLANNING_DSN": f"postgresql+psycopg://planner:{db_password()}@127.0.0.1:5433/{DB}",
+            "PLANNING_CLIENT_HOME": str(CLIENT_HOME)}
+    server = subprocess.Popen(["uv", "run", "planning-server", "run"], cwd=REPO, env=base, start_new_session=True,
+                              stdout=open(WORK / "server.log", "a"), stderr=subprocess.STDOUT)
+    if not wait_for(port_open, 40, 0.5):
+        raise SystemExit("server did not restart; see server.log")
+    state["server_pid"] = server.pid
+    STATE.write_text(json.dumps(state, indent=2))
+    print(json.dumps({"restarted": True, "server_pid": server.pid}))
+
+
 if __name__ == "__main__":
-    teardown() if "--teardown" in sys.argv else setup()
+    if "--teardown" in sys.argv:
+        teardown()
+    elif "--restart-server" in sys.argv:
+        restart_server()
+    else:
+        setup()

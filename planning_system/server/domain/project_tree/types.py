@@ -12,6 +12,9 @@ STATES = (ASSIGNED, IN_PROGRESS, DONE, ABANDONED)
 
 TECH_SPIKE, REQUIREMENT_REQUEST = "tech spike", "requirement request"
 SUPPLEMENTARY_LABELS = frozenset({TECH_SPIKE, REQUIREMENT_REQUEST})
+REVIEW = "review"   # the project's standing review task (build log #49)
+# beside the level chain at any level; never take levels 1-4's one main slot (supplementary: user decision; review: #75)
+SIDE_TASK_LABELS = SUPPLEMENTARY_LABELS | {REVIEW}
 
 LINEAR_LEVELS = 4   # levels 1-4 form a straight line; branching starts at level 5
 

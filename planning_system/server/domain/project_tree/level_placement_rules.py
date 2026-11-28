@@ -1,11 +1,12 @@
-"""level_placement_rules: levels 1-4 linear, branching from 5; supplementary tasks exempt at any level."""
+"""level_placement_rules: levels 1-4 linear, branching from 5; side tasks (supplementary tasks and the standing
+review task) exempt at any level."""
 from planning_system.errors import Invalid
 
-from .types import ABANDONED, LINEAR_LEVELS, SUPPLEMENTARY_LABELS
+from .types import ABANDONED, LINEAR_LEVELS, SIDE_TASK_LABELS
 
 
 def _is_supplementary(labels):
-    return bool(frozenset(labels) & SUPPLEMENTARY_LABELS)
+    return bool(frozenset(labels) & SIDE_TASK_LABELS)
 
 
 def _is_main_child(node):
