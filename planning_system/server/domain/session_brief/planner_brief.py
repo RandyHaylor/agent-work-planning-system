@@ -1,12 +1,14 @@
-"""planner_brief (private): the planner's start prompt (build log #71). The project, the node in hand, the levels,
-the user quotes so far, and the commands that plan."""
+"""planner_brief (private): the planner's start prompt (build log #71, #73). Task first (its output and when it's
+done), then what the user's messages are, then reference details labelled as background, then the commands.
+Round 1 of planning/experiments/task_framing: this layout planned 5/5 where the old one built the app 5/5."""
 from __future__ import annotations
 
-from .brief_sections import CLAIM_TAGS, EVIDENCE, USER_QUOTES, ancestor_lines, content_lines, node_label, quote_lines
+from .brief_sections import (CLAIM_TAGS, EVIDENCE, USER_QUOTES, ancestor_lines, content_lines, level_position,
+                             quote_lines)
 from .types import BriefFacts
 
 COMMANDS = (
-    "How to plan (planning CLI):",
+    "COMMANDS:",
     "- Add a node: `planning nodes create --parent <id> --title ... --level <level> --summary ...`",
     "- Add content: `planning content add <node> --tags <tag> --text \"... [ref:start-end]\"`",
     "- Open items: `planning content add <node> --tags open_items --text \"ASK USER: ...\"`; "
@@ -23,25 +25,36 @@ class PlannerBrief:
         project, node = facts.project, facts.node
         levels = "; ".join(f"{i}. {name}" for i, name in enumerate(facts.level_names, 1)) or "(not loaded)"
         return "\n".join([
-            f'You are the PLANNER for project {project.id}, "{project.title}".',
+            f'YOUR TASK (your only output this session): write the "{node.level_label}" node {node.id} '
+            f'("{node.title}") of planning project {project.id} on the planning server.',
+            f"- Record what the user tells you as requirement or decision content on node {node.id}, citing their "
+            "words (`planning client exchanges`, then `planning cite-exchange <local-id>` for the reference id).",
+            f"- Anything you would otherwise have to guess goes in as an open item on node {node.id} "
+            "(`ASK USER: ...` or `RESEARCH: ...`), then you ask the user those questions or do that research.",
+            "- When this level is settled, create the next level's node(s) under it and continue there.",
+            f"- Done when node {node.id} holds the user's cited requirements and your open items are answered "
+            "or listed.",
+            "You do not write or run application code. Software is built later by worker agents from task nodes "
+            "the planner creates.",
             "",
-            f"Node you're working on now: {node_label(node)}",
-            node.summary.strip(),
-            *content_lines(facts.content),
+            "WHAT THE USER'S MESSAGES ARE: the user describes the software they want. Each description is "
+            f"requirements input for node {node.id}, to be recorded and clarified. It is never an instruction for "
+            'you to build that software, even when it is worded like one ("a ... app where ...", "make ...").',
             "",
-            "Context from above (summaries only, project first):",
-            *ancestor_lines(facts.ancestors),
-            "",
-            f"Planning levels, top down: {levels}",
-            "",
-            "User quotes cited in this project so far:",
-            *quote_lines(facts.user_quotes),
+            "REFERENCE DETAILS (background, not your task):",
+            f'- Project {project.id} working title: "{project.title}"',
+            f"- Node {node.id} summary so far: {node.summary.strip() or '(none)'}",
+            f"- Node {node.id} content so far:",
+            *("  " + line for line in content_lines(facts.content)),
+            "- Levels above (summaries only, project first):",
+            *("  " + line for line in ancestor_lines(facts.ancestors)),
+            "- User quotes cited in this project so far:",
+            *("  " + line for line in quote_lines(facts.user_quotes)),
+            f"- Planning levels, top down: {levels}.{level_position(node.level_label, facts.level_names)}",
             "",
             *COMMANDS,
-            CLAIM_TAGS,
-            EVIDENCE,
-            USER_QUOTES,
-            "",
-            "Ask the user before deciding anything the quotes don't state; record the question as an open item.",
+            "- " + CLAIM_TAGS,
+            "- " + EVIDENCE,
+            "- " + USER_QUOTES,
             "Rules for planning: `planning guidance planner`",
         ])

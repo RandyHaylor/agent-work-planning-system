@@ -39,6 +39,15 @@ def content_lines(content) -> list[str]:
     return lines
 
 
+def level_position(level_label: str, level_names) -> str:
+    """' You are on level N.' when the node's level label names one of the planning levels, else ''."""
+    wanted = level_label.strip().lower()
+    for number, name in enumerate(level_names, 1):
+        if name.strip().lower() == wanted:
+            return f" You are on level {number}."
+    return ""
+
+
 def quote_lines(quotes) -> list[str]:
     if not quotes:
         return ["- (none cited yet)"]

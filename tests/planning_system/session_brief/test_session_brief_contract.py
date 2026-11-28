@@ -32,8 +32,11 @@ def test_1_worker_brief_names_role_task_and_turn_in(env):
     briefs, (project, l2, task), _ = env
     brief = briefs.brief(task.id, WORKER, LEVELS)
     assert (brief.node_id, brief.role) == (task.id, WORKER)
-    assert f'WORKER for task {task.id}, "Pick the grid size"' in brief.text
+    assert brief.text.startswith(f'YOUR TASK (your only output this session): task {task.id}, "Pick the grid size"')
     assert f"planning content add {task.id} --tags" in brief.text
+    # build log #73: the task first; the levels above are labelled background, not work
+    assert brief.text.index("YOUR TASK") < brief.text.index("REFERENCE DETAILS (background, not your task)")
+    assert "Produce only what this task asks for" in brief.text and "not work for you" in brief.text
     assert "planning guidance worker" in brief.text
     assert "can't mark the task done" in brief.text
 
@@ -58,8 +61,13 @@ def test_3_worker_brief_lists_claim_tags_and_evidence_commands(env):
 def test_4_planner_brief_has_project_node_levels_quotes_and_rules_pointer(env):
     briefs, (project, l2, task), quote = env
     text = briefs.brief(task.id, PLANNER, LEVELS).text
-    assert f'PLANNER for project {project.id}, "Maze game"' in text
-    assert f'{task.id} "Pick the grid size"' in text
+    assert text.startswith(f"YOUR TASK (your only output this session): write the ")
+    assert f'node {task.id} ("Pick the grid size") of planning project {project.id}' in text
+    assert f'Project {project.id} working title: "Maze game"' in text
+    # build log #73: no building; user messages are requirements input; context is background
+    assert "You do not write or run application code" in text
+    assert "never an instruction for you to build" in text
+    assert text.index("YOUR TASK") < text.index("REFERENCE DETAILS (background, not your task)")
     assert all(level in text for level in LEVELS)
     assert quote.id in text                                         # user quotes cited in the project
     assert "planning cite-exchange" in text and "planning guidance planner" in text
@@ -83,4 +91,5 @@ def test_6_unknown_role_is_invalid(env):
 def test_7_brief_on_a_project_node(env):
     briefs, (project, _, _), _ = env
     text = briefs.brief(project.id, PLANNER, LEVELS).text
-    assert f'PLANNER for project {project.id}, "Maze game"' in text
+    assert f'node {project.id} ("Maze game") of planning project {project.id}' in text
+    assert "(none: this is the project)" in text
