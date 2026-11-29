@@ -62,10 +62,11 @@ class ProjectTree(ABC):
         """Sets state to "assigned"."""
 
     @abstractmethod
-    def add_content(self, node_id: NodeId, text: str, tags: Iterable[str]) -> NodeContent:
-        """Stores text via ReferenceLibrary."""
+    def add_content(self, node_id: NodeId, text: str, tags: Iterable[str],
+                    author: Optional[AgentId] = None) -> NodeContent:
+        """Stores text via ReferenceLibrary; records who wrote it (build log #86)."""
 
     @abstractmethod
     def replace_content(self, node_id: NodeId, old_reference_id: ReferenceId,
                         new_text: str, tags: Optional[Iterable[str]] = None) -> NodeContent:
-        """New reference that supersedes the old one; tags None keeps the old item's tags."""
+        """New reference that supersedes the old one; tags None keeps the old item's tags. Keeps the author."""

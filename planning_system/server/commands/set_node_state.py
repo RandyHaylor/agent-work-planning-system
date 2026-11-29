@@ -28,6 +28,6 @@ class SetNodeState(WriteCommand):
                                                                if r.content_reference_id else "whole node)")
                                    for r in blocking)
                 raise Invalid(f"node {self.node_id} can't be done while reviews are pending or failed: "
-                              f"{listed}. Wait for pending reviews; fix failed content (replace it) or the node's "
+                              f"{listed}. Wait for pending reviews; fix failed content (its author replaces it) or the node's "
                               "title/summary first")
         return services.tree.set_state(self.node_id, self.state)

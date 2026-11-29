@@ -11,6 +11,8 @@ COMMANDS = (
     "COMMANDS:",
     "- Add a node: `planning nodes create --parent <id> --title ... --level <level> --summary ...`",
     "- Add content: `planning content add <node> --tags <tag> --text \"... [ref:start-end]\"`",
+    "- A content item (e.g. a worker's report) is never overwritten: only its author may replace it "
+    "(`planning content replace`); to comment or correct, add your own note item.",
     "- Open items: `planning content add <node> --tags open_items --text \"ASK USER: ...\"`; "
     "list them: `planning open-items --project <id>`",
     "- Tasks: `planning task assign <node> --agent <id> --branch <b>`, then "

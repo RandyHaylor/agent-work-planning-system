@@ -51,3 +51,4 @@ class ProjectCitation:
 class NodeContent:
     reference_id: ReferenceId        # text is a fixed reference (origin "node")
     tags: frozenset                  # descriptive
+    author: Optional[AgentId] = None  # who wrote it (agent id, or the role for a plain admin); None = before #86

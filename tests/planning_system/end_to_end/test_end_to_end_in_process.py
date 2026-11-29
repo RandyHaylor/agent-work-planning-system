@@ -279,7 +279,8 @@ def test_citation_gate_and_content_review(api, http):
     assert first_review in str(error.value) and node_review in str(error.value)
 
     # spec 15: replace -> old review superseded, new one pending; the failed node review is replaced too
-    replaced = planner.replace_content(task["id"], added["reference_id"], f"Use 72 hours [{user_id}:2-2]")
+    # build log #86: only the author replaces its item
+    replaced = worker.replace_content(task["id"], added["reference_id"], f"Use 72 hours [{user_id}:2-2]")
     assert replaced["review"]["status"] == "pending"
     statuses = {r["id"]: r["status"] for r in reviews.list(project["id"]).json()}
     assert statuses == {first_review: "superseded", first_node_review: "superseded", node_review: "superseded",

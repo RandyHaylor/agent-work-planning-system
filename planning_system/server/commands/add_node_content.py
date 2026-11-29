@@ -8,7 +8,7 @@ from typing import Any, Optional
 from planning_system.contract import Principal
 
 from .command import WriteCommand
-from .content_submission import submit
+from .content_submission import content_author, submit
 from .permissions import CanAddContent, Permission
 
 
@@ -23,5 +23,5 @@ class AddNodeContent(WriteCommand):
 
     def run(self, services, principal: Optional[Principal]) -> Any:
         claim = services.enforcement.check_content(self.text, self.tags)
-        content = services.tree.add_content(self.node_id, self.text, self.tags)
+        content = services.tree.add_content(self.node_id, self.text, self.tags, content_author(principal))
         return submit(services, self.node_id, content, claim)

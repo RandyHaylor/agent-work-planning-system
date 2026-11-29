@@ -161,6 +161,16 @@ def test_10_replace_content_supersedes_old_stays_readable(env):
     assert refs.get(old.reference_id).text == "version 2"
 
 
+def test_10b_content_records_its_author_and_replace_keeps_it(env):
+    """Build log #86: an item keeps who wrote it, also after an admin repair."""
+    tree, refs = env
+    parent, (t1,) = siblings(tree, 1)
+    old = tree.add_content(t1.id, "version 1", ("spec",), author="worker-1")
+    assert old.author == "worker-1"
+    new = tree.replace_content(t1.id, old.reference_id, "version 2")
+    assert tree.content(t1.id) == [new] and new.author == "worker-1"
+
+
 def test_11_ancestors_root_first_with_summaries(tree):
     project, l2, l3, l4 = chain_to_level_4(tree)
     task = tree.create(l4.id, "task", "build", "s5")

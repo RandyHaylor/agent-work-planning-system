@@ -42,7 +42,13 @@ NODE_CONTENT = Table(
     Column("ordinal", Integer, primary_key=True),
     Column("reference_id", Text, nullable=False),
     Column("tags", JSON, nullable=False),
+    Column("author", Text, nullable=True),          # build log #86; NULL = written before authors were kept
 )
+
+
+def _content_values(content: NodeContent) -> dict:
+    """The node_content columns of one item besides node, ordinal and reference id."""
+    return dict(tags=sorted(content.tags), author=content.author)
 
 
 class PostgresTreeStore(TreeStoragePort):
@@ -84,17 +90,17 @@ class PostgresTreeStore(TreeStoragePort):
             NODE_CONTENT.c.node_id == node_id).scalar_subquery()
         self._conn.execute(NODE_CONTENT.insert().values(
             node_id=node_id, ordinal=next_ordinal, reference_id=content.reference_id,
-            tags=sorted(content.tags)))
+            **_content_values(content)))
 
     def replace_content(self, node_id, old_reference_id, content):
         self._conn.execute(NODE_CONTENT.update().where(
             NODE_CONTENT.c.node_id == node_id, NODE_CONTENT.c.reference_id == old_reference_id).values(
-            reference_id=content.reference_id, tags=sorted(content.tags)))
+            reference_id=content.reference_id, **_content_values(content)))
 
     def content(self, node_id):
         rows = self._conn.execute(select(NODE_CONTENT).where(NODE_CONTENT.c.node_id == node_id)
                                   .order_by(NODE_CONTENT.c.ordinal))
-        return [NodeContent(r.reference_id, frozenset(r.tags)) for r in rows]
+        return [NodeContent(r.reference_id, frozenset(r.tags), r.author) for r in rows]
 
     def _nodes(self, statement) -> list[Node]:
         rows = self._conn.execute(statement).all()

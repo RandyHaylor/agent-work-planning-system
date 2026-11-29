@@ -1,4 +1,6 @@
 """node_content: content on a node; text stored as fixed references (superseded-by chain on edit)."""
+import dataclasses
+
 from planning_system.errors import NotFound
 
 from .types import NodeContent
@@ -9,10 +11,10 @@ class NodeContentStore:
         self._storage = storage
         self._references = references
 
-    def add(self, node_id, text, tags):
+    def add(self, node_id, text, tags, author=None):
         self._require_node(node_id)
         reference = self._references.store_node_text(text, node_id)
-        content = NodeContent(reference.id, frozenset(tags))
+        content = NodeContent(reference.id, frozenset(tags), author)
         self._storage.add_content(node_id, content)
         return content
 
@@ -21,7 +23,8 @@ class NodeContentStore:
         if old is None:
             raise NotFound(f"content {old_reference_id} on node {node_id}")
         reference = self._references.store_node_text(new_text, node_id, replaces=old_reference_id)
-        content = NodeContent(reference.id, old.tags if tags is None else frozenset(tags))
+        content = dataclasses.replace(old, reference_id=reference.id,
+                                      tags=old.tags if tags is None else frozenset(tags))
         self._storage.replace_content(node_id, old_reference_id, content)
         return content
 

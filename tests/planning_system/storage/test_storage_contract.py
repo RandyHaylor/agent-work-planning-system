@@ -176,6 +176,15 @@ def test_tree_content_add_and_replace(tree_store):
     assert [c.reference_id for c in tree_store.content(nid)] == ["r3", "r2"]
 
 
+def test_tree_content_keeps_its_author(tree_store):
+    """Build log #86: the author is recorded so only it may replace the item."""
+    nid = tree_store.new_id()
+    tree_store.save(node(nid))
+    tree_store.add_content(nid, NodeContent("r1", frozenset({"a"}), author="worker-1"))
+    tree_store.replace_content(nid, "r1", NodeContent("r2", frozenset({"a"}), author="worker-1"))
+    assert [c.author for c in tree_store.content(nid)] == ["worker-1"]
+
+
 def test_tree_has_no_delete(tree_store):
     assert not any(hasattr(tree_store, n) for n in ("delete", "remove"))
 

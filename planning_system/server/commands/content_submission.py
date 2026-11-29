@@ -27,6 +27,11 @@ class SubmittedContent:
     node_review: Optional[SubmittedReview] = None     # the whole-node guess screen this change opened
 
 
+def content_author(principal) -> str:
+    """Who a content item records as its author (build log #86): the agent id, or the role of a plain admin."""
+    return principal.agent_id or principal.role
+
+
 def project_of(services, node_id: int) -> int:
     ancestors = services.tree.ancestors(node_id)
     return ancestors[0].id if ancestors else node_id
