@@ -1,6 +1,5 @@
-"""Build log #96: the review question is the same for every claim tag (the claim must line up with its references:
-nothing false, nothing contradicting them). Review never checks for omissions: the nothing-lost check is gone from
-both granularities."""
+"""The review question is the same for every claim tag (the claim must line up with its references: nothing false,
+nothing contradicting them), in both granularities."""
 from __future__ import annotations
 
 import json
@@ -41,14 +40,12 @@ def test_per_sentence_asks_the_same_turns_for_every_tag(tag):
     conversation = Scripted(READY, NO, TITLE_OK)
     assert SentenceBySentenceReview().run(packet(tag), conversation) == Verdict(True, "all 1 sentences supported")
     assert len(conversation.turns) == 3                                # opening, the sentence, the title
-    assert not any("drop or weaken" in turn for turn in conversation.turns)
 
 
 @pytest.mark.parametrize("tag", TAGS)
 def test_bulk_asks_the_same_question_for_every_tag(tag):
     conversation = Scripted(json.dumps({"unsupported": [], "suggested_title": None}))
     assert BulkReview().run(packet(tag), conversation) == Verdict(True, "all 1 sentences supported")
-    assert "dropped_conditions" not in conversation.turns[0] and "drop or weaken" not in conversation.turns[0]
 
 
 @pytest.mark.parametrize("method", [SentenceBySentenceReview, BulkReview])

@@ -1,5 +1,5 @@
-"""Build log #100, the supersede flow (inventory row L): supersede, never replace; no candidates, no trials, no
-confirmation. User 2026-11-28: "you don't do that checks before the superseding item is applied, and you supersede
+"""The supersede flow: newer evidence supersedes the old at once (the old stays as history), then items citing the
+old reference are reviewed against the newer one. User 2026-11-28: "you don't do that checks before the superseding item is applied, and you supersede
 you don't replace. Once a superseding user or document reference is added then things get reviewed. The incoming
 citation is not contingent on the reviews"; "Every new cited user quote means seeing all user quotes and the new one
 to see if there's a match." Real api_client through the real app, in-memory stores."""
@@ -44,7 +44,7 @@ def test_a_contradicting_user_quote_supersedes_the_old_one_at_once_then_citing_i
     content = reviewer.take(project["id"]).json()
     assert content["kind"] == "content" and reviewer.verdict(content["review_id"], True, "ok").status_code == 200
 
-    # superseded at once: no candidate, no confirmation; the old quote stays as history
+    # superseded at once; the old quote stays as history
     assert planner.get_reference(old)["superseded_note"]
     assert "Use 72 hours." in planner.reference_lines(old, 2, 2)["text"]
     # only the planner's item gets a review against the newer quote, with the quote-shaped question's inputs

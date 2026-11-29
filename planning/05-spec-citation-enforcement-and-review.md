@@ -1,5 +1,7 @@
 # Spec: citation enforcement and client review mode
 
+> **Parts of this spec are superseded by build log #87, #95-#100:** only the author (or admin) replaces an item (#87); only items written by a planner or admin get a review, a worker's turn-in does not (#95); the per-tag review rules under "Prompt" give way to one review question for every tag, with no omission check (#96); review kinds are content, supersede and quote_check, no whole-node review (#97, #100); judgement call 12 is decided: reviews never block `done` (#98), and no new node can be added while an earlier planning item in the project has a pending or failed review (#99). The code and the build log are current.
+
 DRAFT (agent-approved under the user's build handover; see BUILD-DECISIONS-LOG.md)
 
 ## The requirement

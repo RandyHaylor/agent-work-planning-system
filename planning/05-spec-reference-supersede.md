@@ -1,5 +1,7 @@
 # Spec: superseding evidence references (APPROVED 2026-11-27: "Approve without (c)")
 
+> **Parts of this spec are superseded by build log #90 and #100:** candidates (same-source, quote-check and proposed), trial reviews, requirement-request confirmation, confirm/reject and the `supersede_candidates` module are gone. Now newer evidence supersedes at once and nothing is replaced: a contradicting user quote found by the all-quotes check is superseded immediately; a newer document copy is marked by the planner or admin (`planning references supersede OLD NEW --project P`); then every reviewed item citing the old reference gets a supersede review against the newer one, which gates new nodes (#99). Same-source detection never applies to user quotes (#90). Search first, related-reference listing and reads following superseded references stand. The code and the build log are current.
+
 ## Changes from the experiment (`planning/experiments/supersede/results.md`), approved with the spec
 
 - (a) The all-quotes check is ONE call per new user statement that lists every cited user quote and returns the ones it changes (perfect on gemma4 and Haiku); batched when the quotes don't fit one prompt.

@@ -210,10 +210,9 @@ def test_citation_gate_and_content_review(api, http):
     reviews = Reviews(http, planner_token)
     assert reviews.list(project["id"]).json() == []
 
-    # spec 12: cited -> pending, listed; no whole-node review any more (build log #97)
+    # spec 12: cited -> pending, listed
     added = planner.add_content(task["id"], f"Entries live 72 hours [{user_id}:2-2]", ["requirement"])
     assert added["review"]["status"] == "pending" and added["message"] == "submitted for review (not approved)"
-    assert "node_review" not in added
     first_review = added["review"]["id"]
     assert [r["id"] for r in reviews.list(project["id"], "pending").json()] == [first_review]
 

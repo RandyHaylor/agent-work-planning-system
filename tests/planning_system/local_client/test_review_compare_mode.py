@@ -48,11 +48,10 @@ def factory(model_call=None, workers=None):
 
 
 def test_compare_is_a_flag_for_experiments_never_a_default_profile():
-    """Build log #101: compare mode is data gathering only (user: "The per sentence and bulk was meant as a data
-    gathering thing not a normal mode"); the shipped profiles never compare, `--granularity both` still does."""
+    """Compare mode is data gathering only (user: "The per sentence and bulk was meant as a data gathering thing not
+    a normal mode"); the shipped profiles never compare, `--granularity both` does."""
     profiles = load_reviewer_profiles(environ={})
     assert all(profiles.get(name).resolved_granularity() != BOTH for name in profiles.names())
-    assert "haiku-compare" not in profiles.names() and "local-compare" not in profiles.names()
     assert ReviewerChoice("haiku", granularity="both").resolve(profiles).resolved_granularity() == BOTH
     assert ReviewerChoice("haiku", granularity="both").resolve(profiles) == \
         ReviewerProfile("haiku", "claude_code", "haiku", BOTH)

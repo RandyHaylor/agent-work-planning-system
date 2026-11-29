@@ -124,7 +124,7 @@ def test_local_llm_reviews_per_sentence_by_default():
 
 
 def test_local_llm_requirement_gets_the_same_turns_as_any_tag():
-    """Build log #96: no nothing-lost turn."""
+    """A requirement gets the same turns as any other tag."""
     model_call = FakeOneShotModelCall(['{"ready": true}'] + ['{"answer": "no", "reason": ""}'] * 3
                                       + ['{"suggested_title": null}'])
     requirement = ReviewPacket.from_json({**PACKET.__dict__, "citations": [], "claim_tag": "requirement"})

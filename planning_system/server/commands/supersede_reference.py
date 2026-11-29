@@ -1,6 +1,6 @@
 """POST /references/{reference_id}/supersede {project_id, new_reference_id}: the planner (or admin) marks a newer copy
-of a document as superseding the one the project cites. Applied at once (never a candidate, never a confirmation);
-then every claim-reviewed item citing the old copy gets a supersede review against the newer one (build log #100).
+of a document as superseding the one the project cites. Applied at once; then every claim-reviewed item citing the
+old copy gets a supersede review against the newer one.
 User quotes are superseded by the all-quotes check instead (supersede_flow)."""
 from __future__ import annotations
 

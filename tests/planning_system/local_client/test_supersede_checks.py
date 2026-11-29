@@ -157,8 +157,7 @@ def test_quote_check_without_earlier_quotes_asks_nothing():
 
 
 def test_quote_check_ignores_a_label_it_did_not_list():
-    """The stuck-loop bug: an unknown label used to make the answer unparseable, so the review was retried and
-    released forever."""
+    """A label the reviewer names that was not in its batch is ignored; the rest of the answer still counts."""
     verdict = QuoteCheck().run(quote_packet(2), Scripted(changed(("U9", "x"), ("U2", "replaces"))))
     assert verdict.findings == ("ref-q2",)
     assert QuoteCheck().run(quote_packet(2), Scripted(changed(("U9", "x")))).passed

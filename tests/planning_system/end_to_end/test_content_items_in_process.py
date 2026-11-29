@@ -51,7 +51,7 @@ def test_reviews_are_by_author_planner_and_admin_items_only(api, http):
 
 
 def test_reviews_never_block_setting_a_node_done(api, http):
-    """Build log #98: the done gate is cut; a pending or failed review doesn't stop "done"."""
+    """Marking a node done is never blocked by reviews, pending or failed."""
     admin, planner, worker, project, task, user_id = _world(api)
     review_task = planner.create_node(task["parent_id"], "citation review", "build", "Review claims.",
                                       labels=["review"])

@@ -45,7 +45,7 @@ class TempCacheLifecycle(TempCache):
             ref = Reference(entry.cache_id, ORIGIN_DOCUMENT, entry.text, entry.sha256,
                             dict(entry.metadata), entry.owner)
             self._reference_storage.save(ref)
-        # The temp entry stays until its TTL purge (build log #84, replacing #26 "cite removes the temp entry"):
+        # The temp entry stays until its TTL purge (build log #84):
         # one load must stay citable for several line ranges, also when its content was deduped to an older copy.
         return Citation(ref.id, start_line, end_line)
 

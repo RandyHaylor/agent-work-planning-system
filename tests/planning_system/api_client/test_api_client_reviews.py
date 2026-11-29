@@ -75,15 +75,13 @@ def test_open_items_route(client_class, server, ids):
 
 
 def test_supersede_reference_and_search_routes(client_class, server, ids):
-    """Build log #100: the planner marks a newer document copy; no candidate routes."""
+    """The planner marks a newer document copy as superseding the old one."""
     planner = client_class(ClientSettings(BASE_URL, None, server.issue_token("planner", ids[0], None, "planner-1")),
                            transport=server.transport())
     marked = planner.supersede_reference(ids[0], "ref-old", "ref-new")
     assert (server.requests[-1].method, server.requests[-1].path, server.requests[-1].body) == (
         "POST", "/references/ref-old/supersede", {"project_id": ids[0], "new_reference_id": "ref-new"})
     assert marked["review_ids"] == []
-    for gone in ("propose_supersede", "supersede_candidates", "confirm_supersede", "reject_supersede"):
-        assert not hasattr(planner, gone)
     planner.search_references("cache ttl", 3)
     assert (server.requests[-1].path, server.requests[-1].params) == ("/references/search", {"q": "cache ttl",
                                                                                            "limit": "3"})

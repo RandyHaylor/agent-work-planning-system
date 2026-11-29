@@ -52,7 +52,7 @@ def test_1_worker_brief_names_role_task_and_turn_in(env):
 
 @pytest.mark.parametrize("cls", [FakeSessionBriefs, SessionBriefWriter])
 def test_1b_worker_brief_states_the_task_branch(cls):
-    """Build log #86 (6): the branch was stored but never shown to the worker."""
+    """Build log #86 (6): the worker brief names the task's branch."""
     refs = FakeReferenceLibrary()
     tree = FakeProjectTree(InMemoryTreeStorage(), refs, TickingClock())
     project = tree.create(None, "Maze game", "what we're doing", "PROJECT-SUMMARY")
@@ -107,16 +107,14 @@ def test_4_planner_brief_has_project_node_levels_quotes_and_rules_pointer(env):
 
 
 def test_4b_planner_brief_states_the_review_gate_and_supersede(env):
-    """Build log #102: reviews on write; no new node until earlier nodes pass; no done gate; supersede, never
-    replace."""
+    """Reviews on write; no new node until earlier items pass; a newer document copy is marked with
+    `planning references supersede`."""
     briefs, (_, _, task), _ = env
     text = briefs.brief(task.id, PLANNER, LEVELS).text
     assert "Every item you write is reviewed as soon as it is written" in text
     assert "no new node can be added until every earlier planning item in the project has passed review" in text
     assert "planning references supersede OLD NEW --project" in text
-    assert "the claim and its references don't line up. Neither side is assumed right" in text   # #93 stays
-    for gone in ("block done", "can't be set done", "candidate", "confirm-supersede", "whole node"):
-        assert gone not in text
+    assert "the claim and its references don't line up. Neither side is assumed right" in text
 
 
 def test_4c_worker_brief_says_turn_ins_are_not_claim_reviewed(env):

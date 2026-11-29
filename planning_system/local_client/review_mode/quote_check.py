@@ -1,8 +1,7 @@
 """QuoteCheck: the all-quotes check (build log #100, inventory row K). ONE call lists the new user statement and every
 earlier user quote cited in the project and asks which ones it contradicts or replaces (not added detail); batched
 when the quotes don't fit one prompt, each batch in a FRESH conversation so one batch's labels can't leak into the
-next. A label the reviewer names that was not in its batch is ignored (it used to make the answer unparseable, so the
-review was retried and released forever). The flagged quotes are returned as findings (reference ids); the server
+next. A label the reviewer names that was not in its batch is ignored. The flagged quotes are returned as findings (reference ids); the server
 supersedes them at once. Prompt: experiment Q2 in planning/experiments/supersede/run.py, narrowed to
 contradictions."""
 from __future__ import annotations

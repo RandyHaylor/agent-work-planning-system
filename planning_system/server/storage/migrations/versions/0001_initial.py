@@ -1,5 +1,4 @@
-"""initial schema: the whole current schema in one migration (the earlier history was collapsed, build
-log #104: prototype data only, nothing kept)
+"""initial schema: the whole current schema in one migration
 
 Revision ID: 0001_initial
 Revises:

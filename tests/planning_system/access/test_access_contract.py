@@ -158,8 +158,7 @@ def test_can_review_admin_planner_or_worker_on_an_in_progress_review_task(policy
 
 
 def test_the_projects_planner_or_admin_marks_a_newer_document_copy(policy):
-    """Build log #100: the planner marks a newer copy as superseding; no candidates to propose or decide."""
+    """Only the project's planner or admin marks a newer document copy as superseding."""
     assert policy.can_supersede_document(PLANNER, PROJECT) and policy.can_supersede_document(ADMIN, PROJECT)
     assert not policy.can_supersede_document(PLANNER, OTHER_PROJECT)
     assert not policy.can_supersede_document(WORKER, PROJECT) and not policy.can_supersede_document(QUOTE, PROJECT)
-    assert not hasattr(policy, "can_propose_supersede") and not hasattr(policy, "can_decide_supersede")

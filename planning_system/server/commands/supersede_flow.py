@@ -1,9 +1,9 @@
-"""supersede_flow: supersede, never replace (build log #100, inventory row L). Shared by the commands that trigger it
+"""supersede_flow: newer evidence supersedes the old; nothing is replaced. Shared by the commands that trigger it
 (like content_submission for content writes). Model checks run on review-mode clients, never here.
 
 - User quotes: every user quote cited for the first time in a project gets the all-quotes check (one review listing
   every earlier cited user quote). Each earlier quote the reviewer finds it contradicts or replaces is superseded by
-  the new one at once: no candidate, no confirmation, no checks first. The old quote stays as history; reads follow
+  the new one at once, before any review. The old quote stays as history; reads follow
   it to the newer one.
 - Documents: the planner marks a newer copy as superseding (SupersedeReference), applied at once.
 - Then every claim-reviewed item (written by a planner or admin, #95) citing the old reference gets a supersede
