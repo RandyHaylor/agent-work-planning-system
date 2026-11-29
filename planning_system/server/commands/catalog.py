@@ -40,6 +40,7 @@ from .render_citation import RenderCitation
 from .replace_node_content import ReplaceNodeContent
 from .revoke_credential import RevokeCredential
 from .rotate_credential import RotateCredential
+from .set_content_status import SetContentStatus
 from .set_node_state import SetNodeState
 from .start_admin_session import StartAdminSession
 from .store_user_exchange import StoreUserExchange
@@ -73,6 +74,7 @@ CORE_ROUTES = {
     ("POST", "/nodes/{node_id}/content"): AddNodeContent,
     ("PUT", "/nodes/{node_id}/content/{reference_id}"): ReplaceNodeContent,
     ("GET", "/nodes/{node_id}/content"): ListNodeContent,            # build log #88
+    ("POST", "/nodes/{node_id}/content/{reference_id}/status"): SetContentStatus,   # build log #89
     ("GET", "/nodes/{node_id}/context"): AssembleNodeContext,
     ("GET", "/nodes/{node_id}/brief"): GetSessionBrief,             # build log #72
     ("GET", "/projects/{project_id}/open-items"): ListOpenItems,     # build log #61

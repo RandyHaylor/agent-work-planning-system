@@ -5,8 +5,9 @@ test-support submodule."""
 from .interface import PermissionPolicy
 from .permission_policy import RulePermissionPolicy
 from .types import (ADMIN, AgentId, CredentialId, CredentialScope, KnowledgeBaseFacts, NodeFacts, NodeId,
-    QUOTE_CLIENT, REVIEW_TASK_LABEL, ReferenceFacts, ReferenceId, TempEntryFacts, USER_QUOTE_ORIGINS, WORKER)
+    PLANNER, QUOTE_CLIENT, REVIEW_TASK_LABEL, ReferenceFacts, ReferenceId, TempEntryFacts, USER_QUOTE_ORIGINS,
+    WORKER)
 
 __all__ = ["ADMIN", "AgentId", "CredentialId", "CredentialScope", "KnowledgeBaseFacts", "NodeFacts",
-           "NodeId", "PermissionPolicy", "QUOTE_CLIENT", "REVIEW_TASK_LABEL", "ReferenceFacts",
+           "NodeId", "PLANNER", "PermissionPolicy", "QUOTE_CLIENT", "REVIEW_TASK_LABEL", "ReferenceFacts",
            "ReferenceId", "RulePermissionPolicy", "TempEntryFacts", "USER_QUOTE_ORIGINS", "WORKER"]

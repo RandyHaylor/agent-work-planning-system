@@ -70,3 +70,9 @@ class ProjectTree(ABC):
     def replace_content(self, node_id: NodeId, old_reference_id: ReferenceId,
                         new_text: str, tags: Optional[Iterable[str]] = None) -> NodeContent:
         """New reference that supersedes the old one; tags None keeps the old item's tags. Keeps the author."""
+
+    @abstractmethod
+    def set_content_status(self, node_id: NodeId, reference_id: ReferenceId, status: str,
+                           note_reference_id: ReferenceId) -> NodeContent:
+        """open -> resolved / withdrawn, once; note_reference_id = the note item saying why (build log #89).
+        Invalid for another status or an item already closed."""

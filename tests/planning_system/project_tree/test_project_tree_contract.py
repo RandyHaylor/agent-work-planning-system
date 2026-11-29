@@ -171,6 +171,22 @@ def test_10b_content_records_its_author_and_replace_keeps_it(env):
     assert tree.content(t1.id) == [new] and new.author == "worker-1"
 
 
+def test_10c_content_status_open_then_resolved_or_withdrawn_once(env):
+    """Build log #86 (3): status is a property of the item; open -> resolved / withdrawn, with the note's id."""
+    from planning_system.errors import Invalid
+    tree, refs = env
+    parent, (t1,) = siblings(tree, 1)
+    item = tree.add_content(t1.id, "ASK USER: walls?", ("open_items",), author="planner-1")
+    assert item.status == "open" and item.status_note is None
+    closed = tree.set_content_status(t1.id, item.reference_id, "resolved", "ref-note")
+    assert (closed.status, closed.status_note, closed.author) == ("resolved", "ref-note", "planner-1")
+    assert tree.content(t1.id) == [closed]
+    with pytest.raises(Invalid):
+        tree.set_content_status(t1.id, item.reference_id, "withdrawn", "ref-other")
+    with pytest.raises(Invalid):
+        tree.set_content_status(t1.id, tree.add_content(t1.id, "x", ("note",)).reference_id, "bogus", "r")
+
+
 def test_11_ancestors_root_first_with_summaries(tree):
     project, l2, l3, l4 = chain_to_level_4(tree)
     task = tree.create(l4.id, "task", "build", "s5")

@@ -42,13 +42,16 @@ NODE_CONTENT = Table(
     Column("ordinal", Integer, primary_key=True),
     Column("reference_id", Text, nullable=False),
     Column("tags", JSON, nullable=False),
-    Column("author", Text, nullable=True),          # build log #86; NULL = written before authors were kept
+    Column("author", Text, nullable=True),          # build log #87; NULL = written before authors were kept
+    Column("status", Text, nullable=False, server_default="open"),   # build log #89: open / resolved / withdrawn
+    Column("status_note", Text, nullable=True),     # the note item that closed it
 )
 
 
 def _content_values(content: NodeContent) -> dict:
     """The node_content columns of one item besides node, ordinal and reference id."""
-    return dict(tags=sorted(content.tags), author=content.author)
+    return dict(tags=sorted(content.tags), author=content.author, status=content.status,
+                status_note=content.status_note)
 
 
 class PostgresTreeStore(TreeStoragePort):
@@ -100,7 +103,7 @@ class PostgresTreeStore(TreeStoragePort):
     def content(self, node_id):
         rows = self._conn.execute(select(NODE_CONTENT).where(NODE_CONTENT.c.node_id == node_id)
                                   .order_by(NODE_CONTENT.c.ordinal))
-        return [NodeContent(r.reference_id, frozenset(r.tags), r.author) for r in rows]
+        return [NodeContent(r.reference_id, frozenset(r.tags), r.author, r.status, r.status_note) for r in rows]
 
     def _nodes(self, statement) -> list[Node]:
         rows = self._conn.execute(statement).all()

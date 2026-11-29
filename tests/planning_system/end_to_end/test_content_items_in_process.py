@@ -2,9 +2,10 @@
 `content list`; item status open -> resolved / withdrawn. Real api_client through the real app, in-memory stores."""
 import pytest
 
-from planning_system.contract import Forbidden
+from planning_system.contract import Forbidden, Invalid
 
-from tests.planning_system.end_to_end.test_end_to_end_in_process import ADMIN_PASSWORD, api, http  # noqa: F401  (fixtures)
+from tests.planning_system.end_to_end.test_end_to_end_in_process import (  # noqa: F401  (api, http: fixtures)
+    ADMIN_PASSWORD, Reviews, _decide_all, api, http)
 
 
 def _world(api):
@@ -53,3 +54,42 @@ def test_content_list_shows_each_item_with_author_and_latest_review(api, http):
     other = admin.create_node(task["parent_id"], "cache sizing", "build", "How big.")
     with pytest.raises(Forbidden):
         worker.content_list(other["id"])                                # read permission as for the node
+
+
+def test_item_status_resolve_and_withdraw_skip_open_items_and_the_done_gate(api, http):
+    admin, planner, worker, project, task, user_id = _world(api)
+    review_task = planner.create_node(task["parent_id"], "citation review", "build", "Review claims.",
+                                      labels=["review"])
+    reviewer = Reviews(http, planner.assign(review_task["id"], "reviewer-1", "main")["worker_token"])
+    planner.set_state(review_task["id"], "in_progress")
+    report = worker.add_content(task["id"], f"Entries live 72 hours [{user_id}:2-2]", ["requirement"])
+    todo = planner.add_content(task["id"], "ASK USER: how long should entries live?", ["open_items"])
+    _decide_all(reviewer, project["id"], lambda p: (p["kind"] != "content", "quote does not say entries", []))
+    assert [i["reference_id"] for i in planner.open_items(project["id"])] == [todo["reference_id"]]
+    with pytest.raises(Invalid):
+        planner.set_state(task["id"], "done")                           # the report's review failed
+
+    # resolve: the note is required and cited like any content (the user's answer -> decision)
+    with pytest.raises(Invalid):
+        planner.resolve_content(task["id"], todo["reference_id"], "", ["note"])
+    with pytest.raises(Invalid):
+        planner.resolve_content(task["id"], todo["reference_id"], "Answered: 72 hours", ["decision"])  # no quote
+    resolved = planner.resolve_content(task["id"], todo["reference_id"], f"Answered: 72 hours [{user_id}:2-2]",
+                                       ["decision"])
+    assert resolved["item"]["status"] == "resolved" and resolved["note"]["review"]["status"] == "pending"
+    assert planner.open_items(project["id"]) == []
+    with pytest.raises(Invalid):
+        planner.resolve_content(task["id"], todo["reference_id"], "again", ["note"])  # already resolved
+
+    # withdraw: the author or a planner; not another agent
+    mine = planner.add_content(task["id"], "Planner note: check eviction later", ["note"])
+    with pytest.raises(Forbidden):
+        worker.withdraw_content(task["id"], mine["reference_id"], "not needed", ["note"])
+    worker.withdraw_content(task["id"], report["reference_id"], "Superseded by the planner's decision", ["note"])
+    statuses = {i["reference_id"]: (i["status"], i["status_note"]) for i in worker.content_list(task["id"])}
+    assert statuses[todo["reference_id"]] == ("resolved", resolved["note"]["reference_id"])
+    assert statuses[report["reference_id"]][0] == "withdrawn" and statuses[mine["reference_id"]] == ("open", None)
+
+    # the withdrawn report's failed review no longer blocks done (the notes' own reviews still must pass)
+    _decide_all(reviewer, project["id"], lambda p: (True, "ok", []))
+    assert planner.set_state(task["id"], "done")["state"] == "done"

@@ -65,6 +65,11 @@ class ProjectTreeService(ProjectTree):
         self._editor.touch(node_id)
         return content
 
+    def set_content_status(self, node_id, reference_id, status, note_reference_id):
+        content = self._content.set_status(node_id, reference_id, status, note_reference_id)
+        self._editor.touch(node_id)
+        return content
+
     def replace_content(self, node_id, old_reference_id, new_text, tags=None):
         content = self._content.replace(node_id, old_reference_id, new_text, tags)
         self._editor.touch(node_id)

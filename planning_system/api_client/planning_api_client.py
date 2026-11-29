@@ -107,6 +107,16 @@ class PlanningApiClient(PlanningApiClientInterface):
     def content_list(self, node_id):
         return self._call("GET", f"/nodes/{node_id}/content")
 
+    def resolve_content(self, node_id, reference_id, note, tags=("note",)):
+        return self._content_status(node_id, reference_id, "resolved", note, tags)
+
+    def withdraw_content(self, node_id, reference_id, note, tags=("note",)):
+        return self._content_status(node_id, reference_id, "withdrawn", note, tags)
+
+    def _content_status(self, node_id, reference_id, status, note, tags):
+        return self._call("POST", f"/nodes/{node_id}/content/{reference_id}/status",
+                          {"status": status, "note": note, "tags": list(tags or ("note",))})
+
     def context(self, node_id):
         return self._call("GET", f"/nodes/{node_id}/context")
 

@@ -8,6 +8,7 @@ from typing import Any, Optional
 
 from planning_system.contract import Principal
 from planning_system.server.domain.citation_enforcement import OPEN_ITEMS
+from planning_system.server.domain.project_tree import CONTENT_OPEN
 
 from .command import ReadCommand
 from .permissions import CanReadNode, Permission
@@ -32,7 +33,7 @@ class ListOpenItems(ReadCommand):
         found = []
         for node in services.tree.list_nodes(self.project_id):
             for item in services.tree.content(node.id):
-                if OPEN_ITEMS in item.tags:
+                if OPEN_ITEMS in item.tags and item.status == CONTENT_OPEN:     # resolved/withdrawn: build log #89
                     text = services.references.get(item.reference_id, follow_superseded=False).text
                     lines = tuple(line.strip() for line in text.splitlines() if line.strip())
                     found.append(OpenItems(node.id, node.title, item.reference_id, lines))

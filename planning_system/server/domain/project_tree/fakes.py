@@ -218,6 +218,17 @@ class FakeProjectTree(ProjectTree):
         self._touch(node_id)
         return content
 
+    def set_content_status(self, node_id, reference_id, status, note_reference_id):
+        from .node_content import check_status_change
+        old = next((c for c in self.content(node_id) if c.reference_id == reference_id), None)
+        if old is None:
+            raise NotFound(f"content {reference_id} on node {node_id}")
+        check_status_change(old, status)
+        content = dataclasses.replace(old, status=status, status_note=note_reference_id)
+        self._s.replace_content(node_id, reference_id, content)
+        self._touch(node_id)
+        return content
+
     def replace_content(self, node_id, old_reference_id, new_text, tags=None):
         old = next((c for c in self.content(node_id) if c.reference_id == old_reference_id), None)
         if old is None:

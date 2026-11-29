@@ -27,6 +27,8 @@ class ContentItemView:
     text: str
     tags: tuple[str, ...]
     author: Optional[str]
+    status: str                        # open / resolved / withdrawn (build log #89)
+    status_note: Optional[str]         # the note item that closed it
     review: Optional[ItemReview]       # the item's latest review; None when it has none (e.g. open_items)
 
 
@@ -42,7 +44,8 @@ class ListNodeContent(ReadCommand):
         latest = self._latest_reviews(services)
         return [ContentItemView(item.reference_id,
                                 services.references.get(item.reference_id, follow_superseded=False).text,
-                                tuple(sorted(item.tags)), item.author, latest.get(item.reference_id))
+                                tuple(sorted(item.tags)), item.author, item.status, item.status_note,
+                                latest.get(item.reference_id))
                 for item in items]
 
     def _latest_reviews(self, services) -> dict[str, ItemReview]:

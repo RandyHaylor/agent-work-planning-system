@@ -286,6 +286,19 @@ def replace_node_content(node_id: int, reference_id: str, body: ReplaceContentBo
                 shapes.node_content(node_id, body.text))
 
 
+class ContentStatusBody(BaseModel):
+    status: str                               # resolved | withdrawn
+    note: str                                 # why; stored as the caller's own content item
+    tags: list[str] = Field(default_factory=lambda: ["note"])
+
+
+@router.post("/nodes/{node_id}/content/{reference_id}/status")
+def set_content_status(node_id: int, reference_id: str, body: ContentStatusBody, principal: Principal = Who,
+                       runner=Runner):
+    return _run(runner, C.SetContentStatus(node_id, reference_id, body.status, body.note, tuple(body.tags)),
+                principal)
+
+
 @router.get("/nodes/{node_id}/content")
 def list_node_content(node_id: int, principal: Principal = Who, runner=Runner):
     return _run(runner, C.ListNodeContent(node_id), principal)

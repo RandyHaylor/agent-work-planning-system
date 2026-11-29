@@ -99,6 +99,14 @@ class PlanningApiClientInterface(ABC):
     def content_list(self, node_id: int) -> list: ...                  # GET /nodes/{id}/content (build log #88)
 
     @abstractmethod
+    def resolve_content(self, node_id: int, reference_id: str, note: str,
+                        tags: Iterable[str] = ("note",)) -> dict: ...  # POST /nodes/{id}/content/{ref}/status (#89)
+
+    @abstractmethod
+    def withdraw_content(self, node_id: int, reference_id: str, note: str,
+                         tags: Iterable[str] = ("note",)) -> dict: ...  # POST /nodes/{id}/content/{ref}/status (#89)
+
+    @abstractmethod
     def context(self, node_id: int) -> dict: ...                       # GET /nodes/{id}/context
 
     @abstractmethod

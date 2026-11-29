@@ -205,8 +205,9 @@ class FakePlanningServer:
             ("PUT", f"/nodes/{n}/content/{n}", True,
              lambda p, b, q, i, r: {"node_id": int(i), "reference_id": int(r), "text": b["text"]}),
             ("GET", f"/nodes/{n}/content", True, lambda p, b, q, i: [
-                {**item, "author": item.get("author"), "review": None}
+                {"status": "open", "status_note": None, **item, "review": None}
                 for item in self.content.get(self._node(i)["id"], [])]),
+            ("POST", f"/nodes/{n}/content/{rid}/status", True, self._set_content_status),
             ("GET", f"/nodes/{n}/context", True, lambda p, b, q, i: {
                 "node": self._node(i), "context": f"context for {self._node(i)['title']}"}),
             ("GET", f"/nodes/{n}/brief", True, lambda p, b, q, i: {
@@ -301,6 +302,19 @@ class FakePlanningServer:
         self.content.setdefault(int(node_id), []).append(item)
         return item
 
+    def _set_content_status(self, principal, body, query, node_id, reference_id):
+        """Build log #89, simplified: the note becomes the caller's own item; the target item is closed."""
+        items = self.content.get(self._node(node_id)["id"], [])
+        item = next((i for i in items if str(i["reference_id"]) == reference_id), None)
+        if item is None:
+            raise KeyError(reference_id)
+        if item.get("status", "open") != "open" or not body.get("note", "").strip():
+            raise _Status(422, "already closed or no note")
+        note = self._add_content(principal, {"text": body["note"], "tags": body.get("tags", ["note"])}, query,
+                                 node_id)
+        item.update(status=body["status"], status_note=note["reference_id"])
+        return {"item": item, "note": note}
+
     def _reader_load(self, principal, body, query):
         source = body.get("url") or body.get("file_name") or body.get("search_terms")
         return [{"cache_id": f"c{next(self._ids)}", "toc": [], "strategy_used": body.get("strategy") or "auto",
@@ -330,7 +344,8 @@ class FakePlanningServer:
     def _open_items(self, principal, body, query, project_id):
         return [{"node_id": node_id, "node_title": self.nodes[node_id]["title"], "reference_id": item["reference_id"],
                  "lines": [line.strip() for line in item["text"].splitlines() if line.strip()]}
-                for node_id, items in self.content.items() for item in items if "open_items" in item["tags"]]
+                for node_id, items in self.content.items() for item in items
+                if "open_items" in item["tags"] and item.get("status", "open") == "open"]
 
     # ---- content reviews (05-spec-citation-enforcement-and-review.md; no permission checks in the fake)
     def _list_reviews(self, principal, body, query):
@@ -508,6 +523,14 @@ class FakePlanningApiClient(PlanningApiClientInterface):
 
     def content_list(self, node_id):
         return self._call("GET", f"/nodes/{node_id}/content")
+
+    def resolve_content(self, node_id, reference_id, note, tags=("note",)):
+        return self._call("POST", f"/nodes/{node_id}/content/{reference_id}/status",
+                          {"status": "resolved", "note": note, "tags": list(tags or ("note",))})
+
+    def withdraw_content(self, node_id, reference_id, note, tags=("note",)):
+        return self._call("POST", f"/nodes/{node_id}/content/{reference_id}/status",
+                          {"status": "withdrawn", "note": note, "tags": list(tags or ("note",))})
 
     def context(self, node_id):
         return self._call("GET", f"/nodes/{node_id}/context")

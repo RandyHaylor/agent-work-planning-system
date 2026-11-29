@@ -80,6 +80,10 @@ def _route_cases(ids):
          {"text": "done it", "tags": ["verdict"]}),
         (lambda c: c.replace_content(t, 9, "v2"), "PUT", f"/nodes/{t}/content/9", {"text": "v2"}),
         (lambda c: c.content_list(t), "GET", f"/nodes/{t}/content", None),
+        (lambda c: c.resolve_content(t, 9, "answered", ["decision"]), "POST", f"/nodes/{t}/content/9/status",
+         {"status": "resolved", "note": "answered", "tags": ["decision"]}),
+        (lambda c: c.withdraw_content(t, 9, "not needed"), "POST", f"/nodes/{t}/content/9/status",
+         {"status": "withdrawn", "note": "not needed", "tags": ["note"]}),
         (lambda c: c.context(t), "GET", f"/nodes/{t}/context", None),
         (lambda c: c.reader_load(url="https://example.com"), "POST", "/reader/load", {"url": "https://example.com"}),
         (lambda c: c.reader_load(search_terms="x y"), "POST", "/reader/load", {"search_terms": "x y"}),
@@ -97,7 +101,7 @@ def _route_cases(ids):
     ]
 
 
-ROUTE_CASE_COUNT = 36
+ROUTE_CASE_COUNT = 38
 
 
 @pytest.mark.parametrize("case_index", range(ROUTE_CASE_COUNT))

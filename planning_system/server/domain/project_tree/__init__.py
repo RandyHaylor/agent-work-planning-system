@@ -5,9 +5,11 @@ test-support submodule."""
 from .interface import ProjectTree
 from .ports import Clock, TreeStoragePort
 from .project_tree import ProjectTreeService
-from .types import (ABANDONED, AgentId, DONE, EDITABLE_FIELDS, LINEAR_LEVELS, Node, NodeContent, NodeId,
+from .types import (ABANDONED, AgentId, CLOSED_CONTENT_STATUSES, CONTENT_OPEN, CONTENT_RESOLVED, CONTENT_STATUSES,
+    CONTENT_WITHDRAWN, DONE, EDITABLE_FIELDS, LINEAR_LEVELS, Node, NodeContent, NodeId,
     ProjectCitation, REQUIREMENT_REQUEST, ReferenceId, STATES, SUPPLEMENTARY_LABELS, TECH_SPIKE)
 
-__all__ = ["ABANDONED", "AgentId", "Clock", "DONE", "EDITABLE_FIELDS", "LINEAR_LEVELS", "Node",
+__all__ = ["ABANDONED", "AgentId", "CLOSED_CONTENT_STATUSES", "CONTENT_OPEN", "CONTENT_RESOLVED",
+           "CONTENT_STATUSES", "CONTENT_WITHDRAWN", "Clock", "DONE", "EDITABLE_FIELDS", "LINEAR_LEVELS", "Node",
            "NodeContent", "NodeId", "ProjectCitation", "ProjectTree", "ProjectTreeService", "REQUIREMENT_REQUEST",
            "ReferenceId", "STATES", "SUPPLEMENTARY_LABELS", "TECH_SPIKE", "TreeStoragePort"]

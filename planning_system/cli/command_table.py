@@ -62,6 +62,14 @@ COMMANDS: tuple[CommandSpec, ...] = (
         mapper="text_or_file"),
     # the node's items with author and latest review (build log #88)
     CommandSpec(("content", "list"), TARGET_API, "content_list", (NODE_ID,)),
+    # close an open item; the note is your own content item, cited like any content (build log #89)
+    CommandSpec(("content", "resolve"), TARGET_API, "resolve_content", (
+        NODE_ID, Arg("reference_id", "reference_id"), Arg("--note", "note", required=True),
+        Arg("--tags", "tags", "strs", default=["note"], help="the note's claim tag, e.g. decision when it cites "
+                                                             "the user's answer (default: note)"))),
+    CommandSpec(("content", "withdraw"), TARGET_API, "withdraw_content", (
+        NODE_ID, Arg("reference_id", "reference_id"), Arg("--note", "note", required=True),
+        Arg("--tags", "tags", "strs", default=["note"]))),
     CommandSpec(("open-items",), TARGET_API, "open_items", (Arg("--project", "project_id", "int", required=True),)),
     CommandSpec(("supplementary", "create"), TARGET_API, "create_supplementary_task", (
         Arg("--kind", "kind", required=True), Arg("--title", "title", required=True),

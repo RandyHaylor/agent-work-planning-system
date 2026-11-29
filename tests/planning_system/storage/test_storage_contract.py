@@ -185,6 +185,16 @@ def test_tree_content_keeps_its_author(tree_store):
     assert [c.author for c in tree_store.content(nid)] == ["worker-1"]
 
 
+def test_tree_content_status_round_trip(tree_store):
+    """Build log #86 (3): an item's status and the note that closed it."""
+    nid = tree_store.new_id()
+    tree_store.save(node(nid))
+    tree_store.add_content(nid, NodeContent("r1", frozenset({"open_items"}), author="p"))
+    assert [(c.status, c.status_note) for c in tree_store.content(nid)] == [("open", None)]
+    tree_store.replace_content(nid, "r1", NodeContent("r1", frozenset({"open_items"}), "p", "resolved", "r9"))
+    assert tree_store.content(nid) == [NodeContent("r1", frozenset({"open_items"}), "p", "resolved", "r9")]
+
+
 def test_tree_has_no_delete(tree_store):
     assert not any(hasattr(tree_store, n) for n in ("delete", "remove"))
 

@@ -14,6 +14,10 @@ COMMANDS = (
     "- Read a node's items back (id, text, tags, author, latest review): `planning content list <node>`",
     "- A content item (e.g. a worker's report) is never overwritten: only its author may replace it "
     "(`planning content replace`); to comment or correct, add your own note item.",
+    "- Close an item (e.g. an answered ASK USER, or a report that no longer applies): "
+    "`planning content resolve <node> <item> --note \"... [ref:start-end]\" --tags decision` (cite the user's "
+    "answer) or `planning content withdraw <node> <item> --note ...`. Closed items leave the open-items list and "
+    "no longer block done.",
     "- Open items: `planning content add <node> --tags open_items --text \"ASK USER: ...\"`; "
     "list them: `planning open-items --project <id>`",
     "- Tasks: `planning task assign <node> --agent <id> --branch <b>`, then "

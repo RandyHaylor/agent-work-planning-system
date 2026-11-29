@@ -85,6 +85,7 @@ def test_4_planner_brief_has_project_node_levels_quotes_and_rules_pointer(env):
     # build log #86: never overwrite an agent's report; add your own note
     assert "only its author may replace it" in text and "add your own note" in text
     assert "planning content list <node>" in text                     # build log #86 (2)
+    assert "planning content resolve <node> <item> --note" in text and "planning content withdraw" in text
 
 
 def test_5_briefs_are_short_and_not_json(env):
