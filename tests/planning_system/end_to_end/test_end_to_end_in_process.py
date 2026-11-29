@@ -131,7 +131,7 @@ def test_walkthrough(api):
     with pytest.raises(Invalid):
         worker.add_content(task["id"], f"TTL is 72 hours {cited['citation']}", ["finding"])   # no claim tag
     added = worker.add_content(task["id"], f"TTL is 72 hours {cited['citation']}", ["finding", "documentation"])
-    assert added["review"]["status"] == "pending" and "not approved" in added["message"]
+    assert added["review"] is None and "not claim-reviewed" in added["message"]     # a worker turn-in (#95)
 
     # the planner can read the reference because it can read a node that cites it
     rendered = planner.render_citation(cited["citation"])
@@ -211,7 +211,7 @@ def test_citation_gate_and_content_review(api, http):
     assert reviews.list(project["id"]).json() == []
 
     # spec 12: cited -> pending, listed; the node changed, so a whole-node guess screen opens too (#60 (5))
-    added = worker.add_content(task["id"], f"Entries live 72 hours [{user_id}:2-2]", ["requirement"])
+    added = planner.add_content(task["id"], f"Entries live 72 hours [{user_id}:2-2]", ["requirement"])
     assert added["review"]["status"] == "pending" and added["message"] == "submitted for review (not approved)"
     first_review = added["review"]["id"]
     first_node_review = added["node_review"]["id"]
@@ -280,7 +280,7 @@ def test_citation_gate_and_content_review(api, http):
 
     # spec 15: replace -> old review superseded, new one pending; the failed node review is replaced too
     # build log #86: only the author replaces its item
-    replaced = worker.replace_content(task["id"], added["reference_id"], f"Use 72 hours [{user_id}:2-2]")
+    replaced = planner.replace_content(task["id"], added["reference_id"], f"Use 72 hours [{user_id}:2-2]")
     assert replaced["review"]["status"] == "pending"
     statuses = {r["id"]: r["status"] for r in reviews.list(project["id"]).json()}
     assert statuses == {first_review: "superseded", first_node_review: "superseded", node_review: "superseded",

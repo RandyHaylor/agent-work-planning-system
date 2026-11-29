@@ -48,7 +48,7 @@ class SetContentStatus(WriteCommand):
         claim = services.enforcement.check_content(self.note, self.tags)
         note = services.tree.add_content(self.node_id, self.note, self.tags, content_author(principal))
         closed = services.tree.set_content_status(self.node_id, self.reference_id, self.status, note.reference_id)
-        return ClosedContent(closed, submit(services, self.node_id, note, claim))
+        return ClosedContent(closed, submit(services, self.node_id, note, claim, principal))
 
     def _open_item(self, services):
         item = next((c for c in services.tree.content(self.node_id) if c.reference_id == self.reference_id), None)

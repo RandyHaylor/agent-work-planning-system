@@ -34,6 +34,22 @@ def test_assign_without_a_branch_gives_the_task_its_own_branch_named_in_the_work
     assert planner.get_node(task["id"])["branch"] == "feat/ttl"         # an explicit --branch still works
 
 
+def test_reviews_are_by_author_planner_and_admin_items_only(api, http):
+    """Build log #95: only items written by a planner or admin are claim-reviewed (any node); a worker's turn-in
+    opens no review (the planner evaluates it)."""
+    admin, planner, worker, project, task, user_id = _world(api)
+    turn_in = worker.add_content(task["id"], f"Entries live 72 hours [{user_id}:2-2]", ["requirement"])
+    assert turn_in["review"] is None and "not claim-reviewed" in turn_in["message"]
+    replaced = worker.replace_content(task["id"], turn_in["reference_id"], f"Entries live 72h [{user_id}:2-2]")
+    assert replaced["review"] is None
+    by_planner = planner.add_content(task["id"], f"Planner: entries live 72 hours [{user_id}:2-2]", ["requirement"])
+    by_admin = admin.add_content(task["id"], f"Admin: entries live 72 hours [{user_id}:2-2]", ["requirement"])
+    assert by_planner["review"]["status"] == "pending" and by_admin["review"]["status"] == "pending"
+    reviewed = {r["content_reference_id"] for r in planner.list_reviews(project["id"])
+                if r["target_kind"] == "content"}
+    assert reviewed == {by_planner["reference_id"], by_admin["reference_id"]}
+
+
 def test_only_the_author_replaces_an_item_admin_may_repair(api):
     admin, planner, worker, project, task, user_id = _world(api)
     report = worker.add_content(task["id"], f"Entries live 72 hours [{user_id}:2-2]", ["requirement"])
@@ -41,7 +57,7 @@ def test_only_the_author_replaces_an_item_admin_may_repair(api):
         planner.replace_content(task["id"], report["reference_id"], f"Use 72 hours [{user_id}:2-2]")
     assert "written by worker-1" in str(error.value) and "add your own note" in str(error.value)
     mine = worker.replace_content(task["id"], report["reference_id"], f"Entries live 72h [{user_id}:2-2]")
-    assert mine["review"]["status"] == "pending"
+    assert mine["review"] is None                                       # a worker turn-in (build log #95)
     repaired = admin.replace_content(task["id"], mine["reference_id"], f"Entries live 72 hours [{user_id}:2-2]")
     assert repaired["review"]["status"] == "pending"
     # the planner adds its own note instead
@@ -57,12 +73,15 @@ def test_content_list_shows_each_item_with_author_and_latest_review(api, http):
     assert [(i["reference_id"], i["text"], i["tags"], i["author"]) for i in items] == [
         (report["reference_id"], f"Entries live 72 hours [{user_id}:2-2]", ["requirement"], "worker-1"),
         (todo["reference_id"], "ASK USER: max entry size", ["open_items"], "planner-1")]
-    assert items[0]["review"] == {"id": report["review"]["id"], "status": "pending", "reason": ""}
+    assert items[0]["review"] is None                                  # a worker turn-in (build log #95)
     assert items[1]["review"] is None                                  # open items are not reviewed
+    note = planner.add_content(task["id"], f"Planner: 72 hours [{user_id}:2-2]", ["requirement"])
+    assert planner.content_list(task["id"])[2]["review"] == {"id": note["review"]["id"], "status": "pending",
+                                                             "reason": ""}
     # a replace shows the new item with its new review
-    mine = worker.replace_content(task["id"], report["reference_id"], f"Entries live 72h [{user_id}:2-2]")
-    [first, _] = planner.content_list(task["id"])
-    assert (first["reference_id"], first["review"]["id"]) == (mine["reference_id"], mine["review"]["id"])
+    mine = planner.replace_content(task["id"], note["reference_id"], f"Planner: 72h [{user_id}:2-2]")
+    [_, _, last] = planner.content_list(task["id"])
+    assert (last["reference_id"], last["review"]["id"]) == (mine["reference_id"], mine["review"]["id"])
     other = admin.create_node(task["parent_id"], "cache sizing", "build", "How big.")
     with pytest.raises(Forbidden):
         worker.content_list(other["id"])                                # read permission as for the node
@@ -74,7 +93,7 @@ def test_item_status_resolve_and_withdraw_skip_open_items_and_the_done_gate(api,
                                       labels=["review"])
     reviewer = Reviews(http, planner.assign(review_task["id"], "reviewer-1", "main")["worker_token"])
     planner.set_state(review_task["id"], "in_progress")
-    report = worker.add_content(task["id"], f"Entries live 72 hours [{user_id}:2-2]", ["requirement"])
+    report = planner.add_content(task["id"], f"Entries live 72 hours [{user_id}:2-2]", ["requirement"])
     todo = planner.add_content(task["id"], "ASK USER: how long should entries live?", ["open_items"])
     _decide_all(reviewer, project["id"], lambda p: (p["kind"] != "content", "quote does not say entries", []))
     assert [i["reference_id"] for i in planner.open_items(project["id"])] == [todo["reference_id"]]
@@ -97,7 +116,7 @@ def test_item_status_resolve_and_withdraw_skip_open_items_and_the_done_gate(api,
     mine = planner.add_content(task["id"], "Planner note: check eviction later", ["note"])
     with pytest.raises(Forbidden):
         worker.withdraw_content(task["id"], mine["reference_id"], "not needed", ["note"])
-    worker.withdraw_content(task["id"], report["reference_id"], "Superseded by the planner's decision", ["note"])
+    planner.withdraw_content(task["id"], report["reference_id"], "Superseded by the decision", ["note"])
     statuses = {i["reference_id"]: (i["status"], i["status_note"]) for i in worker.content_list(task["id"])}
     assert statuses[todo["reference_id"]] == ("resolved", resolved["note"]["reference_id"])
     assert statuses[report["reference_id"]][0] == "withdrawn" and statuses[mine["reference_id"]] == ("open", None)

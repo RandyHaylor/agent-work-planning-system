@@ -24,4 +24,4 @@ class AddNodeContent(WriteCommand):
     def run(self, services, principal: Optional[Principal]) -> Any:
         claim = services.enforcement.check_content(self.text, self.tags)
         content = services.tree.add_content(self.node_id, self.text, self.tags, content_author(principal))
-        return submit(services, self.node_id, content, claim)
+        return submit(services, self.node_id, content, claim, principal)

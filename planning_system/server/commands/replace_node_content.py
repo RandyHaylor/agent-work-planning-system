@@ -32,7 +32,7 @@ class ReplaceNodeContent(WriteCommand):
         claim = services.enforcement.check_content(self.text, tags)
         content = services.tree.replace_content(self.node_id, self.reference_id, self.text, tags)
         services.reviews.supersede_for(self.reference_id)
-        return submit(services, self.node_id, content, claim)
+        return submit(services, self.node_id, content, claim, principal)
 
     def _old_item(self, services):
         old = next((c for c in services.tree.content(self.node_id) if c.reference_id == self.reference_id), None)
