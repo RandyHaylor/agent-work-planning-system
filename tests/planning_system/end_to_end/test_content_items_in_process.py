@@ -50,6 +50,18 @@ def test_reviews_are_by_author_planner_and_admin_items_only(api, http):
     assert reviewed == {by_planner["reference_id"], by_admin["reference_id"]}
 
 
+def test_reviews_never_block_setting_a_node_done(api, http):
+    """Build log #98: the done gate is cut; a pending or failed review doesn't stop "done"."""
+    admin, planner, worker, project, task, user_id = _world(api)
+    review_task = planner.create_node(task["parent_id"], "citation review", "build", "Review claims.",
+                                      labels=["review"])
+    reviewer = Reviews(http, planner.assign(review_task["id"], "reviewer-1", "main")["worker_token"])
+    planner.set_state(review_task["id"], "in_progress")
+    planner.add_content(task["id"], f"Entries live 72 hours [{user_id}:2-2]", ["requirement"])
+    _decide_all(reviewer, project["id"], lambda p: (False, "quote does not say entries", []))
+    assert planner.set_state(task["id"], "done")["state"] == "done"
+
+
 def test_only_the_author_replaces_an_item_admin_may_repair(api):
     admin, planner, worker, project, task, user_id = _world(api)
     report = worker.add_content(task["id"], f"Entries live 72 hours [{user_id}:2-2]", ["requirement"])
@@ -87,7 +99,7 @@ def test_content_list_shows_each_item_with_author_and_latest_review(api, http):
         worker.content_list(other["id"])                                # read permission as for the node
 
 
-def test_item_status_resolve_and_withdraw_skip_open_items_and_the_done_gate(api, http):
+def test_item_status_resolve_and_withdraw_skip_open_items(api, http):
     admin, planner, worker, project, task, user_id = _world(api)
     review_task = planner.create_node(task["parent_id"], "citation review", "build", "Review claims.",
                                       labels=["review"])
@@ -97,8 +109,6 @@ def test_item_status_resolve_and_withdraw_skip_open_items_and_the_done_gate(api,
     todo = planner.add_content(task["id"], "ASK USER: how long should entries live?", ["open_items"])
     _decide_all(reviewer, project["id"], lambda p: (p["kind"] != "content", "quote does not say entries", []))
     assert [i["reference_id"] for i in planner.open_items(project["id"])] == [todo["reference_id"]]
-    with pytest.raises(Invalid):
-        planner.set_state(task["id"], "done")                           # the report's review failed
 
     # resolve: the note is required and cited like any content (the user's answer -> decision)
     with pytest.raises(Invalid):
@@ -120,7 +130,3 @@ def test_item_status_resolve_and_withdraw_skip_open_items_and_the_done_gate(api,
     statuses = {i["reference_id"]: (i["status"], i["status_note"]) for i in worker.content_list(task["id"])}
     assert statuses[todo["reference_id"]] == ("resolved", resolved["note"]["reference_id"])
     assert statuses[report["reference_id"]][0] == "withdrawn" and statuses[mine["reference_id"]] == ("open", None)
-
-    # the withdrawn report's failed review no longer blocks done (the notes' own reviews still must pass)
-    _decide_all(reviewer, project["id"], lambda p: (True, "ok", []))
-    assert planner.set_state(task["id"], "done")["state"] == "done"

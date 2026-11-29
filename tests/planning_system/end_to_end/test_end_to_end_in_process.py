@@ -349,8 +349,6 @@ def test_user_quote_supersede_check_trial_request_and_confirm(api, http):
     reopened = reviewer.take(project["id"]).json()
     assert reopened["review_id"] == confirmed["reopened_review_ids"][0]
     assert "Make it 24 hours." in reopened["citations"][0]["quoted_text"]
-    with pytest.raises(Invalid):
-        planner.set_state(first["id"], "done")                                # reopened review pending
 
 
 def test_document_reload_candidate_search_and_reject(api, http, tmp_path):
