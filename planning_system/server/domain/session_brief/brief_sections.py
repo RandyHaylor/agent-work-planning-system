@@ -7,8 +7,10 @@ SUMMARY_CHARS = 300
 CLAIM_TAGS = ("Claim tags (one per item, in --tags): requirement / decision = cite a user quote; plan / technical = cite a "
               "user quote AND a document; documentation = cite documents; note = no citation needed; "
               "open_items = every line starts RESEARCH:, ASK USER: or VERIFY WITH USER: (guesses go here).")
-EVIDENCE = ("Evidence: `planning load <url-or-file>` -> reader id; `planning search`/`planning lines` to find the "
-            "lines; `planning cite <reader-id> <start> <end>` -> a [ref:start-end] citation to paste into --text.")
+EVIDENCE = ("Evidence: `planning load <url-or-file>` -> reader id (for source code, test output or any file you "
+            "cite line by line, add `--strategy text_passthrough` so every line is kept; the default turns HTML "
+            "into its visible text); `planning search`/`planning lines` to find the lines; "
+            "`planning cite <reader-id> <start> <end>` -> a [ref:start-end] citation to paste into --text.")
 USER_QUOTES = ("User quotes: `planning client exchanges` lists what the user said; "
                "`planning cite-exchange <local-id>` stores one and prints its citation, e.g. [ref-...:3-3], covering "
                "exactly the user's words: paste it as is (don't change the line numbers).")

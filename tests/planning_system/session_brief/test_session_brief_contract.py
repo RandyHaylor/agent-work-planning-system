@@ -41,7 +41,8 @@ def test_1_worker_brief_names_role_task_and_turn_in(env):
     assert "How you do it is your craft and your call" in text and "don't add features" in text
     assert "VERIFY WITH USER:" in text and "your final message must quote that id" in text
     # build log #79: claims about the work cite the loaded test output
-    assert "Save the test run's output to a file, `planning load <file>`" in text
+    assert "Save the test run's output to a file, `planning load <file> --strategy text_passthrough`" in text
+    assert "add `--strategy text_passthrough` so every line is kept" in text      # build log #83
     assert "planning guidance worker" in brief.text
     assert "you can't mark it done" in brief.text
 
