@@ -1,0 +1,30 @@
+# Review system inventory (2026-11-28) — DRAFT for decisions, nothing changed yet
+
+Core purpose (your docs): when an agent writes a claim with a citation, check that the cited quote says what the claim says. Nothing added or changed, no paraphrase passed off as your words, no guess passed off as fact. "Async ... review never blocks the agent."
+
+Maze run numbers are from `planning/experiments/maze_live/review_flow_evaluation.md`.
+
+| # | Mechanism | What it does | Why it was added | Problem real then? | Maze run | Recommendation |
+|---|---|---|---|---|---|---|
+| A | Citation gate (#49) | On write: every item has one claim tag; citations exist, are current, are the right kind (user quote vs document). Bad writes rejected at once with what to fix | Your requirement: no claim without its evidence | Yes | Rejected uncited requirements and stale citations immediately; cheap, no model | **Keep** (core) |
+| B | Claim review, per sentence (#55) | A model checks each sentence of an item against its citations, in one conversation | Your "one by one yes no" | Yes | Most of the 30 real catches (contradicted CDN choice, wrong citations, stale test count) | **Keep** (core) |
+| C | Granularity + profiles (#59) | Per-sentence or bulk; named reviewer settings | Your request | Yes (cost/speed choice) | Bulk 1 call 2.5 s; worked | **Keep** |
+| D | Compare mode (#69) | Runs per-sentence and bulk on each review; fail if either fails | Your "test mode that runs both" | Yes, as a test tool | 65/67 agreed; 6.4x calls; per-sentence right both times | **Keep as opt-in test mode; never default** (the maze run used it by default — my setup choice) |
+| E | Nothing-lost check (#64) | For requirement/decision items: did the restatement drop a condition of your quote | My worry that paraphrase drops conditions ("for now"); you approved | Anticipated, not seen yet | Real: caught a weakened condition. Noise: 12 false alarms when one quote was split into several items | **Keep, simplify**: judge the node's items citing the same quote together |
+| F | Whole-node guess screen (#65) | On any change, one call reads the whole node and lists anything "guessed" | My experiment (synthetic data, I wrote it); you approved | Anticipated | Failed 83% of screens; 1255 findings, mostly on things already reviewed or exempt; planners deleted instructions and evidence to pass (32 -> 5 evidence lines); median 7 screens per node | **Cut** (or shrink to title + summary only, which nothing else checks) |
+| G | Done gate (#50) | A node can't be set done while any review is pending or failed | My call under the build handover | Anticipated | Turned review into a blocker: every failure forced edit -> re-review rounds; drove the deletions | **Cut**, per your "review never blocks the agent": failed reviews stay visible as a list for the planner and you; done is the planner's call |
+| H | Reopen review on edit (#51) | Replacing an item reviews the new text; old review superseded | Needed: new text needs checking | Yes | Fine for content; the ~400 superseded node screens come from F | **Keep** (content only) |
+| I | Open items tag (#62) | ASK USER / RESEARCH / VERIFY lines, no citation, not reviewed | Your call | Yes | Worked; planner asked you everything through it | **Keep** |
+| J | Why rule (#63) | plan/technical items must cite a user quote AND a document | My proposal to stop unbacked design; you adopted | Partly | Pushed planners to tag plans as `note` to avoid it, then F failed the notes | **Keep the rule, add the `instructions`/`report` tags you chose** so planners and workers have an honest tag instead of `note` |
+| K | Supersede: quote check (#66) | Every new user quote checked against all cited quotes for a change of mind | Your requirement ("must review all cited user quotes") | Yes (your requirement) | 20 passed; 6 fails were refinements, not changes; one stuck loop (74 wasted attempts) | **Keep, fix**: refinements aren't changes; unknown labels ignored; fresh conversation per batch |
+| L | Supersede: trial reviews (#66) | When a quote/doc may be replaced, re-check every claim citing it against the new one | My design for your spec | Anticipated | 36 of 38 false (prompt built for documents, used for chat answers); 2 arguable | **Pause for user quotes** (you confirm user-quote changes anyway); keep for reloaded documents |
+| M | Supersede reads (#56) | Reading an old reference returns the current one + note | Your requirement | Yes | Worked | **Keep** |
+| N | Title rules + suggestions | Titles are short noun phrases; reviewer may suggest one | Your docs | Yes | Quiet | **Keep** |
+| O | Review loop, halt, logging (#68-#70, #80) | Infrastructure: clients take reviews, halt, every review logged | Your requests | Yes | Worked once loops survived restarts | **Keep** |
+
+## If you agree with the recommendations
+
+- Cut: F (whole-node screen) and G (done gate). Default profile never compare (D).
+- Simplify: E (judge items citing the same quote together), K (refinements, labels, batches), L (pause for user quotes).
+- Add: `instructions` / `report` tags (J), already decided by you.
+- Everything else stays as is.
