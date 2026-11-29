@@ -2,9 +2,12 @@
 
 - local_llm: the existing llama.cpp gemma4 server (127.0.0.1:8898; one shared slot, short calls).
 - claude_code: headless `claude -p --model haiku` (short paid run).
-The user's words arrive through the quote key; a worker writes one claim the quote supports and one it
-contradicts; `planning review serve --once` reviews them, then the whole-node guess screen (build log #60 (5))
-screens the node; the planner can't mark the task done while a review failed. Run: uv run python -I scripts/live_review_run.py [--skip-claude]
+The user's words arrive through the quote key. A worker's turn-in opens no review (build log #95); the planner writes
+one claim the quote supports and one it contradicts; `planning review serve --once` reviews them. While a review is
+failed no new node can be added (#99) but "done" is not blocked (#98); the planner fixes the failed item, it passes,
+nodes can be added again. Then a newer user quote that contradicts the first is cited: the all-quotes check finds it,
+the old quote is superseded at once and the planner's items citing it get supersede reviews (#100).
+Run: uv run python -I scripts/live_review_run.py [--skip-claude]
 """
 import json
 import os
@@ -110,28 +113,17 @@ def main() -> int:
         user_ref = stored["reference_id"]
         print("user quote stored as", user_ref)
 
-        code, _ = run(worker, "content", "add", str(task["id"]), "--tags", "requirement",
-                      "--text", "Cache entries live 72 hours.", ok=False)
-        print("  uncited requirement rejected:", code != 0)
-        run(worker, "content", "add", str(task["id"]), "--tags", "requirement",
-            "--text", f"Cache entries live 72 hours [{user_ref}:2-2]")
-        run(worker, "content", "add", str(task["id"]), "--tags", "requirement",
-            "--text", f"Cache entries never expire [{user_ref}:2-2]")
-
+        # the standing review task and the nodes the run needs, before any review exists (the gate, build log #99)
         _, review_task = run(planner, "nodes", "create", "--parent", modules, "--title", "citation review",
                              "--level", "build", "--summary", "Review cited claims.", "--labels", "review")
         _, reviewer_assign = run(planner, "task", "assign", str(review_task["id"]), "--agent", "reviewer-1",
                                  "--branch", "main")
         run(planner, "nodes", "state", str(review_task["id"]), "in_progress")
         reviewer = {**common, "PLANNING_TOKEN": reviewer_assign["worker_token"]}
+        _, expiry = run(planner, "nodes", "create", "--parent", modules, "--title", "entry expiry", "--level",
+                        "build", "--summary", "When entries expire.")
 
-        backends = [("local_llm", None), ("local_llm", None)]          # the two claims, oldest first
-        if not skip_claude:
-            run(worker, "content", "add", str(task["id"]), "--tags", "requirement",
-                "--text", f"Entries expire after three days [{user_ref}:2-2]")
-            backends.append(("claude_code", "haiku"))
-        backends.append(("local_llm", None))                             # then the whole-node guess screen
-        for backend, model in backends:
+        def serve(backend="local_llm", model=None):
             args = ["review", "serve", "--project", pid, "--backend", backend, "--once"]
             if model:
                 args += ["--model", model]
@@ -139,49 +131,78 @@ def main() -> int:
             run(reviewer, *args)
             print(f"  {backend} review took {time.monotonic() - started:.1f}s")
 
+        def serve_all(limit=8):
+            for _ in range(limit):
+                _, pending = run(planner, "review", "list", "--project", pid, "--status", "pending")
+                if not pending:
+                    return
+                print("  next:", pending[0].get("target_kind"))
+                serve()
+
+        code, _ = run(planner, "content", "add", str(task["id"]), "--tags", "requirement",
+                      "--text", "Cache entries live 72 hours.", ok=False)
+        print("  uncited requirement rejected:", code != 0)
+        _, turn_in = run(worker, "content", "add", str(task["id"]), "--tags", "requirement",
+                         "--text", f"Report: entry lifetime set to 72 hours [{user_ref}:2-2]")
+        turn_in_ok = turn_in.get("review") is None
+        print("  worker turn-in opened no review:", turn_in_ok)
+        _, supported = run(planner, "content", "add", str(task["id"]), "--tags", "requirement",
+                           "--text", f"Cache entries live 72 hours [{user_ref}:2-2]")
+        _, wrong = run(planner, "content", "add", str(task["id"]), "--tags", "requirement",
+                       "--text", f"Cache entries never expire [{user_ref}:2-2]")
+        serve()
+        serve()
+        if not skip_claude:
+            run(planner, "content", "add", str(task["id"]), "--tags", "requirement",
+                "--text", f"Entries expire after three days [{user_ref}:2-2]")
+            serve("claude_code", "haiku")
+
         _, listed = run(planner, "review", "list", "--project", pid)
         for r in listed:
-            print(f"  review {r.get('id')}: {r.get('status')}  reason={str(r.get('reason'))[:120]!r}")
-        statuses = [r.get("status") for r in listed if r.get("target_kind") == "content"]
-        node_reviews = [r for r in listed if r.get("target_kind") == "node" and r.get("status") != "superseded"]
-        code, out = run(planner, "nodes", "state", str(task["id"]), "done", ok=False)
-        print("  task 'done' while a review failed ->", "rejected" if code != 0 else "ALLOWED", str(out)[:200])
-        node_screened = len(node_reviews) == 1 and node_reviews[0].get("status") in ("passed", "failed")
-        print("  whole-node guess screen decided:", node_screened)
-        good = (statuses.count("passed") >= 1 + (0 if skip_claude else 1) and statuses.count("failed") == 1
-                and node_screened)
+            print(f"  review {r.get('target_kind')} {r.get('id')}: {r.get('status')}  "
+                  f"reason={str(r.get('reason'))[:120]!r}")
+        statuses = {r["content_reference_id"]: r.get("status") for r in listed if r.get("target_kind") == "content"}
+        reviews_ok = (statuses.get(supported["reference_id"]) == "passed"
+                      and statuses.get(wrong["reference_id"]) == "failed"
+                      and list(statuses.values()).count("passed") >= 1 + (0 if skip_claude else 1))
+        print("  supported claim passed, contradicting claim failed:", reviews_ok)
 
-        # supersede (05-spec-reference-supersede.md): a new user quote that changes the cited one -> the all-quotes
-        # check (one call) -> a candidate -> trial reviews of the items citing the old quote -> requirement request
+        gate_code, out = run(planner, "nodes", "create", "--parent", modules, "--title", "cache sizing",
+                             "--level", "build", "--summary", "How big.", ok=False)
+        print("  new node while a review failed ->", "refused" if gate_code != 0 else "ALLOWED", str(out)[:200])
+        done_code, _ = run(planner, "nodes", "state", str(task["id"]), "done", ok=False)
+        print("  task 'done' while a review failed ->", "allowed" if done_code == 0 else "REFUSED")
+        run(planner, "content", "replace", str(task["id"]), wrong["reference_id"],
+            "--text", f"Cache entries live 72 hours, then expire [{user_ref}:2-2]")
+        serve()
+        open_code, _ = run(planner, "nodes", "create", "--parent", modules, "--title", "cache sizing",
+                           "--level", "build", "--summary", "How big.", ok=False)
+        print("  new node once the fix passed ->", "allowed" if open_code == 0 else "STILL REFUSED")
+        gate_ok = gate_code != 0 and done_code == 0 and open_code == 0
+
+        # supersede, never replace (build log #100): a newer user quote that contradicts the cited one
         newer = httpx.post(f"{url}/references/user-exchange", verify=str(CERT),
                            headers={"Authorization": f"Bearer {quote_cred['token']}"},
                            json={"session_id": "s-1", "user_message": "Make it 24 hours.",
                                  "pre_text": "Is 72 hours still right for cache entries?"}).json()["reference_id"]
-        _, expiry = run(planner, "nodes", "create", "--parent", modules, "--title", "entry expiry", "--level",
-                        "build", "--summary", "When entries expire.")
         run(planner, "content", "add", str(expiry["id"]), "--tags", "requirement",
             "--text", f"Cache entries expire after 24 hours [{newer}:2-2]")
-        for _ in range(8):
-            _, pending = run(planner, "review", "list", "--project", pid, "--status", "pending")
-            if not pending:
-                break
-            started = time.monotonic()
-            run(reviewer, "review", "serve", "--project", pid, "--backend", "local_llm", "--once")
-            print(f"  local_llm {pending[0].get('target_kind')} review took {time.monotonic() - started:.1f}s")
+        serve_all()
+        _, old_ref = run(planner, "references", "get", user_ref)
+        superseded = bool(old_ref.get("superseded_note")) if isinstance(old_ref, dict) else False
+        print("  old quote superseded at once by the quote check:", superseded)
         _, listed = run(planner, "review", "list", "--project", pid)
         for r in listed:
-            if r.get("target_kind") in ("quote_check", "trial"):
+            if r.get("target_kind") in ("quote_check", "supersede"):
                 print(f"  {r.get('target_kind')} {r.get('status')}: {str(r.get('reason'))[:140]!r}")
-        _, candidates = run(planner, "references", "candidates", "--project", pid)
-        for c in candidates:
-            print(f"  candidate {c['id']}: {c['old_reference_id']} -> {c['new_reference_id']} {c['kind']} "
-                  f"{c['found_by']} {c['status']} request node {c.get('request_node_id')}")
-        supersede_ok = any(c["found_by"] == "quote_check" and c["old_reference_id"] == user_ref
-                           and c["status"] == "trial_reviewed" for c in candidates)
-        print("  supersede candidate found and trial reviewed:", supersede_ok)
-        good = good and supersede_ok
-        print("LIVE REVIEW RUN", "PASSED" if good and code != 0 else "CHECK RESULTS")
-        return 0 if good and code != 0 else 1
+        supersede_reviews = [r for r in listed if r.get("target_kind") == "supersede"]
+        supersede_ok = (superseded and supersede_reviews
+                        and all(r.get("status") in ("passed", "failed") for r in supersede_reviews)
+                        and turn_in["reference_id"] not in {r["content_reference_id"] for r in supersede_reviews})
+        print("  supersede reviews opened for the planner's items only and decided:", bool(supersede_ok))
+        good = turn_in_ok and reviews_ok and gate_ok and bool(supersede_ok)
+        print("LIVE REVIEW RUN", "PASSED" if good else "CHECK RESULTS")
+        return 0 if good else 1
     finally:
         server.terminate()
         try:
