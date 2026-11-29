@@ -183,8 +183,7 @@ class FakeTempCache(TempCache):
                             dict(entry.metadata), entry.owner)
         _lines(ref.text, start_line, end_line)
         self._refs.save(ref)
-        self._temp.delete(cache_id)
-        return Citation(ref.id, start_line, end_line)
+        return Citation(ref.id, start_line, end_line)            # temp entry kept until TTL (build log #84)
 
     def purge_expired(self):
         old = self._temp.created_before(self._clock.now() - self._ttl)

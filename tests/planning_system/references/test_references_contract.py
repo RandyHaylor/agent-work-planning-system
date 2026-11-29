@@ -46,6 +46,18 @@ def test_cite_moves_item_into_references_keeping_its_id(env):
     assert env.library.render(citation) == "line two\nline three"
 
 
+def test_one_load_can_be_cited_many_times_even_when_its_content_was_stored_before(env):
+    """Build log #84: the maze test's planner loaded index.html (already stored from an earlier load) and cited
+    several line ranges; the second cite got NotFound because the first cite deleted the temp entry while the
+    content was deduped to the older reference. Citing the same load again must keep working."""
+    env.cache.cite(env.cache.put("agent-1", DOC, {}).cache_id, 1, 1)          # an earlier load, stored
+    again = env.cache.put("agent-1", DOC, {})                                  # loaded again later
+    first = env.cache.cite(again.cache_id, 1, 2)
+    second = env.cache.cite(again.cache_id, 3, 4)
+    assert first.reference_id == second.reference_id
+    assert env.library.render(second) == "line three\nline four"
+
+
 def test_cite_rejects_a_bad_line_range(env):
     entry = env.cache.put("agent-1", DOC, {})
     with pytest.raises(Invalid):
