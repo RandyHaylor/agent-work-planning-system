@@ -17,6 +17,7 @@ from .get_reference import GetReference
 from .list_ancestors import ListAncestors
 from .list_children import ListChildren
 from .list_nodes_by_state import ListNodesByState
+from .list_node_content import ListNodeContent
 from .list_open_items import ListOpenItems
 from .list_ready_children import ListReadyChildren
 from .get_review import GetReview
@@ -71,6 +72,7 @@ CORE_ROUTES = {
     ("POST", "/nodes/{node_id}/supplementary"): CreateSupplementaryTask,
     ("POST", "/nodes/{node_id}/content"): AddNodeContent,
     ("PUT", "/nodes/{node_id}/content/{reference_id}"): ReplaceNodeContent,
+    ("GET", "/nodes/{node_id}/content"): ListNodeContent,            # build log #88
     ("GET", "/nodes/{node_id}/context"): AssembleNodeContext,
     ("GET", "/nodes/{node_id}/brief"): GetSessionBrief,             # build log #72
     ("GET", "/projects/{project_id}/open-items"): ListOpenItems,     # build log #61

@@ -34,3 +34,22 @@ def test_only_the_author_replaces_an_item_admin_may_repair(api):
     # the planner adds its own note instead
     note = planner.add_content(task["id"], f"Planner note: 72 hours confirmed [{user_id}:2-2]", ["requirement"])
     assert note["review"]["status"] == "pending"
+
+
+def test_content_list_shows_each_item_with_author_and_latest_review(api, http):
+    admin, planner, worker, project, task, user_id = _world(api)
+    report = worker.add_content(task["id"], f"Entries live 72 hours [{user_id}:2-2]", ["requirement"])
+    todo = planner.add_content(task["id"], "ASK USER: max entry size", ["open_items"])
+    items = worker.content_list(task["id"])
+    assert [(i["reference_id"], i["text"], i["tags"], i["author"]) for i in items] == [
+        (report["reference_id"], f"Entries live 72 hours [{user_id}:2-2]", ["requirement"], "worker-1"),
+        (todo["reference_id"], "ASK USER: max entry size", ["open_items"], "planner-1")]
+    assert items[0]["review"] == {"id": report["review"]["id"], "status": "pending", "reason": ""}
+    assert items[1]["review"] is None                                  # open items are not reviewed
+    # a replace shows the new item with its new review
+    mine = worker.replace_content(task["id"], report["reference_id"], f"Entries live 72h [{user_id}:2-2]")
+    [first, _] = planner.content_list(task["id"])
+    assert (first["reference_id"], first["review"]["id"]) == (mine["reference_id"], mine["review"]["id"])
+    other = admin.create_node(task["parent_id"], "cache sizing", "build", "How big.")
+    with pytest.raises(Forbidden):
+        worker.content_list(other["id"])                                # read permission as for the node

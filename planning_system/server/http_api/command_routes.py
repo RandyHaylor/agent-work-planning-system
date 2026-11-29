@@ -286,6 +286,11 @@ def replace_node_content(node_id: int, reference_id: str, body: ReplaceContentBo
                 shapes.node_content(node_id, body.text))
 
 
+@router.get("/nodes/{node_id}/content")
+def list_node_content(node_id: int, principal: Principal = Who, runner=Runner):
+    return _run(runner, C.ListNodeContent(node_id), principal)
+
+
 @router.get("/nodes/{node_id}/context")
 def assemble_node_context(node_id: int, principal: Principal = Who, runner=Runner):
     return _run(runner, C.AssembleNodeContext(node_id), principal, shapes.assembled_context)

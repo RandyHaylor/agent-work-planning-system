@@ -104,6 +104,9 @@ class PlanningApiClient(PlanningApiClientInterface):
     def replace_content(self, node_id, reference_id, text):
         return self._call("PUT", f"/nodes/{node_id}/content/{reference_id}", {"text": text})
 
+    def content_list(self, node_id):
+        return self._call("GET", f"/nodes/{node_id}/content")
+
     def context(self, node_id):
         return self._call("GET", f"/nodes/{node_id}/context")
 

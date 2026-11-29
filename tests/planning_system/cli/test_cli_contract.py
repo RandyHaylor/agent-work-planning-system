@@ -89,6 +89,7 @@ SERVER_COMMANDS = [
      {"node_id": 3, "text": "hello", "tags": ["verdict"]}),
     (["content", "replace", "3", "ref-9", "--text", "v2"], "replace_content",
      {"node_id": 3, "reference_id": "ref-9", "text": "v2"}),
+    (["content", "list", "3"], "content_list", {"node_id": 3}),
     (["task", "assign", "3", "--agent", "a1", "--branch", "feat/x"], "assign",
      {"node_id": 3, "agent_id": "a1", "branch": "feat/x"}),
     (["toc", "c1"], "reader_toc", {"reader_id": "c1"}),

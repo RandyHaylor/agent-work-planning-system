@@ -45,6 +45,7 @@ class WorkerBrief:
             *ancestor_lines(facts.ancestors),
             "",
             "COMMANDS:",
+            f"- Read your task's items back (id, text, tags, author, latest review): `planning content list {task.id}`",
             "- " + CLAIM_TAGS,
             "- " + EVIDENCE,
             "Rules for writing content: `planning guidance worker`",

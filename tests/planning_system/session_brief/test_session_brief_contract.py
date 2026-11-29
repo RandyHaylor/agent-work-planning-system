@@ -45,6 +45,7 @@ def test_1_worker_brief_names_role_task_and_turn_in(env):
     assert "add `--strategy text_passthrough` so every line is kept" in text      # build log #83
     assert "planning guidance worker" in brief.text
     assert "you can't mark it done" in brief.text
+    assert f"planning content list {task.id}" in brief.text           # build log #86 (2)
 
 
 def test_2_worker_brief_has_own_content_with_quotes_and_ancestor_summaries_only(env):
@@ -83,6 +84,7 @@ def test_4_planner_brief_has_project_node_levels_quotes_and_rules_pointer(env):
     assert "ask the user" in text.lower()
     # build log #86: never overwrite an agent's report; add your own note
     assert "only its author may replace it" in text and "add your own note" in text
+    assert "planning content list <node>" in text                     # build log #86 (2)
 
 
 def test_5_briefs_are_short_and_not_json(env):

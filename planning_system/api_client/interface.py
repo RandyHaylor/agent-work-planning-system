@@ -96,6 +96,9 @@ class PlanningApiClientInterface(ABC):
     def replace_content(self, node_id: int, reference_id: str, text: str) -> dict: ...  # PUT /nodes/{id}/content/{ref}
 
     @abstractmethod
+    def content_list(self, node_id: int) -> list: ...                  # GET /nodes/{id}/content (build log #88)
+
+    @abstractmethod
     def context(self, node_id: int) -> dict: ...                       # GET /nodes/{id}/context
 
     @abstractmethod

@@ -204,6 +204,9 @@ class FakePlanningServer:
             ("POST", f"/nodes/{n}/content", True, self._add_content),
             ("PUT", f"/nodes/{n}/content/{n}", True,
              lambda p, b, q, i, r: {"node_id": int(i), "reference_id": int(r), "text": b["text"]}),
+            ("GET", f"/nodes/{n}/content", True, lambda p, b, q, i: [
+                {**item, "author": item.get("author"), "review": None}
+                for item in self.content.get(self._node(i)["id"], [])]),
             ("GET", f"/nodes/{n}/context", True, lambda p, b, q, i: {
                 "node": self._node(i), "context": f"context for {self._node(i)['title']}"}),
             ("GET", f"/nodes/{n}/brief", True, lambda p, b, q, i: {
@@ -293,7 +296,8 @@ class FakePlanningServer:
 
     def _add_content(self, principal, body, query, node_id):
         item = {"node_id": self._node(node_id)["id"], "reference_id": next(self._ids),
-                "text": body["text"], "tags": body.get("tags", [])}
+                "text": body["text"], "tags": body.get("tags", []),
+                "author": principal.get("agent_id") or principal.get("role")}
         self.content.setdefault(int(node_id), []).append(item)
         return item
 
@@ -501,6 +505,9 @@ class FakePlanningApiClient(PlanningApiClientInterface):
 
     def replace_content(self, node_id, reference_id, text):
         return self._call("PUT", f"/nodes/{node_id}/content/{reference_id}", {"text": text})
+
+    def content_list(self, node_id):
+        return self._call("GET", f"/nodes/{node_id}/content")
 
     def context(self, node_id):
         return self._call("GET", f"/nodes/{node_id}/context")
