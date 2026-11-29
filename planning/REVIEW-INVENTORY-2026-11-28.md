@@ -26,7 +26,7 @@ Maze run numbers are from `planning/experiments/maze_live/review_flow_evaluation
 
 - Reviews check planning content, by author: planner/admin-written items are claim-reviewed on any node; worker turn-ins are not claim-reviewed, the planner evaluates them (build log #94).
 - Failed review guidance: claim and references don't line up, neither side assumed right, make them match (#93).
-- Row G (done gate): open, revisit after the author rule is in.
+- Row G (gate), replaces the done gate: when a node is written it is reviewed immediately; no new node can be added until all previously added nodes have passed review. The gate sits on adding a node, not on starting work or marking complete. User: "When a node is written, it is then immediately reviewed. Other nodes can't be added until all previously added nodes pass review. You can't build a pyramid of lies!!!!"
 - Row F (whole-node guess screen): **cut** (user: "Cut it").
 - Row E (nothing-lost check): **cut**. Review verifies that what's written is accurate (not false, not contradicting the quote); quotes often hold more than a claim needs, and checking for omissions was never the job (user: "Was never supposed to check for missing only inaccurate").
 - Row K (quote check): **keep, contradictions only**: flag a new message only when it contradicts or replaces an earlier cited quote (not added detail); fix the stuck-loop label/batch bug.
