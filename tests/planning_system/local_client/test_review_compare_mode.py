@@ -47,11 +47,15 @@ def factory(model_call=None, workers=None):
     return ReviewerBackendFactory(review_worker_factory=worker, model_endpoints=endpoints)
 
 
-def test_profiles_and_flag_accept_both():
+def test_compare_is_a_flag_for_experiments_never_a_default_profile():
+    """Build log #101: compare mode is data gathering only (user: "The per sentence and bulk was meant as a data
+    gathering thing not a normal mode"); the shipped profiles never compare, `--granularity both` still does."""
     profiles = load_reviewer_profiles(environ={})
-    assert profiles.get("haiku-compare") == ReviewerProfile("haiku-compare", "claude_code", "haiku", BOTH)
-    assert profiles.get("local-compare").resolved_granularity() == BOTH
+    assert all(profiles.get(name).resolved_granularity() != BOTH for name in profiles.names())
+    assert "haiku-compare" not in profiles.names() and "local-compare" not in profiles.names()
     assert ReviewerChoice("haiku", granularity="both").resolve(profiles).resolved_granularity() == BOTH
+    assert ReviewerChoice("haiku", granularity="both").resolve(profiles) == \
+        ReviewerProfile("haiku", "claude_code", "haiku", BOTH)
 
 
 def test_local_llm_both_runs_each_method_in_its_own_fresh_conversation_and_fails_if_either_fails():

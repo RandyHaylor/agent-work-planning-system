@@ -4,7 +4,7 @@ interactive Claude Code session (in tmux) with the planning capture hooks, exact
 This script only prepares infrastructure, then exits:
   - throwaway db `planning_system_maze` + throwaway admin password (never printed), server started detached
   - project node, planner credential, quote key stored in the run's client home
-  - a standing "citation review" task with a worker token, and a Haiku review loop (profile haiku-compare) started
+  - a standing "citation review" task with a worker token, and a Haiku review loop (profile haiku; compare mode is for experiments only, build log #101) started
     detached and registered in the client home, so `planning halt` covers it
   - work folder OUTSIDE the repo: .claude/settings.json with the two capture hooks + permission to run `planning`,
     bin/planning wrapper, planner system prompt (the server's short planner brief, then planner guidance; build log #72),
@@ -97,7 +97,7 @@ def setup() -> None:
     cli(planner, "nodes", "state", str(review_node["id"]), "in_progress")
     reviewer = {**common, "PLANNING_TOKEN": review_assign["worker_token"]}
     loop = subprocess.Popen([str(PLANNING_BIN), "review", "serve", "--project", str(project["id"]),
-                             "--profile", "haiku-compare", "--poll-seconds", "3"], cwd=WORK, env=reviewer,
+                             "--profile", "haiku", "--poll-seconds", "3"], cwd=WORK, env=reviewer,
                             start_new_session=True, stdout=open(WORK / "review-loop.log", "w"),
                             stderr=subprocess.STDOUT)
 

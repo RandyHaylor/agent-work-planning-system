@@ -1,7 +1,12 @@
 """Reviewer profiles: named settings for review mode (backend, model, granularity), read from the
 `reviewer_profiles` config section. Explicit CLI flags override a profile's values.
 Default granularity when a profile or flag doesn't say: per_sentence for local_llm (Gemma 4), bulk otherwise
-(user 2026-11-27)."""
+(user 2026-11-27).
+
+Compare mode (granularity `both`, build log #69) is a data-gathering tool for experiments, never a normal review
+mode, so no shipped profile uses it (build log #101; user 2026-11-28: "The per sentence and bulk was meant as a data
+gathering thing not a normal mode"). Run it on purpose with `planning review serve --profile haiku --granularity
+both` (or add a local profile in a file named by PLANNING_REVIEWER_PROFILES_FILE)."""
 from __future__ import annotations
 
 import os
