@@ -27,6 +27,11 @@ Maze run numbers are from `planning/experiments/maze_live/review_flow_evaluation
 - Reviews check planning content, by author: planner/admin-written items are claim-reviewed on any node; worker turn-ins are not claim-reviewed, the planner evaluates them (build log #94).
 - Failed review guidance: claim and references don't line up, neither side assumed right, make them match (#93).
 - Row G (done gate): open, revisit after the author rule is in.
+- Row F (whole-node guess screen): **cut** (user: "Cut it").
+- Row E (nothing-lost check): **cut**. Review verifies that what's written is accurate (not false, not contradicting the quote); quotes often hold more than a claim needs, and checking for omissions was never the job (user: "Was never supposed to check for missing only inaccurate").
+- Row K (quote check): **keep, contradictions only**: flag a new message only when it contradicts or replaces an earlier cited quote (not added detail); fix the stuck-loop label/batch bug.
+- Row L (supersede flow), replaces the candidate / trial / confirmation design: supersede, never replace (the old reference stays as history). For user quotes, every newly cited user quote is checked against all earlier cited user quotes (row K); when it contradicts or replaces one, it supersedes that one immediately: no confirmation, no checks first. Then every item citing the old reference is reviewed against the newer one (a question built for quotes: does the claim still hold given the newer statement); mismatches are fixed like any failed review. For documents, the planner marks a newer copy as superseding (as decided earlier); same reviews follow. User: "you don't do that checks before the superseding item is applied, and you supersede you don't replace. Once a superseding user or document reference is added then things get reviewed. The incoming citation is not contingent on the reviews"; "Every new cited user quote means seeing all user quotes and the new one to see if there's a match."
+- Row D (compare mode): a **data-gathering tool only**, never a normal review mode; the maze setup misused it as a running reviewer (user: "The per sentence and bulk was meant as a data gathering thing not a normal mode").
 
 ## If you agree with the recommendations
 
