@@ -43,6 +43,7 @@ def test_1_worker_brief_names_role_task_and_turn_in(env):
     # build log #79: claims about the work cite the loaded test output
     assert "Save the test run's output to a file, `planning load <file> --strategy text_passthrough`" in text
     assert "add `--strategy text_passthrough` so every line is kept" in text      # build log #83
+    assert "Fix the evidence, not the claim" in text and "Never delete or weaken a correct claim" in text   # #92
     assert "planning guidance worker" in brief.text
     assert "you can't mark it done" in brief.text
     assert f"planning content list {task.id}" in brief.text           # build log #86 (2)

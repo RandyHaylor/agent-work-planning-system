@@ -3,7 +3,7 @@ done), then what the user's messages are, then reference details labelled as bac
 Round 1 of planning/experiments/task_framing: this layout planned 5/5 where the old one built the app 5/5."""
 from __future__ import annotations
 
-from .brief_sections import (CLAIM_TAGS, EVIDENCE, USER_QUOTES, ancestor_lines, content_lines, level_position,
+from .brief_sections import (CLAIM_TAGS, EVIDENCE, FAILED_REVIEW, USER_QUOTES, ancestor_lines, content_lines, level_position,
                              quote_lines)
 from .types import BriefFacts
 
@@ -70,6 +70,7 @@ class PlannerBrief:
             "",
             *COMMANDS,
             "- " + CLAIM_TAGS,
+            "- " + FAILED_REVIEW,
             "- " + EVIDENCE,
             "- " + USER_QUOTES,
             "Rules for planning: `planning guidance planner`",
