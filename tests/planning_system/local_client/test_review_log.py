@@ -163,7 +163,7 @@ def test_loop_sends_the_reviewer_identity_with_the_verdict_and_logs_no_token(log
     token = server.issue_token("worker", project["id"], node["id"], "reviewer-1")
     record = server.seed_review(project["id"], node["id"], claim_text="The user wants X [ref-1:1-1].")
     api = FakePlanningApiClient(ClientSettings("https://127.0.0.1:8443", None, token), transport=server.transport())
-    backend = factory(FakeOneShotModelCall(['{"ready": true}', NO, NO, '{"suggested_title": null}'])).\
+    backend = factory(FakeOneShotModelCall(['{"ready": true}', NO, '{"suggested_title": null}'])).\
         create_from_profile(ReviewerProfile("local", "local_llm", None, "per_sentence"), log, project["id"])
     ReviewModeLoop(api, backend, project["id"]).run_once()
     assert server.reviews[record["id"]]["reviewed_with"] == backend.identity.as_dict()

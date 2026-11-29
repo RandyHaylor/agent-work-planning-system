@@ -123,12 +123,13 @@ def test_local_llm_reviews_per_sentence_by_default():
     assert len(model_call.requests) == 5                       # opening + 3 sentences + title
 
 
-def test_local_llm_requirement_gets_the_nothing_lost_turn():
-    model_call = FakeOneShotModelCall(['{"ready": true}'] + ['{"answer": "no", "reason": ""}'] * 4
+def test_local_llm_requirement_gets_the_same_turns_as_any_tag():
+    """Build log #96: no nothing-lost turn."""
+    model_call = FakeOneShotModelCall(['{"ready": true}'] + ['{"answer": "no", "reason": ""}'] * 3
                                       + ['{"suggested_title": null}'])
     requirement = ReviewPacket.from_json({**PACKET.__dict__, "citations": [], "claim_tag": "requirement"})
     assert factory(model_call).create("local_llm").review(requirement).passed
-    assert len(model_call.requests) == 6                       # opening + 3 sentences + nothing lost + title
+    assert len(model_call.requests) == 5                       # opening + 3 sentences + title
 
 
 def test_claude_code_reviews_in_bulk_by_default():
