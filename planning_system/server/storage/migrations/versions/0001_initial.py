@@ -1,8 +1,9 @@
-"""initial schema
+"""initial schema: the whole current schema in one migration (the earlier history was collapsed, build
+log #104: prototype data only, nothing kept)
 
 Revision ID: 0001_initial
-Revises: 
-Create Date: 2026-11-25 12:22:38.983436
+Revises:
+Create Date: 2026-11-29 14:21:39.726888
 """
 from alembic import op
 import sqlalchemy as sa
@@ -12,6 +13,9 @@ revision = '0001_initial'
 down_revision = None
 branch_labels = None
 depends_on = None
+
+# the same expression postgres_reference_store.search_text queries (a tsvector holds at most 1 MB)
+FULL_TEXT = "to_tsvector('english'::regconfig, left(text, 200000))"
 
 
 def upgrade() -> None:
@@ -34,6 +38,29 @@ def upgrade() -> None:
     sa.Column('last_seen', sa.DateTime(timezone=True), nullable=False),
     sa.PrimaryKeyConstraint('agent_id')
     )
+    op.create_table('content_reviews',
+    sa.Column('id', sa.Text(), nullable=False),
+    sa.Column('project_id', sa.BigInteger(), nullable=False),
+    sa.Column('node_id', sa.BigInteger(), nullable=False),
+    sa.Column('content_reference_id', sa.Text(), nullable=False),
+    sa.Column('claim_tag', sa.Text(), nullable=False),
+    sa.Column('status', sa.Text(), nullable=False),
+    sa.Column('reviewer', sa.Text(), nullable=True),
+    sa.Column('taken_at', sa.DateTime(timezone=True), nullable=True),
+    sa.Column('reason', sa.Text(), nullable=False),
+    sa.Column('suggested_title', sa.Text(), nullable=True),
+    sa.Column('created_at', sa.DateTime(timezone=True), nullable=False),
+    sa.Column('decided_at', sa.DateTime(timezone=True), nullable=True),
+    sa.Column('target_kind', sa.Text(), server_default='content', nullable=False),
+    sa.Column('against_reference_id', sa.Text(), nullable=True),
+    sa.Column('replaces_reference_id', sa.Text(), nullable=True),
+    sa.Column('findings', sa.JSON(), server_default='[]', nullable=False),
+    sa.Column('reviewed_with', sa.JSON(), nullable=True),
+    sa.PrimaryKeyConstraint('id')
+    )
+    op.create_index(op.f('ix_content_reviews_content_reference_id'), 'content_reviews', ['content_reference_id'], unique=False)
+    op.create_index(op.f('ix_content_reviews_node_id'), 'content_reviews', ['node_id'], unique=False)
+    op.create_index('ix_content_reviews_project_status', 'content_reviews', ['project_id', 'status'], unique=False)
     op.create_table('credentials',
     sa.Column('credential_id', sa.Text(), nullable=False),
     sa.Column('token_digest', sa.Text(), nullable=False),
@@ -50,6 +77,14 @@ def upgrade() -> None:
     sa.UniqueConstraint('token_digest')
     )
     op.create_index(op.f('ix_credentials_minted_by'), 'credentials', ['minted_by'], unique=False)
+    op.create_table('halts',
+    sa.Column('scope', sa.Text(), nullable=False),
+    sa.Column('project_id', sa.BigInteger(), nullable=True),
+    sa.Column('halted_by', sa.Text(), nullable=False),
+    sa.Column('reason', sa.Text(), nullable=False),
+    sa.Column('halted_at', sa.DateTime(timezone=True), nullable=False),
+    sa.PrimaryKeyConstraint('scope')
+    )
     op.create_table('nodes',
     sa.Column('id', sa.BigInteger(), nullable=False),
     sa.Column('parent_id', sa.BigInteger(), nullable=True),
@@ -78,6 +113,7 @@ def upgrade() -> None:
     sa.PrimaryKeyConstraint('id')
     )
     op.create_index(op.f('ix_references_sha256'), 'references', ['sha256'], unique=False)
+    op.execute(f'CREATE INDEX ix_references_full_text ON "references" USING gin ({FULL_TEXT})')
     op.create_table('temp_cache_entries',
     sa.Column('cache_id', sa.Text(), nullable=False),
     sa.Column('owner', sa.Text(), nullable=False),
@@ -95,6 +131,9 @@ def upgrade() -> None:
     sa.Column('ordinal', sa.Integer(), nullable=False),
     sa.Column('reference_id', sa.Text(), nullable=False),
     sa.Column('tags', sa.JSON(), nullable=False),
+    sa.Column('author', sa.Text(), nullable=False),
+    sa.Column('status', sa.Text(), server_default='open', nullable=False),
+    sa.Column('status_note', sa.Text(), nullable=True),
     sa.ForeignKeyConstraint(['node_id'], ['nodes.id'], ),
     sa.PrimaryKeyConstraint('node_id', 'ordinal')
     )
@@ -117,12 +156,18 @@ def downgrade() -> None:
     op.drop_index(op.f('ix_temp_cache_entries_owner'), table_name='temp_cache_entries')
     op.drop_index(op.f('ix_temp_cache_entries_created_at'), table_name='temp_cache_entries')
     op.drop_table('temp_cache_entries')
+    op.execute('DROP INDEX IF EXISTS ix_references_full_text')
     op.drop_index(op.f('ix_references_sha256'), table_name='references')
     op.drop_table('references')
     op.drop_index(op.f('ix_nodes_parent_id'), table_name='nodes')
     op.drop_table('nodes')
+    op.drop_table('halts')
     op.drop_index(op.f('ix_credentials_minted_by'), table_name='credentials')
     op.drop_table('credentials')
+    op.drop_index('ix_content_reviews_project_status', table_name='content_reviews')
+    op.drop_index(op.f('ix_content_reviews_node_id'), table_name='content_reviews')
+    op.drop_index(op.f('ix_content_reviews_content_reference_id'), table_name='content_reviews')
+    op.drop_table('content_reviews')
     op.drop_table('agent_sessions')
     op.drop_table('admin_password')
     # ### end Alembic commands ###

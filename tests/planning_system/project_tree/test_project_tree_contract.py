@@ -120,7 +120,7 @@ def test_6_abandoned_skipped_in_dependencies_and_never_ready(tree):
 def test_7_no_delete_abandoned_stays_readable(env):
     tree, refs = env
     parent, (t1,) = siblings(tree, 1)
-    content = tree.add_content(t1.id, "the text", ("note",))
+    content = tree.add_content(t1.id, "the text", ("note",), "planner-1")
     tree.set_state(t1.id, "abandoned")
     assert tree.get(t1.id).state == "abandoned"
     assert tree.content(t1.id) == [content]
@@ -153,7 +153,7 @@ def test_9_worker_cannot_update_its_own_task(tree):
 def test_10_replace_content_supersedes_old_stays_readable(env):
     tree, refs = env
     parent, (t1,) = siblings(tree, 1)
-    old = tree.add_content(t1.id, "version 1", ("spec",))
+    old = tree.add_content(t1.id, "version 1", ("spec",), "planner-1")
     new = tree.replace_content(t1.id, old.reference_id, "version 2")
     assert new.reference_id != old.reference_id
     assert tree.content(t1.id) == [new]
@@ -184,7 +184,7 @@ def test_10c_content_status_open_then_resolved_or_withdrawn_once(env):
     with pytest.raises(Invalid):
         tree.set_content_status(t1.id, item.reference_id, "withdrawn", "ref-other")
     with pytest.raises(Invalid):
-        tree.set_content_status(t1.id, tree.add_content(t1.id, "x", ("note",)).reference_id, "bogus", "r")
+        tree.set_content_status(t1.id, tree.add_content(t1.id, "x", ("note",), "planner-1").reference_id, "bogus", "r")
 
 
 def test_11_ancestors_root_first_with_summaries(tree):
@@ -210,11 +210,11 @@ def test_project_citations_lists_every_citation_of_current_items(env):
     """Supersede spec: items citing a reference, and every user quote cited in the project."""
     tree, refs = env
     project, l2, l3, l4 = chain_to_level_4(tree)
-    a = tree.add_content(l2.id, "x [ref-a:1-2] and [ref-b:3-3]", ("requirement",))
-    tree.add_content(l4.id, "y [ref-a:4-4]", ("plan",))
+    a = tree.add_content(l2.id, "x [ref-a:1-2] and [ref-b:3-3]", ("requirement",), "planner-1")
+    tree.add_content(l4.id, "y [ref-a:4-4]", ("plan",), "planner-1")
     tree.replace_content(l2.id, a.reference_id, "x [ref-c:1-1]")
     other = tree.create(None, "other project", "what we're doing", "s")
-    tree.add_content(other.id, "z [ref-a:1-1]", ("note",))
+    tree.add_content(other.id, "z [ref-a:1-1]", ("note",), "planner-1")
     found = [(c.node_id, c.citation.reference_id, c.citation.start_line, sorted(c.tags))
              for c in tree.project_citations(project.id)]
     assert found == [(l2.id, "ref-c", 1, ["requirement"]), (l4.id, "ref-a", 4, ["plan"])]

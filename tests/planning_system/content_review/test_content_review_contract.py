@@ -1,13 +1,13 @@
 """Contract tests for content_review (spec tests 9-10), run against [fake, real]. The real ledger runs
 over the in-memory storage port here; the Postgres store's SKIP LOCKED take runs on a throwaway
 database (two connections) in test_review_store_postgres.py."""
-from datetime import datetime, timedelta, timezone
+from datetime import timedelta
 
 import pytest
 
 from planning_system.contract import Conflict, NotFound
 from planning_system.server.domain.content_review import (FAILED, PASSED, PENDING, SUPERSEDED, TAKEN,
-                                                          ReviewLedgerService, ReviewRecord, Verdict)
+                                                          ReviewLedgerService, Verdict)
 from planning_system.server.domain.content_review.fakes import (FakeReviewLedger, InMemoryReviewStorage,
                                                                 TickingClock)
 from planning_system.server.domain.project_tree.fakes import FakeProjectTree, InMemoryTreeStorage
@@ -25,7 +25,7 @@ def world():
     node = tree.create(project.id, "cache lifetime", "high-level plan", "How long entries live.")
     user = references.store_user_exchange("s-1", "Use 72 hours.", "How long should entries live?")
     storage.save(Reference("ref-doc", "document", "a\nTTL is 72 hours\nc", "sha-doc"))
-    content = tree.add_content(node.id, f"TTL is 72 hours [{user.id}:2-2] [ref-doc:2-2]", ("requirement",))
+    content = tree.add_content(node.id, f"TTL is 72 hours [{user.id}:2-2] [ref-doc:2-2]", ("requirement",), "planner-1")
     return dict(references=references, tree=tree, project=project, node=node, user=user, content=content)
 
 
@@ -137,27 +137,6 @@ def test_9g_blocking_in_project_is_pending_taken_and_failed(make_ledger, world):
     assert ledger.get(other.id).status == PASSED
 
 
-# build log #97: the whole-node guess screen is cut; node reviews stored before stay as history, ignored
-def test_legacy_node_reviews_are_never_handed_out_and_never_block(make_ledger, world):
-    ledger = make_ledger()
-    assert not hasattr(ledger, "open_node")
-    legacy = ReviewRecord("rev-legacy-node", world["project"].id, world["node"].id, None, "", PENDING, None, None,
-                          "", None, datetime(2025, 1, 1, tzinfo=timezone.utc), None, target_kind="node")
-    _store(ledger, legacy)
-    record = open_one(ledger, world)
-    assert ledger.take_next(world["project"].id, "reviewer-a").review_id == record.id
-    assert ledger.take_next(world["project"].id, "reviewer-a") is None
-    assert ledger.get(legacy.id).status == PENDING                       # kept as stored
-    assert legacy.id not in [r.id for r in ledger.blocking_in_project(world["project"].id)]
-
-
-def _store(ledger, record):
-    if isinstance(ledger, FakeReviewLedger):
-        ledger._records[record.id] = record
-    else:
-        ledger._storage.add(record)
-
-
 # supersede (build log #100): supersede reviews and the all-quotes check are records too
 def test_document_supersede_packet_compares_old_cited_lines_with_the_newer_copy(make_ledger, world):
     references = world["references"]
@@ -183,7 +162,7 @@ def test_quote_supersede_packet_carries_the_newer_statement(make_ledger, world):
     references, tree = world["references"], world["tree"]
     newer = references.store_user_exchange("s-2", "Make it 24 hours.", "Still 72 hours?")
     other = tree.create(world["node"].id, "other", "walkthroughs", "o")
-    tree.add_content(other.id, f"Entries live 24 hours [{newer.id}:2-2]", ("requirement",))
+    tree.add_content(other.id, f"Entries live 24 hours [{newer.id}:2-2]", ("requirement",), "planner-1")
     references.supersede(world["user"].id, newer.id)
     ledger = make_ledger()
     ledger.open_supersede(world["project"].id, world["node"].id, world["content"].reference_id, "requirement",
@@ -194,22 +173,11 @@ def test_quote_supersede_packet_carries_the_newer_statement(make_ledger, world):
     assert packet.citations[0].quoted_text == "Use 72 hours." and packet.comparisons == ()
 
 
-def test_legacy_trial_reviews_are_never_handed_out_and_never_block(make_ledger, world):
-    ledger = make_ledger()
-    legacy = ReviewRecord("rev-legacy-trial", world["project"].id, world["node"].id, world["content"].reference_id,
-                          "requirement", PENDING, None, None, "", None, datetime(2025, 1, 1, tzinfo=timezone.utc),
-                          None, target_kind="trial", candidate_id="sup-1")
-    _store(ledger, legacy)
-    assert ledger.take_next(world["project"].id, "reviewer-a") is None
-    assert ledger.blocking_in_project(world["project"].id) == []
-    assert not hasattr(ledger, "open_trial") and not hasattr(ledger, "for_candidate")
-
-
 def test_quote_check_packet_lists_every_other_user_quote_cited_in_the_project(make_ledger, world):
     references, tree = world["references"], world["tree"]
     newer = references.store_user_exchange("s-2", "Make it 24 hours.", "Still 72 hours?")
     other = tree.create(world["node"].id, "other", "walkthroughs", "o")
-    item = tree.add_content(other.id, f"Entries live 24 hours [{newer.id}:2-2]", ("requirement",))
+    item = tree.add_content(other.id, f"Entries live 24 hours [{newer.id}:2-2]", ("requirement",), "planner-1")
     ledger = make_ledger()
     record = ledger.open_quote_check(world["project"].id, other.id, item.reference_id, newer.id)
     assert record.target_kind == "quote_check" and ledger.blocking_in_project(world["project"].id) == []

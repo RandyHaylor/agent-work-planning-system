@@ -17,7 +17,7 @@ CONTENT_REVIEWS = Table(
     Column("id", Text, primary_key=True),
     Column("project_id", BigInteger, nullable=False),
     Column("node_id", BigInteger, nullable=False, index=True),
-    Column("content_reference_id", Text, index=True),           # None for a node review (migration 0003)
+    Column("content_reference_id", Text, nullable=False, index=True),
     Column("claim_tag", Text, nullable=False),
     Column("status", Text, nullable=False),
     Column("reviewer", Text),
@@ -27,17 +27,16 @@ CONTENT_REVIEWS = Table(
     Column("created_at", DateTime(timezone=True), nullable=False),
     Column("decided_at", DateTime(timezone=True)),
     Column("target_kind", Text, nullable=False, server_default="content"),
-    Column("against_reference_id", Text),                         # migration 0004
-    Column("replaces_reference_id", Text),                        # migration 0004
-    Column("candidate_id", Text, index=True),                     # migration 0004
-    Column("findings", JSON, nullable=False, server_default="[]"),  # migration 0004
-    Column("reviewed_with", JSON),                                # migration 0006: the verdict's reviewer
+    Column("against_reference_id", Text),
+    Column("replaces_reference_id", Text),
+    Column("findings", JSON, nullable=False, server_default="[]"),
+    Column("reviewed_with", JSON),                                # the verdict's reviewer
     Index("ix_content_reviews_project_status", "project_id", "status"),
 )
 
 _FIELDS = ("id", "project_id", "node_id", "content_reference_id", "claim_tag", "status", "reviewer", "taken_at",
            "reason", "suggested_title", "created_at", "decided_at", "target_kind", "against_reference_id",
-           "replaces_reference_id", "candidate_id")
+           "replaces_reference_id")
 _ORDER = (CONTENT_REVIEWS.c.created_at, CONTENT_REVIEWS.c.id)
 
 
@@ -57,8 +56,7 @@ class PostgresReviewStore(ReviewStoragePort):
         self._conn.execute(update(CONTENT_REVIEWS).where(CONTENT_REVIEWS.c.id == record.id)
                            .values(**{k: v for k, v in row.items() if k != "id"}))
 
-    def find(self, project_id=None, statuses=None, node_id=None, content_reference_id=None, target_kind=None,
-             candidate_id=None):
+    def find(self, project_id=None, statuses=None, node_id=None, content_reference_id=None, target_kind=None):
         c = CONTENT_REVIEWS.c
         statement = select(CONTENT_REVIEWS)
         if project_id is not None:
@@ -71,14 +69,11 @@ class PostgresReviewStore(ReviewStoragePort):
             statement = statement.where(c.content_reference_id == content_reference_id)
         if target_kind is not None:
             statement = statement.where(c.target_kind == target_kind)
-        if candidate_id is not None:
-            statement = statement.where(c.candidate_id == candidate_id)
         return self._records(statement.order_by(*_ORDER))
 
-    def lock_oldest_pending(self, project_id, target_kinds):
+    def lock_oldest_pending(self, project_id):
         c = CONTENT_REVIEWS.c
-        statement = (select(CONTENT_REVIEWS).where(c.project_id == project_id, c.status == PENDING,
-                                                   c.target_kind.in_(list(target_kinds)))
+        statement = (select(CONTENT_REVIEWS).where(c.project_id == project_id, c.status == PENDING)
                      .order_by(*_ORDER).limit(1).with_for_update(skip_locked=True))
         found = self._records(statement)
         return found[0] if found else None

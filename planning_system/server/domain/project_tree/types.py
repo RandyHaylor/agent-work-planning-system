@@ -51,7 +51,7 @@ class ProjectCitation:
 class NodeContent:
     reference_id: ReferenceId        # text is a fixed reference (origin "node")
     tags: frozenset                  # descriptive
-    author: Optional[AgentId] = None  # who wrote it (agent id, or the role for a plain admin); None = before #86
+    author: AgentId                  # who wrote it (agent id, or the role for a plain admin)
     status: str = "open"             # CONTENT_STATUSES; a property of the item, not a new type (build log #89)
     status_note: Optional[ReferenceId] = None   # the note item that resolved / withdrew it
 

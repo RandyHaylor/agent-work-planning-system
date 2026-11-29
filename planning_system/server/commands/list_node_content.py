@@ -52,6 +52,6 @@ class ListNodeContent(ReadCommand):
         """content reference id -> its newest content review (the ledger lists oldest first)."""
         latest = {}
         for record in services.reviews.list(project_of(services, self.node_id), node_id=self.node_id):
-            if record.content_reference_id and record.target_kind == TARGET_CONTENT:
+            if record.target_kind == TARGET_CONTENT:
                 latest[record.content_reference_id] = ItemReview(record.id, record.status, record.reason)
         return latest

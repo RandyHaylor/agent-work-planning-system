@@ -56,7 +56,7 @@ class PostgresReferenceStore(ReferenceStoragePort):
 
     def search_text(self, terms, limit):
         """Postgres full-text (english), any term, ranked by ts_rank. The document side is capped at
-        SEARCHABLE_CHARACTERS (a tsvector holds at most 1 MB); migration 0004 indexes the same expression."""
+        SEARCHABLE_CHARACTERS (a tsvector holds at most 1 MB); the initial migration indexes the same expression."""
         words = [w for w in (re.sub(r"[^a-z0-9]", "", t.lower()) for t in terms) if w]
         if not words:
             return []

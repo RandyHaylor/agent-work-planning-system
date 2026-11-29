@@ -125,18 +125,16 @@ class RequestAuthorizer(RequestAuthorizerInterface):
 
     @staticmethod
     def _holds_review_citing(p, reference_id, s) -> bool:
-        """Build log #50: the review-task worker may read the content + quotes of a review it holds (for a
-        legacy whole-node review: every item of the node; for supersede reviews / quote checks also the newer
-        reference)."""
+        """Build log #50: the review-task worker may read the content + quotes of a review it holds (for supersede
+        reviews / quote checks also the newer reference)."""
         if p.role != WORKER or p.agent_id is None or p.project_id is None:
             return False
         for record in s.reviews.list(p.project_id, TAKEN):
             if record.reviewer != p.agent_id:
                 continue
-            items = ([record.content_reference_id] if record.content_reference_id
-                     else [c.reference_id for c in s.tree.content(record.node_id)])
-            if reference_id in (*items, record.against_reference_id) or any(
-                    cites(s.references.get(i, follow_superseded=False).text, reference_id) for i in items):
+            item = record.content_reference_id
+            if reference_id in (item, record.against_reference_id) or \
+                    cites(s.references.get(item, follow_superseded=False).text, reference_id):
                 return RequestAuthorizer._can_review(p, record.project_id, s)
         return False
 

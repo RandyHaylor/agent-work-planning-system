@@ -44,6 +44,5 @@ class ReplaceNodeContent(WriteCommand):
     def _require_author(old, principal: Principal) -> None:
         if principal.role == ADMIN or old.author == content_author(principal):
             return
-        writer = old.author or "another agent (before authors were recorded)"
-        raise Forbidden(f"content {old.reference_id} was written by {writer}; only its author may replace it: "
+        raise Forbidden(f"content {old.reference_id} was written by {old.author}; only its author may replace it: "
                         "add your own note instead (`planning content add`)")

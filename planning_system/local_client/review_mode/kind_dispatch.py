@@ -1,6 +1,6 @@
 """ReviewByKind: routes a packet to the method for what the review is about. Content packets go to the
 configured granularity (per_sentence or bulk); supersede reviews and quote checks to their one-call checks
-(build log #100), whatever the granularity. The whole-node guess screen is cut (build log #97)."""
+(build log #100), whatever the granularity."""
 from __future__ import annotations
 
 from typing import Optional

@@ -13,7 +13,7 @@ from planning_system.server.domain.references import ORIGIN_PROPOSAL_RESPONSE, O
 from .interface import ReviewLedger
 from .ports import Clock, ReviewStoragePort
 from .review_packet_builder import ReviewPacketBuilder
-from .types import (BLOCKING_STATUSES, DEFAULT_LEASE, FAILED, GATING_KINDS, HANDLED_KINDS, PASSED, PENDING,
+from .types import (BLOCKING_STATUSES, DEFAULT_LEASE, FAILED, GATING_KINDS, PASSED, PENDING,
                     SUPERSEDED, TAKEN, ResolvedCitation, ReviewPacket, ReviewRecord)
 
 
@@ -43,20 +43,18 @@ class InMemoryReviewStorage(ReviewStoragePort):
     def save(self, record):
         self._records[record.id] = record
 
-    def find(self, project_id=None, statuses=None, node_id=None, content_reference_id=None, target_kind=None,
-             candidate_id=None):
+    def find(self, project_id=None, statuses=None, node_id=None, content_reference_id=None, target_kind=None):
         statuses = None if statuses is None else set(statuses)
         found = [r for r in self._records.values()
                  if (project_id is None or r.project_id == project_id)
                  and (statuses is None or r.status in statuses)
                  and (node_id is None or r.node_id == node_id)
                  and (content_reference_id is None or r.content_reference_id == content_reference_id)
-                 and (target_kind is None or r.target_kind == target_kind)
-                 and (candidate_id is None or r.candidate_id == candidate_id)]
+                 and (target_kind is None or r.target_kind == target_kind)]
         return sorted(found, key=lambda r: (r.created_at, r.id))
 
-    def lock_oldest_pending(self, project_id, target_kinds):
-        pending = [r for r in self.find(project_id, (PENDING,)) if r.target_kind in set(target_kinds)]
+    def lock_oldest_pending(self, project_id):
+        pending = self.find(project_id, (PENDING,))
         return pending[0] if pending else None
 
     def taken_before(self, cutoff):
@@ -113,8 +111,7 @@ class FakeReviewLedger(ReviewLedger):
 
     def take_next(self, project_id, reviewer):
         self.expire_leases(self._lease)
-        pending = sorted((r for r in self.list(project_id, PENDING) if r.target_kind in HANDLED_KINDS),
-                         key=lambda r: (r.created_at, r.id))
+        pending = sorted(self.list(project_id, PENDING), key=lambda r: (r.created_at, r.id))
         if not pending:
             return None
         record = dataclasses.replace(pending[0], status=TAKEN, reviewer=reviewer, taken_at=self._clock.now())

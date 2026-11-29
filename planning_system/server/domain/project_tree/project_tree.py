@@ -60,7 +60,7 @@ class ProjectTreeService(ProjectTree):
     def assign(self, node_id, assignee):
         return self._editor.assign(node_id, assignee)
 
-    def add_content(self, node_id, text, tags, author=None):
+    def add_content(self, node_id, text, tags, author):
         content = self._content.add(node_id, text, tags, author)
         self._editor.touch(node_id)
         return content

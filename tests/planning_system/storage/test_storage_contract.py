@@ -165,9 +165,9 @@ def test_tree_round_trip_and_children_and_subtree(tree_store):
 def test_tree_content_add_and_replace(tree_store):
     nid = tree_store.new_id()
     tree_store.save(node(nid))
-    tree_store.add_content(nid, NodeContent("r1", frozenset({"a"})))
-    tree_store.add_content(nid, NodeContent("r2", frozenset()))
-    tree_store.replace_content(nid, "r1", NodeContent("r3", frozenset({"a"})))
+    tree_store.add_content(nid, NodeContent("r1", frozenset({"a"}), "p"))
+    tree_store.add_content(nid, NodeContent("r2", frozenset(), "p"))
+    tree_store.replace_content(nid, "r1", NodeContent("r3", frozenset({"a"}), "p"))
     assert [c.reference_id for c in tree_store.content(nid)] == ["r3", "r2"]
 
 
@@ -178,6 +178,8 @@ def test_tree_content_keeps_its_author(tree_store):
     tree_store.add_content(nid, NodeContent("r1", frozenset({"a"}), author="worker-1"))
     tree_store.replace_content(nid, "r1", NodeContent("r2", frozenset({"a"}), author="worker-1"))
     assert [c.author for c in tree_store.content(nid)] == ["worker-1"]
+    with pytest.raises(TypeError):                        # build log #104: every item has an author
+        NodeContent("r3", frozenset())
 
 
 def test_tree_content_status_round_trip(tree_store):

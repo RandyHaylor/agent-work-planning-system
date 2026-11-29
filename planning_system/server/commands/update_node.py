@@ -1,5 +1,4 @@
-"""PATCH /nodes/{id}: ProjectTree.update(**fields). Opens no review (the whole-node guess screen is cut, build log
-#97)."""
+"""PATCH /nodes/{id}: ProjectTree.update(**fields). Opens no review (reviews are of content items)."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field

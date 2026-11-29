@@ -42,7 +42,7 @@ NODE_CONTENT = Table(
     Column("ordinal", Integer, primary_key=True),
     Column("reference_id", Text, nullable=False),
     Column("tags", JSON, nullable=False),
-    Column("author", Text, nullable=True),          # build log #87; NULL = written before authors were kept
+    Column("author", Text, nullable=False),         # who wrote the item (build log #87)
     Column("status", Text, nullable=False, server_default="open"),   # build log #89: open / resolved / withdrawn
     Column("status_note", Text, nullable=True),     # the note item that closed it
 )

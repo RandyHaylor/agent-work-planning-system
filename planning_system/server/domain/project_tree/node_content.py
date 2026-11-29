@@ -19,7 +19,7 @@ class NodeContentStore:
         self._storage = storage
         self._references = references
 
-    def add(self, node_id, text, tags, author=None):
+    def add(self, node_id, text, tags, author):
         self._require_node(node_id)
         reference = self._references.store_node_text(text, node_id)
         content = NodeContent(reference.id, frozenset(tags), author)

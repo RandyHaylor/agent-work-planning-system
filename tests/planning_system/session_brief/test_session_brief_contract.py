@@ -20,11 +20,11 @@ def env(request):
     cls = FakeSessionBriefs if request.param == "fake" else SessionBriefWriter
     project = tree.create(None, "Maze game", "what we're doing", "PROJECT-SUMMARY")
     l2 = tree.create(project.id, "Done", "definition of done", "DOD-SUMMARY")
-    tree.add_content(l2.id, "ANCESTOR-REQUIREMENT", ("requirement",))
+    tree.add_content(l2.id, "ANCESTOR-REQUIREMENT", ("requirement",), "planner-1")
     task = tree.create(l2.id, "Pick the grid size", "definition of done", "TASK-SUMMARY")
     quote = refs.store_user_exchange("s-1", "Make it a 10 by 10 grid.", "How big?")
-    tree.add_content(task.id, f"Grid is 10x10 [{quote.id}:1-2]", ("requirement",))
-    tree.add_content(task.id, "ASK USER: walls or no walls?", ("open_items",))
+    tree.add_content(task.id, f"Grid is 10x10 [{quote.id}:1-2]", ("requirement",), "planner-1")
+    tree.add_content(task.id, "ASK USER: walls or no walls?", ("open_items",), "planner-1")
     return cls(tree, refs), (project, l2, task), quote
 
 

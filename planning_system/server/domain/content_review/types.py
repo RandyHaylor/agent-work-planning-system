@@ -1,5 +1,5 @@
 """Types for content_review: a review record about one target (a content item; never a node state or node
-type). Whole-node records (the guess screen, cut in build log #97) may still be stored; they are ignored. The packet a reviewer gets (quotes already resolved
+type). The packet a reviewer gets (quotes already resolved
 and inlined, SoT's "no Read needed"), and the verdict."""
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -14,12 +14,9 @@ DEFAULT_LEASE = timedelta(minutes=10)
 
 # what a record is about
 TARGET_CONTENT = "content"           # one content item: its claim against its citations
-TARGET_NODE = "node"                 # LEGACY (guess screen, cut in build log #97): stored rows are ignored
-TARGET_TRIAL = "trial"               # LEGACY (candidate trial, cut in build log #100): stored rows are ignored
 TARGET_SUPERSEDE = "supersede"       # a content item against the newer reference that superseded one it cites
 TARGET_QUOTE_CHECK = "quote_check"   # a new user quote against every user quote cited in the project
-TARGET_KINDS = (TARGET_CONTENT, TARGET_NODE, TARGET_TRIAL, TARGET_SUPERSEDE, TARGET_QUOTE_CHECK)   # any stored
-HANDLED_KINDS = (TARGET_CONTENT, TARGET_SUPERSEDE, TARGET_QUOTE_CHECK)   # handed out to reviewers (never legacy)
+TARGET_KINDS = (TARGET_CONTENT, TARGET_SUPERSEDE, TARGET_QUOTE_CHECK)
 GATING_KINDS = frozenset({TARGET_CONTENT, TARGET_SUPERSEDE})   # keep a new node from being added (#99, #100)
 
 
@@ -44,8 +41,8 @@ class ReviewRecord:
     id: str                          # "rev-<uuid4>"
     project_id: int
     node_id: int
-    content_reference_id: Optional[str]   # the content item under review; None for a node review
-    claim_tag: str                   # "" for a node review
+    content_reference_id: str        # the content item under review (quote_check: the item first citing the quote)
+    claim_tag: str                   # "" for a quote check
     status: str
     reviewer: Optional[str]          # agent id holding / having held it
     taken_at: Optional[datetime]
@@ -56,9 +53,8 @@ class ReviewRecord:
     target_kind: str = TARGET_CONTENT
     against_reference_id: Optional[str] = None   # supersede: the newer reference; quote_check: the new user quote
     replaces_reference_id: Optional[str] = None  # supersede: the older (now superseded) reference the item cites
-    candidate_id: Optional[str] = None           # LEGACY trial rows only (supersede candidates, cut in #100)
     findings: tuple[str, ...] = ()               # quote_check: the earlier quotes (reference ids) it changes
-    reviewed_with: Optional[ReviewedWith] = None  # the reviewer of the submitted verdict (migration 0006)
+    reviewed_with: Optional[ReviewedWith] = None  # the reviewer of the submitted verdict
 
 
 @dataclass(frozen=True)

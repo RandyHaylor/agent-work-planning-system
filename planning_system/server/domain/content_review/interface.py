@@ -43,12 +43,11 @@ class ReviewLedger(ABC):
     @abstractmethod
     def blocking_in_project(self, project_id: int) -> list[ReviewRecord]:
         """The project's pending, taken or failed reviews of a gating kind, oldest first: while any exist no new node
-        may be added (build log #99). Quote checks and legacy node / trial reviews never block."""
+        may be added (build log #99). Quote checks never block."""
 
     @abstractmethod
     def take_next(self, project_id: int, reviewer: str) -> Optional[ReviewPacket]:
-        """Expires old leases, then takes the oldest pending record of a handled kind (SKIP LOCKED; legacy node
-        reviews are never handed out); None when empty."""
+        """Expires old leases, then takes the oldest pending record (SKIP LOCKED); None when empty."""
 
     @abstractmethod
     def submit(self, review_id: str, reviewer: str, verdict: Verdict) -> ReviewRecord:

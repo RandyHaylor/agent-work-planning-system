@@ -12,7 +12,7 @@ from planning_system.errors import Conflict, NotFound
 from .interface import ReviewLedger
 from .ports import Clock, ReviewStoragePort
 from .review_packet_builder import ReviewPacketBuilder
-from .types import (BLOCKING_STATUSES, DEFAULT_LEASE, HANDLED_KINDS, PENDING, PASSED, FAILED, STATUSES,
+from .types import (BLOCKING_STATUSES, DEFAULT_LEASE, PENDING, PASSED, FAILED, STATUSES,
                     SUPERSEDED, TAKEN, GATING_KINDS, TARGET_QUOTE_CHECK, TARGET_SUPERSEDE, ReviewRecord)
 
 
@@ -63,7 +63,7 @@ class ReviewLedgerService(ReviewLedger):
 
     def take_next(self, project_id, reviewer):
         self.expire_leases(self._lease)
-        record = self._storage.lock_oldest_pending(project_id, HANDLED_KINDS)
+        record = self._storage.lock_oldest_pending(project_id)
         if record is None:
             return None
         record = dataclasses.replace(record, status=TAKEN, reviewer=reviewer, taken_at=self._clock.now())

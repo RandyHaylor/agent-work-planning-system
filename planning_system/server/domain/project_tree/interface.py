@@ -62,8 +62,7 @@ class ProjectTree(ABC):
         """Sets state to "assigned"."""
 
     @abstractmethod
-    def add_content(self, node_id: NodeId, text: str, tags: Iterable[str],
-                    author: Optional[AgentId] = None) -> NodeContent:
+    def add_content(self, node_id: NodeId, text: str, tags: Iterable[str], author: AgentId) -> NodeContent:
         """Stores text via ReferenceLibrary; records who wrote it (build log #86)."""
 
     @abstractmethod

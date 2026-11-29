@@ -15,11 +15,11 @@ def env(request):
     cls = FakeContextAssembler if request.param == "fake" else ContextAssemblerService
     project = tree.create(None, "p", "what we're doing", "SUMMARY-1")
     l2 = tree.create(project.id, "d", "definition of done", "SUMMARY-2")
-    tree.add_content(l2.id, "ANCESTOR-REQUIREMENT", ("requirement",))
+    tree.add_content(l2.id, "ANCESTOR-REQUIREMENT", ("requirement",), "planner-1")
     l3 = tree.create(l2.id, "h", "high-level plan", "SUMMARY-3")
     task = tree.create(l3.id, "t", "walkthroughs", "SUMMARY-TASK")
-    tree.add_content(task.id, "OWN-CONTENT-A", ())
-    tree.add_content(task.id, "OWN-CONTENT-B", ())
+    tree.add_content(task.id, "OWN-CONTENT-A", (), "planner-1")
+    tree.add_content(task.id, "OWN-CONTENT-B", (), "planner-1")
     return cls(tree, refs), tree, (project, l2, l3, task)
 
 

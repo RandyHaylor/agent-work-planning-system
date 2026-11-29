@@ -1,5 +1,5 @@
-"""POST /nodes/{id}/state: ProjectTree.set_state. Reviews never block a state change: the done gate is cut (build log
-#98); the review gate sits on adding a node instead (create_node, build log #99)."""
+"""POST /nodes/{id}/state: ProjectTree.set_state. Reviews never block a state change (build log #98); the review
+gate sits on adding a node (create_node, build log #99)."""
 from __future__ import annotations
 
 from dataclasses import dataclass

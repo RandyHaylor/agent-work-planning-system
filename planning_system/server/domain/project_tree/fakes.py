@@ -210,7 +210,7 @@ class FakeProjectTree(ProjectTree):
     def _touch(self, node_id):
         self._s.save(dataclasses.replace(self.get(node_id), last_verified=self._clock.now()))
 
-    def add_content(self, node_id, text, tags, author=None):
+    def add_content(self, node_id, text, tags, author):
         self.get(node_id)
         ref = self._refs.store_node_text(text, node_id)
         content = NodeContent(ref.id, frozenset(tags), author)

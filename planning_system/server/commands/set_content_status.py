@@ -1,7 +1,7 @@
 """POST /nodes/{id}/content/{reference_id}/status: close an open content item as resolved or withdrawn (build log
 #89). The note saying why is required and is stored as the caller's own content item through the same gate as any
 content (claim tags, citations, review), so a resolve citing the user's answer is tagged decision / requirement.
-The status is a property of the item, not a new type; open-items and the done gate skip closed items.
+The status is a property of the item, not a new type; open-items skips closed items and their reviews don't gate new nodes.
 Who: the item's author, a planner, or admin."""
 from __future__ import annotations
 
@@ -43,7 +43,7 @@ class SetContentStatus(WriteCommand):
     def run(self, services, principal: Optional[Principal]) -> Any:
         item = self._open_item(services)
         if principal.role not in (ADMIN, PLANNER) and item.author != content_author(principal):
-            raise Forbidden(f"content {item.reference_id} was written by {item.author or 'another agent'}; only "
+            raise Forbidden(f"content {item.reference_id} was written by {item.author}; only "
                             f"its author or a planner may mark it {self.status}: add your own note instead")
         claim = services.enforcement.check_content(self.note, self.tags)
         note = services.tree.add_content(self.node_id, self.note, self.tags, content_author(principal))
