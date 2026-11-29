@@ -1,0 +1,1190 @@
+04/05/2021
+
+ACWG [GSN_SWG]
+
+Goal Structuring
+Notation Standard
+Changes from Version 2 to Version 3
+
+1
+
+ACWG [GSN_SWG]
+
+Role of SCSC ACWG
+• GSN Community Standard is now maintained by
+the Safety Critical Systems Club Assurance Case
+Working Group [GSN_SWG]
+• Volunteer group with peer-reviewed output
+• Standard and related material available (FREE) at
+scsc.uk/gsn
+
+2
+
+1
+
+04/05/2021
+
+ACWG [GSN_SWG]
+
+Change Categories
+• Administrative/Typographical
+• Patterns – including introduction of ‘Templates’
+• Modular notation
+• Confidence Argument
+• Dialectic
+• Other
+
+3
+
+ACWG [GSN_SWG]
+
+Administrative/Typographical
+• Contextual updates to Foreword, Document History,
+Contributors & Introduction
+• Re-structure of document
+• ‘Extension’ notations are now part of the main definition
+section of the document, as both notations and guidance to
+aid readability
+
+• Review for language consistency and clarity resulting in
+minor re-work
+• Recognition that guidance on interaction of extensions
+need to be addressed
+• Updated Glossary and References
+• Addition of reference to broader assurance case guidance
+
+4
+
+2
+
+04/05/2021
+
+ACWG [GSN_SWG]
+
+Patterns
+• Introduction of ‘Pattern Definition’
+• Minimum attributed to be declared alongside graphical
+pattern
+• See Section 1:3.4
+
+• Introduction of ‘Template’
+• Special type of pattern to avoid graphical repetition
+• See Section 1:3.5
+
+• Optionality, Multiplicity & Choice
+• Clarification of use & explicit definition of choice
+• See Table 1: 3-1
+
+5
+
+ACWG [GSN_SWG]
+
+Patterns: Templates (general)
+• For arguments where a single fragment of GSN
+would be repeated multiple times for a number of
+instantiations
+• created using pattern
+notation
+• without ‘undeveloped’
+elements
+• instantiation data
+e.g. in a table
+
+• New symbol : reference to instantiation data
+• See next slide
+
+6
+
+3
+
+04/05/2021
+
+ACWG [GSN_SWG]
+
+Patterns: Templates (symbol)
+• New Symbol (Table 1:3-3):
+GSN Symbol
+
+Definition
+
+Rendering
+
+<Instantiation
+Data Reference>
+
+Instantiation Data Reference. This symbol indicates that
+the GSN argument below the attached element is to be
+instantiated as a template argument.
+It provides a reference to the information used to instantiate
+the template argument.
+The symbol is not considered a GSN element as it does not
+form part of the argument. It is attached to the top element
+of the template argument by a dotted line between the top
+edges of that element and the symbol (as shown below).
+Example
+use
+of
+an
+instantiation data reference.
+
+Uninstantiated goal
+example
+
+<Instantiation
+Data Reference>
+
+<goal statement>
+
+7
+
+ACWG [GSN_SWG]
+
+Patterns: Templates (example)
+C: <syZ>OpContext
+C: <swY>
+
+G: <swY><sysZ> Safe
+
+<software Y>
+description
+
+<software Y> is acceptably
+safe to operate within
+<system Z>
+
+<system Z>
+operating context
+
+<system Z>
+[<sysZ>]
+Braking System
+[Brk]
+
+<software Y>
+[swY]
+Brake control
+Software
+[BrkCtrl]
+
+<C: system>
+
+A: Hazards
+
+G: <swY>Cont<sysZ>Acc
+
+All system hazards
+have been correctly
+identified
+
+The contribution made by
+<software Y> to <system Z>
+hazards is acceptable
+
+<system Z>
+description
+
+Engine System
+[Engn]
+
+A
+
+S: <swY>Cont<sysZ>Acc
+
+C: <swY>Hazards
+
+Argument over each
+hazard to which <software
+Y> may contribute
+
+Hazards to which
+<software Y> may
+contribute
+
+Fuel Control
+Software
+[FuelCtrl]
+
+<X> (hazard)
+[hazX]
+Runway Excursion
+[RwEx]
+Runway Overrun
+[RwOR]
+Fire due to
+overheated brakes
+[OhtBrk]
+Fuel starvation
+[Fstrv]
+
+Fuel Exhaustion
+[Fexh]
+
+<contribution W>
+[<contW>]
+TBD
+TBD
+TBD
+
+Fuel Distribution management
+[Fdist]
+Fuel Pump management
+[Fpump]
+Fuel Cut-Off Valve management
+[FCOV]
+Fuel Monitoring management
+[Fmon]
+Fuel Jettison management
+[Fjet]
+
+no of hazards relevant for
+<software Y>
+
+<swY><HazX>Conf
+The ways in which <software Y>
+may contribute to hazard <X>
+are completely and correctly
+identified.
+
+G: <hazX><swY>Acc
+
+C: <safetyReq>
+
+<software Y> contribution
+to hazard <X> is acceptably
+managed
+
+Safety Requirement for
+contribution of <software
+Y> to <hazard X>
+
+S: <hazX>ConMit<swY>
+
+C: <hazX><swY>cont
+
+Argument over each
+identified <software Y>
+contribution to hazard <x>
+
+<software Y>
+contributions to hazard
+<X>>
+
+ConfidenceArg
+
+no. of identified sw contributions
+to hazard <X>
+G: <hazX><swY><contW>
+<software Y> <contribution
+W> to hazard <X> is
+acceptably managed
+
+8
+
+4
+
+04/05/2021
+
+ACWG [GSN_SWG]
+
+Patterns: Templates (equivalence)
+C: EngnOpContext
+
+• Potential for automated
+population of instantiated
+data into full GSN
+• For this example….
+• (NB this is an incomplete,
+instantiation, but is to
+illustrate the concept)
+• Ideally, tools would either
+show the template and
+table, or would
+automatically instantiate
+the GSN elements, based
+on data from the table,
+as alternative views
+
+C: FuelCtrl
+
+G: FuelCtrlEngn Safe
+
+Fuel Control
+software description
+
+Fuel Control software is
+acceptably safe to operate
+within Engine Sysyem
+
+Engine system
+operating context
+C: EngnSys
+Engine system
+description
+
+A: Hazards
+
+G: FuelCtrlContEngnAcc
+
+All system hazards
+have been correctly
+identified
+
+The contribution made by Fuel
+Control software Y to Engine
+system hazards is acceptable
+
+A
+
+S: FuelCtrlContEngnAcc
+Argument over each
+hazard to which Fuel
+Control software may
+contribute
+
+G: FexhFuelCtrlAcc
+Fuel Control software
+contribution to hazard 'Fuel
+Exhaustion' is acceptably
+managed
+
+C: FexhFuelCtrlcont
+Fuel Control software
+contributions to hazard
+'Fuel Exhaustion'
+FuelCtrlFexhConf>
+The ways in which Fuel Control
+software may contribute to
+hazard Fuel Exhaustion are
+completely and correctly
+identified.ConfidenceArg
+
+G: FexhFuelCtrlFjet
+Fuel Control software Fuel
+Jettison management to
+hazard 'Fuel Exhaustion' is
+acceptably managed
+
+Hazards to which Fuel
+Control software may
+contribute
+
+G: FstrvFuelCtrlAcc
+Fuel Control software
+contribution to hazard 'Fuel
+Starvation' is acceptably
+managed
+
+C: FstrvFuelCtrlcont
+Fuel Control software
+contributions to hazard
+'Fuel Starvation'
+
+S: FstrvConMitFuelCtrl
+
+S: FexhConMitFuelCtrl
+Argument over each identified
+Fuel Control software
+contribution to hazard 'Fuel
+Exhaustion'
+
+G: FexhFuelCtrlFmon
+Fuel Control software Fuel
+monitoring management to
+hazard 'Fuel Exhaustion' is
+acceptably managed
+
+C: FuelCtrlHazards
+
+Argument over each identified
+Fuel Control software
+contribution to hazard 'Fuel
+Starvation'
+
+G: FstrvFuelCtrlFCOV
+Fuel Control software Fuel
+Cutt-Off Valve management to
+hazard 'Fuel Starvation' is
+acceptably managed
+
+FuelCtrlFstrvConf>
+The ways in which Fuel Control
+software may contribute to
+hazard Fuel Starvation are
+completely and correctly
+identified.ConfidenceArg
+
+G: FstrvFuelCtrlFdist
+Fuel Control software Fuel
+Distribution management to
+hazard 'Fuel Starvation' is
+acceptably managed
+
+G: FstrvFuelCtrlFpumpCOV
+Fuel Control software Fuel
+pump management to hazard
+'Fuel Starvation' is acceptably
+managed
+
+9
+
+ACWG [GSN_SWG]
+
+Pattern: Choice
+• ‘Choice’ was confused with ‘option’ in previous
+versions, but now made explicit
+GSN Relationship
+Rendering
+
+Definition
+A solid diamond is the symbol for Choice.
+
+m of n
+
+G1
+
+The optional label next to the diamond indicates the
+cardinality of the relationship. It can be expressed
+as an instantiable parameter relevant to the
+argument.
+If no label is included then the cardinality can be
+any value from one to the number of supporting
+elements.
+
+G2
+
+1 of 3
+
+G3
+
+G4
+
+10
+
+5
+
+04/05/2021
+
+ACWG [GSN_SWG]
+
+Modular GSN
+• Re-definition of view names to reduce over-loading of term
+‘module’
+• New/Changed Symbols
+• Clarified module containment in other modules (See 1:4.1)
+
+• Clarification of context assertion with away_goals (See 1:4.3)
+• Added explicit definition of module interfaces (See 1:4.6)
+• Clarified concept of inter-module contracts (See 1:4.7)
+• Updated associated guidance (See 2:9)
+
+11
+
+ACWG [GSN_SWG]
+
+Modular: Views
+• Re-definition of view names to reduce over-loading
+of term ‘module’
+• ‘Architecture View’
+• Safety Case Architecture
+• Replaces ‘module view’ and ‘inter-module’ terminology
+
+• ‘Argument View’
+• for the argument within the module
+• Replaces ‘intra-module’ terminology
+
+• ‘Extended Views’
+• Accepted the common usage but not normalised by the
+standard
+
+12
+
+6
+
+04/05/2021
+
+ACWG [GSN_SWG]
+
+Modular: Views (Extended Example1)
+Module A
+
+• Informative (not
+normatively
+defined)
+• Extended View
+Example –
+Contract Argument
+and Related Modules
+
+SupportedGoal
+
+Goal Requiring Support
+
+Contract
+ContextA1
+Context-1 in Module A
+interface that is relevant to
+GoalRequiringSupport
+
+A
+AssumptionA1
+Assumption-1 in Module A
+interface that is relevant to
+GoalRequiringSupport
+
+Module A
+SupportedGoal
+
+Module A
+
+Confidence
+
+Goal Requiring support
+ContextAn
+Context-n in Module A
+interface that is relevant to
+GoalRequiringSupport
+
+ContextJust
+The goals in Module B and Module C
+are provided in a context which is
+consistent with the context and
+assumptions relevant to
+GoalRequiringSupport
+
+Module A
+
+Module A
+
+ContextJust
+The goals in Module B and Module C
+are provided in a context which is
+consistent with the context and
+assumptions relevant to
+GoalRequiringSupport
+
+Strategy
+Argument over all
+goals providing their
+support (in context)
+
+DecompJust
+Argument is satisfied by
+decomposition over Goals
+in Modules B & C
+
+Confidence
+J
+
+ContextB1
+Context-1 declared as public in
+Module B that is relevant to
+GoalRequiringSupport
+Module B
+
+GoalProvidingSupport
+Goal providing partial
+support
+
+GoalProvidingSupport
+Goal providing partial
+support
+
+Module B
+
+Module C
+
+Module B
+
+ContextC1
+Context-1 declared as public in
+Module C that is relevant to
+GoalRequiringSupport
+Module C
+
+Module C
+
+GoalProvidingSupport
+
+GoalProvidingSupport
+
+Goal providing partial
+support
+
+Goal providing partial
+support
+
+13
+
+ACWG [GSN_SWG]
+
+Modular: Views (Extended Example2)
+• Informative (not
+normatively
+defined)
+• Extended View
+Example –
+
+System
+
+Risk Control
+Safety
+Requiements
+
+hwSafReqts
+
+Modules Contained
+Within Modules
+
+swSafReqts
+
+safReqts
+
+Software
+
+Applications
+
+Hardware
+
+Application
+Layer
+Integration
+
+safReqts
+
+Capability &
+Performance
+
+software
+
+Operating
+System
+Layer
+
+Fault tolerance
+and handling
+
+Architecture
+Integration
+
+hardware
+
+Machine
+Support
+Layer
+
+14
+
+7
+
+04/05/2021
+
+ACWG [GSN_SWG]
+
+Modular: New/Changed Symbols
+• Clarified terminology within the definition of existing
+symbols
+• Argument View
+• Added notation for combined decorator
+• ‘solved by contract’ AND ‘to be instantiated’
+
+• new away_justification and away_assumption;
+• illustration of public decorator for justification and assumption
+
+• Architecture view
+• New Module, Contract, Interface decorator & Relationship Symbols
+for
+• Use of away_goal as top goal in contract module
+
+15
+
+ACWG [GSN_SWG]
+
+Modular: Symbols (1)
+• New combined decorator for ‘to be instantiated’
+and ‘to be solved by contract’
+Goal to be supported
+by contract example
+<goal statement>
+
+16
+
+8
+
+04/05/2021
+
+ACWG [GSN_SWG]
+
+Modular: Symbols (2)
+• New away justification and justification annotated to show it
+is public
+J
+{justification identifier}
+<justification statement>
+
+{module Identifier}
+
+An away justification, rendered as a semiellipse sitting on top of a rectangle with the letter
+‘J’ at the top-right (the semi-ellipse may be raised
+above the rectangle by extending its vertical
+extremes in a straight line).
+
+Public justification
+Example
+<justification statement>
+
+J
+
+An away justification repeats a justification
+presented in another argument module and is
+typically used only in Contract Modules.
+
+• New away assumption and assumption annotated to show it
+is public
+A
+{assumption identifier}
+<assumption statement>
+
+{module Identifier}
+
+An away assumption, rendered as a semiellipse sitting on top of a rectangle with the letter
+‘A’ at the top-right (the semi-ellipse may be
+raised above the rectangle by extending its
+vertical extremes in a straight line).
+
+Public assumption
+Example
+<assumption statement>
+
+An away assumption repeats an assumption
+presented in another argument module and is
+typically used only in Contract Modules.
+
+A
+
+17
+
+ACWG [GSN_SWG]
+
+Modular: Symbols (3)
+• New Module and Contract
+symbols for Architecture view
+
+GSN Element Rendering
+
+Module symbols are used in the architecture
+view to represent an argument module.
+{module Identifier}
+
+• …and examples
+of use
+
+Definition
+
+<module description>
+
+Module 1
+
+The module identifier may be located internal
+to the symbol (as shown) or immediately
+below the symbol.
+Inclusion of the module description is optional
+Contract symbols are used in the architecture
+view to represent a special type of module that
+defines the relationship between argument
+module interfaces and shows how one module
+supports the argument in another.
+
+Module 1
+Contract 1:5
+
+Contract 1:5
+
+Module 2
+
+Module 2
+
+Module 3
+
+(a) Full form
+
+(b) Simple form
+
+Module 1
+
+{contract Identifier}
+
+<contract description>
+
+{contract Identifier}
+
+interface_1
+
+{interface identifier}
+
+interface_1
+
+The contract identifier may be located internal
+to the symbol (as shown) or immediately
+below the symbol. Where the simple form
+symbol is used the identifier may be located to
+the side of the symbol.
+
+interface_1
+
+Contract 1:5
+
+Module 2
+
+Alternative contract module symbols are
+available to suit different styles of presentation
+of the architecture.
+
+Inclusion of the contract description is
+optional.
+
+Module 5
+interface_2
+
+interface_3
+
+Module 3
+
+{module Identifier}
+Module 3
+
+interface_1
+
+{interface identifier}
+{interface identifier}
+
+<module description>
+{interface identifier}
+
+A Module Interface Connector, rendered as
+a small square on the boundary of a module
+symbol, can optionally be added to aid clarity
+of the specific interface (specified by the
+{interface identifier}) used by the inter-module
+relationship.
+Where no interface is declared the default
+interface is assumed.
+See section Error! Reference source not
+found. for further details of module interfaces.
+
+18
+
+9
+
+04/05/2021
+
+ACWG [GSN_SWG]
+
+Modular: Symbols (4)
+• Clarified/additional relationships in Architecture View
+• Arrow heads can be:
+• ‘InContextOf’ (for exclusively context relationship in the
+interface),
+• ‘SupportedBy’ (for exclusively supported relationships
+[includes in scope context but not contextual relationships])
+• Composite (mixture of ‘InContextOf’ and ‘SupportedBy’
+relationships)
+• Arrow heads can be at either or both ends (i.e. relationships
+can go both ways simultaneously as long as no ‘loops’ are
+created)
+• Optionally, the relationship line can be decorated with a
+number indicating the number of relationships represented.
+
+19
+
+ACWG [GSN_SWG]
+
+Modular: Interfaces
+• Added explicit definition of module interfaces
+• interfaces used to support abstraction and information hiding,
+• E.g. to protect IP when integrating 3rd party products
+
+• may publish more than one interface;
+• interfaces with difference scopes published to different collaborating parties
+
+20
+
+10
+
+04/05/2021
+
+ACWG [GSN_SWG]
+
+Confidence Arguments
+• New notation
+• can be added to any ‘SupportedBy’ or ‘InContextOf’ relationships
+• can be added to elements that make a reference (e.g. solution,
+context)
+
+• Allows a separate argument to be made about the
+confidence in the inference
+• Guidance on use added
+
+21
+
+ACWG [GSN_SWG]
+
+Confidence: Symbols (1)
+GSN Relationship
+Rendering
+
+Definition
+A solid square is the symbol for ACP.
+
+{ACP identifier}
+
+{ACP identifier}
+
+The label next to the square indicates the ACP
+identifier.
+It can be applied to ‘SupportedBy’ and ‘InContextOf’
+relationships.
+
+GSN Element Rendering
+
+{ACP identifier}
+
+Example
+solution with
+ACP
+
+Definition
+A solid square is the symbol for ACP used as a
+decorator for an element.
+The label next to the square indicates the ACP
+identifier.
+It can be applied as a decorator to solution, context,
+assumption and justification elements.
+
+<solution
+statement>
+
+{ACP identifier}
+
+The ACP decorator can be combined with the
+‘uninstantiated’ decorator.
+Example
+uninstantiated
+solution with
+ACP
+
+<solution
+statement>
+
+{ACP identifier}
+
+22
+
+11
+
+04/05/2021
+
+ACWG [GSN_SWG]
+
+Confidence: Symbols (examples)
+G3
+Hazard 2 mitigated
+DIP.A4
+Definition of
+adequately safe &
+routine use
+
+ACP3
+ACP.A4a
+DIP.G1
+
+ACP.A4b
+ACP.A1a
+
+DIP.A1
+
+ACP.A3a
+
+Pump design
+documentation
+
+DIP.A3
+Details of diabetic
+patient types & usage
+environments
+
+Insulin pump is adequately
+safe for routine use
+
+ACP.A3b
+
+ACP.S1
+
+Sn2a
+
+Sn2b
+
+Evidence for
+Hazard 2
+
+More evidence
+for Hazard 2
+
+ACP.A1b
+DIP.S1
+Argument over
+credible hazards
+
+ACP.A2a
+
+DIP.A2
+List of credible
+hazards
+
+ACP.A2b
+
+23
+
+ACWG [GSN_SWG]
+
+New notation for Dialectics
+• Allows Challenges to the argument to be recorded
+and managed
+• cf. Haddon-Cave criticisms about bias in safety cases
+• Way of representing/recording counter-argument and
+counter-evidence within the GSN structure and how it
+has been addressed
+• Based on a GSN mark-up notation
+
+• Guidance provided
+
+24
+
+12
+
+04/05/2021
+
+ACWG [GSN_SWG]
+
+Dialectics: Symbology (1)
+• New notation
+GSN Element Rendering
+
+GSN Relationship Rendering
+
+Definition
+
+Challenges, rendered as a dashed line with an
+open arrowhead, allows a Challenge to any
+GSN entity to be documented.
+
+Defeated Element decorator symbol, rendered
+as a cross (‘X’) superimposed on a GSN
+element. This indicates that the element is
+defeated
+Defeated Element
+Decorator Symbol
+{goal identifier}
+<goal statement>
+
+Permitted connections are: goal-to-any
+element, solution-to-any element, goal-to-any
+relationship, solution-to-any relationship,
+
+The Defeated decorator can be applied to any of
+the GSN elements.
+A defeated element, Example:
+(here applied to a Goal), rendered with the cross
+(‘X’) decorator, presents a claim that is defeated.
+
+Definition
+
+Defeated Relationship
+Decorator Symbol
+
+Defeated Relationship decorator symbol,
+rendered as a cross (‘X’) superimposed on a
+GSN relationship. This indicates that the
+relationship is defeated
+The Defeated decorator can be applied to any
+of the GSN relationships.
+
+Example of use (SupportedBy
+
+A defeated relationship, Example:
+
+relationship)
+
+(here applied to SupportedBy relationship),
+rendered with the cross (‘X’ ) decorator,
+presents a SupportedBy relationship that is
+defeated.
+
+25
+
+ACWG [GSN_SWG]
+
+Dialectics – Example Usage
+• Unresolved Challenge by Argument to a Goal
+G3
+
+G4
+
+• Successful Challenge by Argument to a Goal
+G1
+
+CG1
+
+• Challenge by Argument to a Challenge
+CG2
+
+G1
+
+CG1
+
+26
+
+13
+
+04/05/2021
+
+ACWG [GSN_SWG]
+
+Other
+• Part 0 Section 0:4
+• Emphasis that use of GSN alone does not create a good
+argument – needs process including review and challenge
+
+• Part 1
+• Clarification of ‘core’ GSN and relationship to ‘Module’
+• Element Identifier – was optional, now mandatory
+• Assumption/Justifier labels (A/J) can now be top or bottom
+right
+• Emphasised that inferential/evidential links are indivisible
+when multiple SupportedBy relationships used
+• Introduction of ‘off diagram’ notation to link separate
+diagrams that illustrates fragments of a goal structure
+
+27
+
+ACWG [GSN_SWG]
+
+Additional: Off-diagram decorator
+• Section 1:2.2.20
+• Added normative part of the standard saying that offdiagram decorator need to be distinct from the GSN
+elements
+• Recommends a preferred off-diagram symbol
+bottom element in diagram y
+
+top element in diagram x
+Diag.y
+
+G5
+G5
+
+Diag. x
+
+28
+
+14
+
+
