@@ -22,6 +22,12 @@ Maze run numbers are from `planning/experiments/maze_live/review_flow_evaluation
 | N | Title rules + suggestions | Titles are short noun phrases; reviewer may suggest one | Your docs | Yes | Quiet | **Keep** |
 | O | Review loop, halt, logging (#68-#70, #80) | Infrastructure: clients take reviews, halt, every review logged | Your requests | Yes | Worked once loops survived restarts | **Keep** |
 
+## Decided so far
+
+- Reviews check planning content, by author: planner/admin-written items are claim-reviewed on any node; worker turn-ins are not claim-reviewed, the planner evaluates them (build log #94).
+- Failed review guidance: claim and references don't line up, neither side assumed right, make them match (#93).
+- Row G (done gate): open, revisit after the author rule is in.
+
 ## If you agree with the recommendations
 
 - Cut: F (whole-node screen) and G (done gate). Default profile never compare (D).
