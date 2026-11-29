@@ -1,13 +1,13 @@
 """Contract tests for content_review (spec tests 9-10), run against [fake, real]. The real ledger runs
 over the in-memory storage port here; the Postgres store's SKIP LOCKED take runs on a throwaway
 database (two connections) in test_review_store_postgres.py."""
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 
 import pytest
 
 from planning_system.contract import Conflict, NotFound
 from planning_system.server.domain.content_review import (FAILED, PASSED, PENDING, SUPERSEDED, TAKEN,
-                                                          ReviewLedgerService, Verdict)
+                                                          ReviewLedgerService, ReviewRecord, Verdict)
 from planning_system.server.domain.content_review.fakes import (FakeReviewLedger, InMemoryReviewStorage,
                                                                 TickingClock)
 from planning_system.server.domain.project_tree.fakes import FakeProjectTree, InMemoryTreeStorage
@@ -131,40 +131,25 @@ def test_9g_blocking_for_node_is_pending_taken_and_failed(make_ledger, world):
     assert ledger.get(other.id).status == PASSED
 
 
-# whole-node guess screen (build log #60 (5)): a review record about a node, not a node type
-def test_node_review_is_a_record_about_the_node(make_ledger, world):
+# build log #97: the whole-node guess screen is cut; node reviews stored before stay as history, ignored
+def test_legacy_node_reviews_are_never_handed_out_and_never_block(make_ledger, world):
     ledger = make_ledger()
-    record = ledger.open_node(world["project"].id, world["node"].id)
-    assert (record.status, record.target_kind, record.node_id, record.content_reference_id) == \
-        (PENDING, "node", world["node"].id, None)
-    assert open_one(ledger, world).target_kind == "content"
-    assert record.id in [r.id for r in ledger.blocking_for_node(world["node"].id)]
+    assert not hasattr(ledger, "open_node")
+    legacy = ReviewRecord("rev-legacy-node", world["project"].id, world["node"].id, None, "", PENDING, None, None,
+                          "", None, datetime(2025, 1, 1, tzinfo=timezone.utc), None, target_kind="node")
+    _store(ledger, legacy)
+    record = open_one(ledger, world)
+    assert ledger.take_next(world["project"].id, "reviewer-a").review_id == record.id
+    assert ledger.take_next(world["project"].id, "reviewer-a") is None
+    assert ledger.get(legacy.id).status == PENDING                       # kept as stored
+    assert legacy.id not in [r.id for r in ledger.blocking_for_node(world["node"].id)]
 
 
-def test_a_new_node_review_supersedes_the_nodes_earlier_open_node_reviews(make_ledger, world):
-    ledger = make_ledger()
-    content = open_one(ledger, world)
-    first = ledger.open_node(world["project"].id, world["node"].id)
-    second = ledger.open_node(world["project"].id, world["node"].id)
-    assert ledger.get(first.id).status == SUPERSEDED
-    assert ledger.get(second.id).status == PENDING and ledger.get(content.id).status == PENDING
-
-
-def test_node_packet_holds_title_summary_every_item_and_all_their_references(make_ledger, world):
-    tree = world["tree"]
-    tree.add_content(world["node"].id, "RESEARCH: eviction policy", ("open_items",))
-    ledger = make_ledger()
-    record = ledger.open_node(world["project"].id, world["node"].id)
-    packet = ledger.take_next(world["project"].id, "reviewer-a")
-    assert (packet.review_id, packet.kind) == (record.id, "node")
-    assert (packet.node_title, packet.node_context_summary) == ("cache lifetime", "How long entries live.")
-    assert [(i.reference_id, i.tags, i.text[:15]) for i in packet.content_items] == [
-        (world["content"].reference_id, ("requirement",), "TTL is 72 hours"),
-        (packet.content_items[1].reference_id, ("open_items",), "RESEARCH: evict")]
-    user, doc = packet.citations
-    assert (user.origin, user.quoted_text, user.pre_text) == ("user_exchange", "Use 72 hours.",
-                                                              "How long should entries live?")
-    assert (doc.origin, doc.quoted_text) == ("document", "TTL is 72 hours")
+def _store(ledger, record):
+    if isinstance(ledger, FakeReviewLedger):
+        ledger._records[record.id] = record
+    else:
+        ledger._storage.add(record)
 
 
 # supersede (05-spec-reference-supersede.md): trial reviews and the all-quotes check are records too

@@ -143,7 +143,8 @@ def test_server_stores_the_reviewer_with_the_verdict_and_show_and_list_return_it
     storage = InMemoryStorage()
     services = fake_services(storage.stores)
     project = services.tree.create(None, "P", "what we're doing", "p")
-    record = services.reviews.open_node(project.id, project.id)
+    item = services.tree.add_content(project.id, "A plain note.", ("note",))
+    record = services.reviews.open(project.id, project.id, item.reference_id, "note")
     admin = Principal(None, "admin")
     runner = CommandRunner(storage.transactions, storage.stores_for, FixedServicesFactory(services),
                            type("AllowAll", (), {"check": lambda self, *a: None})())

@@ -15,11 +15,6 @@ class ReviewLedger(ABC):
         """A new pending record for one content item."""
 
     @abstractmethod
-    def open_node(self, project_id: int, node_id: int) -> ReviewRecord:
-        """A new pending whole-node review (guess screen, build log #60 (5)); the node's earlier not-yet-decided
-        or failed node reviews become superseded (the node changed since)."""
-
-    @abstractmethod
     def open_trial(self, project_id: int, node_id: int, content_reference_id: str, claim_tag: str,
                    replaces_reference_id: str, against_reference_id: str, candidate_id: str) -> ReviewRecord:
         """A trial review (supersede spec 3): does the item's claim still hold against the newer copy? Never
@@ -50,12 +45,13 @@ class ReviewLedger(ABC):
 
     @abstractmethod
     def blocking_for_node(self, node_id: int) -> list[ReviewRecord]:
-        """The node's pending, taken or failed content and node reviews (a node can't be set done while any
-        exist); trial reviews and quote checks never block."""
+        """The node's pending, taken or failed content reviews (a node can't be set done while any exist); trial
+        reviews, quote checks and legacy node reviews never block."""
 
     @abstractmethod
     def take_next(self, project_id: int, reviewer: str) -> Optional[ReviewPacket]:
-        """Expires old leases, then takes the oldest pending record (SKIP LOCKED); None when empty."""
+        """Expires old leases, then takes the oldest pending record of a handled kind (SKIP LOCKED; legacy node
+        reviews are never handed out); None when empty."""
 
     @abstractmethod
     def submit(self, review_id: str, reviewer: str, verdict: Verdict) -> ReviewRecord:

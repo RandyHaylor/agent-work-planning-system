@@ -5,8 +5,7 @@ from __future__ import annotations
 import hashlib
 from pathlib import Path
 
-PROMPT_FILES = ("review_turns.py", "node_screen_turns.py", "trial_review.py", "quote_check.py", "verdict_parser.py",
-                "sentence_splitter.py")
+PROMPT_FILES = ("review_turns.py", "trial_review.py", "quote_check.py", "verdict_parser.py", "sentence_splitter.py")
 
 
 def prompt_version(directory: Path = Path(__file__).resolve().parent) -> str:

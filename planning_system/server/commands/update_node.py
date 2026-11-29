@@ -1,4 +1,5 @@
-"""PATCH /nodes/{id}: ProjectTree.update(**fields); a changed title or context summary opens a whole-node review."""
+"""PATCH /nodes/{id}: ProjectTree.update(**fields). Opens no review (the whole-node guess screen is cut, build log
+#97)."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -7,7 +8,6 @@ from typing import Any, Mapping, Optional
 from planning_system.contract import Principal
 
 from .command import WriteCommand
-from .content_submission import open_node_review
 from .permissions import CanEditNode, Permission
 
 
@@ -22,8 +22,4 @@ class UpdateNode(WriteCommand):
     def run(self, services, principal: Optional[Principal]) -> Any:
         if "title" in self.fields:
             services.enforcement.check_title(self.fields["title"])
-        before = services.tree.get(self.node_id)
-        updated = services.tree.update(self.node_id, **self.fields)
-        if (updated.title, updated.context_summary) != (before.title, before.context_summary):
-            open_node_review(services, self.node_id)          # guess screen, build log #60 (5)
-        return updated
+        return services.tree.update(self.node_id, **self.fields)

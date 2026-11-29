@@ -13,8 +13,8 @@ from planning_system.server.domain.references import ORIGIN_PROPOSAL_RESPONSE, O
 from .interface import ReviewLedger
 from .ports import Clock, ReviewStoragePort
 from .review_packet_builder import ReviewPacketBuilder
-from .types import (BLOCKING_STATUSES, DEFAULT_LEASE, FAILED, PASSED, PENDING, SUPERSEDED, TAKEN, TARGET_NODE,
-                    PacketContentItem, ResolvedCitation, ReviewPacket, ReviewRecord)
+from .types import (BLOCKING_STATUSES, DEFAULT_LEASE, FAILED, HANDLED_KINDS, NODE_GATING_KINDS, PASSED, PENDING,
+                    SUPERSEDED, TAKEN, ResolvedCitation, ReviewPacket, ReviewRecord)
 
 
 class TickingClock(Clock):
@@ -55,8 +55,8 @@ class InMemoryReviewStorage(ReviewStoragePort):
                  and (candidate_id is None or r.candidate_id == candidate_id)]
         return sorted(found, key=lambda r: (r.created_at, r.id))
 
-    def lock_oldest_pending(self, project_id):
-        pending = self.find(project_id, (PENDING,))
+    def lock_oldest_pending(self, project_id, target_kinds):
+        pending = [r for r in self.find(project_id, (PENDING,)) if r.target_kind in set(target_kinds)]
         return pending[0] if pending else None
 
     def taken_before(self, cutoff):
@@ -74,15 +74,6 @@ class FakeReviewLedger(ReviewLedger):
     def open(self, project_id, node_id, content_reference_id, claim_tag):
         record = ReviewRecord(f"rev-fake-{next(self._ids)}", project_id, node_id, content_reference_id, claim_tag,
                               PENDING, None, None, "", None, self._clock.now(), None)
-        self._records[record.id] = record
-        return record
-
-    def open_node(self, project_id, node_id):
-        for r in list(self._records.values()):
-            if r.node_id == node_id and r.target_kind == TARGET_NODE and r.status in BLOCKING_STATUSES:
-                self._records[r.id] = dataclasses.replace(r, status=SUPERSEDED)
-        record = ReviewRecord(f"rev-fake-{next(self._ids)}", project_id, node_id, None, "", PENDING, None, None, "",
-                              None, self._clock.now(), None, TARGET_NODE)
         self._records[record.id] = record
         return record
 
@@ -122,11 +113,12 @@ class FakeReviewLedger(ReviewLedger):
 
     def blocking_for_node(self, node_id):
         return [r for r in self._records.values() if r.node_id == node_id and r.status in BLOCKING_STATUSES
-                and r.target_kind in ("content", "node")]
+                and r.target_kind in NODE_GATING_KINDS]
 
     def take_next(self, project_id, reviewer):
         self.expire_leases(self._lease)
-        pending = self.list(project_id, PENDING)
+        pending = sorted((r for r in self.list(project_id, PENDING) if r.target_kind in HANDLED_KINDS),
+                         key=lambda r: (r.created_at, r.id))
         if not pending:
             return None
         record = dataclasses.replace(pending[0], status=TAKEN, reviewer=reviewer, taken_at=self._clock.now())
@@ -134,14 +126,6 @@ class FakeReviewLedger(ReviewLedger):
         node = self._tree.get(record.node_id)
         if record.target_kind in ("trial", "quote_check"):        # reuses the real builder for these two
             return ReviewPacketBuilder(self._references, self._tree).build(record)
-        if record.target_kind == TARGET_NODE:
-            items = tuple(PacketContentItem(c.reference_id, tuple(sorted(c.tags)),
-                                            self._references.get(c.reference_id, follow_superseded=False).text)
-                          for c in self._tree.content(node.id))
-            texts = [node.title, node.context_summary, *(i.text for i in items)]
-            unique = list(dict.fromkeys(c for t in texts for c in citations_in(t)))
-            return ReviewPacket(record.id, node.title, node.context_summary, "", "",
-                                tuple(self._resolved(c) for c in unique), TARGET_NODE, items)
         text = self._references.get(record.content_reference_id, follow_superseded=False).text
         return ReviewPacket(record.id, node.title, node.context_summary, record.claim_tag, text,
                             tuple(self._resolved(c) for c in citations_in(text)))

@@ -21,10 +21,11 @@ PACKET = ReviewPacket.from_json({
     "claim_text": "Reports are CSV [ref-1:1-1]. They go to S3. Daily runs.",
     "citations": [{"citation": "[ref-1:1-1]", "origin": "user_exchange", "quoted_text": "Write CSV reports.",
                    "pre_text": "", "full_text": ""}]})
-NODE_PACKET = ReviewPacket.from_json({"review_id": "rev-n", "node_title": "T", "node_context_summary": "s",
-                                      "claim_tag": "", "claim_text": "", "citations": [], "kind": "node",
-                                      "content_items": [{"reference_id": "ref-2", "tags": ["technical"],
-                                                         "text": "Reports are CSV."}]})
+QUOTE_CHECK_PACKET = ReviewPacket.from_json({
+    "review_id": "rev-q", "node_title": "T", "node_context_summary": "s", "claim_tag": "", "claim_text": "",
+    "kind": "quote_check", "against_reference_id": "ref-new",
+    "subject": {"citation": "[ref-new:2-2]", "origin": "user_exchange", "quoted_text": "Make it JSON."},
+    "citations": [{"citation": "[ref-1:2-2]", "origin": "user_exchange", "quoted_text": "Write CSV reports."}]})
 NO = '{"answer": "no", "reason": ""}'
 
 
@@ -79,9 +80,9 @@ def test_claude_code_both_uses_two_reviewer_sessions():
     assert sessions[0] != sessions[1]
 
 
-def test_node_reviews_run_one_method_only():
-    model_call = FakeOneShotModelCall(['{"guesses": []}'])
-    factory(model_call).create("local_llm", granularity="both").review(NODE_PACKET)
+def test_non_content_reviews_run_one_method_only():
+    model_call = FakeOneShotModelCall(['{"changed": []}'])
+    factory(model_call).create("local_llm", granularity="both").review(QUOTE_CHECK_PACKET)
     assert len(model_call.requests) == 1
 
 

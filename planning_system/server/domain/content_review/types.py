@@ -1,5 +1,5 @@
-"""Types for content_review: a review record about one target (a content item, or a whole node for the guess
-screen, build log #60 (5)); never a node state or node type. The packet a reviewer gets (quotes already resolved
+"""Types for content_review: a review record about one target (a content item; never a node state or node
+type). Whole-node records (the guess screen, cut in build log #97) may still be stored; they are ignored. The packet a reviewer gets (quotes already resolved
 and inlined, SoT's "no Read needed"), and the verdict."""
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -14,11 +14,12 @@ DEFAULT_LEASE = timedelta(minutes=10)
 
 # what a record is about
 TARGET_CONTENT = "content"           # one content item: its claim against its citations
-TARGET_NODE = "node"                 # the whole node: title + summary + every item (guess screen)
+TARGET_NODE = "node"                 # LEGACY (guess screen, cut in build log #97): stored rows are ignored
 TARGET_TRIAL = "trial"               # a content item against a NEWER copy of a reference it cites (supersede)
 TARGET_QUOTE_CHECK = "quote_check"   # a new user quote against every user quote cited in the project
-TARGET_KINDS = (TARGET_CONTENT, TARGET_NODE, TARGET_TRIAL, TARGET_QUOTE_CHECK)
-NODE_GATING_KINDS = frozenset({TARGET_CONTENT, TARGET_NODE})   # only these keep a node from "done"
+TARGET_KINDS = (TARGET_CONTENT, TARGET_NODE, TARGET_TRIAL, TARGET_QUOTE_CHECK)   # any stored record
+HANDLED_KINDS = (TARGET_CONTENT, TARGET_TRIAL, TARGET_QUOTE_CHECK)   # handed out to reviewers (never legacy node)
+NODE_GATING_KINDS = frozenset({TARGET_CONTENT})   # only these keep a node from "done"
 
 
 @dataclass(frozen=True)
@@ -69,14 +70,6 @@ class ResolvedCitation:
 
 
 @dataclass(frozen=True)
-class PacketContentItem:
-    """One of a node's content items, in a node packet."""
-    reference_id: str
-    tags: tuple[str, ...]
-    text: str
-
-
-@dataclass(frozen=True)
 class Comparison:
     """trial packets: one citation of the old reference and where its lines sit in the newer copy."""
     citation: Citation
@@ -91,11 +84,10 @@ class ReviewPacket:
     review_id: str
     node_title: str
     node_context_summary: str
-    claim_tag: str                   # content packets; "" for node packets
-    claim_text: str                  # content packets; "" for node packets
+    claim_tag: str                   # "" for quote_check packets
+    claim_text: str                  # "" for quote_check packets
     citations: tuple[ResolvedCitation, ...]
     kind: str = TARGET_CONTENT
-    content_items: tuple[PacketContentItem, ...] = ()   # node packets: every current item, in order
     against_reference_id: Optional[str] = None          # trial / quote_check
     against_text: str = ""                              # trial: the whole newer copy
     comparisons: tuple[Comparison, ...] = ()            # trial: old cited lines -> lines in the newer copy

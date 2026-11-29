@@ -157,8 +157,5 @@ def reopen_citing_reviews(services, candidate: SupersedeCandidate) -> list[Revie
     """Spec 5: each claim citing the old reference is reviewed again, now against the newer version (the packet
     builder resolves a superseded citation to the newest version)."""
     citing = items_citing(services, candidate.project_id, candidate.old_reference_id)
-    reopened = [services.reviews.open(candidate.project_id, node_id, item_id, claim_tag_of(tags))
-                for (node_id, item_id), tags in sorted(citing.items()) if claim_tag_of(tags)]
-    for node_id in sorted({node_id for node_id, _ in citing}):
-        services.reviews.open_node(candidate.project_id, node_id)
-    return reopened
+    return [services.reviews.open(candidate.project_id, node_id, item_id, claim_tag_of(tags))
+            for (node_id, item_id), tags in sorted(citing.items()) if claim_tag_of(tags)]

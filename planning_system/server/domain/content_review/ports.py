@@ -24,9 +24,9 @@ class ReviewStoragePort(ABC):
         """Matching records, oldest (created_at, id) first; None = any."""
 
     @abstractmethod
-    def lock_oldest_pending(self, project_id: int) -> Optional[ReviewRecord]:
-        """The oldest pending record of the project, row-locked for this transaction; records locked by
-        another transaction are skipped (SELECT ... FOR UPDATE SKIP LOCKED LIMIT 1)."""
+    def lock_oldest_pending(self, project_id: int, target_kinds: Iterable[str]) -> Optional[ReviewRecord]:
+        """The oldest pending record of the project with one of target_kinds, row-locked for this transaction;
+        records locked by another transaction are skipped (SELECT ... FOR UPDATE SKIP LOCKED LIMIT 1)."""
 
     @abstractmethod
     def taken_before(self, cutoff: datetime) -> list[ReviewRecord]: ...

@@ -75,9 +75,10 @@ class PostgresReviewStore(ReviewStoragePort):
             statement = statement.where(c.candidate_id == candidate_id)
         return self._records(statement.order_by(*_ORDER))
 
-    def lock_oldest_pending(self, project_id):
+    def lock_oldest_pending(self, project_id, target_kinds):
         c = CONTENT_REVIEWS.c
-        statement = (select(CONTENT_REVIEWS).where(c.project_id == project_id, c.status == PENDING)
+        statement = (select(CONTENT_REVIEWS).where(c.project_id == project_id, c.status == PENDING,
+                                                   c.target_kind.in_(list(target_kinds)))
                      .order_by(*_ORDER).limit(1).with_for_update(skip_locked=True))
         found = self._records(statement)
         return found[0] if found else None

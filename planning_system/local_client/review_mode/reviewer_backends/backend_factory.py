@@ -11,7 +11,6 @@ from planning_system.model_calls import ModelEndpointFactory, load_model_endpoin
 from ...review_worker import ReviewWorkerInterface
 from ..bulk_review import BulkReview
 from ..kind_dispatch import ReviewByKind
-from ..node_guess_screen import NodeGuessScreen
 from ..prompt_version import PROMPT_VERSION
 from ..review_log import LoggingReviewerBackend, ReviewLogFile, ReviewRecorder
 from ..review_method import BOTH, BULK, METHOD_GRANULARITIES, ReviewMethod
@@ -33,9 +32,8 @@ ReviewWorkerFactory = Callable[[str], ReviewWorkerInterface]   # model name -> r
 
 
 def review_method_for(granularity: str) -> ReviewMethod:
-    """Content reviews at the granularity; whole-node reviews always by the one-call guess screen."""
-    content = BulkReview() if granularity == BULK else SentenceBySentenceReview()
-    return ReviewByKind(content, NodeGuessScreen())
+    """Content reviews at the granularity; trials and quote checks by their one-call checks."""
+    return ReviewByKind(BulkReview() if granularity == BULK else SentenceBySentenceReview())
 
 
 def claude_code_review_worker(model: str) -> ReviewWorkerInterface:

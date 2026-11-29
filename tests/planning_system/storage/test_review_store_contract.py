@@ -49,7 +49,7 @@ def test_round_trip_save_and_find(review_store):
     taken = record("rev-2", created=2, status=TAKEN, reviewer="a", taken_at=T0)
     review_store.save(taken)
     assert review_store.get("rev-2") == taken
-    assert review_store.lock_oldest_pending(1).id == "rev-1"
+    assert review_store.lock_oldest_pending(1, ("content",)).id == "rev-1"
     assert [r.id for r in review_store.taken_before(T0 + timedelta(seconds=1))] == ["rev-2"]
     assert review_store.taken_before(T0) == []
 
@@ -62,6 +62,14 @@ def test_node_review_round_trip(review_store):
     assert review_store.get("rev-n") == node_review
     assert review_store.get("rev-c").target_kind == "content"
     assert [r.id for r in review_store.find(target_kind="node")] == ["rev-n"]
+
+
+def test_lock_oldest_pending_takes_only_the_given_kinds(review_store):
+    """Build log #97: legacy node reviews stay stored but are never handed out."""
+    review_store.add(record("rev-n", content_reference_id=None, claim_tag="", target_kind="node", created=1))
+    review_store.add(record("rev-c", created=2))
+    assert review_store.lock_oldest_pending(1, ("content",)).id == "rev-c"
+    assert review_store.lock_oldest_pending(1, ("trial",)) is None
 
 
 def test_trial_and_quote_check_round_trip(review_store):
@@ -100,10 +108,10 @@ def test_two_connections_never_take_the_same_record(engine):
     try:
         with engine.connect() as first, engine.connect() as second, engine.connect() as third:
             t1, t2, t3 = first.begin(), second.begin(), third.begin()
-            a = PostgresReviewStore(first).lock_oldest_pending(project)
-            b = PostgresReviewStore(second).lock_oldest_pending(project)
+            a = PostgresReviewStore(first).lock_oldest_pending(project, ("content",))
+            b = PostgresReviewStore(second).lock_oldest_pending(project, ("content",))
             assert a is not None and b is not None and a.id != b.id
-            assert PostgresReviewStore(third).lock_oldest_pending(project) is None
+            assert PostgresReviewStore(third).lock_oldest_pending(project, ("content",)) is None
             t1.rollback()
             t2.rollback()
             t3.rollback()

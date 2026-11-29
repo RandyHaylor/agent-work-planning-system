@@ -126,7 +126,7 @@ def test_review_by_kind_routes_trial_and_quote_check():
             seen.append(self.name)
             return Verdict(True, self.name)
 
-    method = ReviewByKind(Named("content"), Named("node"), Named("trial"), Named("quote_check"))
+    method = ReviewByKind(Named("content"), Named("trial"), Named("quote_check"))
     method.run(TRIAL, Scripted())
     method.run(quote_packet(1), Scripted())
     assert seen == ["trial", "quote_check"]

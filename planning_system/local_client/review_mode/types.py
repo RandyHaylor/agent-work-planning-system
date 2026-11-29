@@ -35,7 +35,6 @@ class ResolvedCitation:
 
 
 KIND_CONTENT = "content"      # one content item's claim against its citations
-KIND_NODE = "node"            # the whole node, guess screen (build log #60 (5))
 KIND_TRIAL = "trial"          # an item's claim against a newer copy of a reference (supersede trial review)
 KIND_QUOTE_CHECK = "quote_check"   # a new user quote against every user quote cited in the project
 
@@ -54,18 +53,6 @@ class Comparison:
 
 
 @dataclass(frozen=True)
-class PacketContentItem:
-    reference_id: str
-    tags: tuple[str, ...]
-    text: str
-
-    @classmethod
-    def from_json(cls, data: dict) -> "PacketContentItem":
-        return cls(str(data.get("reference_id") or ""), tuple(str(t) for t in data.get("tags") or ()),
-                   str(data.get("text") or ""))
-
-
-@dataclass(frozen=True)
 class ReviewPacket:
     review_id: str
     node_title: str
@@ -74,7 +61,6 @@ class ReviewPacket:
     claim_text: str
     citations: tuple[ResolvedCitation, ...]
     kind: str = KIND_CONTENT
-    content_items: tuple[PacketContentItem, ...] = ()     # node packets: every current content item
     against_reference_id: str = ""                        # trial: the newer copy; quote_check: the new quote
     against_text: str = ""                                # trial: the whole newer copy
     comparisons: tuple[Comparison, ...] = ()              # trial: old cited lines -> lines in the newer copy
@@ -87,7 +73,6 @@ class ReviewPacket:
                    str(data.get("claim_text") or ""),
                    tuple(ResolvedCitation.from_json(c) for c in data.get("citations") or ()),
                    str(data.get("kind") or KIND_CONTENT),
-                   tuple(PacketContentItem.from_json(i) for i in data.get("content_items") or ()),
                    str(data.get("against_reference_id") or ""), str(data.get("against_text") or ""),
                    tuple(Comparison.from_json(c) for c in data.get("comparisons") or ()),
                    ResolvedCitation.from_json(data["subject"]) if data.get("subject") else None)

@@ -12,8 +12,8 @@ from planning_system.errors import Conflict, NotFound
 from .interface import ReviewLedger
 from .ports import Clock, ReviewStoragePort
 from .review_packet_builder import ReviewPacketBuilder
-from .types import (BLOCKING_STATUSES, DEFAULT_LEASE, FAILED, PASSED, PENDING, STATUSES, SUPERSEDED, TAKEN,
-                    NODE_GATING_KINDS, TARGET_NODE, TARGET_QUOTE_CHECK, TARGET_TRIAL, ReviewRecord)
+from .types import (BLOCKING_STATUSES, DEFAULT_LEASE, HANDLED_KINDS, PENDING, PASSED, FAILED, STATUSES,
+                    SUPERSEDED, TAKEN, NODE_GATING_KINDS, TARGET_QUOTE_CHECK, TARGET_TRIAL, ReviewRecord)
 
 
 class ReviewLedgerService(ReviewLedger):
@@ -46,11 +46,6 @@ class ReviewLedgerService(ReviewLedger):
         self._storage.add(record)
         return record
 
-    def open_node(self, project_id, node_id):
-        for record in self._storage.find(statuses=BLOCKING_STATUSES, node_id=node_id, target_kind=TARGET_NODE):
-            self._storage.save(dataclasses.replace(record, status=SUPERSEDED))
-        return self._add(project_id, node_id, None, "", target_kind=TARGET_NODE)
-
     def supersede_for(self, content_reference_id):
         live = [s for s in STATUSES if s != SUPERSEDED]
         for record in self._storage.find(statuses=live, content_reference_id=content_reference_id):
@@ -72,7 +67,7 @@ class ReviewLedgerService(ReviewLedger):
 
     def take_next(self, project_id, reviewer):
         self.expire_leases(self._lease)
-        record = self._storage.lock_oldest_pending(project_id)
+        record = self._storage.lock_oldest_pending(project_id, HANDLED_KINDS)
         if record is None:
             return None
         record = dataclasses.replace(record, status=TAKEN, reviewer=reviewer, taken_at=self._clock.now())
