@@ -27,6 +27,6 @@ for r in planning("review", "list", "--project", str(project)):
     if r["node_id"] == node_id and r["target_kind"] == "content":
         ref = planning("references", "get", r["content_reference_id"])
         text = ref.get("text", "") if isinstance(ref, dict) else str(ref)
-        print(f"- [{r['claim_tag']}] review {r['status']}: {text[:500]!r}")
+        print(f"- [{r['target_kind']}] review {r['status']}: {text[:500]!r}")
         if r["status"] == "failed":
             print(f"    reason: {r['reason'][:300]}")

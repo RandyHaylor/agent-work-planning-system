@@ -5,8 +5,11 @@
 The user's words arrive through the quote key. A worker's turn-in opens no review (build log #95); the planner writes
 one claim the quote supports and one it contradicts; `planning review serve --once` reviews them. While a review is
 failed no new node can be added (#99) but "done" is not blocked (#98); the planner fixes the failed item, it passes,
-nodes can be added again. Then a newer user quote that contradicts the first is cited: the all-quotes check finds it,
-the old quote is superseded at once and the planner's items citing it get supersede reviews (#100).
+nodes can be added again. The planner then writes the node's GSN assurance case (#106): a Goal SupportedBy a Solution
+citing the user, and a design decision wrongly presented as Context with no evidence; every element is reviewed (each
+sentence, then its GSN type), the Context fails and gates new nodes until it is removed. Then a newer user quote that
+contradicts the first is cited: the all-quotes check finds it, the old quote is superseded at once, the planner's items
+citing it get supersede reviews and the case elements citing it are reviewed again (#100, #106).
 Run: uv run python -I scripts/live_review_run.py [--skip-claude]
 """
 import json
@@ -25,6 +28,7 @@ REPO = Path(__file__).resolve().parents[1]
 DB = "planning_system_smoke"
 PORT = 8788
 CERT = REPO / "certs" / "server.crt"
+CLI_CWD = Path("/tmp/planning-live-review-cwd")
 
 
 def db_password() -> str:
@@ -48,7 +52,11 @@ def port_open() -> bool:
 
 
 def run(env: dict, *args: str, ok=True):
-    proc = subprocess.run(["uv", "run", "planning", *args], cwd=REPO, env=env, capture_output=True, text=True)
+    # the CLI runs outside the repo, so a reviewer `claude -p` it starts never runs in the repo cwd (its Stop hook
+    # auto-resumes sessions there)
+    CLI_CWD.mkdir(parents=True, exist_ok=True)
+    proc = subprocess.run(["uv", "run", "--project", str(REPO), "planning", *args], cwd=CLI_CWD, env=env,
+                          capture_output=True, text=True)
     shown = " ".join(a if len(a) < 50 else a[:47] + "..." for a in args)
     print(f"$ planning {shown}  -> exit {proc.returncode}")
     if ok and proc.returncode != 0:
@@ -131,7 +139,7 @@ def main() -> int:
             run(reviewer, *args)
             print(f"  {backend} review took {time.monotonic() - started:.1f}s")
 
-        def serve_all(limit=8):
+        def serve_all(limit=14):
             for _ in range(limit):
                 _, pending = run(planner, "review", "list", "--project", pid, "--status", "pending")
                 if not pending:
@@ -139,21 +147,21 @@ def main() -> int:
                 print("  next:", pending[0].get("target_kind"))
                 serve()
 
-        code, _ = run(planner, "content", "add", str(task["id"]), "--tags", "requirement",
-                      "--text", "Cache entries live 72 hours.", ok=False)
-        print("  uncited requirement rejected:", code != 0)
-        _, turn_in = run(worker, "content", "add", str(task["id"]), "--tags", "requirement",
+        code, _ = run(planner, "content", "add", str(task["id"]),
+                      "--text", f"Cache entries live 72 hours [{user_ref}:2-9]", ok=False)
+        print("  out-of-range citation rejected:", code != 0)
+        _, turn_in = run(worker, "content", "add", str(task["id"]),
                          "--text", f"Report: entry lifetime set to 72 hours [{user_ref}:2-2]")
         turn_in_ok = turn_in.get("review") is None
         print("  worker turn-in opened no review:", turn_in_ok)
-        _, supported = run(planner, "content", "add", str(task["id"]), "--tags", "requirement",
+        _, supported = run(planner, "content", "add", str(task["id"]),
                            "--text", f"Cache entries live 72 hours [{user_ref}:2-2]")
-        _, wrong = run(planner, "content", "add", str(task["id"]), "--tags", "requirement",
+        _, wrong = run(planner, "content", "add", str(task["id"]),
                        "--text", f"Cache entries never expire [{user_ref}:2-2]")
         serve()
         serve()
         if not skip_claude:
-            run(planner, "content", "add", str(task["id"]), "--tags", "requirement",
+            run(planner, "content", "add", str(task["id"]),
                 "--text", f"Entries expire after three days [{user_ref}:2-2]")
             serve("claude_code", "haiku")
 
@@ -173,19 +181,48 @@ def main() -> int:
         done_code, _ = run(planner, "nodes", "state", str(task["id"]), "done", ok=False)
         print("  task 'done' while a review failed ->", "allowed" if done_code == 0 else "REFUSED")
         run(planner, "content", "replace", str(task["id"]), wrong["reference_id"],
-            "--text", f"Cache entries live 72 hours, then expire [{user_ref}:2-2]")
+            "--text", f"Cache entries should live 72 hours [{user_ref}:2-2]")
         serve()
-        open_code, _ = run(planner, "nodes", "create", "--parent", modules, "--title", "cache sizing",
-                           "--level", "build", "--summary", "How big.", ok=False)
-        print("  new node once the fix passed ->", "allowed" if open_code == 0 else "STILL REFUSED")
+        _, after_fix = run(planner, "review", "list", "--project", pid)
+        for r in after_fix:
+            print(f"  after the fix: {r.get('target_kind')} {r.get('status')} {r.get('content_reference_id')} "
+                  f"reason={str(r.get('reason'))[:120]!r}")
+        open_code, out = run(planner, "nodes", "create", "--parent", modules, "--title", "cache sizing",
+                             "--level", "build", "--summary", "How big.", ok=False)
+        print("  new node once the fix passed ->", "allowed" if open_code == 0 else f"STILL REFUSED {str(out)[:700]}")
         gate_ok = gate_code != 0 and done_code == 0 and open_code == 0
+
+        # the node's assurance case, modelled on GSN (build log #106)
+        tid = str(task["id"])
+        run(planner, "case", "add", tid, "--type", "Goal", "--statement", "Cache entries live 72 hours.")
+        run(planner, "case", "add", tid, "--type", "Solution", "--statement", "The user said to use 72 hours.",
+            "--reference", f"[{user_ref}:2-2]", "--supports", "G1")
+        run(planner, "case", "add", tid, "--type", "Context", "--in-context-of", "G1",
+            "--statement", "We decided to store cache entries in Redis.")
+        serve_all()
+        _, case = run(planner, "case", "show", tid)
+        elements = {e["id"]: e["review"] for e in case["elements"]}
+        for element_id, review in elements.items():
+            print(f"  case element {element_id}: {review['status']}  reason={review['reason'][:140]!r}")
+        case_gate_code, _ = run(planner, "nodes", "create", "--parent", modules, "--title", "cache metrics",
+                                "--level", "build", "--summary", "What we measure.", ok=False)
+        print("  new node while a case element failed ->", "refused" if case_gate_code != 0 else "ALLOWED")
+        run(planner, "case", "remove", tid, "C1")
+        case_open_code, _ = run(planner, "nodes", "create", "--parent", modules, "--title", "cache metrics",
+                                "--level", "build", "--summary", "What we measure.", ok=False)
+        print("  new node once the failed element was removed ->",
+              "allowed" if case_open_code == 0 else "STILL REFUSED")
+        case_ok = (elements.get("G1", {}).get("status") == "passed" and elements.get("Sn1", {}).get("status") == "passed"
+                   and elements.get("C1", {}).get("status") == "failed" and case_gate_code != 0
+                   and case_open_code == 0)
+        print("  case: goal and solution passed, the unsupported Context failed and gated:", case_ok)
 
         # supersede, never replace (build log #100): a newer user quote that contradicts the cited one
         newer = httpx.post(f"{url}/references/user-exchange", verify=str(CERT),
                            headers={"Authorization": f"Bearer {quote_cred['token']}"},
                            json={"session_id": "s-1", "user_message": "Make it 24 hours.",
                                  "pre_text": "Is 72 hours still right for cache entries?"}).json()["reference_id"]
-        run(planner, "content", "add", str(expiry["id"]), "--tags", "requirement",
+        run(planner, "content", "add", str(expiry["id"]),
             "--text", f"Cache entries expire after 24 hours [{newer}:2-2]")
         serve_all()
         _, old_ref = run(planner, "references", "get", user_ref)
@@ -200,7 +237,13 @@ def main() -> int:
                         and all(r.get("status") in ("passed", "failed") for r in supersede_reviews)
                         and turn_in["reference_id"] not in {r["content_reference_id"] for r in supersede_reviews})
         print("  supersede reviews opened for the planner's items only and decided:", bool(supersede_ok))
-        good = turn_in_ok and reviews_ok and gate_ok and bool(supersede_ok)
+        reopened = [r for r in listed if r.get("target_kind") == "case_element" and r.get("status") != "superseded"
+                    and r.get("content_reference_id", "").split("#")[-1] in ("G1", "Sn1")]
+        case_reverified = len(reopened) == 2 and all(r.get("status") in ("passed", "failed") for r in reopened)
+        print("  case elements citing the old quote reviewed again and decided:", case_reverified)
+        for r in reopened:
+            print(f"    {r['content_reference_id']}: {r.get('status')}  reason={str(r.get('reason'))[:140]!r}")
+        good = turn_in_ok and reviews_ok and gate_ok and case_ok and bool(supersede_ok) and case_reverified
         print("LIVE REVIEW RUN", "PASSED" if good else "CHECK RESULTS")
         return 0 if good else 1
     finally:

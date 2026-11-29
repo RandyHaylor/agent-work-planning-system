@@ -58,10 +58,12 @@ planning_system/server/domain/case_verification/   VERIFICATION WRAPPER (imports
   element_fingerprint.py             what a verdict was given for (type, statement, evidence)
   element_packet_builder.py          review packet for one element (statement, GSN type, neighbours, quotes)
   case_verification.py               sync after every edit: open / supersede element reviews in the ledger
+  wiring.py                          builds the review ledger and verification together (the ledger takes the
+                                     element packet builder and the cases' citations; verification takes the ledger)
 
 planning_system/server/... INTEGRATION
   storage/postgres_case_store.py     CaseStore over table assurance_cases (jsonb document)
-  commands/*case*.py                 GetNodeCase, AddCaseElement, UpdateCaseElement, RemoveCaseElement,
+  commands/case_commands.py          GetNodeCase, AddCaseElement, UpdateCaseElement, RemoveCaseElement,
                                      LinkCaseElements, UnlinkCaseElements
   commands/case_editing.py           shared steps: load/open the node's case, check citations, save, sync
   api_client, cli                    `planning case show|add|update|remove|link|unlink`
@@ -112,9 +114,9 @@ User: "does this sentence make a claim not fully supported by an included user o
 | POST /nodes/{id}/case/links | LinkCaseElements | CanEditCase |
 | POST /nodes/{id}/case/links/remove | UnlinkCaseElements | CanEditCase |
 
-## Integration tests mocked up front
+## Integration tests
 
-- core: `tests/assurance_case/test_assurance_case_contract.py` [InMemoryCaseStore]: build a goal/strategy/solution case; refused connections (Solution SupportedBy Goal, Context SupportedBy anything, InContextOf to a Goal); cycle refused; duplicate / missing identifier refused; reference only on a Solution; undeveloped only on Goal/Strategy; Challenge from Goal/Solution only; document round trip validates against the schema; a document that breaks the schema is refused.
+- core: `tests/planning_system/assurance_case/test_assurance_case_contract.py` [InMemoryCaseStore] (kept under `tests/planning_system/` so the standard test command runs it; it imports only `assurance_case`): build a goal/strategy/solution case; refused connections (Solution SupportedBy Goal, Context SupportedBy anything, InContextOf to a Goal); cycle refused; duplicate / missing identifier refused; reference only on a Solution; undeveloped only on Goal/Strategy; Challenge from Goal/Solution only; document round trip validates against the schema; a document that breaks the schema is refused.
 - storage: `tests/planning_system/storage/test_case_store_contract.py` [InMemory, Postgres].
 - verification: `tests/planning_system/case_verification/test_case_verification_contract.py`: element reviews opened on add, re-opened on statement/evidence change, superseded on remove; evidence scope follows SupportedBy to Solutions; packet carries type, statement, neighbours and resolved quotes.
 - end to end: `tests/planning_system/end_to_end/test_assurance_case_in_process.py`: planner builds a case; a failed element blocks a new node; fixing it unblocks; worker can't edit the case; uncited content passes the write and is judged by the reviewer.

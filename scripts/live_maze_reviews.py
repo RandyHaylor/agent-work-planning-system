@@ -18,6 +18,6 @@ reviews = json.loads(out.stdout)
 print(dict(Counter((r["target_kind"], r["status"]) for r in reviews)))
 for r in reviews:
     if r["status"] == "failed":
-        print(f"- FAILED {r['target_kind']} node {r['node_id']} [{r['claim_tag']}] {r['reason'][:400]}")
+        print(f"- FAILED {r['target_kind']} node {r['node_id']} {r['content_reference_id']} {r['reason'][:400]}")
         for finding in r.get("findings") or []:
             print(f"    finding: {str(finding)[:300]}")
