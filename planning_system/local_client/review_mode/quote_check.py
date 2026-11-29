@@ -1,9 +1,13 @@
-"""QuoteCheck: the all-quotes check (05-spec-reference-supersede.md 2, approved change (a)). ONE call lists the new
-user statement and every user quote cited in the project and asks which ones it changes (experiment prompt Q2 in
-planning/experiments/supersede/run.py: 11/11 changes, 0/109 false alarms on gemma); batched when the quotes don't
-fit one prompt. The changed quotes are returned as findings (reference ids); the server turns them into
-supersede candidates."""
+"""QuoteCheck: the all-quotes check (build log #100, inventory row K). ONE call lists the new user statement and every
+earlier user quote cited in the project and asks which ones it contradicts or replaces (not added detail); batched
+when the quotes don't fit one prompt, each batch in a FRESH conversation so one batch's labels can't leak into the
+next. A label the reviewer names that was not in its batch is ignored (it used to make the answer unparseable, so the
+review was retried and released forever). The flagged quotes are returned as findings (reference ids); the server
+supersedes them at once. Prompt: experiment Q2 in planning/experiments/supersede/run.py, narrowed to
+contradictions."""
 from __future__ import annotations
+
+import logging
 
 from .review_conversation import ReviewConversation
 from .review_method import ReviewMethod
@@ -13,14 +17,18 @@ from .verdict_parser import find_json_object
 DEFAULT_BATCH_SIZE = 40          # quotes per call
 CHECK_MAX_TOKENS = 600           # the experiment's budget for the list
 
-CHANGE_RULE = ("A statement CHANGES an earlier quote if it replaces, contradicts, narrows, widens, adds to, removes "
-               "from, or makes more specific what that quote required. Repeating or agreeing with it, or talking "
-               "about something else, is not a change.")
+CHANGE_RULE = ("Flag an earlier quote only if the new statement contradicts or replaces it: the user now wants "
+               "something different from what that quote said (another value, the opposite, or no longer wanting "
+               "it). Adding detail, saying more about the same thing, repeating or agreeing with it, or talking "
+               "about something else is not a contradiction.")
 ALL_QUOTES = ("NEW REVIEW {review_id}. Ignore every earlier review in this session.\n"
-              "You check whether a user's NEW STATEMENT changes any requirement they gave earlier. " + CHANGE_RULE +
+              "You check whether a user's NEW STATEMENT contradicts or replaces anything they said earlier. "
+              + CHANGE_RULE +
               '\n\nNEW STATEMENT:\n{new}\n\nEARLIER QUOTES:\n{quotes}\n\nList every earlier quote the new statement '
-              'changes. Reply with exactly one JSON object: {{"changed": [{{"quote": "U1", "reason": "<=15 words"}}]}} '
-              '(empty list if none).')
+              'contradicts or replaces. Reply with exactly one JSON object: '
+              '{{"changed": [{{"quote": "U1", "reason": "<=15 words"}}]}} (empty list if none).')
+
+log = logging.getLogger(__name__)
 
 
 def _statement(quote: ResolvedCitation) -> str:
@@ -42,15 +50,17 @@ class QuoteCheck(ReviewMethod):
             return Verdict(True, "no earlier user quotes to compare")
         labels = list(quotes)
         changed: dict[str, str] = {}
-        for start in range(0, len(labels), self._batch_size):
+        for number, start in enumerate(range(0, len(labels), self._batch_size)):
             batch = labels[start:start + self._batch_size]
             prompt = ALL_QUOTES.format(review_id=packet.review_id, new=_statement(packet.subject),
                                        quotes="\n".join(_quote_line(label, quotes[label]) for label in batch))
-            changed.update(self._read(conversation.say(prompt, max_tokens=CHECK_MAX_TOKENS), batch))
+            talk = conversation if number == 0 else conversation.fresh()
+            changed.update(self._read(talk.say(prompt, max_tokens=CHECK_MAX_TOKENS), batch))
         if not changed:
-            return Verdict(True, f"changes none of {len(labels)} earlier quotes")
+            return Verdict(True, f"contradicts or replaces none of {len(labels)} earlier quotes")
         ordered = sorted(changed, key=labels.index)
-        reason = "; ".join(f"changes {label} ({quotes[label].reference_id}): {changed[label]}" for label in ordered)
+        reason = "; ".join(f"contradicts or replaces {label} ({quotes[label].reference_id}): {changed[label]}"
+                           for label in ordered)
         findings = tuple(dict.fromkeys(quotes[label].reference_id for label in ordered))
         return Verdict(False, reason, None, findings)
 
@@ -63,6 +73,7 @@ class QuoteCheck(ReviewMethod):
         for item in data["changed"]:
             label = str(item.get("quote", "")).strip() if isinstance(item, dict) else ""
             if label not in batch:
-                raise UnparseableVerdict(f"changed-quotes answer names no listed quote: {item!r}")
+                log.warning("quote check: ignoring %r, not a quote of this batch", item)
+                continue
             found[label] = str(item.get("reason") or "").strip()
         return found

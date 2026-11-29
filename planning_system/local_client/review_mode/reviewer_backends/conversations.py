@@ -32,6 +32,9 @@ class ChatHistoryConversation(ReviewConversation):
         self._messages.append(ChatMessage("assistant", answer))
         return answer
 
+    def fresh(self) -> "ChatHistoryConversation":
+        return ChatHistoryConversation(self._model_call, self._max_tokens)
+
 
 class ReviewWorkerConversation(ReviewConversation):
 
@@ -57,6 +60,9 @@ class TranscriptReplayConversation(ReviewConversation):
         answer = self._ask(self._prompt(text))
         self._turns.append((text, answer))
         return answer
+
+    def fresh(self) -> "TranscriptReplayConversation":
+        return TranscriptReplayConversation(self._ask)
 
     def _prompt(self, text: str) -> str:
         if not self._turns:

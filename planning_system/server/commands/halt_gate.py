@@ -4,7 +4,7 @@ or the project the write touches, is halted. Commands that must work while halte
 un-halt) set allowed_while_halted.
 
 The project a write touches: the caller's own project (planner/worker tokens are project-scoped) and the project the
-command's permission names or resolves to (a node's project, a review's, a candidate's). A write with no project
+command's permission names or resolves to (a node's project, a review's). A write with no project
 (e.g. creating a project, storing a user exchange) is refused only by a whole-system halt."""
 from __future__ import annotations
 
@@ -37,9 +37,8 @@ class HaltGate:
         resolvers: dict[type, Callable[[], Optional[int]]] = {
             P.CanMint: lambda: permission.project_id,
             P.CanReviewProject: lambda: permission.project_id,
-            P.CanProposeSupersede: lambda: permission.project_id,
+            P.CanSupersedeDocument: lambda: permission.project_id,
             P.CanReviewRecord: lambda: services.reviews.get(permission.review_id).project_id,
-            P.CanDecideSupersede: lambda: services.candidates.get(permission.candidate_id).project_id,
         }
         node_field = _NODE_FIELD.get(type(permission))
         if node_field is not None:

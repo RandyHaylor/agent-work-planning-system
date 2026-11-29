@@ -1,9 +1,10 @@
 """review_packet_builder (private): one review record -> a packet with everything a reviewer needs resolved and
 inlined (SoT's "no Read needed" pattern), so a reviewer needs no tools.
-- content: the claim and every cited quote. A citation of a superseded reference (only possible after a confirmed
-  supersede reopened the review) is resolved to the newest version, the range mapped with difflib.
-- trial (supersede spec 3): the claim, its quotes, and for each citation of the older reference the old lines,
-  the diff-matched lines in the newer copy, and the whole newer copy (approved change (b)).
+- content: the claim and every cited quote. A citation of a superseded reference is resolved to the newest
+  version, the range mapped with difflib.
+- supersede (build log #100): the claim and its quotes AS CITED (not followed to the newer version), then the
+  newer reference: a user quote as `subject` (the newer statement as cited in the project); a document as, for each
+  citation of the older copy, the old lines and the diff-matched lines in the newer copy, plus the whole newer copy.
 - quote_check (supersede spec 2, change (a)): the new user statement as cited, and every OTHER user quote cited
   anywhere in the project."""
 from __future__ import annotations
@@ -14,7 +15,7 @@ from planning_system.server.domain.references.citation_syntax import slice_lines
 from planning_system.server.domain.references import (ORIGIN_PROPOSAL_RESPONSE, ORIGIN_USER_EXCHANGE, Citation,
                                                       map_line_range)
 
-from .types import (TARGET_QUOTE_CHECK, TARGET_TRIAL, Comparison, ResolvedCitation, ReviewPacket,
+from .types import (TARGET_QUOTE_CHECK, TARGET_SUPERSEDE, Comparison, ResolvedCitation, ReviewPacket,
                     ReviewRecord)
 
 USER_ORIGINS = (ORIGIN_USER_EXCHANGE, ORIGIN_PROPOSAL_RESPONSE)
@@ -25,7 +26,7 @@ class ReviewPacketBuilder:
         self._references, self._tree = references, tree
 
     def build(self, record: ReviewRecord) -> ReviewPacket:
-        builders = {TARGET_TRIAL: self._trial_packet, TARGET_QUOTE_CHECK: self._quote_check_packet}
+        builders = {TARGET_SUPERSEDE: self._supersede_packet, TARGET_QUOTE_CHECK: self._quote_check_packet}
         return builders.get(record.target_kind, self._content_packet)(record)
 
     def _content_packet(self, record: ReviewRecord) -> ReviewPacket:
@@ -34,15 +35,31 @@ class ReviewPacketBuilder:
         citations = tuple(self._resolve(c) for c in citations_in(claim_text))
         return ReviewPacket(record.id, node.title, node.context_summary, record.claim_tag, claim_text, citations)
 
-    def _trial_packet(self, record: ReviewRecord) -> ReviewPacket:
-        base = self._content_packet(record)
-        old_text, new_text = self._text(record.replaces_reference_id), self._text(record.against_reference_id)
-        comparisons = tuple(self._compare(c, old_text, new_text) for c in citations_in(base.claim_text)
+    def _supersede_packet(self, record: ReviewRecord) -> ReviewPacket:
+        claim_text = self._text(record.content_reference_id)
+        node = self._tree.get(record.node_id)
+        as_cited = tuple(resolve_citation(self._references, c, follow_superseded=False)
+                         for c in citations_in(claim_text))
+        new_id = record.against_reference_id
+        new = self._references.get(new_id, follow_superseded=False)
+        if new.origin in USER_ORIGINS:
+            return ReviewPacket(record.id, node.title, node.context_summary, record.claim_tag, claim_text, as_cited,
+                                TARGET_SUPERSEDE, against_reference_id=new_id, subject=self._newer_statement(record))
+        old_text = self._text(record.replaces_reference_id)
+        comparisons = tuple(self._compare(c, old_text, new.text) for c in citations_in(claim_text)
                             if c.reference_id == record.replaces_reference_id)
-        return ReviewPacket(base.review_id, base.node_title, base.node_context_summary, base.claim_tag,
-                            base.claim_text, base.citations, TARGET_TRIAL,
-                            against_reference_id=record.against_reference_id, against_text=new_text,
+        return ReviewPacket(record.id, node.title, node.context_summary, record.claim_tag, claim_text, as_cited,
+                            TARGET_SUPERSEDE, against_reference_id=new_id, against_text=new.text,
                             comparisons=comparisons)
+
+    def _newer_statement(self, record: ReviewRecord) -> ResolvedCitation:
+        """The newer user quote as cited in the project (its first citation); the whole entry if none cites it."""
+        cited = next((c.citation for c in self._tree.project_citations(record.project_id)
+                      if c.citation.reference_id == record.against_reference_id), None)
+        if cited is None:
+            count = max(1, len(self._text(record.against_reference_id).splitlines()))
+            cited = Citation(record.against_reference_id, count, count)
+        return self._resolve(cited)
 
     def _quote_check_packet(self, record: ReviewRecord) -> ReviewPacket:
         node = self._tree.get(record.node_id)
@@ -76,11 +93,11 @@ class ReviewPacketBuilder:
         return Comparison(citation, old, slice_lines(new_text, mapped.start, mapped.end), mapped.start, mapped.end)
 
 
-def resolve_citation(references, citation: Citation) -> ResolvedCitation:
+def resolve_citation(references, citation: Citation, follow_superseded: bool = True) -> ResolvedCitation:
     try:
         ref = references.get(citation.reference_id, follow_superseded=False)
         start, end, note = citation.start_line, citation.end_line, ""
-        if ref.superseded_by:                     # reopened after a confirmed supersede: read the newest version
+        if ref.superseded_by and follow_superseded:     # read the newest version
             current = references.get(ref.id, follow_superseded=True)
             mapped = map_line_range(ref.text, current.text, start, end)
             if mapped.start is None:

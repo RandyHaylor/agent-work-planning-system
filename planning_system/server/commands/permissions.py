@@ -109,15 +109,9 @@ class CanReviewProject(Permission):
 
 
 @dataclass(frozen=True)
-class CanProposeSupersede(Permission):
-    """Propose or list supersede candidates in a project: admin, or a planner/worker of the project."""
+class CanSupersedeDocument(Permission):
+    """Mark a newer document copy as superseding one the project cites: the project's planner or admin (#100)."""
     project_id: int
-
-
-@dataclass(frozen=True)
-class CanDecideSupersede(Permission):
-    """Confirm / reject one candidate: documents -> its project's planner or admin; user quotes -> admin."""
-    candidate_id: str
 
 
 @dataclass(frozen=True)

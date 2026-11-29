@@ -27,6 +27,10 @@ class RecordingConversation(ReviewConversation):
         turn.update(answer=answer, parsed=find_json_object(answer, lambda data: True), seconds=_since(started))
         return answer
 
+    def fresh(self) -> "RecordingConversation":
+        """The fresh inner conversation, still recorded into the same run."""
+        return RecordingConversation(self._inner.fresh(), self._run)
+
 
 def _since(started: float) -> float:
     return round(time.monotonic() - started, 3)

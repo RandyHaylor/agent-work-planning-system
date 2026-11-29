@@ -15,11 +15,12 @@ DEFAULT_LEASE = timedelta(minutes=10)
 # what a record is about
 TARGET_CONTENT = "content"           # one content item: its claim against its citations
 TARGET_NODE = "node"                 # LEGACY (guess screen, cut in build log #97): stored rows are ignored
-TARGET_TRIAL = "trial"               # a content item against a NEWER copy of a reference it cites (supersede)
+TARGET_TRIAL = "trial"               # LEGACY (candidate trial, cut in build log #100): stored rows are ignored
+TARGET_SUPERSEDE = "supersede"       # a content item against the newer reference that superseded one it cites
 TARGET_QUOTE_CHECK = "quote_check"   # a new user quote against every user quote cited in the project
-TARGET_KINDS = (TARGET_CONTENT, TARGET_NODE, TARGET_TRIAL, TARGET_QUOTE_CHECK)   # any stored record
-HANDLED_KINDS = (TARGET_CONTENT, TARGET_TRIAL, TARGET_QUOTE_CHECK)   # handed out to reviewers (never legacy node)
-GATING_KINDS = frozenset({TARGET_CONTENT})   # only these keep a new node from being added (build log #99)
+TARGET_KINDS = (TARGET_CONTENT, TARGET_NODE, TARGET_TRIAL, TARGET_SUPERSEDE, TARGET_QUOTE_CHECK)   # any stored
+HANDLED_KINDS = (TARGET_CONTENT, TARGET_SUPERSEDE, TARGET_QUOTE_CHECK)   # handed out to reviewers (never legacy)
+GATING_KINDS = frozenset({TARGET_CONTENT, TARGET_SUPERSEDE})   # keep a new node from being added (#99, #100)
 
 
 @dataclass(frozen=True)
@@ -53,9 +54,9 @@ class ReviewRecord:
     created_at: datetime
     decided_at: Optional[datetime]
     target_kind: str = TARGET_CONTENT
-    against_reference_id: Optional[str] = None   # trial: the newer copy; quote_check: the new user quote
-    replaces_reference_id: Optional[str] = None  # trial: the older reference the item cites
-    candidate_id: Optional[str] = None           # trial: the supersede candidate it tries out
+    against_reference_id: Optional[str] = None   # supersede: the newer reference; quote_check: the new user quote
+    replaces_reference_id: Optional[str] = None  # supersede: the older (now superseded) reference the item cites
+    candidate_id: Optional[str] = None           # LEGACY trial rows only (supersede candidates, cut in #100)
     findings: tuple[str, ...] = ()               # quote_check: the earlier quotes (reference ids) it changes
     reviewed_with: Optional[ReviewedWith] = None  # the reviewer of the submitted verdict (migration 0006)
 
@@ -71,7 +72,8 @@ class ResolvedCitation:
 
 @dataclass(frozen=True)
 class Comparison:
-    """trial packets: one citation of the old reference and where its lines sit in the newer copy."""
+    """supersede packets (documents): one citation of the old reference and where its lines sit in the newer
+    copy."""
     citation: Citation
     old_text: str
     new_text: str                    # "" when every cited line was deleted
@@ -88,10 +90,10 @@ class ReviewPacket:
     claim_text: str                  # "" for quote_check packets
     citations: tuple[ResolvedCitation, ...]
     kind: str = TARGET_CONTENT
-    against_reference_id: Optional[str] = None          # trial / quote_check
-    against_text: str = ""                              # trial: the whole newer copy
-    comparisons: tuple[Comparison, ...] = ()            # trial: old cited lines -> lines in the newer copy
-    subject: Optional[ResolvedCitation] = None          # quote_check: the new user statement as cited
+    against_reference_id: Optional[str] = None          # supersede / quote_check: the newer reference
+    against_text: str = ""                              # supersede, documents: the whole newer copy
+    comparisons: tuple[Comparison, ...] = ()            # supersede, documents: old cited lines -> newer copy
+    subject: Optional[ResolvedCitation] = None          # quote_check / supersede of a quote: the newer statement
 
 
 @dataclass(frozen=True)

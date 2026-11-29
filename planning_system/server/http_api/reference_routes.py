@@ -55,6 +55,11 @@ class UserExchangeBody(BaseModel):
     pre_text: str
 
 
+class SupersedeBody(BaseModel):
+    project_id: int
+    new_reference_id: str
+
+
 def _run(runner, command, principal, shape: Callable[[Any], Any] = to_json) -> Any:
     return to_json(shape(runner.run(command, principal)))
 
@@ -118,6 +123,11 @@ def search_references(q: str, limit: int = 10, principal: Principal = Who, runne
 @router.get("/references/{reference_id}")
 def get_reference(reference_id: str, principal: Principal = Who, runner=Runner):
     return _run(runner, C.GetReference(reference_id), principal)
+
+
+@router.post("/references/{reference_id}/supersede")
+def supersede_reference(reference_id: str, body: SupersedeBody, principal: Principal = Who, runner=Runner):
+    return _run(runner, C.SupersedeReference(body.project_id, reference_id, body.new_reference_id), principal)
 
 
 @router.get("/references/{reference_id}/lines")

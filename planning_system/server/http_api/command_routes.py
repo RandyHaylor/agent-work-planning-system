@@ -122,17 +122,6 @@ class VerdictBody(BaseModel):
     reviewed_with: Optional[ReviewedWithBody] = None     # which reviewer produced it (build log #70)
 
 
-class ProposeSupersedeBody(BaseModel):
-    project_id: int
-    old_reference_id: str
-    new_reference_id: str
-    reason: str = ""
-
-
-class RejectSupersedeBody(BaseModel):
-    reason: str
-
-
 def _run(runner, command, principal: Optional[Principal], shape: Callable[[Any], Any] = to_json) -> Any:
     return to_json(shape(runner.run(command, principal)))
 
@@ -353,26 +342,3 @@ def submit_review_verdict(review_id: str, body: VerdictBody, principal: Principa
 def release_review(review_id: str, principal: Principal = Who, runner=Runner):
     return _run(runner, C.ReleaseReview(review_id), principal)
 
-
-# ---- supersede candidates (05-spec-reference-supersede.md)
-
-@router.post("/supersede-candidates")
-def propose_supersede(body: ProposeSupersedeBody, principal: Principal = Who, runner=Runner):
-    return _run(runner, C.ProposeSupersede(body.project_id, body.old_reference_id, body.new_reference_id,
-                                           body.reason), principal)
-
-
-@router.get("/supersede-candidates")
-def list_supersede_candidates(project_id: int, status: Optional[str] = None, principal: Principal = Who,
-                              runner=Runner):
-    return _run(runner, C.ListSupersedeCandidates(project_id, status), principal)
-
-
-@router.post("/supersede-candidates/{candidate_id}/confirm")
-def confirm_supersede(candidate_id: str, principal: Principal = Who, runner=Runner):
-    return _run(runner, C.ConfirmSupersede(candidate_id), principal)
-
-
-@router.post("/supersede-candidates/{candidate_id}/reject")
-def reject_supersede(candidate_id: str, body: RejectSupersedeBody, principal: Principal = Who, runner=Runner):
-    return _run(runner, C.RejectSupersede(candidate_id, body.reason), principal)

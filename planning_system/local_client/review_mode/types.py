@@ -35,13 +35,14 @@ class ResolvedCitation:
 
 
 KIND_CONTENT = "content"      # one content item's claim against its citations
-KIND_TRIAL = "trial"          # an item's claim against a newer copy of a reference (supersede trial review)
+KIND_SUPERSEDE = "supersede"  # an item's claim against the newer reference that superseded one it cites
 KIND_QUOTE_CHECK = "quote_check"   # a new user quote against every user quote cited in the project
 
 
 @dataclass(frozen=True)
 class Comparison:
-    """trial packets: one citation of the older reference and its diff-matched lines in the newer copy."""
+    """supersede packets (documents): one citation of the older copy and its diff-matched lines in the newer
+    copy."""
     citation: str
     old_text: str
     new_text: str             # "" when every cited line was deleted
@@ -61,10 +62,10 @@ class ReviewPacket:
     claim_text: str
     citations: tuple[ResolvedCitation, ...]
     kind: str = KIND_CONTENT
-    against_reference_id: str = ""                        # trial: the newer copy; quote_check: the new quote
-    against_text: str = ""                                # trial: the whole newer copy
-    comparisons: tuple[Comparison, ...] = ()              # trial: old cited lines -> lines in the newer copy
-    subject: Optional[ResolvedCitation] = None            # quote_check: the new user statement as cited
+    against_reference_id: str = ""                        # supersede / quote_check: the newer reference
+    against_text: str = ""                                # supersede, documents: the whole newer copy
+    comparisons: tuple[Comparison, ...] = ()              # supersede, documents: old cited lines -> newer copy
+    subject: Optional[ResolvedCitation] = None            # quote_check / supersede of a quote: the newer statement
 
     @classmethod
     def from_json(cls, data: dict) -> "ReviewPacket":

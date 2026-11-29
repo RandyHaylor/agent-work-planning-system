@@ -32,7 +32,7 @@ ReviewWorkerFactory = Callable[[str], ReviewWorkerInterface]   # model name -> r
 
 
 def review_method_for(granularity: str) -> ReviewMethod:
-    """Content reviews at the granularity; trials and quote checks by their one-call checks."""
+    """Content reviews at the granularity; supersede reviews and quote checks by their one-call checks."""
     return ReviewByKind(BulkReview() if granularity == BULK else SentenceBySentenceReview())
 
 

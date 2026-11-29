@@ -1,6 +1,6 @@
 """CompareReviewerBackend: granularity `both` (build log #69). A content review runs once per method (per_sentence,
 then bulk), each in its own fresh conversation (its own backend: for claude_code its own reviewer session); the
-submitted verdict fails if either fails, and each run's reason is tagged with its method. Trial and quote-check
+submitted verdict fails if either fails, and each run's reason is tagged with its method. Supersede and quote-check
 reviews have one method, so they run once (on the first backend). Disagreements are logged and handed to the
 observer (the review log, build log #70).
 User 2026-11-28: "Why can't we have a special test mode that runs both?"; "Fail if either fails (Recommended)"."""

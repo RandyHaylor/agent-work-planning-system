@@ -74,20 +74,16 @@ def test_open_items_route(client_class, server, ids):
     assert item["node_id"] == ids[1] and item["lines"] == ["RESEARCH: x", "ASK USER: y"]
 
 
-def test_supersede_candidate_routes(client_class, server, ids):
+def test_supersede_reference_and_search_routes(client_class, server, ids):
+    """Build log #100: the planner marks a newer document copy; no candidate routes."""
     planner = client_class(ClientSettings(BASE_URL, None, server.issue_token("planner", ids[0], None, "planner-1")),
                            transport=server.transport())
-    candidate = planner.propose_supersede(ids[0], "ref-old", "ref-new", "newer docs")
+    marked = planner.supersede_reference(ids[0], "ref-old", "ref-new")
     assert (server.requests[-1].method, server.requests[-1].path, server.requests[-1].body) == (
-        "POST", "/supersede-candidates", {"project_id": ids[0], "old_reference_id": "ref-old",
-                                          "new_reference_id": "ref-new", "reason": "newer docs"})
-    assert [c["id"] for c in planner.supersede_candidates(ids[0], "proposed")] == [candidate["id"]]
-    assert server.requests[-1].params == {"project_id": str(ids[0]), "status": "proposed"}
-    assert planner.reject_supersede(candidate["id"], "same thing")["status"] == "rejected"
-    assert server.requests[-1].body == {"reason": "same thing"}
-    with pytest.raises(Conflict):                         # 409 -> Conflict (build log #99)
-        planner.confirm_supersede(candidate["id"])
-    assert server.requests[-1].path == f"/supersede-candidates/{candidate['id']}/confirm"
+        "POST", "/references/ref-old/supersede", {"project_id": ids[0], "new_reference_id": "ref-new"})
+    assert marked["review_ids"] == []
+    for gone in ("propose_supersede", "supersede_candidates", "confirm_supersede", "reject_supersede"):
+        assert not hasattr(planner, gone)
     planner.search_references("cache ttl", 3)
     assert (server.requests[-1].path, server.requests[-1].params) == ("/references/search", {"q": "cache ttl",
                                                                                            "limit": "3"})

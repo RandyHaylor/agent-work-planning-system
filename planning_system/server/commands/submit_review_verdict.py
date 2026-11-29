@@ -1,7 +1,6 @@
 """POST /reviews/{id}/verdict {passed, reason, suggested_title?, findings?}: ReviewLedger.submit (holder only, 409
-otherwise). The suggested title is recorded, never applied (only the planner edits nodes). Supersede steps follow
-a verdict: a quote check's findings become candidates; the last trial of a candidate opens its requirement
-request (supersede_flow)."""
+otherwise). The suggested title is recorded, never applied (only the planner edits nodes). A quote check's
+findings supersede the earlier quotes at once and open supersede reviews (supersede_flow, build log #100)."""
 from __future__ import annotations
 
 from dataclasses import dataclass

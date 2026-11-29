@@ -14,8 +14,7 @@ from planning_system.server.domain.citation_enforcement import CitationEnforceme
 from planning_system.server.domain.content_review import ReviewLedger
 from planning_system.server.domain.context_assembly import ContextAssembler
 from planning_system.server.domain.project_tree import ProjectTree
-from planning_system.server.domain.references import (Reader, ReferenceLibrary, RelatedReferences,
-                                                      SupersedeCandidates, TempCache)
+from planning_system.server.domain.references import Reader, ReferenceLibrary, RelatedReferences, TempCache
 from planning_system.server.domain.session_brief import SessionBriefs
 from planning_system.server.domain.system_halt import HaltSwitch
 from planning_system.server.domain.task_assignment import TaskAssigner
@@ -36,7 +35,6 @@ class Services:
     enforcement: CitationEnforcement
     reviews: ReviewLedger
     reader: Optional[Reader] = None
-    candidates: Optional[SupersedeCandidates] = None     # supersede candidates (05-spec-reference-supersede.md)
     related: Optional[RelatedReferences] = None          # same-source / same-topic lookup ("search first")
     halt: Optional[HaltSwitch] = None                    # the admin's stop switch (build log #68)
     briefs: Optional[SessionBriefs] = None               # session start prompts (build log #72)

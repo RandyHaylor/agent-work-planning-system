@@ -1,8 +1,10 @@
-"""Supersede model checks on review-mode clients (05-spec-reference-supersede.md, approved changes (a) and (b)):
-- TrialReview: does the claim still hold in the newer copy? Shown the diff-matched lines AND the whole newer copy;
-  a deprecation or warning counts as no longer supported (experiment prompt P3 + the approved rule).
-- QuoteCheck: ONE call listing every cited user quote (experiment prompt Q2), batched when there are many;
-  changed quotes come back as findings (reference ids)."""
+"""Supersede model checks on review-mode clients (build log #100, inventory rows K and L):
+- SupersedeReview: an item citing a reference that a newer one superseded. Documents: shown the old cited lines, the
+  diff-matched lines AND the whole newer copy; a deprecation or warning counts as no longer supported. User quotes:
+  the quote-shaped question "given the user's newer statement, does this claim still hold; if not, what's wrong?".
+- QuoteCheck: ONE call listing every earlier cited user quote, batched when there are many, each batch in a fresh
+  conversation; only contradictions or replacements are flagged (not added detail); a label the reviewer made up is
+  ignored, never a stuck review."""
 from __future__ import annotations
 
 import json
@@ -13,21 +15,29 @@ from planning_system.local_client.review_mode import ReviewPacket, UnparseableVe
 from planning_system.local_client.review_mode.kind_dispatch import ReviewByKind
 from planning_system.local_client.review_mode.quote_check import QuoteCheck
 from planning_system.local_client.review_mode.review_conversation import ReviewConversation
-from planning_system.local_client.review_mode.trial_review import TrialReview
+from planning_system.local_client.review_mode.supersede_review import SupersedeReview
 
 
 class Scripted(ReviewConversation):
-    def __init__(self, *answers):
+    def __init__(self, *answers, shared=None):
         self.answers, self.turns, self.max_tokens = list(answers), [], []
+        self.opened = shared if shared is not None else [self]
 
     def say(self, text, max_tokens=None):
         self.turns.append(text)
         self.max_tokens.append(max_tokens)
         return self.answers.pop(0)
 
+    def fresh(self):
+        """A new conversation that shares the remaining scripted answers."""
+        child = Scripted(shared=self.opened)
+        child.answers = self.answers
+        self.opened.append(child)
+        return child
 
-TRIAL = ReviewPacket.from_json({
-    "review_id": "rev-t", "kind": "trial", "node_title": "cache lifetime", "node_context_summary": "",
+
+DOCUMENT = ReviewPacket.from_json({
+    "review_id": "rev-t", "kind": "supersede", "node_title": "cache lifetime", "node_context_summary": "",
     "claim_tag": "documentation", "claim_text": "Entries expire after 72 hours [ref-old:2-2].",
     "citations": [{"citation": {"reference_id": "ref-old", "start_line": 2, "end_line": 2}, "origin": "document",
                    "quoted_text": "Entries expire after seventy two hours."}],
@@ -36,14 +46,23 @@ TRIAL = ReviewPacket.from_json({
                      "old_text": "Entries expire after seventy two hours.",
                      "new_text": "Entries expire after one day."}]})
 
+QUOTE = ReviewPacket.from_json({
+    "review_id": "rev-s", "kind": "supersede", "node_title": "cache lifetime", "node_context_summary": "",
+    "claim_tag": "requirement", "claim_text": "Entries live 72 hours [ref-old:2-2].",
+    "citations": [{"citation": "[ref-old:2-2]", "origin": "user_exchange", "quoted_text": "Use 72 hours.",
+                   "pre_text": "How long should entries live?"}],
+    "against_reference_id": "ref-new",
+    "subject": {"citation": "[ref-new:2-2]", "origin": "user_exchange", "quoted_text": "Make it 24 hours.",
+                "pre_text": "Is 72 hours still right?"}})
 
-def trial_answer(still, broken=False, reason="r"):
+
+def document_answer(still, broken=False, reason="r"):
     return json.dumps({"still_supported": still, "broken_page": broken, "reason": reason})
 
 
-def test_trial_shows_old_lines_matched_lines_and_the_whole_new_copy_in_one_turn():
-    conversation = Scripted(trial_answer(False, reason="now one day"))
-    assert TrialReview().run(TRIAL, conversation) == Verdict(False, "no longer supported by ref-new: now one day")
+def test_document_supersede_shows_old_lines_matched_lines_and_the_whole_new_copy_in_one_turn():
+    conversation = Scripted(document_answer(False, reason="now one day"))
+    assert SupersedeReview().run(DOCUMENT, conversation) == Verdict(False, "no longer supported by ref-new: now one day")
     [turn] = conversation.turns
     for expected in ("NEW REVIEW rev-t", "CLAIM: Entries expire after 72 hours [ref-old:2-2].",
                      "CITED OLD LINES:\nEntries expire after seventy two hours.",
@@ -53,15 +72,32 @@ def test_trial_shows_old_lines_matched_lines_and_the_whole_new_copy_in_one_turn(
         assert expected in turn
 
 
-def test_trial_pass_and_broken_page():
-    assert TrialReview().run(TRIAL, Scripted(trial_answer(True))) == Verdict(True, "still supported by ref-new: r")
-    assert TrialReview().run(TRIAL, Scripted(trial_answer(True, broken=True, reason="login page"))) == \
+def test_document_supersede_pass_and_broken_page():
+    assert SupersedeReview().run(DOCUMENT, Scripted(document_answer(True))) == \
+        Verdict(True, "still supported by ref-new: r")
+    assert SupersedeReview().run(DOCUMENT, Scripted(document_answer(True, broken=True, reason="login page"))) == \
         Verdict(False, "the new copy ref-new looks like an error or placeholder page: login page")
 
 
-def test_trial_unreadable_answer_raises():
+def test_quote_supersede_asks_the_quote_shaped_question():
+    conversation = Scripted(json.dumps({"still_holds": False, "reason": "the user now wants 24 hours"}))
+    assert SupersedeReview().run(QUOTE, conversation) == Verdict(
+        False, "no longer holds given the user's newer statement ref-new: the user now wants 24 hours")
+    [turn] = conversation.turns
+    for expected in ("NEW REVIEW rev-s", "Given the user's newer statement, does this claim still hold? If not, "
+                     "what's wrong?", "CLAIM: Entries live 72 hours [ref-old:2-2].",
+                     'Agent asked: "How long should entries live?"\nUser answered: "Use 72 hours."',
+                     'Agent asked: "Is 72 hours still right?"\nUser answered: "Make it 24 hours."', '"still_holds"'):
+        assert expected in turn
+    assert SupersedeReview().run(QUOTE, Scripted(json.dumps({"still_holds": True, "reason": "unrelated"}))) == \
+        Verdict(True, "still holds given the user's newer statement ref-new: unrelated")
+
+
+def test_supersede_unreadable_answer_raises():
     with pytest.raises(UnparseableVerdict):
-        TrialReview().run(TRIAL, Scripted('{"supported": true}'))
+        SupersedeReview().run(DOCUMENT, Scripted('{"supported": true}'))
+    with pytest.raises(UnparseableVerdict):
+        SupersedeReview().run(QUOTE, Scripted('{"holds": true}'))
 
 
 def quote(i, text, pre="Q?"):
@@ -85,23 +121,33 @@ def changed(*items):
 def test_quote_check_lists_every_quote_in_one_call_and_returns_findings():
     conversation = Scripted(changed(("U2", "replaces 72 with 24")))
     verdict = QuoteCheck().run(quote_packet(3), conversation)
-    assert verdict == Verdict(False, "changes U2 (ref-q2): replaces 72 with 24", None, ("ref-q2",))
+    assert verdict == Verdict(False, "contradicts or replaces U2 (ref-q2): replaces 72 with 24", None, ("ref-q2",))
     [turn] = conversation.turns
     for expected in ('Agent asked: "Is 72 hours still right?"\nUser answered: "Make it 24 hours."',
-                     '[U1] agent asked: "Q?" / user answered: "answer 1"', "[U3]", "narrows, widens",
-                     '"changed"'):
+                     '[U1] agent asked: "Q?" / user answered: "answer 1"', "[U3]", '"changed"'):
         assert expected in turn
     assert conversation.max_tokens == [600]
 
 
+def test_quote_check_flags_only_contradictions_and_replacements():
+    conversation = Scripted(changed())
+    QuoteCheck().run(quote_packet(1), conversation)
+    turn = conversation.turns[0]
+    assert "contradicts or replaces" in turn and "Adding detail" in turn
+    assert "narrows, widens" not in turn and "adds to" not in turn
+
+
 def test_quote_check_no_change_passes():
-    assert QuoteCheck().run(quote_packet(2), Scripted(changed())) == Verdict(True, "changes none of 2 earlier quotes")
+    assert QuoteCheck().run(quote_packet(2), Scripted(changed())) == \
+        Verdict(True, "contradicts or replaces none of 2 earlier quotes")
 
 
-def test_quote_check_batches_large_projects_and_keeps_numbering():
-    conversation = Scripted(changed(), changed(("U45", "contradicts")))
-    verdict = QuoteCheck(batch_size=40).run(quote_packet(45), conversation)
-    assert len(conversation.turns) == 2 and "[U41]" in conversation.turns[1] and "[U40]" not in conversation.turns[1]
+def test_quote_check_batches_in_fresh_conversations_and_keeps_numbering():
+    first = Scripted(changed(), changed(("U45", "contradicts")))
+    verdict = QuoteCheck(batch_size=40).run(quote_packet(45), first)
+    assert len(first.opened) == 2 and first.opened[0] is not first.opened[1]      # one conversation per batch
+    assert [len(c.turns) for c in first.opened] == [1, 1]
+    assert "[U41]" in first.opened[1].turns[0] and "[U40]" not in first.opened[1].turns[0]
     assert verdict.findings == ("ref-q45",)
 
 
@@ -110,12 +156,15 @@ def test_quote_check_without_earlier_quotes_asks_nothing():
     assert QuoteCheck().run(quote_packet(0), conversation).passed and conversation.turns == []
 
 
-def test_quote_check_unknown_label_is_unparseable():
-    with pytest.raises(UnparseableVerdict):
-        QuoteCheck().run(quote_packet(2), Scripted(changed(("U9", "x"))))
+def test_quote_check_ignores_a_label_it_did_not_list():
+    """The stuck-loop bug: an unknown label used to make the answer unparseable, so the review was retried and
+    released forever."""
+    verdict = QuoteCheck().run(quote_packet(2), Scripted(changed(("U9", "x"), ("U2", "replaces"))))
+    assert verdict.findings == ("ref-q2",)
+    assert QuoteCheck().run(quote_packet(2), Scripted(changed(("U9", "x")))).passed
 
 
-def test_review_by_kind_routes_trial_and_quote_check():
+def test_review_by_kind_routes_supersede_and_quote_check():
     seen = []
 
     class Named:
@@ -126,7 +175,7 @@ def test_review_by_kind_routes_trial_and_quote_check():
             seen.append(self.name)
             return Verdict(True, self.name)
 
-    method = ReviewByKind(Named("content"), Named("trial"), Named("quote_check"))
-    method.run(TRIAL, Scripted())
+    method = ReviewByKind(Named("content"), Named("supersede"), Named("quote_check"))
+    method.run(DOCUMENT, Scripted())
     method.run(quote_packet(1), Scripted())
-    assert seen == ["trial", "quote_check"]
+    assert seen == ["supersede", "quote_check"]

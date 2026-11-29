@@ -171,19 +171,9 @@ class PlanningApiClient(PlanningApiClientInterface):
     def search_references(self, query, limit=10):
         return self._call("GET", "/references/search", params={"q": query, "limit": limit})
 
-    def propose_supersede(self, project_id, old_reference_id, new_reference_id, reason=""):
-        return self._call("POST", "/supersede-candidates", {"project_id": project_id,
-                                                           "old_reference_id": old_reference_id,
-                                                           "new_reference_id": new_reference_id, "reason": reason})
-
-    def supersede_candidates(self, project_id, status=None):
-        return self._call("GET", "/supersede-candidates", params={"project_id": project_id, "status": status})
-
-    def confirm_supersede(self, candidate_id):
-        return self._call("POST", f"/supersede-candidates/{candidate_id}/confirm")
-
-    def reject_supersede(self, candidate_id, reason):
-        return self._call("POST", f"/supersede-candidates/{candidate_id}/reject", {"reason": reason})
+    def supersede_reference(self, project_id, old_reference_id, new_reference_id):
+        return self._call("POST", f"/references/{old_reference_id}/supersede",
+                          {"project_id": project_id, "new_reference_id": new_reference_id})
 
     # content reviews
     def list_reviews(self, project_id, status=None, node_id=None):

@@ -13,3 +13,9 @@ class ReviewConversation(ABC):
         """Sends the next turn and returns the model's answer. max_tokens: room for a longer answer than the
         backend's default (backends without a token limit ignore it). Raises ReviewerUnavailable on any backend
         failure."""
+
+    def fresh(self) -> "ReviewConversation":
+        """A new conversation on the same backend, with none of this one's turns (the quote check's batches, build
+        log #100). A conversation whose history the backend keeps itself (the persistent reviewer session, where
+        every prompt opens with "NEW REVIEW ... ignore earlier reviews") returns itself."""
+        return self

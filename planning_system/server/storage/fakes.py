@@ -9,9 +9,7 @@ from planning_system.server.domain.agent_registry.fakes import InMemoryAgentRegi
 from planning_system.server.domain.authentication.fakes import InMemoryCredentialStorage
 from planning_system.server.domain.content_review.fakes import InMemoryReviewStorage
 from planning_system.server.domain.project_tree.fakes import InMemoryTreeStorage
-from planning_system.server.domain.references.fakes import (InMemoryReferenceStorage,
-                                                            InMemorySupersedeCandidateStorage,
-                                                            InMemoryTempCacheStorage)
+from planning_system.server.domain.references.fakes import InMemoryReferenceStorage, InMemoryTempCacheStorage
 from planning_system.server.domain.system_halt.fakes import InMemoryHaltStore
 
 from .engine_setup import TransactionsInterface
@@ -54,7 +52,7 @@ def in_memory_stores() -> Stores:
     return Stores(tree=InMemoryTreeStorage(), references=InMemoryReferenceStorage(),
                   temp_cache=InMemoryTempCacheStorage(), credentials=InMemoryCredentialStorage(),
                   agent_registry=InMemoryAgentRegistryStorage(), reviews=InMemoryReviewStorage(),
-                  supersede_candidates=InMemorySupersedeCandidateStorage(), halts=InMemoryHaltStore())
+                  halts=InMemoryHaltStore())
 
 
 @dataclass(frozen=True)

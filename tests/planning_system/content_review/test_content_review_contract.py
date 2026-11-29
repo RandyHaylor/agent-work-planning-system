@@ -158,23 +158,51 @@ def _store(ledger, record):
         ledger._storage.add(record)
 
 
-# supersede (05-spec-reference-supersede.md): trial reviews and the all-quotes check are records too
-def test_trial_packet_compares_old_cited_lines_with_the_newer_copy(make_ledger, world):
-    world["references"].storage.save(Reference("ref-doc2", "document", "a\nnew intro\nTTL is 24 hours\nc", "sha-2"))
+# supersede (build log #100): supersede reviews and the all-quotes check are records too
+def test_document_supersede_packet_compares_old_cited_lines_with_the_newer_copy(make_ledger, world):
+    references = world["references"]
+    references.storage.save(Reference("ref-doc2", "document", "a\nnew intro\nTTL is 24 hours\nc", "sha-2"))
+    references.supersede("ref-doc", "ref-doc2")
     ledger = make_ledger()
-    record = ledger.open_trial(world["project"].id, world["node"].id, world["content"].reference_id,
-                               "requirement", "ref-doc", "ref-doc2", "sup-1")
-    assert (record.target_kind, record.against_reference_id, record.replaces_reference_id, record.candidate_id) == \
-        ("trial", "ref-doc2", "ref-doc", "sup-1")
-    assert ledger.blocking_in_project(world["project"].id) == []               # a trial never blocks
-    assert [r.id for r in ledger.for_candidate("sup-1")] == [record.id]
+    record = ledger.open_supersede(world["project"].id, world["node"].id, world["content"].reference_id,
+                                   "requirement", "ref-doc", "ref-doc2")
+    assert (record.target_kind, record.against_reference_id, record.replaces_reference_id) == \
+        ("supersede", "ref-doc2", "ref-doc")
+    assert [r.id for r in ledger.blocking_in_project(world["project"].id)] == [record.id]    # gates like content
     packet = ledger.take_next(world["project"].id, "reviewer-a")
-    assert (packet.kind, packet.against_reference_id, packet.against_text) == \
-        ("trial", "ref-doc2", "a\nnew intro\nTTL is 24 hours\nc")
+    assert (packet.kind, packet.against_reference_id, packet.against_text, packet.subject) == \
+        ("supersede", "ref-doc2", "a\nnew intro\nTTL is 24 hours\nc", None)
     [comparison] = packet.comparisons
     assert (comparison.old_text, comparison.new_text, comparison.new_start) == \
         ("TTL is 72 hours", "new intro\nTTL is 24 hours", 2)
-    assert packet.claim_text.startswith("TTL is 72 hours") and len(packet.citations) == 2
+    assert packet.claim_text.startswith("TTL is 72 hours")
+    assert [c.quoted_text for c in packet.citations] == ["Use 72 hours.", "TTL is 72 hours"]   # as cited
+
+
+def test_quote_supersede_packet_carries_the_newer_statement(make_ledger, world):
+    references, tree = world["references"], world["tree"]
+    newer = references.store_user_exchange("s-2", "Make it 24 hours.", "Still 72 hours?")
+    other = tree.create(world["node"].id, "other", "walkthroughs", "o")
+    tree.add_content(other.id, f"Entries live 24 hours [{newer.id}:2-2]", ("requirement",))
+    references.supersede(world["user"].id, newer.id)
+    ledger = make_ledger()
+    ledger.open_supersede(world["project"].id, world["node"].id, world["content"].reference_id, "requirement",
+                          world["user"].id, newer.id)
+    packet = ledger.take_next(world["project"].id, "reviewer-a")
+    assert (packet.kind, packet.subject.quoted_text, packet.subject.pre_text) == \
+        ("supersede", "Make it 24 hours.", "Still 72 hours?")
+    assert packet.citations[0].quoted_text == "Use 72 hours." and packet.comparisons == ()
+
+
+def test_legacy_trial_reviews_are_never_handed_out_and_never_block(make_ledger, world):
+    ledger = make_ledger()
+    legacy = ReviewRecord("rev-legacy-trial", world["project"].id, world["node"].id, world["content"].reference_id,
+                          "requirement", PENDING, None, None, "", None, datetime(2025, 1, 1, tzinfo=timezone.utc),
+                          None, target_kind="trial", candidate_id="sup-1")
+    _store(ledger, legacy)
+    assert ledger.take_next(world["project"].id, "reviewer-a") is None
+    assert ledger.blocking_in_project(world["project"].id) == []
+    assert not hasattr(ledger, "open_trial") and not hasattr(ledger, "for_candidate")
 
 
 def test_quote_check_packet_lists_every_other_user_quote_cited_in_the_project(make_ledger, world):

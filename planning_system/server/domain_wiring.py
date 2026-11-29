@@ -21,8 +21,7 @@ from planning_system.server.domain.session_brief import SessionBriefWriter
 from planning_system.server.domain.system_halt import HaltSwitchService
 from planning_system.server.domain.task_assignment import TaskAssignerService
 from planning_system.server.domain.references import (Clock, Ingestion, ReaderService, ReferenceLibraryService,
-                                                      RelatedReferenceFinder, SourceFetcher,
-                                                      SupersedeCandidateRegistry, TempCacheLifecycle)
+                                                      RelatedReferenceFinder, SourceFetcher, TempCacheLifecycle)
 
 
 class SystemClock:
@@ -70,7 +69,6 @@ class DomainServicesFactory(ServicesFactory):
             enforcement=CitationEnforcementService(references, s.claim_policy),
             reviews=ReviewLedgerService(stores.reviews, references, tree, s.clock, s.review_lease),
             reader=ReaderService(temp_cache, references, ingestion, s.scanner_config, s.json_reader),
-            candidates=SupersedeCandidateRegistry(stores.supersede_candidates, references, s.clock),
             related=RelatedReferenceFinder(stores.references),
             halt=HaltSwitchService(stores.halts, s.clock) if stores.halts is not None else None,
             briefs=SessionBriefWriter(tree, references))

@@ -156,22 +156,13 @@ class PlanningApiClientInterface(ABC):
     @abstractmethod
     def open_items(self, project_id: int) -> list: ...                 # GET /projects/{id}/open-items (log #61)
 
-    # references search + supersede candidates (05-spec-reference-supersede.md)
+    # references search + document supersede (build log #100)
     @abstractmethod
     def search_references(self, query: str, limit: int = 10) -> list: ...       # GET /references/search
 
     @abstractmethod
-    def propose_supersede(self, project_id: int, old_reference_id: str, new_reference_id: str,
-                          reason: str = "") -> dict: ...                       # POST /supersede-candidates
-
-    @abstractmethod
-    def supersede_candidates(self, project_id: int, status: Optional[str] = None) -> list: ...
-
-    @abstractmethod
-    def confirm_supersede(self, candidate_id: str) -> dict: ...      # POST /supersede-candidates/{id}/confirm
-
-    @abstractmethod
-    def reject_supersede(self, candidate_id: str, reason: str) -> dict: ...   # .../{id}/reject
+    def supersede_reference(self, project_id: int, old_reference_id: str, new_reference_id: str) -> dict: ...
+    # POST /references/{old}/supersede {project_id, new_reference_id} -> {old, new, review_ids}
 
     # content reviews (05-spec-citation-enforcement-and-review.md "Routes")
     @abstractmethod

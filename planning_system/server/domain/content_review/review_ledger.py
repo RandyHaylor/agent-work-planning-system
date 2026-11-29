@@ -13,7 +13,7 @@ from .interface import ReviewLedger
 from .ports import Clock, ReviewStoragePort
 from .review_packet_builder import ReviewPacketBuilder
 from .types import (BLOCKING_STATUSES, DEFAULT_LEASE, HANDLED_KINDS, PENDING, PASSED, FAILED, STATUSES,
-                    SUPERSEDED, TAKEN, GATING_KINDS, TARGET_QUOTE_CHECK, TARGET_TRIAL, ReviewRecord)
+                    SUPERSEDED, TAKEN, GATING_KINDS, TARGET_QUOTE_CHECK, TARGET_SUPERSEDE, ReviewRecord)
 
 
 class ReviewLedgerService(ReviewLedger):
@@ -25,18 +25,14 @@ class ReviewLedgerService(ReviewLedger):
     def open(self, project_id, node_id, content_reference_id, claim_tag):
         return self._add(project_id, node_id, content_reference_id, claim_tag)
 
-    def open_trial(self, project_id, node_id, content_reference_id, claim_tag, replaces_reference_id,
-                   against_reference_id, candidate_id):
-        return self._add(project_id, node_id, content_reference_id, claim_tag, target_kind=TARGET_TRIAL,
-                         replaces_reference_id=replaces_reference_id, against_reference_id=against_reference_id,
-                         candidate_id=candidate_id)
+    def open_supersede(self, project_id, node_id, content_reference_id, claim_tag, replaces_reference_id,
+                       against_reference_id):
+        return self._add(project_id, node_id, content_reference_id, claim_tag, target_kind=TARGET_SUPERSEDE,
+                         replaces_reference_id=replaces_reference_id, against_reference_id=against_reference_id)
 
     def open_quote_check(self, project_id, node_id, content_reference_id, new_quote_reference_id):
         return self._add(project_id, node_id, content_reference_id, "", target_kind=TARGET_QUOTE_CHECK,
                          against_reference_id=new_quote_reference_id)
-
-    def for_candidate(self, candidate_id):
-        return self._storage.find(candidate_id=candidate_id)
 
     def _add(self, project_id, node_id, content_reference_id, claim_tag, **kind) -> ReviewRecord:
         record = ReviewRecord(id=f"rev-{uuid.uuid4()}", project_id=project_id, node_id=node_id,

@@ -77,19 +77,14 @@ class FakeReviewLedger(ReviewLedger):
         self._records[record.id] = record
         return record
 
-    def open_trial(self, project_id, node_id, content_reference_id, claim_tag, replaces_reference_id,
-                   against_reference_id, candidate_id):
-        return self._new(project_id, node_id, content_reference_id, claim_tag, target_kind="trial",
-                         replaces_reference_id=replaces_reference_id, against_reference_id=against_reference_id,
-                         candidate_id=candidate_id)
+    def open_supersede(self, project_id, node_id, content_reference_id, claim_tag, replaces_reference_id,
+                       against_reference_id):
+        return self._new(project_id, node_id, content_reference_id, claim_tag, target_kind="supersede",
+                         replaces_reference_id=replaces_reference_id, against_reference_id=against_reference_id)
 
     def open_quote_check(self, project_id, node_id, content_reference_id, new_quote_reference_id):
         return self._new(project_id, node_id, content_reference_id, "", target_kind="quote_check",
                          against_reference_id=new_quote_reference_id)
-
-    def for_candidate(self, candidate_id):
-        return sorted((r for r in self._records.values() if r.candidate_id == candidate_id),
-                      key=lambda r: (r.created_at, r.id))
 
     def _new(self, project_id, node_id, content_reference_id, claim_tag, **kind):
         record = ReviewRecord(f"rev-fake-{next(self._ids)}", project_id, node_id, content_reference_id, claim_tag,
@@ -125,7 +120,7 @@ class FakeReviewLedger(ReviewLedger):
         record = dataclasses.replace(pending[0], status=TAKEN, reviewer=reviewer, taken_at=self._clock.now())
         self._records[record.id] = record
         node = self._tree.get(record.node_id)
-        if record.target_kind in ("trial", "quote_check"):        # reuses the real builder for these two
+        if record.target_kind in ("supersede", "quote_check"):    # reuses the real builder for these two
             return ReviewPacketBuilder(self._references, self._tree).build(record)
         text = self._references.get(record.content_reference_id, follow_superseded=False).text
         return ReviewPacket(record.id, node.title, node.context_summary, record.claim_tag, text,
