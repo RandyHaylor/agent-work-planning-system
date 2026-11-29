@@ -79,6 +79,7 @@ def test_only_the_author_replaces_an_item_admin_may_repair(api):
 
 def test_content_list_shows_each_item_with_author_and_latest_review(api, http):
     admin, planner, worker, project, task, user_id = _world(api)
+    other = admin.create_node(task["parent_id"], "cache sizing", "build", "How big.")   # before any review (#99)
     report = worker.add_content(task["id"], f"Entries live 72 hours [{user_id}:2-2]", ["requirement"])
     todo = planner.add_content(task["id"], "ASK USER: max entry size", ["open_items"])
     items = worker.content_list(task["id"])
@@ -94,7 +95,6 @@ def test_content_list_shows_each_item_with_author_and_latest_review(api, http):
     mine = planner.replace_content(task["id"], note["reference_id"], f"Planner: 72h [{user_id}:2-2]")
     [_, _, last] = planner.content_list(task["id"])
     assert (last["reference_id"], last["review"]["id"]) == (mine["reference_id"], mine["review"]["id"])
-    other = admin.create_node(task["parent_id"], "cache sizing", "build", "How big.")
     with pytest.raises(Forbidden):
         worker.content_list(other["id"])                                # read permission as for the node
 

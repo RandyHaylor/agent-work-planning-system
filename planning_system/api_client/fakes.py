@@ -20,7 +20,7 @@ from urllib.parse import urlparse
 
 import httpx
 
-from planning_system.errors import Forbidden, Halted, Invalid, NotFound
+from planning_system.errors import Conflict, Forbidden, Halted, Invalid, NotFound
 
 from .interface import PlanningApiClientInterface
 from .types import ApiError, ClientSettings, ServerUnreachable
@@ -444,7 +444,7 @@ class FakePlanningApiClient(PlanningApiClientInterface):
         if response.is_success:
             return body
         detail = body.get("detail", body) if isinstance(body, dict) else body
-        error_type = {404: NotFound, 403: Forbidden, 422: Invalid, 423: Halted}.get(response.status_code)
+        error_type = {404: NotFound, 403: Forbidden, 409: Conflict, 422: Invalid, 423: Halted}.get(response.status_code)
         if error_type is not None:
             raise error_type(str(detail))
         raise ApiError(response.status_code, body)

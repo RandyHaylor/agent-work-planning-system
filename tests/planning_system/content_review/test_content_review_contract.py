@@ -113,21 +113,27 @@ def test_9f_supersede_for_marks_the_content_items_records_superseded(make_ledger
     pending = open_one(ledger, world)
     ledger.supersede_for(world["content"].reference_id)
     assert {ledger.get(record.id).status, ledger.get(pending.id).status} == {SUPERSEDED}
-    assert ledger.blocking_for_node(world["node"].id) == []
+    assert ledger.blocking_in_project(world["project"].id) == []
 
 
-def test_9g_blocking_for_node_is_pending_taken_and_failed(make_ledger, world):
+def test_blocking_in_project_is_only_that_projects_reviews(make_ledger, world):
+    ledger = make_ledger()
+    open_one(ledger, world)
+    assert ledger.blocking_in_project(world["project"].id + 999) == []
+
+
+def test_9g_blocking_in_project_is_pending_taken_and_failed(make_ledger, world):
     ledger = make_ledger()
     record = open_one(ledger, world)
-    assert [r.id for r in ledger.blocking_for_node(world["node"].id)] == [record.id]
+    assert [r.id for r in ledger.blocking_in_project(world["project"].id)] == [record.id]
     ledger.take_next(world["project"].id, "a")
-    assert len(ledger.blocking_for_node(world["node"].id)) == 1
+    assert len(ledger.blocking_in_project(world["project"].id)) == 1
     ledger.submit(record.id, "a", Verdict(False, "no"))
-    assert len(ledger.blocking_for_node(world["node"].id)) == 1
+    assert len(ledger.blocking_in_project(world["project"].id)) == 1
     other = open_one(ledger, world)
     ledger.take_next(world["project"].id, "a")
     ledger.submit(other.id, "a", Verdict(True, "ok"))
-    assert [r.id for r in ledger.blocking_for_node(world["node"].id)] == [record.id]
+    assert [r.id for r in ledger.blocking_in_project(world["project"].id)] == [record.id]
     assert ledger.get(other.id).status == PASSED
 
 
@@ -142,7 +148,7 @@ def test_legacy_node_reviews_are_never_handed_out_and_never_block(make_ledger, w
     assert ledger.take_next(world["project"].id, "reviewer-a").review_id == record.id
     assert ledger.take_next(world["project"].id, "reviewer-a") is None
     assert ledger.get(legacy.id).status == PENDING                       # kept as stored
-    assert legacy.id not in [r.id for r in ledger.blocking_for_node(world["node"].id)]
+    assert legacy.id not in [r.id for r in ledger.blocking_in_project(world["project"].id)]
 
 
 def _store(ledger, record):
@@ -160,7 +166,7 @@ def test_trial_packet_compares_old_cited_lines_with_the_newer_copy(make_ledger, 
                                "requirement", "ref-doc", "ref-doc2", "sup-1")
     assert (record.target_kind, record.against_reference_id, record.replaces_reference_id, record.candidate_id) == \
         ("trial", "ref-doc2", "ref-doc", "sup-1")
-    assert ledger.blocking_for_node(world["node"].id) == []               # a trial never blocks done
+    assert ledger.blocking_in_project(world["project"].id) == []               # a trial never blocks
     assert [r.id for r in ledger.for_candidate("sup-1")] == [record.id]
     packet = ledger.take_next(world["project"].id, "reviewer-a")
     assert (packet.kind, packet.against_reference_id, packet.against_text) == \
@@ -178,7 +184,7 @@ def test_quote_check_packet_lists_every_other_user_quote_cited_in_the_project(ma
     item = tree.add_content(other.id, f"Entries live 24 hours [{newer.id}:2-2]", ("requirement",))
     ledger = make_ledger()
     record = ledger.open_quote_check(world["project"].id, other.id, item.reference_id, newer.id)
-    assert record.target_kind == "quote_check" and ledger.blocking_for_node(other.id) == []
+    assert record.target_kind == "quote_check" and ledger.blocking_in_project(world["project"].id) == []
     packet = ledger.take_next(world["project"].id, "reviewer-a")
     assert (packet.kind, packet.subject.quoted_text, packet.subject.pre_text) == \
         ("quote_check", "Make it 24 hours.", "Still 72 hours?")

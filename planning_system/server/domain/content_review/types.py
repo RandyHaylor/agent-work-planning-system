@@ -9,7 +9,7 @@ from planning_system.server.domain.references import Citation
 
 PENDING, TAKEN, PASSED, FAILED, SUPERSEDED = "pending", "taken", "passed", "failed", "superseded"
 STATUSES = (PENDING, TAKEN, PASSED, FAILED, SUPERSEDED)
-BLOCKING_STATUSES = frozenset({PENDING, TAKEN, FAILED})   # a node can't be "done" with these (log #50)
+BLOCKING_STATUSES = frozenset({PENDING, TAKEN, FAILED})   # no new node in the project with these (log #99)
 DEFAULT_LEASE = timedelta(minutes=10)
 
 # what a record is about
@@ -19,7 +19,7 @@ TARGET_TRIAL = "trial"               # a content item against a NEWER copy of a 
 TARGET_QUOTE_CHECK = "quote_check"   # a new user quote against every user quote cited in the project
 TARGET_KINDS = (TARGET_CONTENT, TARGET_NODE, TARGET_TRIAL, TARGET_QUOTE_CHECK)   # any stored record
 HANDLED_KINDS = (TARGET_CONTENT, TARGET_TRIAL, TARGET_QUOTE_CHECK)   # handed out to reviewers (never legacy node)
-NODE_GATING_KINDS = frozenset({TARGET_CONTENT})   # only these keep a node from "done"
+GATING_KINDS = frozenset({TARGET_CONTENT})   # only these keep a new node from being added (build log #99)
 
 
 @dataclass(frozen=True)

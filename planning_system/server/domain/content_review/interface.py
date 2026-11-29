@@ -44,9 +44,9 @@ class ReviewLedger(ABC):
         """Oldest first."""
 
     @abstractmethod
-    def blocking_for_node(self, node_id: int) -> list[ReviewRecord]:
-        """The node's pending, taken or failed content reviews (a node can't be set done while any exist); trial
-        reviews, quote checks and legacy node reviews never block."""
+    def blocking_in_project(self, project_id: int) -> list[ReviewRecord]:
+        """The project's pending, taken or failed reviews of a gating kind, oldest first: while any exist no new node
+        may be added (build log #99). Trial reviews, quote checks and legacy node reviews never block."""
 
     @abstractmethod
     def take_next(self, project_id: int, reviewer: str) -> Optional[ReviewPacket]:

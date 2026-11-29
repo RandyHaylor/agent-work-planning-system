@@ -5,11 +5,11 @@ log #49). Public: ReviewLedger (ABC), ReviewLedgerService, ReviewStoragePort, th
 from .interface import ReviewLedger
 from .ports import Clock, ReviewStoragePort
 from .review_ledger import ReviewLedgerService
-from .types import (BLOCKING_STATUSES, DEFAULT_LEASE, FAILED, HANDLED_KINDS, NODE_GATING_KINDS, PASSED, PENDING,
+from .types import (BLOCKING_STATUSES, DEFAULT_LEASE, FAILED, GATING_KINDS, HANDLED_KINDS, PASSED, PENDING,
     Comparison, ResolvedCitation, ReviewedWith, ReviewPacket, ReviewRecord, STATUSES, SUPERSEDED, TAKEN, TARGET_CONTENT,
     TARGET_KINDS, TARGET_NODE, TARGET_QUOTE_CHECK, TARGET_TRIAL, Verdict)
 
-__all__ = ["BLOCKING_STATUSES", "Clock", "Comparison", "DEFAULT_LEASE", "FAILED", "HANDLED_KINDS", "NODE_GATING_KINDS",
+__all__ = ["BLOCKING_STATUSES", "Clock", "Comparison", "DEFAULT_LEASE", "FAILED", "GATING_KINDS", "HANDLED_KINDS",
            "PASSED", "PENDING", "ResolvedCitation", "ReviewedWith", "ReviewLedger", "ReviewLedgerService", "ReviewPacket",
            "ReviewRecord", "ReviewStoragePort", "STATUSES", "SUPERSEDED", "TAKEN", "TARGET_CONTENT", "TARGET_KINDS",
            "TARGET_NODE", "TARGET_QUOTE_CHECK", "TARGET_TRIAL", "Verdict"]

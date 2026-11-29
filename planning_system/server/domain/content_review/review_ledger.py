@@ -13,7 +13,7 @@ from .interface import ReviewLedger
 from .ports import Clock, ReviewStoragePort
 from .review_packet_builder import ReviewPacketBuilder
 from .types import (BLOCKING_STATUSES, DEFAULT_LEASE, HANDLED_KINDS, PENDING, PASSED, FAILED, STATUSES,
-                    SUPERSEDED, TAKEN, NODE_GATING_KINDS, TARGET_QUOTE_CHECK, TARGET_TRIAL, ReviewRecord)
+                    SUPERSEDED, TAKEN, GATING_KINDS, TARGET_QUOTE_CHECK, TARGET_TRIAL, ReviewRecord)
 
 
 class ReviewLedgerService(ReviewLedger):
@@ -61,9 +61,9 @@ class ReviewLedgerService(ReviewLedger):
         return self._storage.find(project_id=project_id, statuses=None if status is None else (status,),
                                   node_id=node_id)
 
-    def blocking_for_node(self, node_id):
-        return [r for r in self._storage.find(statuses=BLOCKING_STATUSES, node_id=node_id)
-                if r.target_kind in NODE_GATING_KINDS]
+    def blocking_in_project(self, project_id):
+        return [r for r in self._storage.find(project_id=project_id, statuses=BLOCKING_STATUSES)
+                if r.target_kind in GATING_KINDS]
 
     def take_next(self, project_id, reviewer):
         self.expire_leases(self._lease)

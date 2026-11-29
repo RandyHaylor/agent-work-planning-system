@@ -13,7 +13,7 @@ from planning_system.server.domain.references import ORIGIN_PROPOSAL_RESPONSE, O
 from .interface import ReviewLedger
 from .ports import Clock, ReviewStoragePort
 from .review_packet_builder import ReviewPacketBuilder
-from .types import (BLOCKING_STATUSES, DEFAULT_LEASE, FAILED, HANDLED_KINDS, NODE_GATING_KINDS, PASSED, PENDING,
+from .types import (BLOCKING_STATUSES, DEFAULT_LEASE, FAILED, GATING_KINDS, HANDLED_KINDS, PASSED, PENDING,
                     SUPERSEDED, TAKEN, ResolvedCitation, ReviewPacket, ReviewRecord)
 
 
@@ -111,9 +111,10 @@ class FakeReviewLedger(ReviewLedger):
         return [r for r in self._records.values() if r.project_id == project_id
                 and (status is None or r.status == status) and (node_id is None or r.node_id == node_id)]
 
-    def blocking_for_node(self, node_id):
-        return [r for r in self._records.values() if r.node_id == node_id and r.status in BLOCKING_STATUSES
-                and r.target_kind in NODE_GATING_KINDS]
+    def blocking_in_project(self, project_id):
+        return sorted((r for r in self._records.values() if r.project_id == project_id
+                       and r.status in BLOCKING_STATUSES and r.target_kind in GATING_KINDS),
+                      key=lambda r: (r.created_at, r.id))
 
     def take_next(self, project_id, reviewer):
         self.expire_leases(self._lease)

@@ -5,16 +5,17 @@ from typing import Any, Optional
 
 import httpx
 
-from planning_system.errors import Halted, Forbidden, Invalid, NotFound
+from planning_system.errors import Conflict, Halted, Forbidden, Invalid, NotFound
 
 from .client_settings import tls_verify_for
 from .types import ApiError, ClientSettings, ServerUnreachable
 
-_CONTRACT_ERRORS = {404: NotFound, 403: Forbidden, 422: Invalid, 423: Halted}
+_CONTRACT_ERRORS = {404: NotFound, 403: Forbidden, 409: Conflict, 422: Invalid, 423: Halted}
 
 
 class HttpTransport:
-    """status 404 -> NotFound, 403 -> Forbidden, 422 -> Invalid, other failure -> ApiError.
+    """status 404 -> NotFound, 403 -> Forbidden, 409 -> Conflict, 422 -> Invalid, 423 -> Halted, other failure ->
+    ApiError.
     Never logs or puts the token into an error."""
 
     def __init__(self, settings: ClientSettings, transport: Optional[httpx.BaseTransport] = None):

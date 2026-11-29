@@ -3,7 +3,8 @@ from __future__ import annotations
 
 import pytest
 
-from planning_system.api_client import ApiError, ClientSettings, PlanningApiClient
+from planning_system.api_client import ClientSettings, PlanningApiClient
+from planning_system.errors import Conflict
 from planning_system.api_client.fakes import FakePlanningApiClient, FakePlanningServer
 
 BASE_URL = "https://127.0.0.1:8443"
@@ -84,9 +85,9 @@ def test_supersede_candidate_routes(client_class, server, ids):
     assert server.requests[-1].params == {"project_id": str(ids[0]), "status": "proposed"}
     assert planner.reject_supersede(candidate["id"], "same thing")["status"] == "rejected"
     assert server.requests[-1].body == {"reason": "same thing"}
-    with pytest.raises(ApiError) as error:
+    with pytest.raises(Conflict):                         # 409 -> Conflict (build log #99)
         planner.confirm_supersede(candidate["id"])
-    assert error.value.status == 409 and server.requests[-1].path == f"/supersede-candidates/{candidate['id']}/confirm"
+    assert server.requests[-1].path == f"/supersede-candidates/{candidate['id']}/confirm"
     planner.search_references("cache ttl", 3)
     assert (server.requests[-1].path, server.requests[-1].params) == ("/references/search", {"q": "cache ttl",
                                                                                            "limit": "3"})
@@ -101,6 +102,5 @@ def test_verdict_findings_are_sent(reviewer, server, ids):
 
 def test_verdict_by_non_holder_is_409(reviewer, server, ids):
     record = server.seed_review(*ids)
-    with pytest.raises(ApiError) as error:
+    with pytest.raises(Conflict):                         # 409 -> Conflict (build log #99)
         reviewer.submit_review_verdict(record["id"], True, "ok")
-    assert error.value.status == 409
