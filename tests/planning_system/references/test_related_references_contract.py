@@ -34,6 +34,14 @@ def test_same_source_lists_current_references_with_that_locator(finder):
     assert found.same_source[0].locator == "https://x/cache" and found.same_source[0].preview == "Caching guide"
 
 
+def test_same_source_never_lists_user_exchanges(finder, storage):
+    """Build log #86 (5): a later message of the same chat is not a reloaded copy of an earlier one, even if an
+    exchange carried a locator (e.g. a session id)."""
+    storage.save(Reference("ref-u1", "user_exchange", "Q?\nUse 72 hours.", "sha-u1", {"locator": "session-1"}))
+    storage.save(Reference("ref-u2", "proposal_response", "Q?\nYes.", "sha-u2", {"locator": "session-1"}))
+    assert finder.related("session-1", "Q?\nMake it 24 hours.", exclude_id="ref-u3").same_source == ()
+
+
 def test_same_topic_ranks_matching_text_and_skips_the_same_source_and_itself(finder):
     found = finder.related(None, "How long do cache entries live before they expire?", exclude_id="ref-user")
     ids = [r.id for r in found.same_topic]

@@ -11,9 +11,12 @@ from dataclasses import dataclass
 from typing import Optional
 
 from ..ports import ReferenceStoragePort
-from ..types import ORIGIN_NODE, Reference
+from ..types import ORIGIN_NODE, ORIGIN_PROPOSAL_RESPONSE, ORIGIN_USER_EXCHANGE, Reference
 
 LOCATOR = "locator"
+# Same source means a document loaded again from the same URL/file. Node text is never evidence, and a later
+# message of the same chat is never a reloaded copy of an earlier one (build log #90).
+NOT_SAME_SOURCE = frozenset({ORIGIN_NODE, ORIGIN_USER_EXCHANGE, ORIGIN_PROPOSAL_RESPONSE})
 TOPIC_TERMS = 8                  # most frequent content words of the loaded text
 TEXT_SAMPLE = 20_000             # characters of the loaded text the terms are taken from
 STOPWORDS = frozenset("""about above after again also always because been before being below between both
@@ -65,7 +68,7 @@ class RelatedReferenceFinder(RelatedReferences):
 
     def related(self, locator, text, exclude_id=None, limit=5):
         same_source = [r for r in self._storage.find_by_locator(locator)
-                       if r.id != exclude_id and r.origin != ORIGIN_NODE] if locator else []
+                       if r.id != exclude_id and r.origin not in NOT_SAME_SOURCE] if locator else []
         skip = {exclude_id, *(r.id for r in same_source)}
         topic = [r for r in self._evidence(content_terms(text), limit + len(skip)) if r.id not in skip]
         return RelatedFound(tuple(summary(r) for r in same_source), tuple(summary(r) for r in topic[:limit]))

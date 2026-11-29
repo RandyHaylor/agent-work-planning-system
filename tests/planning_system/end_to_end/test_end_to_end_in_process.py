@@ -415,6 +415,19 @@ def test_document_reload_candidate_search_and_reject(api, http, tmp_path):
     assert planner.get_reference(cited["reference_id"]).get("superseded_note") is None
 
 
+def test_a_later_exchange_in_the_same_session_creates_no_same_source_candidate(api, http):
+    """Build log #86 (5): same-source detection is for documents loaded again from the same URL/file only; a
+    later message of the same chat session is never a reloaded copy of an earlier one."""
+    admin, planner, reviewer, quote, project, first, second = _supersede_world(api, http)
+    earlier = quote.store_user_exchange("s-1", "Use 72 hours.", "How long should entries live?")["reference_id"]
+    planner.add_content(first["id"], f"Entries live 72 hours [{earlier}:2-2]", ["requirement"])
+    later = quote.store_user_exchange("s-1", "Show a progress bar.", "Anything else?")["reference_id"]
+    planner.add_content(second["id"], f"Show a progress bar [{later}:2-2]", ["requirement"])
+    decided = _decide_all(reviewer, project["id"], lambda p: (True, "ok", []))      # quote checks find nothing
+    assert "trial" not in [p["kind"] for p in decided]
+    assert planner.supersede_candidates(project["id"]) == []
+
+
 def _brief_world(api):
     admin = api.with_token(api.start_admin_session(ADMIN_PASSWORD)["token"])
     project = admin.create_project("Maze game", "A browser maze game for kids.")

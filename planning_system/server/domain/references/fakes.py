@@ -76,7 +76,8 @@ class FakeRelatedReferences(RelatedReferences):
         return [r for r in self._rows.values() if r.superseded_by is None and r.origin != ORIGIN_NODE]
 
     def related(self, locator, text, exclude_id=None, limit=5):
-        same = [r for r in self._current() if locator and r.metadata.get("locator") == locator and r.id != exclude_id]
+        same = [r for r in self._current() if locator and r.metadata.get("locator") == locator and r.id != exclude_id
+                and r.origin not in (ORIGIN_USER_EXCHANGE, ORIGIN_PROPOSAL_RESPONSE)]
         skip = {exclude_id, *(r.id for r in same)}
         terms = set(content_terms(text))
         topic = sorted(((len(terms & set(re.findall(r"[a-z0-9]+", r.text.lower()))), r) for r in self._current()
