@@ -76,7 +76,8 @@ COMMANDS: tuple[CommandSpec, ...] = (
         Arg("--summary", "context_summary", required=True)), mapper="own_task"),
     # Tasks (planner)
     CommandSpec(("task", "assign"), TARGET_API, "assign", (
-        NODE_ID, Arg("--agent", "agent_id", required=True), Arg("--branch", "branch", required=True))),
+        NODE_ID, Arg("--agent", "agent_id", required=True),
+        Arg("--branch", "branch", help="default: the task's own branch task/<node id>-<title slug> (build log #91)"))),
     CommandSpec(("task", "start"), TARGET_LOCAL, "start_task", (
         NODE_ID, Arg("--agent", "agent_id", required=True), Arg("--token", "token", required=True),
         Arg("--dir", "working_directory", required=True), Arg("--role", "role"), Arg("--model", "model"),

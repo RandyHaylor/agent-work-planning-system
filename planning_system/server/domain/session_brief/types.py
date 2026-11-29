@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Optional
 
 NodeId = int
 
@@ -23,6 +24,7 @@ class NodeLine:
     title: str
     level_label: str
     summary: str
+    branch: Optional[str] = None     # the task's branch, set on assign (build log #91)
 
 
 @dataclass(frozen=True)

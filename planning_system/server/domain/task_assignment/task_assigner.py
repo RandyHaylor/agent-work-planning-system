@@ -6,6 +6,7 @@ leaves the node untouched even without a rollback; the caller's transaction cove
 from planning_system.errors import Invalid
 from planning_system.server.domain.project_tree import ABANDONED, DONE
 
+from .branch_naming import default_branch
 from .interface import TaskAssigner
 from .ports import AgentRegistry, CredentialIssuer, ProjectTree
 from .types import Assignment
@@ -22,7 +23,7 @@ class TaskAssignerService(TaskAssigner):
         credential = self._issuer.mint(issuer, WORKER, self._project_of(node), node.id, agent_id)
         self._agents.register(agent_id)
         self._tree.assign(node.id, agent_id)
-        assigned = self._tree.update(node.id, branch=branch)
+        assigned = self._tree.update(node.id, branch=branch or default_branch(node))
         return Assignment(assigned, credential.token, credential.credential_id)
 
     def _assignable(self, node_id):

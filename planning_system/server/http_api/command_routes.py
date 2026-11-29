@@ -83,7 +83,7 @@ class StateBody(BaseModel):
 
 class AssignBody(BaseModel):
     agent_id: str
-    branch: str
+    branch: Optional[str] = None              # None -> task/<node id>-<slug of title> (build log #91)
 
 
 class SupplementaryBody(BaseModel):

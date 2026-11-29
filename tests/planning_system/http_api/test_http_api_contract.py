@@ -101,6 +101,7 @@ CASES = [
     ("POST", "/nodes/5/move", {"new_parent_id": 2, "position": 1}, None, C.MoveNode(5, 2, 1)),
     ("POST", "/nodes/5/state", {"state": "done"}, None, C.SetNodeState(5, "done")),
     ("POST", "/nodes/5/assign", {"agent_id": "a", "branch": "b"}, None, C.AssignTask(5, "a", "b")),
+    ("POST", "/nodes/5/assign", {"agent_id": "a"}, None, C.AssignTask(5, "a", None)),       # build log #91
     ("POST", "/nodes/5/supplementary", {"kind": "tech_spike", "title": "t", "context_summary": "c"}, None,
      C.CreateSupplementaryTask(5, "tech_spike", "t", "c")),
     ("POST", "/nodes/5/content", {"text": "x", "tags": ["t"]}, None, C.AddNodeContent(5, "x", ("t",))),

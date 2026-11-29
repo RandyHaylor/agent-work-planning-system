@@ -63,4 +63,4 @@ class BriefFactsReader:
 
 
 def _line(node) -> NodeLine:
-    return NodeLine(node.id, node.title, node.level_label, node.context_summary)
+    return NodeLine(node.id, node.title, node.level_label, node.context_summary, node.branch)

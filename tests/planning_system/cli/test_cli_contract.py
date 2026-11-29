@@ -96,6 +96,7 @@ SERVER_COMMANDS = [
      {"node_id": 3, "reference_id": "ref-9", "note": "not needed", "tags": ["note"]}),
     (["task", "assign", "3", "--agent", "a1", "--branch", "feat/x"], "assign",
      {"node_id": 3, "agent_id": "a1", "branch": "feat/x"}),
+    (["task", "assign", "3", "--agent", "a1"], "assign", {"node_id": 3, "agent_id": "a1"}),   # default branch
     (["toc", "c1"], "reader_toc", {"reader_id": "c1"}),
     (["get", "c1", "--section", "2"], "reader_get", {"reader_id": "c1", "section": "2"}),
     (["search", "foo", "--ids", "c1", "c2"], "reader_search", {"terms": "foo", "ids": ["c1", "c2"]}),

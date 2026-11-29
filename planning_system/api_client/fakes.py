@@ -285,7 +285,7 @@ class FakePlanningServer:
 
     def _assign(self, principal, body, query, node_id):
         node = self._node(node_id)
-        node.update(state="assigned", assignee=body["agent_id"], branch=body["branch"])
+        node.update(state="assigned", assignee=body["agent_id"], branch=body.get("branch") or f"task/{node['id']}")
         token = self.issue_token("worker", principal.get("project_id"), node["id"], body["agent_id"])
         return {"node": node, "worker_token": token}
 
@@ -508,8 +508,9 @@ class FakePlanningApiClient(PlanningApiClientInterface):
     def set_state(self, node_id, state):
         return self._call("POST", f"/nodes/{node_id}/state", {"state": state})
 
-    def assign(self, node_id, agent_id, branch):
-        return self._call("POST", f"/nodes/{node_id}/assign", {"agent_id": agent_id, "branch": branch})
+    def assign(self, node_id, agent_id, branch=None):
+        body = {"agent_id": agent_id, **({"branch": branch} if branch else {})}
+        return self._call("POST", f"/nodes/{node_id}/assign", body)
 
     def create_supplementary_task(self, node_id, kind, title, context_summary):
         return self._call("POST", f"/nodes/{node_id}/supplementary",

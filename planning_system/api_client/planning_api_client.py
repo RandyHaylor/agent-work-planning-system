@@ -91,8 +91,9 @@ class PlanningApiClient(PlanningApiClientInterface):
     def set_state(self, node_id, state):
         return self._call("POST", f"/nodes/{node_id}/state", {"state": state})
 
-    def assign(self, node_id, agent_id, branch):
-        return self._call("POST", f"/nodes/{node_id}/assign", {"agent_id": agent_id, "branch": branch})
+    def assign(self, node_id, agent_id, branch=None):
+        body = {"agent_id": agent_id, **({"branch": branch} if branch else {})}
+        return self._call("POST", f"/nodes/{node_id}/assign", body)
 
     def create_supplementary_task(self, node_id, kind, title, context_summary):
         return self._call("POST", f"/nodes/{node_id}/supplementary",

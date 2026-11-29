@@ -22,6 +22,18 @@ def _world(api):
     return admin, planner, worker, project, task, user["reference_id"]
 
 
+def test_assign_without_a_branch_gives_the_task_its_own_branch_named_in_the_worker_brief(api):
+    """Build log #86 (6)."""
+    admin, planner, worker, project, task, user_id = _world(api)
+    sizing = admin.create_node(task["parent_id"], "Cache sizing", "build", "How big.")
+    assignment = planner.assign(sizing["id"], "worker-2")
+    branch = f"task/{sizing['id']}-cache-sizing"
+    assert assignment["node"]["branch"] == branch
+    text = api.with_token(assignment["worker_token"]).brief(sizing["id"])["text"]
+    assert f"Work on branch {branch} (create it from main if it doesn't exist) and commit there; don't merge." in text
+    assert planner.get_node(task["id"])["branch"] == "feat/ttl"         # an explicit --branch still works
+
+
 def test_only_the_author_replaces_an_item_admin_may_repair(api):
     admin, planner, worker, project, task, user_id = _world(api)
     report = worker.add_content(task["id"], f"Entries live 72 hours [{user_id}:2-2]", ["requirement"])

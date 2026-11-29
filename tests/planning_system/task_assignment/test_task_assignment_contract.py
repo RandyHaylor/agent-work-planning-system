@@ -37,6 +37,14 @@ def test_1_assign_sets_assignee_branch_state_and_returns_a_working_worker_token(
     assert s.agents.get("agent-9").agent_id == "agent-9"
 
 
+def test_1b_no_branch_given_defaults_to_task_node_id_and_title_slug(world):
+    """Build log #86 (6): each task gets its own branch by default: task/<node id>-<slug of title>."""
+    s, project = world["s"], world["project"]
+    task = s.tree.create(project.id, "Maze Grid: 10x10 (walls!)", "high-level plan", "t", labels=("review",))
+    result = world["assigner"].assign(world["planner"], task.id, "agent-9", None)
+    assert result.node.branch == f"task/{task.id}-maze-grid-10x10-walls"
+
+
 def test_2_planner_outside_its_project_and_worker_cannot_assign(world):
     s = world["s"]
     other = s.tree.create(None, "Other", "what we're doing", "o")

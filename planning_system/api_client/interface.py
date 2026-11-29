@@ -83,7 +83,8 @@ class PlanningApiClientInterface(ABC):
     def set_state(self, node_id: int, state: str) -> dict: ...         # POST /nodes/{id}/state
 
     @abstractmethod
-    def assign(self, node_id: int, agent_id: str, branch: str) -> dict: ...  # POST /nodes/{id}/assign
+    def assign(self, node_id: int, agent_id: str, branch: Optional[str] = None) -> dict:
+        """POST /nodes/{id}/assign; no branch -> the server names the task's own branch (build log #91)."""
 
     @abstractmethod
     def create_supplementary_task(self, node_id: int, kind: str, title: str,

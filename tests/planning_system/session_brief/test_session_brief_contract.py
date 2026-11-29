@@ -46,6 +46,20 @@ def test_1_worker_brief_names_role_task_and_turn_in(env):
     assert "planning guidance worker" in brief.text
     assert "you can't mark it done" in brief.text
     assert f"planning content list {task.id}" in brief.text           # build log #86 (2)
+    assert "Work on branch" not in brief.text                          # not assigned: no branch yet
+
+
+@pytest.mark.parametrize("cls", [FakeSessionBriefs, SessionBriefWriter])
+def test_1b_worker_brief_states_the_task_branch(cls):
+    """Build log #86 (6): the branch was stored but never shown to the worker."""
+    refs = FakeReferenceLibrary()
+    tree = FakeProjectTree(InMemoryTreeStorage(), refs, TickingClock())
+    project = tree.create(None, "Maze game", "what we're doing", "PROJECT-SUMMARY")
+    task = tree.create(project.id, "Grid size", "definition of done", "TASK-SUMMARY")
+    tree.update(task.id, branch="task/7-grid-size")
+    text = cls(tree, refs).brief(task.id, WORKER, LEVELS).text
+    assert ("Work on branch task/7-grid-size (create it from main if it doesn't exist) and commit there; "
+            "don't merge.") in text
 
 
 def test_2_worker_brief_has_own_content_with_quotes_and_ancestor_summaries_only(env):
@@ -86,6 +100,9 @@ def test_4_planner_brief_has_project_node_levels_quotes_and_rules_pointer(env):
     assert "only its author may replace it" in text and "add your own note" in text
     assert "planning content list <node>" in text                     # build log #86 (2)
     assert "planning content resolve <node> <item> --note" in text and "planning content withdraw" in text
+    # build log #86 (6): each task has its own branch; workers commit there, the planner merges
+    assert "`planning task assign <node> --agent <id>`" in text and "task/<node id>-<title slug>" in text
+    assert "you merge each finished task's branch into main" in text
 
 
 def test_5_briefs_are_short_and_not_json(env):

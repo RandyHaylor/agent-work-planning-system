@@ -2,6 +2,7 @@
 from planning_system.errors import Invalid
 from planning_system.server.domain.project_tree import ABANDONED, DONE
 
+from .branch_naming import default_branch
 from .interface import TaskAssigner
 from .types import Assignment
 
@@ -20,5 +21,5 @@ class FakeTaskAssigner(TaskAssigner):
         credential = self._issuer.mint(issuer, "worker", project_id, node_id, agent_id)  # mint first
         self._agents.register(agent_id)
         self._tree.assign(node_id, agent_id)
-        assigned = self._tree.update(node_id, branch=branch)
+        assigned = self._tree.update(node_id, branch=branch or default_branch(node))
         return Assignment(assigned, credential.token, credential.credential_id)

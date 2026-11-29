@@ -26,6 +26,8 @@ class WorkerBrief:
             "idioms, internal structure, tests).",
             "- What the job must produce is set by the rules above. Don't change it, and don't add features.",
             "- Nothing else in the project is yours to build, even if the details below describe it.",
+            *([f"- Work on branch {task.branch} (create it from main if it doesn't exist) and commit there; "
+               "don't merge."] if task.branch else []),
             "- If you have to choose something other people's work will depend on (for example the name and shape "
             "of what you expose, or where it lives), make a sensible choice, do the job, and list that choice in "
             "your turn-in as an open item starting `VERIFY WITH USER:`.",

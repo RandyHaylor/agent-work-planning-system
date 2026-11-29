@@ -74,6 +74,7 @@ def _route_cases(ids):
         (lambda c: c.set_state(t, "done"), "POST", f"/nodes/{t}/state", {"state": "done"}),
         (lambda c: c.assign(t, "agent-1", "feat/x"), "POST", f"/nodes/{t}/assign",
          {"agent_id": "agent-1", "branch": "feat/x"}),
+        (lambda c: c.assign(t, "agent-1"), "POST", f"/nodes/{t}/assign", {"agent_id": "agent-1"}),
         (lambda c: c.create_supplementary_task(t, "tech_spike", "Spike", "S"), "POST", f"/nodes/{t}/supplementary",
          {"kind": "tech_spike", "title": "Spike", "context_summary": "S"}),
         (lambda c: c.add_content(t, "done it", ["verdict"]), "POST", f"/nodes/{t}/content",
@@ -101,7 +102,7 @@ def _route_cases(ids):
     ]
 
 
-ROUTE_CASE_COUNT = 38
+ROUTE_CASE_COUNT = 39
 
 
 @pytest.mark.parametrize("case_index", range(ROUTE_CASE_COUNT))

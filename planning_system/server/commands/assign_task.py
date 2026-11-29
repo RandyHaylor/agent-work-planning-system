@@ -15,7 +15,7 @@ from .permissions import CanAssign, Permission
 class AssignTask(WriteCommand):
     node_id: int
     agent_id: str
-    branch: str
+    branch: Optional[str] = None      # None -> the task's own branch task/<node id>-<slug> (build log #91)
 
     def required_permission(self) -> Permission:
         return CanAssign(self.node_id)
