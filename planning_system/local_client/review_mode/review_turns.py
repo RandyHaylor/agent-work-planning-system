@@ -85,7 +85,7 @@ def _claim_and_references(packet: ReviewPacket) -> str:
 
 def _element_lines(packet: ReviewPacket) -> str:
     """A GSN case element (build log #106): its identifier, type and neighbours; the claim is its statement and the
-    included references are its own citations and those of the Solutions under it."""
+    included references are its own references and those of the Solutions under it."""
     if not packet.element_type:
         return ""
     return (f"GSN ELEMENT: {packet.element_id} ({packet.element_type})\n"

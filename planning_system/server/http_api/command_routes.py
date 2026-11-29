@@ -2,7 +2,7 @@
 builds a command, runs it through the CommandRunner and returns JSON. No domain call, no SQL."""
 from __future__ import annotations
 
-from typing import Any, Callable, Optional
+from typing import Any, Callable, Optional, Union
 
 from fastapi import APIRouter, Depends, Response
 from pydantic import BaseModel, Field
@@ -316,7 +316,7 @@ class CaseElementBody(BaseModel):
     type: str                                 # Goal | Strategy | Solution | Context | Assumption | Justification
     statement: str
     element_id: Optional[str] = None
-    reference: Optional[str] = None           # Solution: the citation of its evidence
+    references: Optional[list[Union[dict, str]]] = None   # quotes: the inline reference JSON or [id:a-b]
     supports: Optional[str] = None            # SupportedBy-link it under this Goal/Strategy
     in_context_of: Optional[str] = None       # InContextOf-link it to this Goal/Strategy
     undeveloped: bool = False
@@ -324,7 +324,7 @@ class CaseElementBody(BaseModel):
 
 class CaseElementPatch(BaseModel):
     statement: Optional[str] = None
-    reference: Optional[str] = None
+    references: Optional[list[Union[dict, str]]] = None   # replaces the element's whole list
     undeveloped: Optional[bool] = None
     defeated: Optional[bool] = None
 
@@ -335,6 +335,10 @@ class CaseLinkBody(BaseModel):
     target: str
 
 
+def _tuple(items):
+    return None if items is None else tuple(items)
+
+
 @router.get("/nodes/{node_id}/case")
 def get_node_case(node_id: int, principal: Principal = Who, runner=Runner):
     return _run(runner, C.GetNodeCase(node_id), principal)
@@ -342,14 +346,14 @@ def get_node_case(node_id: int, principal: Principal = Who, runner=Runner):
 
 @router.post("/nodes/{node_id}/case/elements")
 def add_case_element(node_id: int, body: CaseElementBody, principal: Principal = Who, runner=Runner):
-    return _run(runner, C.AddCaseElement(node_id, body.type, body.statement, body.element_id, body.reference,
+    return _run(runner, C.AddCaseElement(node_id, body.type, body.statement, body.element_id, _tuple(body.references),
                                          body.supports, body.in_context_of, body.undeveloped), principal)
 
 
 @router.patch("/nodes/{node_id}/case/elements/{element_id}")
 def update_case_element(node_id: int, element_id: str, body: CaseElementPatch, principal: Principal = Who,
                         runner=Runner):
-    return _run(runner, C.UpdateCaseElement(node_id, element_id, body.statement, body.reference, body.undeveloped,
+    return _run(runner, C.UpdateCaseElement(node_id, element_id, body.statement, _tuple(body.references), body.undeveloped,
                                             body.defeated), principal)
 
 

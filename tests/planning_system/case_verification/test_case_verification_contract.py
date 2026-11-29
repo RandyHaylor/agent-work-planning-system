@@ -4,8 +4,10 @@ import pytest
 
 from assurance_case import ElementType, RelationshipType
 from planning_system.server.commands.fakes import fake_services
+from planning_system.server.domain.case_quotes import case_reference
 from planning_system.server.domain.case_verification import UNREVIEWED, case_subject
 from planning_system.server.domain.content_review import Verdict
+from planning_system.server.domain.references import parse_citation
 
 G, SN, C = ElementType.GOAL, ElementType.SOLUTION, ElementType.CONTEXT
 SUPPORTED_BY = RelationshipType.SUPPORTED_BY
@@ -17,7 +19,7 @@ def world():
     project = services.tree.create(None, "Cache", "what we're doing", "A cache.")
     node = services.tree.create(project.id, "lifetime", "requirements", "How long entries live.")
     quote = services.references.store_user_exchange("s-1", "Use 72 hours.", "How long?")
-    return services, project, node, f"[{quote.id}:2-2]"
+    return services, project, node, case_reference(parse_citation(f"[{quote.id}:2-2]"))
 
 
 def edit(services, project, node, change):
@@ -29,7 +31,7 @@ def edit(services, project, node, change):
 
 def goal_with_solution(citation):
     return lambda e: (e.add_element("G1", G, "Entries live 72 hours").add_element("Sn1", SN, "The user's answer",
-                                                                                     reference=citation)
+                                                                                     references=[citation])
                       .link(SUPPORTED_BY, "G1", "Sn1"))
 
 
@@ -53,7 +55,7 @@ def test_an_unchanged_element_is_not_reviewed_again(world):
 def test_a_changed_statement_or_evidence_reopens_the_review(world):
     services, project, node, citation = world
     case, first = edit(services, project, node, lambda e: e.add_element("G1", G, "Entries live 72 hours"))
-    _, opened = edit(services, project, node, lambda e: e.add_element("Sn1", SN, "answer", reference=citation)
+    _, opened = edit(services, project, node, lambda e: e.add_element("Sn1", SN, "answer", references=[citation])
                      .link(SUPPORTED_BY, "G1", "Sn1"))
     assert sorted(r.content_reference_id.split("#")[1] for r in opened) == ["G1", "Sn1"]   # G1's evidence grew
     assert services.reviews.get(first[0].id).status == "superseded"
@@ -102,7 +104,7 @@ def test_verdicts_show_in_statuses(world):
 def test_a_superseded_reference_reopens_every_element_citing_it(world):
     services, project, node, citation = world
     case, _ = edit(services, project, node, goal_with_solution(citation))
-    reference_id = citation.strip("[]").split(":")[0]
+    reference_id = citation.source.rsplit(":", 1)[1]
     opened = services.case_verification.reverify_citing(project.id, reference_id)
     assert sorted(r.content_reference_id.split("#")[1] for r in opened) == ["G1", "Sn1"]
 
@@ -118,3 +120,17 @@ def test_an_element_never_reviewed_is_unreviewed(world):
     services, project, node, citation = world
     case = services.cases.edit(case_subject(node.id), lambda e: e.add_element("G1", G, "x"))
     assert services.case_verification.statuses(case)["G1"].status == UNREVIEWED
+
+
+def test_a_goal_citing_a_quote_itself_has_it_in_scope(world):
+    services, project, node, citation = world
+    edit(services, project, node, lambda e: e.add_element("G1", G, "Entries live 72 hours", references=[citation]))
+    packet = services.reviews.take_next(project.id, "r")
+    assert [c.quoted_text for c in packet.citations] == ["Use 72 hours."]
+
+
+def test_the_core_reads_the_case_quotes_through_our_provider(world):
+    services, project, node, citation = world
+    case, _ = edit(services, project, node, goal_with_solution(citation))
+    [read] = services.cases.references_of(case.element("Sn1"))
+    assert (read.text, read.current, read.label) == ("Use 72 hours.", True, f"[{citation.source.rsplit(':', 1)[1]}:2-2]")

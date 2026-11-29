@@ -14,11 +14,12 @@ COMMANDS = (
     "planning item in the project has passed review (the refusal names the open reviews). Content can still be "
     "added to existing nodes; that is how a failed review gets fixed.",
     "- The node's argument (GSN): `planning case add <node> --type Goal --statement \"...\"` (prints its id, e.g. "
-    "G1); `planning case add <node> --type Solution --statement \"the user asked for it\" --reference "
-    "\"[ref:start-end]\" --supports G1`; `--in-context-of G1` for Context / Assumption / Justification; "
+    "G1); `planning case add <node> --type Solution --statement \"the user asked for it\" --refs "
+    "\"[ref:start-end]\" --supports G1`; `--in-context-of G1` for Context / Assumption / Justification. Quotes go "
+    "in an element's --refs (any element may carry them; a Solution needs one), never in its statement. "
     "`planning case link <node> SOURCE TARGET --as SupportedBy|InContextOf|Challenges`; `planning case update <node> "
-    "ID [--statement ...] [--undeveloped true/false]`; `planning case remove <node> ID`; `planning case show <node>` "
-    "(every element and its review).",
+    "ID [--statement ...] [--refs ...] [--undeveloped true/false]`; `planning case remove <node> ID`; "
+    "`planning case show <node>` (every element with its quotes loaded and its review).",
     "- Add content (task instructions for a worker, notes, open questions): `planning content add <node> --text "
     "\"... [ref:start-end]\"`",
     "- Read a node's items back (id, text, author, latest review): `planning content list <node>`",

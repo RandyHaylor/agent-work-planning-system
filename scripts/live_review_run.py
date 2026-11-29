@@ -196,12 +196,16 @@ def main() -> int:
         tid = str(task["id"])
         run(planner, "case", "add", tid, "--type", "Goal", "--statement", "Cache entries live 72 hours.")
         run(planner, "case", "add", tid, "--type", "Solution", "--statement", "The user said to use 72 hours.",
-            "--reference", f"[{user_ref}:2-2]", "--supports", "G1")
+            "--refs", f"[{user_ref}:2-2]", "--supports", "G1")
         run(planner, "case", "add", tid, "--type", "Context", "--in-context-of", "G1",
             "--statement", "We decided to store cache entries in Redis.")
         serve_all()
         _, case = run(planner, "case", "show", tid)
         elements = {e["id"]: e["review"] for e in case["elements"]}
+        sn1_quotes = next(e["references"] for e in case["elements"] if e["id"] == "Sn1")
+        quotes_loaded = ([(q["reference"]["source"], q["quote"], q["current"]) for q in sn1_quotes]
+                         == [(f"urn:planning:reference:{user_ref}", "Use 72 hours.", True)])
+        print("  Sn1's inline reference read back with its quote loaded (build log #116):", quotes_loaded, sn1_quotes)
         for element_id, review in elements.items():
             print(f"  case element {element_id}: {review['status']}  reason={review['reason'][:140]!r}")
         case_gate_code, _ = run(planner, "nodes", "create", "--parent", modules, "--title", "cache metrics",
@@ -214,7 +218,7 @@ def main() -> int:
               "allowed" if case_open_code == 0 else "STILL REFUSED")
         case_ok = (elements.get("G1", {}).get("status") == "passed" and elements.get("Sn1", {}).get("status") == "passed"
                    and elements.get("C1", {}).get("status") == "failed" and case_gate_code != 0
-                   and case_open_code == 0)
+                   and case_open_code == 0 and quotes_loaded)
         print("  case: goal and solution passed, the unsupported Context failed and gated:", case_ok)
 
         # supersede, never replace (build log #100): a newer user quote that contradicts the cited one

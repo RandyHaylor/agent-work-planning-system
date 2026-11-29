@@ -605,14 +605,14 @@ class FakePlanningApiClient(PlanningApiClientInterface):
     def case_show(self, node_id):
         return self._call("GET", f"/nodes/{node_id}/case")
 
-    def case_add(self, node_id, element_type, statement, element_id=None, reference=None, supports=None,
+    def case_add(self, node_id, element_type, statement, element_id=None, references=None, supports=None,
                  in_context_of=None, undeveloped=False):
-        body = {"type": element_type, "statement": statement, "element_id": element_id, "reference": reference,
+        body = {"type": element_type, "statement": statement, "element_id": element_id, "references": references,
                 "supports": supports, "in_context_of": in_context_of, "undeveloped": bool(undeveloped)}
         return self._call("POST", f"/nodes/{node_id}/case/elements", {k: v for k, v in body.items() if v is not None})
 
-    def case_update(self, node_id, element_id, statement=None, reference=None, undeveloped=None, defeated=None):
-        body = {"statement": statement, "reference": reference, "undeveloped": undeveloped, "defeated": defeated}
+    def case_update(self, node_id, element_id, statement=None, references=None, undeveloped=None, defeated=None):
+        body = {"statement": statement, "references": references, "undeveloped": undeveloped, "defeated": defeated}
         return self._call("PATCH", f"/nodes/{node_id}/case/elements/{element_id}",
                           {k: v for k, v in body.items() if v is not None})
 

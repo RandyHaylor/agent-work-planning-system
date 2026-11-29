@@ -4,10 +4,10 @@ element, then relationship type, then when linked) so equal cases compare equal 
 from __future__ import annotations
 
 import dataclasses
-from typing import Optional
+from typing import Iterable, Optional
 
 from .errors import IllFormedCase, UnknownElement
-from .model import AssuranceCase, Element, ElementType, Relationship, RelationshipType
+from .model import AssuranceCase, Element, ElementType, Reference, Relationship, RelationshipType
 from .well_formedness import check_case
 
 _KIND_ORDER = list(RelationshipType)
@@ -18,15 +18,18 @@ class CaseEditor:
         self._case = case
 
     def add_element(self, identifier: str, element_type: ElementType, statement: str,
-                    reference: Optional[str] = None) -> "CaseEditor":
+                    references: Iterable[Reference] = ()) -> "CaseEditor":
         if self._case.has(identifier):
             raise IllFormedCase(f"identifier {identifier!r} is used twice")
-        element = Element(identifier, ElementType(element_type), statement, reference)
+        element = Element(identifier, ElementType(element_type), statement, tuple(references))
         return self._with(elements=self._case.elements + (element,))
 
     def update_element(self, identifier: str, statement: Optional[str] = None,
-                       reference: Optional[str] = None) -> "CaseEditor":
-        changes = {k: v for k, v in (("statement", statement), ("reference", reference)) if v is not None}
+                       references: Optional[Iterable[Reference]] = None) -> "CaseEditor":
+        """references, when given, replace the element's whole list."""
+        changes = {"statement": statement} if statement is not None else {}
+        if references is not None:
+            changes["references"] = tuple(references)
         return self._replace_element(identifier, **changes)
 
     def set_undeveloped(self, identifier: str, flag: bool) -> "CaseEditor":

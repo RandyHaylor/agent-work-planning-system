@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "assurance_case/case.schema.json",
   "title": "GSN assurance case",
-  "description": "One assurance case modelled on the GSN Community Standard v3 (SCSC Assurance Case Working Group, CC BY 4.0, https://scsc.uk/gsn). Element keys follow gsn2x where they fit.",
+  "description": "One assurance case modelled on the GSN Community Standard v3 (SCSC Assurance Case Working Group, CC BY 4.0, https://scsc.uk/gsn). Element keys follow gsn2x where they fit. References follow the W3C Web Annotation Data Model's SpecificResource (https://www.w3.org/TR/annotation-model/#specific-resources).",
   "type": "object",
   "required": ["id", "subject", "elements"],
   "additionalProperties": false,
@@ -17,6 +17,25 @@
   },
   "$defs": {
     "identifiers": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+    "reference": {
+      "description": "A part of some resource, as a Web Annotation SpecificResource: source = the resource's IRI (opaque to the core), selector = an optional value-based selector (FragmentSelector, CssSelector, XPathSelector; conformsTo names the value's syntax, e.g. http://tools.ietf.org/rfc/rfc5147 for lines of plain text). Never the referenced text itself.",
+      "type": "object",
+      "required": ["source"],
+      "additionalProperties": false,
+      "properties": {
+        "source": {"type": "string", "minLength": 1},
+        "selector": {
+          "type": "object",
+          "required": ["type", "value"],
+          "additionalProperties": false,
+          "properties": {
+            "type": {"type": "string", "minLength": 1},
+            "value": {"type": "string", "minLength": 1},
+            "conformsTo": {"type": "string", "minLength": 1}
+          }
+        }
+      }
+    },
     "element": {
       "type": "object",
       "required": ["type", "statement"],
@@ -24,7 +43,7 @@
       "properties": {
         "type": {"enum": ["Goal", "Strategy", "Solution", "Context", "Assumption", "Justification"]},
         "statement": {"type": "string"},
-        "reference": {"type": "string"},
+        "references": {"type": "array", "items": {"$ref": "#/$defs/reference"}, "minItems": 1, "uniqueItems": true},
         "undeveloped": {"const": true},
         "defeated": {"const": true},
         "supportedBy": {"$ref": "#/$defs/identifiers"},

@@ -1,6 +1,6 @@
 # Spec: assurance cases (GSN) attached to nodes
 
-Build log #106-#11x. Replaces the claim-tag gate (`citation_enforcement/claim_policy.py`).
+Build log #106-#115, references #116-#119. Replaces the claim-tag gate (`citation_enforcement/claim_policy.py`).
 
 ## Our model: GSN
 
@@ -14,7 +14,7 @@ User 2026-11-29: "let's model after that including their vocabulary and official
 |---|---|---|
 | Goal | a claim | "something we say is true" |
 | Strategy | how a goal is broken into sub-goals | "the way we argue it" |
-| Solution | a reference to an evidence item | "the proof": here a citation of a user quote or document |
+| Solution | a reference to an evidence item | "the proof": here a quote of the user or a document |
 | Context | the setting a goal or strategy is stated in | |
 | Assumption | something stated as true without argument | |
 | Justification | why a goal or strategy is acceptable | |
@@ -35,37 +35,48 @@ assurance_case/                      CORE (top-level package; imports nothing fr
   __init__.py                        public: AssuranceCases, AssuranceCase, Element, Relationship, ElementType,
                                      RelationshipType, CaseStore, InMemoryCaseStore, errors
   model/          (nested)           immutable value types + graph queries
-    types.py                         ElementType, RelationshipType, Element, Relationship
+    types.py                         ElementType, RelationshipType, Element, Relationship, Reference, Selector
     case.py                          AssuranceCase: elements, relationships, supported_by(), in_context_of(),
                                      challenges_to(), support_subtree()
   well_formedness/ (nested)          GSN structural rules only (no verification)
     connection_rules.py              which element types each relationship may join (table)
-    structure_checks.py              unique identifiers, known endpoints, no cycles, reference only on a
-                                     Solution, undeveloped only on Goal/Strategy
+    structure_checks.py              unique identifiers, known endpoints, no cycles, a Solution has at least
+                                     one reference, no reference twice, undeveloped only on Goal/Strategy
+  references/     (nested)           reading references through the host's provider
+    provider.py                      ReferenceProvider port; LocatorOnly (default: a reference reads as its locator)
+    resolved.py                      ResolvedReference (reference, label, text, current); resolve_references()
   document/       (nested)           the stored form
     case.schema.json                 JSON Schema (draft 2020-12) of one case document
-    document_codec.py                AssuranceCase <-> dict, schema-validated both ways
+    document_codec.py                AssuranceCase <-> dict, schema-validated both ways; reference <-> dict
   editing.py                         CaseEditor: one edit -> a new, checked AssuranceCase
   store.py                           CaseStore port, InMemoryCaseStore
-  service.py                         AssuranceCases facade: open/get/edit by subject over a CaseStore
+  service.py                         AssuranceCases facade: open/get/edit by subject over a CaseStore, with an
+                                     optional injected ReferenceProvider; references_of(element)
   errors.py                          CaseError > IllFormedCase, UnknownElement, CaseNotFound
 
 planning_system/server/domain/case_verification/   VERIFICATION WRAPPER (imports assurance_case, references,
                                                    content_review; never imported by assurance_case)
   __init__.py                        public: CaseVerification (ABC), CaseVerificationService, ElementStatus
   interface.py
-  evidence_scope.py                  which citations an element is checked against
+  evidence_scope.py                  which references an element is checked against
   element_fingerprint.py             what a verdict was given for (type, statement, evidence)
-  element_packet_builder.py          review packet for one element (statement, GSN type, neighbours, quotes)
+  element_packet_builder.py          review packet for one element (statement, GSN type, neighbours, quotes read
+                                     through the quote provider)
   case_verification.py               sync after every edit: open / supersede element reviews in the ledger
   wiring.py                          builds the review ledger and verification together (the ledger takes the
-                                     element packet builder and the cases' citations; verification takes the ledger)
+                                     element packet builder and the cases' citations; verification takes the ledger);
+                                     opens the cases with the quote provider injected
+
+planning_system/server/domain/case_quotes/   OUR QUOTES IN CASES (imports assurance_case, references, content_review)
+  quote_locator.py                   a library citation <-> the inline reference JSON; parse what callers write
+  quote_provider.py                  QuoteReferenceProvider: the reference library as the core's ReferenceProvider
 
 planning_system/server/... INTEGRATION
   storage/postgres_case_store.py     CaseStore over table assurance_cases (jsonb document)
   commands/case_commands.py          GetNodeCase, AddCaseElement, UpdateCaseElement, RemoveCaseElement,
                                      LinkCaseElements, UnlinkCaseElements
-  commands/case_editing.py           shared steps: load/open the node's case, check citations, save, sync
+  commands/case_editing.py           shared steps: load/open the node's case, check references, save, sync,
+                                     read back with quotes loaded
   api_client, cli                    `planning case show|add|update|remove|link|unlink`
 local_client/review_mode/element_type_check.py   reviewer: GSN type turn after the statement turns
 ```
@@ -74,14 +85,15 @@ local_client/review_mode/element_type_check.py   reviewer: GSN type turn after t
 
 ```python
 class AssuranceCases:                      # facade
-    def __init__(self, store: CaseStore)
+    def __init__(self, store: CaseStore, references: ReferenceProvider | None = None)
+    def references_of(self, element: Element) -> tuple[ResolvedReference, ...]   # via the provider
     def for_subject(self, subject: str) -> AssuranceCase | None
     def open(self, subject: str) -> AssuranceCase           # existing or new empty case
     def edit(self, subject: str, change: Callable[[CaseEditor], CaseEditor]) -> AssuranceCase
 
 class CaseEditor:                          # immutable builder over one case; every method returns a new editor
-    add_element(identifier, element_type, statement, reference=None)
-    update_element(identifier, statement=None, reference=None)
+    add_element(identifier, element_type, statement, references=())
+    update_element(identifier, statement=None, references=None)   # references, when given, replace the list
     remove_element(identifier)             # also removes its relationships
     link(relationship_type, source, target) # SupportedBy | InContextOf | Challenges
     unlink(relationship_type, source, target)
@@ -89,16 +101,32 @@ class CaseEditor:                          # immutable builder over one case; ev
     case() -> AssuranceCase                # well-formedness checked; IllFormedCase otherwise
 
 class CaseStore(ABC):  get(case_id) / find_by_subject(subject) / save(case)
+
+class ReferenceProvider(ABC):              # injected by the host; the core never resolves a reference itself
+    def resolve(self, reference: Reference) -> str        # the text it points at
+    def is_current(self, reference: Reference) -> bool    # False when the host knows it was replaced
+    def describe(self, reference: Reference) -> str       # a short label
 ```
 
-A Solution's `reference` is an opaque string the core never resolves. A case's `subject` is an opaque string (here `node:<id>`).
+A case's `subject` is an opaque string (here `node:<id>`).
+
+## References (build log #116-#118)
+
+User 2026-11-29: "it seems critical that you would be able to add quotes. Perhaps we need a generic reference injection system to bridge the gap??"; approved: "every GSN element in the core can carry references ... and the host injects a ReferenceProvider (resolve text, is it current, short label). Our quote system becomes one provider; verification stays in the outer wrapper."; "Yes build it. Quotes are a standard json string format inline. When we read through our wrapper quotes are loaded".
+
+- Every element has a `references` list; a Solution needs at least one (GSN: a Solution is a reference to an evidence item). The case never stores copied quote text.
+- The one inline JSON form is a W3C Web Annotation SpecificResource (https://www.w3.org/TR/annotation-model/#specific-resources): `{"source": "<IRI>", "selector": {"type": "...", "value": "...", "conformsTo": "..."}}`, selector optional and value-based (FragmentSelector, CssSelector, XPathSelector). Defined in `case.schema.json` (`$defs/reference`). The core treats the source as opaque.
+- Ours: `{"source": "urn:planning:reference:<reference id>", "selector": {"type": "FragmentSelector", "conformsTo": "http://tools.ietf.org/rfc/rfc5147", "value": "line=<start-1>,<end>"}}` (RFC 5147 line positions count from 0, so `[id:3-5]` is `line=2,5`). Callers may write the shorthand `[id:start-end]`; the server stores the JSON.
+- Write check (as for content): each reference must be ours, exist, be current and be in range. A case statement holds no citations: quotes go in references.
+- Reading a case (GET /nodes/{id}/case, `planning case show`) returns each element's references as `{reference, label, current, quote}`, read through `QuoteReferenceProvider`.
+- Verification reads evidence from the elements' references (own + Solutions under it via SupportedBy); the supersede flow and the all-quotes check use the same inline references.
 
 ## Verification wrapper
 
 User: "does this sentence make a claim not fully supported by an included user or document reference"; "Agents self classifying defeats the purpose."
 
 - After every edit, `CaseVerification.sync(project_id, node_id, case)` fingerprints each element (type, statement, evidence in scope). An element whose latest review has another fingerprint gets its old reviews superseded and a new `case_element` review opened in the ledger; removed elements' reviews are superseded.
-- Evidence in scope of element E: citations written in E's statement, E's own reference if it is a Solution, and the references (and statement citations) of every Solution reached from E through SupportedBy (not through defeated elements).
+- Evidence in scope of element E: E's own references and the references of every Solution reached from E through SupportedBy (not through defeated elements).
 - The reviewer asks the per-sentence question of E's statement, then one GSN type question: is this the right element type (e.g. a design decision presented as Context; a Goal with no Solution under it presented as established). The writer proposes a type; the reviewer judges it.
 - `case_element` reviews are a gating kind: a pending, taken or failed one blocks new nodes exactly like content reviews (#99).
 - Undeveloped, defeated and challenged elements are verified like any other (no writer-set flag exempts anything).
@@ -116,9 +144,10 @@ User: "does this sentence make a claim not fully supported by an included user o
 
 ## Integration tests
 
-- core: `tests/planning_system/assurance_case/test_assurance_case_contract.py` [InMemoryCaseStore] (kept under `tests/planning_system/` so the standard test command runs it; it imports only `assurance_case`): build a goal/strategy/solution case; refused connections (Solution SupportedBy Goal, Context SupportedBy anything, InContextOf to a Goal); cycle refused; duplicate / missing identifier refused; reference only on a Solution; undeveloped only on Goal/Strategy; Challenge from Goal/Solution only; document round trip validates against the schema; a document that breaks the schema is refused.
+- core: `tests/planning_system/assurance_case/test_assurance_case_contract.py` [InMemoryCaseStore] (kept under `tests/planning_system/` so the standard test command runs it; it imports only `assurance_case`): build a goal/strategy/solution case; refused connections (Solution SupportedBy Goal, Context SupportedBy anything, InContextOf to a Goal); cycle refused; duplicate / missing identifier refused; a Solution needs a reference, any element may carry them, a reference listed twice is refused; reference JSON round trip, malformed reference refused; references read through an injected provider and as raw locators without one; undeveloped only on Goal/Strategy; Challenge from Goal/Solution only; document round trip validates against the schema; a document that breaks the schema is refused.
 - storage: `tests/planning_system/storage/test_case_store_contract.py` [InMemory, Postgres].
-- verification: `tests/planning_system/case_verification/test_case_verification_contract.py`: element reviews opened on add, re-opened on statement/evidence change, superseded on remove; evidence scope follows SupportedBy to Solutions; packet carries type, statement, neighbours and resolved quotes.
-- end to end: `tests/planning_system/end_to_end/test_assurance_case_in_process.py`: planner builds a case; a failed element blocks a new node; fixing it unblocks; worker can't edit the case; uncited content passes the write and is judged by the reviewer.
+- verification: `tests/planning_system/case_verification/test_case_verification_contract.py`: element reviews opened on add, re-opened on statement/evidence change, superseded on remove; evidence scope is the element's own references plus Solutions reached by SupportedBy; packet carries type, statement, neighbours and resolved quotes; the core reads the quotes through our provider.
+- quotes: `tests/planning_system/case_quotes/test_case_quotes_contract.py`: citation <-> inline JSON, JSON or shorthand accepted, anything else refused, provider loads the quote and knows a missing one is not current.
+- end to end: `tests/planning_system/end_to_end/test_assurance_case_in_process.py`: planner builds a case; a failed element blocks a new node; fixing it unblocks; worker can't edit the case; uncited content passes the write and is judged by the reviewer; `case show` returns the inline reference with its quote loaded; a reference that is not ours, out of range, a Solution with none, or a citation in a statement is refused.
 - client: `tests/planning_system/local_client/test_element_type_check.py`.
 - import contracts: core imports nothing from planning_system; core never imports case_verification.

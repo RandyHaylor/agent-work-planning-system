@@ -2,13 +2,17 @@
 The core knows nothing of planning, AI, quotes or reviews: only GSN structure."""
 import pytest
 
-from assurance_case import (AssuranceCases, CaseNotFound, ElementType, IllFormedCase, InMemoryCaseStore,
-                            RelationshipType, UnknownElement, case_from_document, case_to_document)
+from assurance_case import (AssuranceCases, CaseNotFound, ElementType, IllFormedCase, InMemoryCaseStore, Reference,
+                            ReferenceProvider, RelationshipType, Selector, UnknownElement, case_from_document,
+                            case_to_document, reference_from_dict, reference_to_dict)
 
 G, S, SN, C, A, J = (ElementType.GOAL, ElementType.STRATEGY, ElementType.SOLUTION, ElementType.CONTEXT,
                      ElementType.ASSUMPTION, ElementType.JUSTIFICATION)
 SUPPORTED_BY, IN_CONTEXT_OF, CHALLENGES = (RelationshipType.SUPPORTED_BY, RelationshipType.IN_CONTEXT_OF,
                                            RelationshipType.CHALLENGES)
+LINES = "http://tools.ietf.org/rfc/rfc5147"
+EVIDENCE = Reference("https://example.org/logs/save.txt", Selector("FragmentSelector", "line=0,3", LINES))
+R = Reference("https://example.org/r")
 
 
 @pytest.fixture
@@ -21,7 +25,7 @@ def small_case(cases):
         e.add_element("G1", G, "The app works offline")
          .add_element("S1", S, "Argument over each feature")
          .add_element("G2", G, "Saving works offline")
-         .add_element("Sn1", SN, "Test log of offline save", reference="evidence-42")
+         .add_element("Sn1", SN, "Test log of offline save", references=[EVIDENCE])
          .add_element("C1", C, "Phones without network")
          .link(SUPPORTED_BY, "G1", "S1").link(SUPPORTED_BY, "S1", "G2").link(SUPPORTED_BY, "G2", "Sn1")
          .link(IN_CONTEXT_OF, "G1", "C1")))
@@ -33,7 +37,7 @@ def test_build_and_query_a_case(cases):
     assert [e.identifier for e in case.supported_by("G1")] == ["S1"]
     assert [e.identifier for e in case.in_context_of("G1")] == ["C1"]
     assert {e.identifier for e in case.support_subtree("G1")} == {"S1", "G2", "Sn1"}
-    assert case.element("Sn1").reference == "evidence-42"
+    assert case.element("Sn1").references == (EVIDENCE,)
     assert cases.for_subject("subject-1") == case
     assert cases.for_subject("other") is None
 
@@ -48,15 +52,15 @@ def test_open_returns_an_empty_case_once(cases):
     (G, G, IN_CONTEXT_OF), (G, SN, IN_CONTEXT_OF), (C, A, IN_CONTEXT_OF), (S, G, CHALLENGES), (C, G, CHALLENGES)])
 def test_connections_gsn_does_not_permit_are_refused(cases, source_type, target_type, kind):
     with pytest.raises(IllFormedCase):
-        cases.edit("s", lambda e: e.add_element("X1", source_type, "x", reference="r" if source_type == SN else None)
-                   .add_element("X2", target_type, "y", reference="r" if target_type == SN else None)
+        cases.edit("s", lambda e: e.add_element("X1", source_type, "x", references=[R] if source_type == SN else ())
+                   .add_element("X2", target_type, "y", references=[R] if target_type == SN else ())
                    .link(kind, "X1", "X2"))
 
 
 @pytest.mark.parametrize("target_type", [G, S, SN, C, A, J])
 def test_challenges_come_from_goals_and_solutions_to_any_element(cases, target_type):
     case = cases.edit("s", lambda e: e.add_element("CG1", G, "counter")
-                      .add_element("X", target_type, "x", reference="r" if target_type == SN else None)
+                      .add_element("X", target_type, "x", references=[R] if target_type == SN else ())
                       .link(CHALLENGES, "CG1", "X"))
     assert [e.identifier for e in case.challenges_to("X")] == ["CG1"]
 
@@ -79,11 +83,18 @@ def test_statement_is_required(cases):
         cases.edit("s", lambda e: e.add_element("G1", G, "  "))
 
 
-def test_reference_only_on_a_solution_and_a_solution_needs_one(cases):
-    with pytest.raises(IllFormedCase):
-        cases.edit("s", lambda e: e.add_element("G1", G, "a", reference="r"))
+def test_a_solution_needs_a_reference_and_every_element_may_carry_them(cases):
     with pytest.raises(IllFormedCase):
         cases.edit("s", lambda e: e.add_element("Sn1", SN, "a"))
+    case = cases.edit("s", lambda e: e.add_element("G1", G, "a", references=[R]).add_element("C1", C, "c",
+                                                                                              references=[EVIDENCE]))
+    assert case.element("G1").references == (R,) and case.element("C1").references == (EVIDENCE,)
+    case = cases.edit("s", lambda e: e.update_element("G1", references=[R, EVIDENCE]))
+    assert case.element("G1").references == (R, EVIDENCE)
+    with pytest.raises(IllFormedCase):
+        cases.edit("s", lambda e: e.update_element("G1", references=[R, R]))
+    with pytest.raises(IllFormedCase):
+        cases.edit("s", lambda e: e.update_element("G1", references=[Reference(" ")]))
 
 
 def test_undeveloped_only_on_goals_and_strategies_and_defeated_on_any(cases):
@@ -128,7 +139,9 @@ def test_document_round_trip_and_schema(cases):
     document = case_to_document(case)
     assert document["elements"]["G1"] == {"type": "Goal", "statement": "The app works offline",
                                           "supportedBy": ["S1"], "inContextOf": ["C1"]}
-    assert document["elements"]["Sn1"]["reference"] == "evidence-42"
+    assert document["elements"]["Sn1"]["references"] == [
+        {"source": "https://example.org/logs/save.txt",
+         "selector": {"type": "FragmentSelector", "value": "line=0,3", "conformsTo": LINES}}]
     assert case_from_document(document) == case
 
 
@@ -137,3 +150,38 @@ def test_a_document_breaking_the_schema_is_refused(cases):
     document["elements"]["G1"]["type"] = "Claim"
     with pytest.raises(IllFormedCase):
         case_from_document(document)
+
+
+def test_a_reference_round_trips_and_a_malformed_one_is_refused():
+    assert reference_from_dict(reference_to_dict(EVIDENCE)) == EVIDENCE
+    assert reference_to_dict(R) == {"source": "https://example.org/r"}
+    for bad in ({}, {"source": ""}, {"source": "x", "quote": "copied text"}, {"source": "x", "selector": {"type": "T"}}):
+        with pytest.raises(IllFormedCase):
+            reference_from_dict(bad)
+
+
+def test_without_a_provider_references_read_as_their_locators(cases):
+    case = small_case(cases)
+    [read] = cases.references_of(case.element("Sn1"))
+    assert (read.label, read.text, read.current) == ("https://example.org/logs/save.txt#line=0,3",) * 2 + (True,)
+
+
+class _Library(ReferenceProvider):
+    def resolve(self, reference):
+        return "saved 3 files offline"
+
+    def is_current(self, reference):
+        return reference != R
+
+    def describe(self, reference):
+        return "save log"
+
+
+def test_an_injected_provider_reads_the_references():
+    cases = AssuranceCases(InMemoryCaseStore(), references=_Library())
+    case = small_case(cases)
+    [read] = cases.references_of(case.element("Sn1"))
+    assert (read.reference, read.label, read.text, read.current) == (EVIDENCE, "save log", "saved 3 files offline",
+                                                                     True)
+    case = cases.edit("subject-1", lambda e: e.update_element("G1", references=[R]))
+    assert [r.current for r in cases.references_of(case.element("G1"))] == [False]

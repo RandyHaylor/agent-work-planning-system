@@ -6,13 +6,14 @@ SUMMARY_CHARS = 300
 
 GSN_MODEL = ("Our model is GSN, Goal Structuring Notation (GSN Community Standard v3, SCSC Assurance Case Working "
              "Group, CC BY 4.0, https://scsc.uk/gsn). Each node has an assurance case of GSN elements: Goal (a claim), "
-             "Strategy (how a goal is broken into sub-goals), Solution (a citation of the evidence), Context, "
+             "Strategy (how a goal is broken into sub-goals), Solution (a reference to the evidence), Context, "
              "Assumption, Justification; linked SupportedBy (goal -> sub-goal, strategy or solution; strategy -> "
              "goal) or InContextOf (goal or strategy -> context, assumption or justification). A goal or strategy "
-             "not yet argued is marked undeveloped.")
+             "not yet argued is marked undeveloped. Any element can carry references (quotes), stored inline in "
+             "the case.")
 REVIEWED = ("Every element and item a planner or admin writes is reviewed as soon as it is written: for each sentence, "
             "\"does this sentence make a claim not fully supported by an included user or document reference\" (an "
-            "element's included references are its own citations and the Solutions under it). For a case element the "
+            "element's included references are its own references and those of the Solutions under it). For a case element the "
             "reviewer also judges whether it is the right GSN type. No tag or label changes that.")
 EVIDENCE = ("Evidence: `planning load <url-or-file>` -> reader id (for source code, test output or any file you "
             "cite line by line, add `--strategy text_passthrough` so every line is kept; the default turns HTML "

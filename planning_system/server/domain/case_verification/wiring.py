@@ -1,11 +1,13 @@
-"""wiring: builds the review ledger together with case verification over one transaction's stores. The ledger
-needs the case_element packet builder and every citation in a project's cases; verification needs the ledger."""
+"""wiring: builds the review ledger together with case verification over one transaction's stores. The cases are
+opened with our quote provider injected (reading a case loads its quotes). The ledger needs the case_element packet
+builder and every citation in a project's cases; verification needs the ledger."""
 from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Callable
 
 from assurance_case import AssuranceCases, CaseStore
+from planning_system.server.domain.case_quotes import QuoteReferenceProvider
 from planning_system.server.domain.content_review import TARGET_CASE_ELEMENT
 
 from .case_verification import CaseVerificationService
@@ -30,9 +32,10 @@ class _ProjectCitationIndex:
 
 def verified_cases(case_store: CaseStore, references, tree, make_ledger: Callable) -> VerifiedCases:
     """make_ledger(extra_packet_builders=..., project_citations=...) -> a ReviewLedger."""
-    cases = AssuranceCases(case_store)
+    quotes = QuoteReferenceProvider(references)
+    cases = AssuranceCases(case_store, references=quotes)
     handle = _ProjectCitationIndex()
-    ledger = make_ledger(extra_packet_builders={TARGET_CASE_ELEMENT: ElementPacketBuilder(cases, references,
+    ledger = make_ledger(extra_packet_builders={TARGET_CASE_ELEMENT: ElementPacketBuilder(cases, quotes,
                                                                                           tree).build},
                          project_citations=lambda project_id: handle.project_citations(tree, project_id))
     handle.verification = CaseVerificationService(cases, ledger, tree)

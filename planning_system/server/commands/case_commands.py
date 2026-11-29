@@ -9,7 +9,7 @@ from typing import Any, Optional
 from assurance_case import RelationshipType
 from planning_system.contract import Principal
 
-from .case_editing import (case_view, check_solution_reference, check_written_text, current_case, edit_node_case,
+from .case_editing import (case_view, check_statement, checked_references, current_case, edit_node_case,
                            element_type, next_identifier, relationship_type)
 from .command import ReadCommand, WriteCommand
 from .permissions import CanEditCase, CanReadNode, Permission
@@ -30,12 +30,12 @@ class GetNodeCase(ReadCommand):
 class AddCaseElement(WriteCommand):
     """type: a GSN element type. supports: the Goal/Strategy it is SupportedBy-linked under; in_context_of: the
     Goal/Strategy it is InContextOf-linked to. element_id: optional; else the next free GSN-style id (G1, S1, Sn1,
-    C1, A1, J1)."""
+    C1, A1, J1). references: the element's quotes, each the inline reference JSON or [id:a-b] (build log #116)."""
     node_id: int
     type: str
     statement: str
     element_id: Optional[str] = None
-    reference: Optional[str] = None
+    references: Optional[tuple] = None
     supports: Optional[str] = None
     in_context_of: Optional[str] = None
     undeveloped: bool = False
@@ -45,11 +45,11 @@ class AddCaseElement(WriteCommand):
 
     def run(self, services, principal: Optional[Principal]) -> Any:
         kind = element_type(self.type)
-        check_solution_reference(self.reference)
-        check_written_text(services, self.statement, self.reference)
+        check_statement(self.statement)
+        references = checked_references(services, self.references) or ()
         new_id = self.element_id or next_identifier(current_case(services, self.node_id), kind)
         return edit_node_case(services, self.node_id, lambda editor: self._placed(
-            editor.add_element(new_id, kind, self.statement, self.reference), new_id))
+            editor.add_element(new_id, kind, self.statement, references), new_id))
 
     def _placed(self, editor, new_id):
         if self.undeveloped:
@@ -63,10 +63,11 @@ class AddCaseElement(WriteCommand):
 
 @dataclass(frozen=True)
 class UpdateCaseElement(WriteCommand):
+    """references, when given, replace the element's whole list."""
     node_id: int
     element_id: str
     statement: Optional[str] = None
-    reference: Optional[str] = None
+    references: Optional[tuple] = None
     undeveloped: Optional[bool] = None
     defeated: Optional[bool] = None
 
@@ -74,12 +75,12 @@ class UpdateCaseElement(WriteCommand):
         return CanEditCase(self.node_id)
 
     def run(self, services, principal: Optional[Principal]) -> Any:
-        check_solution_reference(self.reference)
-        check_written_text(services, self.statement, self.reference)
-        return edit_node_case(services, self.node_id, self._change)
+        check_statement(self.statement)
+        references = checked_references(services, self.references)
+        return edit_node_case(services, self.node_id, lambda editor: self._change(editor, references))
 
-    def _change(self, editor):
-        editor = editor.update_element(self.element_id, self.statement, self.reference)
+    def _change(self, editor, references):
+        editor = editor.update_element(self.element_id, self.statement, references)
         if self.undeveloped is not None:
             editor = editor.set_undeveloped(self.element_id, self.undeveloped)
         if self.defeated is not None:

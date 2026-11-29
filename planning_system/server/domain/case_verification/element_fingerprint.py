@@ -1,20 +1,18 @@
 """element_fingerprint (private): what a verdict about one element was given for. Any change to the element's type,
-statement, reference, flags or evidence in scope gives a new fingerprint, so the element is reviewed again."""
+statement, flags or the references in its evidence scope gives a new fingerprint, so the element is reviewed again."""
 from __future__ import annotations
 
 import hashlib
 import json
 
 from assurance_case import AssuranceCase, Element
-from planning_system.server.domain.references.citation_syntax import format_citation
 
-from .evidence_scope import evidence_in_scope
+from .evidence_scope import evidence_references
 
 
 def fingerprint(case: AssuranceCase, element: Element) -> str:
-    evidence = sorted(format_citation(c) for c in evidence_in_scope(case, element))
-    material = [element.element_type.value, element.statement, element.reference, element.undeveloped,
-                element.defeated, evidence]
+    evidence = sorted(r.locator() for r in evidence_references(case, element))
+    material = [element.element_type.value, element.statement, element.undeveloped, element.defeated, evidence]
     return hashlib.sha256(json.dumps(material).encode()).hexdigest()[:16]
 
 

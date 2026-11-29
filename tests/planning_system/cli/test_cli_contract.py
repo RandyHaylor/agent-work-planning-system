@@ -96,9 +96,9 @@ SERVER_COMMANDS = [
      {"node_id": 3, "reference_id": "ref-9", "note": "not needed", "tags": []}),
     # the node's assurance case (GSN, build log #106)
     (["case", "show", "3"], "case_show", {"node_id": 3}),
-    (["case", "add", "3", "--type", "Solution", "--statement", "the user asked", "--reference", "[q:2-2]",
+    (["case", "add", "3", "--type", "Solution", "--statement", "the user asked", "--refs", "[q:2-2]",
       "--supports", "G1"], "case_add",
-     {"node_id": 3, "element_type": "Solution", "statement": "the user asked", "reference": "[q:2-2]",
+     {"node_id": 3, "element_type": "Solution", "statement": "the user asked", "references": ["[q:2-2]"],
       "supports": "G1", "undeveloped": False}),
     (["case", "update", "3", "G1", "--statement", "s2", "--undeveloped", "true"], "case_update",
      {"node_id": 3, "element_id": "G1", "statement": "s2", "undeveloped": "true"}),

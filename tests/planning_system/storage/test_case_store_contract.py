@@ -2,7 +2,7 @@
 document per case, build log #107) behave alike."""
 import pytest
 
-from assurance_case import AssuranceCases, ElementType, InMemoryCaseStore, RelationshipType
+from assurance_case import AssuranceCases, ElementType, InMemoryCaseStore, Reference, RelationshipType
 from planning_system.server.storage.postgres_case_store import PostgresCaseStore
 
 
@@ -15,7 +15,8 @@ def cases(request):
 
 def test_round_trip_by_id_and_subject(cases):
     case = cases.edit("node:1", lambda e: e.add_element("G1", ElementType.GOAL, "Entries live 72 hours")
-                      .add_element("Sn1", ElementType.SOLUTION, "the user's answer", reference="[ref-1:2-2]")
+                      .add_element("Sn1", ElementType.SOLUTION, "the user's answer", 
+                                    references=[Reference("urn:x:ref-1")])
                       .link(RelationshipType.SUPPORTED_BY, "G1", "Sn1").set_undeveloped("G1", True))
     assert cases.get(case.identifier) == case
     assert cases.for_subject("node:1") == case

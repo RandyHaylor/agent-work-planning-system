@@ -25,12 +25,12 @@ def _check_elements(case: AssuranceCase) -> None:
         seen.add(element.identifier)
         if not element.statement.strip():
             raise IllFormedCase(f"{element.identifier} needs a statement")
-        is_solution = element.element_type == ElementType.SOLUTION
-        if is_solution and not (element.reference or "").strip():
+        if element.element_type == ElementType.SOLUTION and not element.references:
             raise IllFormedCase(f"Solution {element.identifier} needs a reference to its evidence")
-        if not is_solution and element.reference is not None:
-            raise IllFormedCase(f"only a Solution carries a reference; {element.identifier} is a "
-                                f"{element.element_type.value}")
+        if len(set(element.references)) != len(element.references):
+            raise IllFormedCase(f"{element.identifier} lists the same reference twice")
+        if any(not r.source.strip() for r in element.references):
+            raise IllFormedCase(f"every reference of {element.identifier} needs a source")
         if element.undeveloped and element.element_type not in UNDEVELOPABLE:
             raise IllFormedCase(f"only a Goal or Strategy can be undeveloped; {element.identifier} is a "
                                 f"{element.element_type.value}")

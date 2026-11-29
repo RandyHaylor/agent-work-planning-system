@@ -153,6 +153,13 @@ forbidden_modules = ["planning_system.server.domain.case_verification.case_verif
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
+name = "domain.case_quotes is imported only through its package"
+type = "forbidden"
+source_modules = ["planning_system.server.commands", "planning_system.server.http_api", "planning_system.server.storage", "planning_system.server.composition", "planning_system.server.domain_wiring", "planning_system.server.domain.case_verification", "planning_system.server.domain.content_review", "planning_system.server.domain.references"]
+forbidden_modules = ["planning_system.server.domain.case_quotes.quote_locator", "planning_system.server.domain.case_quotes.quote_provider"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
 name = "domain does not depend on the layers above it"
 type = "forbidden"
 source_modules = ["planning_system.server.domain"]

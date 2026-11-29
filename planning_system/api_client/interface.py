@@ -162,13 +162,14 @@ class PlanningApiClientInterface(ABC):
 
     @abstractmethod
     def case_add(self, node_id: int, element_type: str, statement: str, element_id: Optional[str] = None,
-                 reference: Optional[str] = None, supports: Optional[str] = None,
+                 references: Optional[list] = None, supports: Optional[str] = None,
                  in_context_of: Optional[str] = None, undeveloped: bool = False) -> dict: ...
-    # POST /nodes/{id}/case/elements
+    # POST /nodes/{id}/case/elements; references: the element's quotes, each the inline reference JSON (dict) or
+    # the citation shorthand "[id:a-b]"
 
     @abstractmethod
     def case_update(self, node_id: int, element_id: str, statement: Optional[str] = None,
-                    reference: Optional[str] = None, undeveloped: Optional[bool] = None,
+                    references: Optional[list] = None, undeveloped: Optional[bool] = None,
                     defeated: Optional[bool] = None) -> dict: ...      # PATCH /nodes/{id}/case/elements/{element}
 
     @abstractmethod
