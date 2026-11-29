@@ -11,10 +11,10 @@ EVIDENCE = ("Evidence: `planning load <url-or-file>` -> reader id (for source co
             "cite line by line, add `--strategy text_passthrough` so every line is kept; the default turns HTML "
             "into its visible text); `planning search`/`planning lines` to find the lines; "
             "`planning cite <reader-id> <start> <end>` -> a [ref:start-end] citation to paste into --text.")
-FAILED_REVIEW = ("A failed review means the claim's evidence is missing or doesn't match. Fix the evidence, not the "
-                 "claim: add the missing citation (load and cite the document, test output or code), or ask the user "
-                 "for the quote (`ASK USER:`), then update the item with the citation. Change the claim's wording only "
-                 "if the claim itself was wrong. Never delete or weaken a correct claim to pass a review.")
+FAILED_REVIEW = ("A failed review means the claim and its references don't line up. Neither side is assumed right: the "
+                 "references may be wrong or not enough, the wording may be wrong, or both. Work out which, then make "
+                 "them match: add, swap or remove references, ask the user for a quote (`ASK USER:`), and/or update "
+                 "the wording.")
 USER_QUOTES = ("User quotes: `planning client exchanges` lists what the user said; "
                "`planning cite-exchange <local-id>` stores one and prints its citation, e.g. [ref-...:3-3], covering "
                "exactly the user's words: paste it as is (don't change the line numbers).")
