@@ -22,6 +22,14 @@ This repo is the base for the **agent planning system**: one harness-agnostic sy
 - **Git:** work on `main`, no branches (branches only once agents split off onto separate modules). Commit and push at each milestone or approved change.
 - **Write plainly.** Short, concrete; no filler. The user is a senior engineer; don't lecture.
 
+## Prototype: nothing old is kept
+
+This whole build is prototyping and testing. Every database is a throwaway, and no earlier test run has value.
+- Never add backward compatibility, legacy handling, migrations for old rows, "kept but ignored" paths, or tests guarding that removed features stay gone. To change the schema, edit it and recreate the database.
+- Code, tests and docs describe only what the system does now. History lives only in `planning/BUILD-DECISIONS-LOG.md`.
+- Every brief given to a build agent says this outright. Agents defaulted to compatibility code before (build log #87, #97, #99, #100), and #104 had to tear it out again.
+- The admin password of a test database is not a concern.
+
 ## Software design rules (for this project AND for the system's own prompting and docs)
 
 **Module commandments and reference approaches: `planning/process-levels.md`, "Module design". Read them before proposing any module.** In short: separation that fits the paradigm; cohesion (never group by shared subject or label); don't shy away from small modules; nest to break up big ones and list both; every module, nested or not, gets interfaces and external integration tests mocked up front; encapsulate and organize complexity; never mix levels of detail in one function (SLAP).
