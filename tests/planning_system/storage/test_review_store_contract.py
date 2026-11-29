@@ -19,7 +19,7 @@ T0 = datetime(2026, 1, 1, tzinfo=timezone.utc)
 
 def record(id, project_id=1, node_id=10, status=PENDING, created=0, **kw):
     base = dict(id=id, project_id=project_id, node_id=node_id, content_reference_id=f"ref-{id}",
-                claim_tag="requirement", status=status, reviewer=None, taken_at=None, reason="",
+                status=status, reviewer=None, taken_at=None, reason="",
                 suggested_title=None, created_at=T0 + timedelta(seconds=created), decided_at=None)
     base.update(kw)
     return ReviewRecord(**base)

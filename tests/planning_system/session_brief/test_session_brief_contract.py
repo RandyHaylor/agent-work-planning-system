@@ -23,8 +23,8 @@ def env(request):
     tree.add_content(l2.id, "ANCESTOR-REQUIREMENT", ("requirement",), "planner-1")
     task = tree.create(l2.id, "Pick the grid size", "definition of done", "TASK-SUMMARY")
     quote = refs.store_user_exchange("s-1", "Make it a 10 by 10 grid.", "How big?")
-    tree.add_content(task.id, f"Grid is 10x10 [{quote.id}:1-2]", ("requirement",), "planner-1")
-    tree.add_content(task.id, "ASK USER: walls or no walls?", ("open_items",), "planner-1")
+    tree.add_content(task.id, f"Grid is 10x10 [{quote.id}:1-2]", (), "planner-1")
+    tree.add_content(task.id, "ASK USER: walls or no walls?", (), "planner-1")
     return cls(tree, refs), (project, l2, task), quote
 
 
@@ -34,7 +34,7 @@ def test_1_worker_brief_names_role_task_and_turn_in(env):
     assert (brief.node_id, brief.role) == (task.id, WORKER)
     assert brief.text.startswith("TASK-SUMMARY This is for the in-progress project \"Maze game\".")
     assert f"YOU ONLY DO THIS ONE JOB (pick the grid size, task {task.id}), PER THESE RULES:" in brief.text
-    assert f"planning content add {task.id} --tags" in brief.text
+    assert f"planning content add {task.id} --text" in brief.text
     # build log #74: the job first; craft vs scope; a turn-in that must return an id; the rest is other people's work
     text = brief.text
     assert text.index("YOU ONLY DO THIS ONE JOB") < text.index("other people's work; for your information only")
@@ -72,11 +72,10 @@ def test_2_worker_brief_has_own_content_with_quotes_and_ancestor_summaries_only(
     assert "ANCESTOR-REQUIREMENT" not in text
 
 
-def test_3_worker_brief_lists_claim_tags_and_evidence_commands(env):
+def test_3_worker_brief_lists_the_evidence_commands(env):
     briefs, (_, _, task), _ = env
     text = briefs.brief(task.id, WORKER, LEVELS).text
-    for word in ("requirement", "decision", "plan", "technical", "documentation", "note", "open_items",
-                 "RESEARCH:", "ASK USER:", "VERIFY WITH USER:", "planning load", "planning cite"):
+    for word in ("VERIFY WITH USER:", "planning load", "planning cite"):
         assert word in text
 
 
@@ -120,7 +119,20 @@ def test_4b_planner_brief_states_the_review_gate_and_supersede(env):
 def test_4c_worker_brief_says_turn_ins_are_not_claim_reviewed(env):
     briefs, (_, _, task), _ = env
     text = briefs.brief(task.id, WORKER, LEVELS).text
-    assert "A claim with no citation is refused" in text and "will fail review" not in text
+    assert "The planner checks every claim against its citations" in text
+
+
+def test_4d_planner_brief_names_gsn_as_our_model_and_the_case_commands(env):
+    """Build log #106: GSN (GSN Community Standard v3, SCSC ACWG, CC BY 4.0) is our model; the node's argument goes in
+    its assurance case; the reviewer judges every sentence and each element's GSN type."""
+    briefs, (_, _, task), _ = env
+    text = briefs.brief(task.id, PLANNER, LEVELS).text
+    assert "Our model is GSN, Goal Structuring Notation (GSN Community Standard v3, SCSC Assurance Case Working " \
+           "Group, CC BY 4.0, https://scsc.uk/gsn)" in text
+    for command in ("planning case add <node> --type Goal", "--supports G1", "planning case link", "planning case show"):
+        assert command in text
+    assert "does this sentence make a claim not fully supported by an included user or document reference" in text
+    assert "right GSN type" in text
 
 
 def test_5_briefs_are_short_and_not_json(env):

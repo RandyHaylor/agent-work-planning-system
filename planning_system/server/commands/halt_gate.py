@@ -20,7 +20,7 @@ from .services import Services
 
 _NODE_FIELD = {P.CanCreateNode: "parent_id", P.CanEditNode: "node_id", P.CanMoveNode: "node_id",
                P.CanSetState: "node_id", P.CanAssign: "node_id", P.CanCreateSupplementaryTask: "task_id",
-               P.CanAddContent: "node_id"}
+               P.CanAddContent: "node_id", P.CanEditCase: "node_id"}
 
 
 class HaltGate:

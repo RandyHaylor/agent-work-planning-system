@@ -16,10 +16,8 @@ there's a match.\""""
 from __future__ import annotations
 
 import logging
-from typing import Optional
 
 from planning_system.errors import Invalid, NotFound
-from planning_system.server.domain.citation_enforcement import CLAIM_TAGS, OPEN_ITEMS
 from planning_system.server.domain.content_review import TARGET_CONTENT, TARGET_QUOTE_CHECK, ReviewRecord
 from planning_system.server.domain.project_tree import CLOSED_CONTENT_STATUSES
 from planning_system.server.domain.references import (ORIGIN_DOCUMENT, ORIGIN_KNOWLEDGE_BASE,
@@ -31,13 +29,16 @@ DOCUMENT_ORIGINS = (ORIGIN_DOCUMENT, ORIGIN_KNOWLEDGE_BASE)
 log = logging.getLogger(__name__)
 
 
-def claim_tag_of(tags) -> Optional[str]:
-    """The item's reviewed claim tag (open_items are never reviewed)."""
-    return next((t for t in CLAIM_TAGS if t in tags and t != OPEN_ITEMS), None)
+def project_citations(services, project_id: int) -> list:
+    """Every citation in the project: its nodes' content items and its nodes' assurance-case elements."""
+    found = list(services.tree.project_citations(project_id))
+    if services.case_verification is not None:
+        found += services.case_verification.project_citations(project_id)
+    return found
 
 
 def _project_user_quotes(services, project_id: int) -> set[str]:
-    return {c.citation.reference_id for c in services.tree.project_citations(project_id)
+    return {c.citation.reference_id for c in project_citations(services, project_id)
             if services.references.get(c.citation.reference_id, follow_superseded=False).origin in USER_ORIGINS}
 
 
@@ -45,7 +46,7 @@ def _project_user_quotes(services, project_id: int) -> set[str]:
 
 def open_quote_checks(services, project_id: int, node_id: int, item_id: str, citations) -> list[ReviewRecord]:
     """A user quote cited for the first time in the project is checked against every user quote cited there."""
-    cited = services.tree.project_citations(project_id)
+    cited = project_citations(services, project_id)
     opened = []
     for reference_id in dict.fromkeys(c.reference_id for c in citations):
         if services.references.get(reference_id, follow_superseded=False).origin not in USER_ORIGINS:
@@ -95,7 +96,7 @@ def check_document_pair(services, project_id: int, old_id: str, new_id: str) -> 
                       f"{new.origin}); a user quote is superseded by the all-quotes check when the newer one is cited")
     if old.superseded_by:
         raise Invalid(f"{old_id} is already superseded by {old.superseded_by}")
-    if not any(c.citation.reference_id == old_id for c in services.tree.project_citations(project_id)):
+    if not any(c.citation.reference_id == old_id for c in project_citations(services, project_id)):
         raise Invalid(f"{old_id} is not cited in project {project_id}")
 
 
@@ -107,16 +108,17 @@ def supersede(services, project_id: int, old_id: str, new_id: str) -> list[Revie
     reviewed_items = {r.content_reference_id for r in services.reviews.list(project_id)
                       if r.target_kind == TARGET_CONTENT}
     opened, seen = [], set()
-    for cited in services.tree.project_citations(project_id):
+    for cited in project_citations(services, project_id):
         key = (cited.node_id, cited.content_reference_id)
-        tag = claim_tag_of(cited.tags)
-        if cited.citation.reference_id != old_id or key in seen or tag is None:
+        if cited.citation.reference_id != old_id or key in seen:
             continue
         seen.add(key)
         if cited.content_reference_id not in reviewed_items or _closed(services, *key):
             continue                        # a worker's turn-in (not claim-reviewed, #95) or a closed item
-        opened.append(services.reviews.open_supersede(project_id, cited.node_id, cited.content_reference_id, tag,
+        opened.append(services.reviews.open_supersede(project_id, cited.node_id, cited.content_reference_id,
                                                       old_id, new_id))
+    if services.case_verification is not None:
+        opened.extend(services.case_verification.reverify_citing(project_id, old_id))
     return opened
 
 

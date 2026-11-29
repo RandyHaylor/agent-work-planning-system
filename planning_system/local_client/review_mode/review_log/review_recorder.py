@@ -25,7 +25,7 @@ class ReviewRecorder:
         self._record = {
             "logged_at": datetime.now(timezone.utc).isoformat(), "review_id": packet.review_id,
             "kind": packet.kind, "project_id": project_id, **(identity.as_dict() if identity else {}),
-            "claim_tag": packet.claim_tag,
+            "element": f"{packet.element_id} ({packet.element_type})" if packet.element_type else None,
             "sentences": self._splitter.split(packet.claim_text) if packet.kind == KIND_CONTENT else [],
             "runs": [], "verdict": None, "error": None}
 

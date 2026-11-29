@@ -87,7 +87,7 @@ def test_content_list_shows_each_item_with_author_and_latest_review(api, http):
         (report["reference_id"], f"Entries live 72 hours [{user_id}:2-2]", ["requirement"], "worker-1"),
         (todo["reference_id"], "ASK USER: max entry size", ["open_items"], "planner-1")]
     assert items[0]["review"] is None                                  # a worker turn-in (build log #95)
-    assert items[1]["review"] is None                                  # open items are not reviewed
+    assert items[1]["review"]["status"] == "pending"                   # a planner's item, open question or not
     note = planner.add_content(task["id"], f"Planner: 72 hours [{user_id}:2-2]", ["requirement"])
     assert planner.content_list(task["id"])[2]["review"] == {"id": note["review"]["id"], "status": "pending",
                                                              "reason": ""}
@@ -110,11 +110,9 @@ def test_item_status_resolve_and_withdraw_skip_open_items(api, http):
     _decide_all(reviewer, project["id"], lambda p: (p["kind"] != "content", "quote does not say entries", []))
     assert [i["reference_id"] for i in planner.open_items(project["id"])] == [todo["reference_id"]]
 
-    # resolve: the note is required and cited like any content (the user's answer -> decision)
+    # resolve: the note is required and reviewed like any planner item
     with pytest.raises(Invalid):
         planner.resolve_content(task["id"], todo["reference_id"], "", ["note"])
-    with pytest.raises(Invalid):
-        planner.resolve_content(task["id"], todo["reference_id"], "Answered: 72 hours", ["decision"])  # no quote
     resolved = planner.resolve_content(task["id"], todo["reference_id"], f"Answered: 72 hours [{user_id}:2-2]",
                                        ["decision"])
     assert resolved["item"]["status"] == "resolved" and resolved["note"]["review"]["status"] == "pending"

@@ -11,11 +11,21 @@ from .types import ReviewPacket, ReviewRecord, Verdict
 
 class ReviewLedger(ABC):
     @abstractmethod
-    def open(self, project_id: int, node_id: int, content_reference_id: str, claim_tag: str) -> ReviewRecord:
+    def open(self, project_id: int, node_id: int, content_reference_id: str) -> ReviewRecord:
         """A new pending record for one content item."""
 
     @abstractmethod
-    def open_supersede(self, project_id: int, node_id: int, content_reference_id: str, claim_tag: str,
+    def open_case_element(self, project_id: int, node_id: int, element_key: str,
+                          subject_version: str) -> ReviewRecord:
+        """A new pending record for one assurance-case element (case_verification, build log #106); its packet is
+        built by the case_element packet builder the ledger was given. Gates new nodes like a content review."""
+
+    @abstractmethod
+    def for_item(self, content_reference_id: str) -> list[ReviewRecord]:
+        """Every record about that item (content item or element key), oldest first."""
+
+    @abstractmethod
+    def open_supersede(self, project_id: int, node_id: int, content_reference_id: str,
                        replaces_reference_id: str, against_reference_id: str) -> ReviewRecord:
         """A supersede review (build log #100): the item cites replaces_reference_id, which against_reference_id has
         superseded; does the item's claim still hold given the newer reference? Gates new nodes like a content

@@ -19,7 +19,7 @@ from planning_system.local_client.review_worker import ReviewWorker
 from planning_system.model_calls import FakeOneShotModelCall, ModelCallFailed, ModelEndpointFactory
 
 PACKET = ReviewPacket.from_json({
-    "review_id": "rev-l", "node_title": "report output", "node_context_summary": "", "claim_tag": "technical",
+    "review_id": "rev-l", "node_title": "report output", "node_context_summary": "",
     "claim_text": "Reports are CSV [ref-1:1-1]. They go to S3. Daily runs.",
     "citations": [{"citation": "[ref-1:1-1]", "origin": "user_exchange", "quoted_text": "Write CSV reports.",
                    "pre_text": "", "full_text": ""}]})
@@ -144,7 +144,7 @@ def test_server_stores_the_reviewer_with_the_verdict_and_show_and_list_return_it
     services = fake_services(storage.stores)
     project = services.tree.create(None, "P", "what we're doing", "p")
     item = services.tree.add_content(project.id, "A plain note.", ("note",), "planner-1")
-    record = services.reviews.open(project.id, project.id, item.reference_id, "note")
+    record = services.reviews.open(project.id, project.id, item.reference_id)
     admin = Principal(None, "admin")
     runner = CommandRunner(storage.transactions, storage.stores_for, FixedServicesFactory(services),
                            type("AllowAll", (), {"check": lambda self, *a: None})())

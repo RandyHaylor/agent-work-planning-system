@@ -1,6 +1,6 @@
 """BulkReview: one turn asks the per-sentence question of every numbered sentence at once (plus the title). Code
 still splits the claim, so every sentence is named; any unsupported sentence fails the review. The same question for
-every claim tag (build log #96)."""
+every item (build log #96, #106)."""
 from __future__ import annotations
 
 from typing import Optional

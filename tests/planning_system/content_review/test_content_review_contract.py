@@ -40,7 +40,7 @@ def make_ledger(request, world):
 
 
 def open_one(ledger, world):
-    return ledger.open(world["project"].id, world["node"].id, world["content"].reference_id, "requirement")
+    return ledger.open(world["project"].id, world["node"].id, world["content"].reference_id)
 
 
 # 9
@@ -144,7 +144,7 @@ def test_document_supersede_packet_compares_old_cited_lines_with_the_newer_copy(
     references.supersede("ref-doc", "ref-doc2")
     ledger = make_ledger()
     record = ledger.open_supersede(world["project"].id, world["node"].id, world["content"].reference_id,
-                                   "requirement", "ref-doc", "ref-doc2")
+                                   "ref-doc", "ref-doc2")
     assert (record.target_kind, record.against_reference_id, record.replaces_reference_id) == \
         ("supersede", "ref-doc2", "ref-doc")
     assert [r.id for r in ledger.blocking_in_project(world["project"].id)] == [record.id]    # gates like content
@@ -165,7 +165,7 @@ def test_quote_supersede_packet_carries_the_newer_statement(make_ledger, world):
     tree.add_content(other.id, f"Entries live 24 hours [{newer.id}:2-2]", ("requirement",), "planner-1")
     references.supersede(world["user"].id, newer.id)
     ledger = make_ledger()
-    ledger.open_supersede(world["project"].id, world["node"].id, world["content"].reference_id, "requirement",
+    ledger.open_supersede(world["project"].id, world["node"].id, world["content"].reference_id,
                           world["user"].id, newer.id)
     packet = ledger.take_next(world["project"].id, "reviewer-a")
     assert (packet.kind, packet.subject.quoted_text, packet.subject.pre_text) == \
@@ -197,7 +197,7 @@ def test_10_packet_inlines_the_quotes(make_ledger, world):
     packet = ledger.take_next(world["project"].id, "reviewer-a")
     assert packet.review_id == record.id
     assert (packet.node_title, packet.node_context_summary) == ("cache lifetime", "How long entries live.")
-    assert packet.claim_tag == "requirement" and packet.claim_text.startswith("TTL is 72 hours")
+    assert packet.claim_text.startswith("TTL is 72 hours")
     user, doc = packet.citations
     assert (user.origin, user.quoted_text) == ("user_exchange", "Use 72 hours.")
     assert user.pre_text == "How long should entries live?"

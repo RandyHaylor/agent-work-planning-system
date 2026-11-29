@@ -1,6 +1,6 @@
 """PUT /nodes/{id}/content/{reference_id}: only the item's author (or admin, for repair) -> gate ->
-ProjectTree.replace_content -> the old item's reviews superseded -> a new review opened. tags None keeps the old
-item's tags (they carry its claim tag). Build log #86: agent reports are never overwritten by another agent; a
+ProjectTree.replace_content -> the old item's reviews superseded -> a new review opened. tags (free labels) None
+keeps the old item's. Build log #86: agent reports are never overwritten by another agent; a
 planner adds its own note instead."""
 from __future__ import annotations
 
@@ -29,10 +29,10 @@ class ReplaceNodeContent(WriteCommand):
         old = self._old_item(services)
         self._require_author(old, principal)
         tags = self.tags if self.tags is not None else tuple(sorted(old.tags))
-        claim = services.enforcement.check_content(self.text, tags)
+        checked = services.enforcement.check_content(self.text)
         content = services.tree.replace_content(self.node_id, self.reference_id, self.text, tags)
         services.reviews.supersede_for(self.reference_id)
-        return submit(services, self.node_id, content, claim, principal)
+        return submit(services, self.node_id, content, checked, principal)
 
     def _old_item(self, services):
         old = next((c for c in services.tree.content(self.node_id) if c.reference_id == self.reference_id), None)

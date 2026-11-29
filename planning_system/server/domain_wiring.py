@@ -13,7 +13,8 @@ from planning_system.server.commands import Services, ServicesFactory
 from planning_system.server.domain.access import PermissionPolicy, RulePermissionPolicy
 from planning_system.server.domain.agent_registry import AgentRegistryService
 from planning_system.server.domain.authentication import AdminSessionService, CredentialIssuerService
-from planning_system.server.domain.citation_enforcement import CitationEnforcementService, ClaimPolicy
+from planning_system.server.domain.case_verification import verified_cases
+from planning_system.server.domain.citation_enforcement import CitationEnforcementService
 from planning_system.server.domain.content_review import DEFAULT_LEASE, ReviewLedgerService
 from planning_system.server.domain.context_assembly import ContextAssemblerService
 from planning_system.server.domain.project_tree import ProjectTreeService
@@ -43,7 +44,6 @@ class DomainSettings:
     admin_session_ttl: timedelta = timedelta(hours=8)
     clock: Clock = field(default_factory=SystemClock)
     policy: PermissionPolicy = field(default_factory=RulePermissionPolicy)
-    claim_policy: ClaimPolicy = field(default_factory=ClaimPolicy.default)
     review_lease: timedelta = DEFAULT_LEASE
 
 
@@ -61,13 +61,15 @@ class DomainServicesFactory(ServicesFactory):
         tree = ProjectTreeService(stores.tree, references, s.clock)
         agents = AgentRegistryService(stores.agent_registry, s.clock)
         issuer = CredentialIssuerService(stores.credentials, s.policy)
+        verified = verified_cases(stores.cases, references, tree, lambda **wiring: ReviewLedgerService(
+            stores.reviews, references, tree, s.clock, s.review_lease, **wiring))
         return Services(
             tree=tree, references=references, temp_cache=temp_cache,
             context=ContextAssemblerService(tree, references), agents=agents, issuer=issuer,
             admin_sessions=AdminSessionService(stores.credentials, s.clock, s.admin_session_ttl),
             policy=s.policy, task_assigner=TaskAssignerService(tree, issuer, agents),
-            enforcement=CitationEnforcementService(references, s.claim_policy),
-            reviews=ReviewLedgerService(stores.reviews, references, tree, s.clock, s.review_lease),
+            enforcement=CitationEnforcementService(references), reviews=verified.reviews,
+            cases=verified.cases, case_verification=verified.verification,
             reader=ReaderService(temp_cache, references, ingestion, s.scanner_config, s.json_reader),
             related=RelatedReferenceFinder(stores.references),
             halt=HaltSwitchService(stores.halts, s.clock) if stores.halts is not None else None,

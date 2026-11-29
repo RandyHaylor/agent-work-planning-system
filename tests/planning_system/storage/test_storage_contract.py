@@ -25,6 +25,7 @@ from planning_system.server.domain.references.ports import ReferenceStoragePort,
 from planning_system.server.domain.references.types import Reference, TempCacheEntry
 from planning_system.server.domain.system_halt import Halt
 from planning_system.server.domain.system_halt.fakes import InMemoryHaltStore
+from planning_system.server.storage.postgres_case_store import PostgresCaseStore
 from planning_system.server.storage import (PostgresAgentRegistryStore, PostgresCredentialStore, PostgresHaltStore,
                                             PostgresReferenceStore, PostgresReviewStore, PostgresTempCacheStore,
                                             PostgresTreeStore, Storage, Stores, Transactions)
@@ -80,14 +81,14 @@ def test_credentials_table_stores_only_digests():
     assert "token_digest" in columns and "token" not in columns
 
 
-def test_stores_for_binds_all_six_stores_to_one_connection():
+def test_stores_for_binds_every_store_to_one_connection():
     marker = object()
     stores = Storage(Transactions(None)).stores_for(marker)
     assert isinstance(stores, Stores)
     bound = [getattr(stores, f.name) for f in dataclasses.fields(stores)]
     assert {type(s) for s in bound} == {
         PostgresTreeStore, PostgresReferenceStore, PostgresTempCacheStore, PostgresCredentialStore,
-        PostgresAgentRegistryStore, PostgresReviewStore, PostgresHaltStore}
+        PostgresAgentRegistryStore, PostgresReviewStore, PostgresHaltStore, PostgresCaseStore}
     assert all(s._conn is marker for s in bound)
 
 

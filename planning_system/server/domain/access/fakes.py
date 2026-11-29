@@ -58,6 +58,9 @@ class TablePermissionPolicy(PermissionPolicy):
     def can_supersede_document(self, p, project_id):
         return p.role == ADMIN or (p.role == PLANNER and p.project_id == project_id)
 
+    def can_edit_case(self, p, project_id):
+        return p.role == ADMIN or (p.role == PLANNER and p.project_id == project_id)
+
     def can_submit_user_quote(self, p):
         return p.role == QUOTE_CLIENT
 

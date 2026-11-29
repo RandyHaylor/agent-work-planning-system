@@ -84,6 +84,10 @@ class RulePermissionPolicy(PermissionPolicy):
     def can_supersede_document(self, p, project_id):
         return _is_admin(p) or _plans_project(p, project_id)
 
+    # assurance cases (build log #106)
+    def can_edit_case(self, p, project_id):
+        return _is_admin(p) or _plans_project(p, project_id)
+
     # references
     def can_submit_user_quote(self, p):
         return p.role == QUOTE_CLIENT

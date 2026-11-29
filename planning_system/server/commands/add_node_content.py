@@ -1,5 +1,6 @@
-"""POST /nodes/{id}/content: CitationEnforcement.check_content (422 telling the agent what to fix) ->
-ProjectTree.add_content -> ReviewLedger.open, in one transaction."""
+"""POST /nodes/{id}/content: CitationEnforcement.check_content (422 naming each bad citation) ->
+ProjectTree.add_content -> ReviewLedger.open (planner/admin authors), in one transaction. tags are free labels the
+code never reads."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -22,6 +23,6 @@ class AddNodeContent(WriteCommand):
         return CanAddContent(self.node_id)
 
     def run(self, services, principal: Optional[Principal]) -> Any:
-        claim = services.enforcement.check_content(self.text, self.tags)
+        checked = services.enforcement.check_content(self.text)
         content = services.tree.add_content(self.node_id, self.text, self.tags, content_author(principal))
-        return submit(services, self.node_id, content, claim, principal)
+        return submit(services, self.node_id, content, checked, principal)

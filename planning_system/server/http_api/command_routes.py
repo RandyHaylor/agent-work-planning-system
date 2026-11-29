@@ -278,7 +278,7 @@ def replace_node_content(node_id: int, reference_id: str, body: ReplaceContentBo
 class ContentStatusBody(BaseModel):
     status: str                               # resolved | withdrawn
     note: str                                 # why; stored as the caller's own content item
-    tags: list[str] = Field(default_factory=lambda: ["note"])
+    tags: list[str] = Field(default_factory=list)
 
 
 @router.post("/nodes/{node_id}/content/{reference_id}/status")
@@ -308,6 +308,64 @@ def get_session_brief(node_id: int, role: str = "worker", principal: Principal =
 @router.get("/projects/{project_id}/open-items")
 def list_open_items(project_id: int, principal: Principal = Who, runner=Runner):
     return _run(runner, C.ListOpenItems(project_id), principal)
+
+
+# ---- assurance cases (GSN, build log #106)
+
+class CaseElementBody(BaseModel):
+    type: str                                 # Goal | Strategy | Solution | Context | Assumption | Justification
+    statement: str
+    element_id: Optional[str] = None
+    reference: Optional[str] = None           # Solution: the citation of its evidence
+    supports: Optional[str] = None            # SupportedBy-link it under this Goal/Strategy
+    in_context_of: Optional[str] = None       # InContextOf-link it to this Goal/Strategy
+    undeveloped: bool = False
+
+
+class CaseElementPatch(BaseModel):
+    statement: Optional[str] = None
+    reference: Optional[str] = None
+    undeveloped: Optional[bool] = None
+    defeated: Optional[bool] = None
+
+
+class CaseLinkBody(BaseModel):
+    relationship: str                         # SupportedBy | InContextOf | Challenges
+    source: str
+    target: str
+
+
+@router.get("/nodes/{node_id}/case")
+def get_node_case(node_id: int, principal: Principal = Who, runner=Runner):
+    return _run(runner, C.GetNodeCase(node_id), principal)
+
+
+@router.post("/nodes/{node_id}/case/elements")
+def add_case_element(node_id: int, body: CaseElementBody, principal: Principal = Who, runner=Runner):
+    return _run(runner, C.AddCaseElement(node_id, body.type, body.statement, body.element_id, body.reference,
+                                         body.supports, body.in_context_of, body.undeveloped), principal)
+
+
+@router.patch("/nodes/{node_id}/case/elements/{element_id}")
+def update_case_element(node_id: int, element_id: str, body: CaseElementPatch, principal: Principal = Who,
+                        runner=Runner):
+    return _run(runner, C.UpdateCaseElement(node_id, element_id, body.statement, body.reference, body.undeveloped,
+                                            body.defeated), principal)
+
+
+@router.delete("/nodes/{node_id}/case/elements/{element_id}")
+def remove_case_element(node_id: int, element_id: str, principal: Principal = Who, runner=Runner):
+    return _run(runner, C.RemoveCaseElement(node_id, element_id), principal)
+
+
+@router.post("/nodes/{node_id}/case/links")
+def link_case_elements(node_id: int, body: CaseLinkBody, principal: Principal = Who, runner=Runner):
+    return _run(runner, C.LinkCaseElements(node_id, body.relationship, body.source, body.target), principal)
+
+
+@router.post("/nodes/{node_id}/case/links/remove")
+def unlink_case_elements(node_id: int, body: CaseLinkBody, principal: Principal = Who, runner=Runner):
+    return _run(runner, C.UnlinkCaseElements(node_id, body.relationship, body.source, body.target), principal)
 
 
 # ---- content review

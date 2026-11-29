@@ -62,30 +62,38 @@ class InMemoryReviewStorage(ReviewStoragePort):
 
 
 class FakeReviewLedger(ReviewLedger):
-    def __init__(self, references, tree, clock: Clock | None = None, lease: timedelta = DEFAULT_LEASE):
+    def __init__(self, references, tree, clock: Clock | None = None, lease: timedelta = DEFAULT_LEASE,
+                 extra_packet_builders=None, project_citations=None):
+        self.project_citations = project_citations
         self._references, self._tree = references, tree
         self._clock = clock or TickingClock()
         self._lease = lease
         self._records: dict[str, ReviewRecord] = {}
         self._ids = itertools.count(1)
+        self.extra_packet_builders = dict(extra_packet_builders or {})
 
-    def open(self, project_id, node_id, content_reference_id, claim_tag):
-        record = ReviewRecord(f"rev-fake-{next(self._ids)}", project_id, node_id, content_reference_id, claim_tag,
-                              PENDING, None, None, "", None, self._clock.now(), None)
-        self._records[record.id] = record
-        return record
+    def open(self, project_id, node_id, content_reference_id):
+        return self._new(project_id, node_id, content_reference_id)
 
-    def open_supersede(self, project_id, node_id, content_reference_id, claim_tag, replaces_reference_id,
+    def open_case_element(self, project_id, node_id, element_key, subject_version):
+        return self._new(project_id, node_id, element_key, target_kind="case_element",
+                         subject_version=subject_version)
+
+    def for_item(self, content_reference_id):
+        return sorted((r for r in self._records.values() if r.content_reference_id == content_reference_id),
+                      key=lambda r: (r.created_at, r.id))
+
+    def open_supersede(self, project_id, node_id, content_reference_id, replaces_reference_id,
                        against_reference_id):
-        return self._new(project_id, node_id, content_reference_id, claim_tag, target_kind="supersede",
+        return self._new(project_id, node_id, content_reference_id, target_kind="supersede",
                          replaces_reference_id=replaces_reference_id, against_reference_id=against_reference_id)
 
     def open_quote_check(self, project_id, node_id, content_reference_id, new_quote_reference_id):
-        return self._new(project_id, node_id, content_reference_id, "", target_kind="quote_check",
+        return self._new(project_id, node_id, content_reference_id, target_kind="quote_check",
                          against_reference_id=new_quote_reference_id)
 
-    def _new(self, project_id, node_id, content_reference_id, claim_tag, **kind):
-        record = ReviewRecord(f"rev-fake-{next(self._ids)}", project_id, node_id, content_reference_id, claim_tag,
+    def _new(self, project_id, node_id, content_reference_id, **kind):
+        record = ReviewRecord(f"rev-fake-{next(self._ids)}", project_id, node_id, content_reference_id,
                               PENDING, None, None, "", None, self._clock.now(), None, **kind)
         self._records[record.id] = record
         return record
@@ -117,10 +125,11 @@ class FakeReviewLedger(ReviewLedger):
         record = dataclasses.replace(pending[0], status=TAKEN, reviewer=reviewer, taken_at=self._clock.now())
         self._records[record.id] = record
         node = self._tree.get(record.node_id)
-        if record.target_kind in ("supersede", "quote_check"):    # reuses the real builder for these two
-            return ReviewPacketBuilder(self._references, self._tree).build(record)
+        if record.target_kind != "content":    # reuses the real builder for the other kinds
+            return ReviewPacketBuilder(self._references, self._tree, self.extra_packet_builders,
+                                       self.project_citations).build(record)
         text = self._references.get(record.content_reference_id, follow_superseded=False).text
-        return ReviewPacket(record.id, node.title, node.context_summary, record.claim_tag, text,
+        return ReviewPacket(record.id, node.title, node.context_summary, text,
                             tuple(self._resolved(c) for c in citations_in(text)))
 
     def _resolved(self, c):

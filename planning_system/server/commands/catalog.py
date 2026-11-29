@@ -6,6 +6,8 @@ from __future__ import annotations
 from .add_node_content import AddNodeContent
 from .assemble_node_context import AssembleNodeContext
 from .assign_task import AssignTask
+from .case_commands import (AddCaseElement, GetNodeCase, LinkCaseElements, RemoveCaseElement, UnlinkCaseElements,
+                            UpdateCaseElement)
 from .cite_cache_item import CiteCacheItem
 from .create_node import CreateNode
 from .create_project import CreateProject
@@ -77,6 +79,13 @@ CORE_ROUTES = {
     ("GET", "/nodes/{node_id}/context"): AssembleNodeContext,
     ("GET", "/nodes/{node_id}/brief"): GetSessionBrief,             # build log #72
     ("GET", "/projects/{project_id}/open-items"): ListOpenItems,     # build log #61
+    # assurance cases (GSN; 05-spec-assurance-case.md, build log #106)
+    ("GET", "/nodes/{node_id}/case"): GetNodeCase,
+    ("POST", "/nodes/{node_id}/case/elements"): AddCaseElement,
+    ("PATCH", "/nodes/{node_id}/case/elements/{element_id}"): UpdateCaseElement,
+    ("DELETE", "/nodes/{node_id}/case/elements/{element_id}"): RemoveCaseElement,
+    ("POST", "/nodes/{node_id}/case/links"): LinkCaseElements,
+    ("POST", "/nodes/{node_id}/case/links/remove"): UnlinkCaseElements,
     # content review (05-spec-citation-enforcement-and-review.md "Routes")
     ("GET", "/reviews"): ListReviews,
     ("POST", "/reviews/take"): TakeReview,

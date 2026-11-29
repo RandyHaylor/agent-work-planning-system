@@ -9,13 +9,15 @@ from __future__ import annotations
 
 from planning_system.contract import Conflict
 from planning_system.server.domain.access import REVIEW_TASK_LABEL
+from planning_system.server.domain.content_review import TARGET_CASE_ELEMENT
 from planning_system.server.domain.project_tree import CLOSED_CONTENT_STATUSES
 
 from .content_submission import project_of
 
 FIX_HINT = ("Wait for pending reviews (`planning review list`). A failed review means the claim and its references "
-            "don't line up: make them line up (replace your own item: add, swap or remove references, ask the user "
-            "for a quote, and/or update the wording), or withdraw the item; then add the node.")
+            "don't line up: make them line up (replace your own item or update the case element: add, swap or remove "
+            "references or Solutions, ask the user for a quote, and/or update the wording; fix a wrong GSN type), or "
+            "withdraw the item / remove the element; then add the node.")
 
 
 def require_earlier_reviews_passed(services, node_id: int, labels) -> None:
@@ -25,9 +27,15 @@ def require_earlier_reviews_passed(services, node_id: int, labels) -> None:
     blocking = [r for r in services.reviews.blocking_in_project(project_of(services, node_id))
                 if not _closed(services, r)]
     if blocking:
-        listed = "; ".join(f"{r.id} ({r.status}, node {r.node_id}, content {r.content_reference_id}"
+        listed = "; ".join(f"{r.id} ({r.status}, node {r.node_id}, {_item_label(r)}"
                            + (f": {r.reason}" if r.reason else "") + ")" for r in blocking)
         raise Conflict(f"no new node until every earlier planning item passes review: {listed}. {FIX_HINT}")
+
+
+def _item_label(record) -> str:
+    if record.target_kind == TARGET_CASE_ELEMENT:
+        return f"case element {record.content_reference_id}"
+    return f"content {record.content_reference_id}"
 
 
 def _closed(services, record) -> bool:

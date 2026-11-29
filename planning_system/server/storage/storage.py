@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
+from assurance_case import CaseStore
 from planning_system.configuration import ConfigSection
 from planning_system.server.domain.agent_registry import AgentRegistryStoragePort
 from planning_system.server.domain.authentication import CredentialStoragePort
@@ -18,6 +19,7 @@ from alembic.config import Config as AlembicConfig
 
 from .engine_setup import Transactions, TransactionsInterface, create_engine_from_section
 from .postgres_agent_registry_store import PostgresAgentRegistryStore
+from .postgres_case_store import PostgresCaseStore
 from .postgres_credential_store import PostgresCredentialStore
 from .postgres_halt_store import PostgresHaltStore
 from .postgres_reference_store import PostgresReferenceStore
@@ -37,6 +39,7 @@ class Stores:
     agent_registry: AgentRegistryStoragePort
     reviews: ReviewStoragePort
     halts: Optional[HaltStoragePort] = None
+    cases: Optional[CaseStore] = None              # assurance cases (build log #106)
 
 
 @dataclass(frozen=True)
@@ -47,7 +50,7 @@ class Storage:
         return Stores(tree=PostgresTreeStore(conn), references=PostgresReferenceStore(conn),
                       temp_cache=PostgresTempCacheStore(conn), credentials=PostgresCredentialStore(conn),
                       agent_registry=PostgresAgentRegistryStore(conn), reviews=PostgresReviewStore(conn),
-                      halts=PostgresHaltStore(conn))
+                      halts=PostgresHaltStore(conn), cases=PostgresCaseStore(conn))
 
 
 def create_storage(section: ConfigSection) -> Storage:

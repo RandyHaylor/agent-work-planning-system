@@ -44,6 +44,11 @@ class PermissionPolicy(ABC):
     def can_supersede_document(self, p: Principal, project_id: int) -> bool:
         """Mark a newer document copy as superseding one the project cites: the project's planner or admin."""
 
+    # assurance cases (build log #106)
+    @abstractmethod
+    def can_edit_case(self, p: Principal, project_id: int) -> bool:
+        """Edit a node's assurance case (planning content): the project's planner or admin."""
+
     # references
     @abstractmethod
     def can_submit_user_quote(self, p: Principal) -> bool: ...

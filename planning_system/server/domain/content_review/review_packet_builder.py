@@ -9,6 +9,8 @@ inlined (SoT's "no Read needed" pattern), so a reviewer needs no tools.
   anywhere in the project."""
 from __future__ import annotations
 
+from typing import Callable, Mapping, Optional
+
 from planning_system.errors import DomainError
 from planning_system.server.domain.references.citation_syntax import citations_in
 from planning_system.server.domain.references.citation_syntax import slice_lines
@@ -22,18 +24,22 @@ USER_ORIGINS = (ORIGIN_USER_EXCHANGE, ORIGIN_PROPOSAL_RESPONSE)
 
 
 class ReviewPacketBuilder:
-    def __init__(self, references, tree):
+    def __init__(self, references, tree, extra_builders: Optional[Mapping[str, Callable]] = None,
+                 project_citations: Optional[Callable] = None):
+        """project_citations: project id -> every citation in the project (default: its content items')."""
         self._references, self._tree = references, tree
+        self._project_citations = project_citations or (lambda project_id: tree.project_citations(project_id))
+        self._builders = {TARGET_SUPERSEDE: self._supersede_packet, TARGET_QUOTE_CHECK: self._quote_check_packet,
+                          **(extra_builders or {})}
 
     def build(self, record: ReviewRecord) -> ReviewPacket:
-        builders = {TARGET_SUPERSEDE: self._supersede_packet, TARGET_QUOTE_CHECK: self._quote_check_packet}
-        return builders.get(record.target_kind, self._content_packet)(record)
+        return self._builders.get(record.target_kind, self._content_packet)(record)
 
     def _content_packet(self, record: ReviewRecord) -> ReviewPacket:
         claim_text = self._text(record.content_reference_id)
         node = self._tree.get(record.node_id)
         citations = tuple(self._resolve(c) for c in citations_in(claim_text))
-        return ReviewPacket(record.id, node.title, node.context_summary, record.claim_tag, claim_text, citations)
+        return ReviewPacket(record.id, node.title, node.context_summary, claim_text, citations)
 
     def _supersede_packet(self, record: ReviewRecord) -> ReviewPacket:
         claim_text = self._text(record.content_reference_id)
@@ -43,18 +49,18 @@ class ReviewPacketBuilder:
         new_id = record.against_reference_id
         new = self._references.get(new_id, follow_superseded=False)
         if new.origin in USER_ORIGINS:
-            return ReviewPacket(record.id, node.title, node.context_summary, record.claim_tag, claim_text, as_cited,
+            return ReviewPacket(record.id, node.title, node.context_summary, claim_text, as_cited,
                                 TARGET_SUPERSEDE, against_reference_id=new_id, subject=self._newer_statement(record))
         old_text = self._text(record.replaces_reference_id)
         comparisons = tuple(self._compare(c, old_text, new.text) for c in citations_in(claim_text)
                             if c.reference_id == record.replaces_reference_id)
-        return ReviewPacket(record.id, node.title, node.context_summary, record.claim_tag, claim_text, as_cited,
+        return ReviewPacket(record.id, node.title, node.context_summary, claim_text, as_cited,
                             TARGET_SUPERSEDE, against_reference_id=new_id, against_text=new.text,
                             comparisons=comparisons)
 
     def _newer_statement(self, record: ReviewRecord) -> ResolvedCitation:
         """The newer user quote as cited in the project (its first citation); the whole entry if none cites it."""
-        cited = next((c.citation for c in self._tree.project_citations(record.project_id)
+        cited = next((c.citation for c in self._project_citations(record.project_id)
                       if c.citation.reference_id == record.against_reference_id), None)
         if cited is None:
             count = max(1, len(self._text(record.against_reference_id).splitlines()))
@@ -64,10 +70,11 @@ class ReviewPacketBuilder:
     def _quote_check_packet(self, record: ReviewRecord) -> ReviewPacket:
         node = self._tree.get(record.node_id)
         new_id = record.against_reference_id
-        subject = next((self._resolve(c) for c in citations_in(self._text(record.content_reference_id))
-                        if c.reference_id == new_id), None)
+        subject = next((self._resolve(c.citation) for c in self._project_citations(record.project_id)
+                        if c.content_reference_id == record.content_reference_id
+                        and c.citation.reference_id == new_id), None)
         earlier, seen = [], set()
-        for cited in self._tree.project_citations(record.project_id):
+        for cited in self._project_citations(record.project_id):
             citation = cited.citation
             if citation.reference_id == new_id or citation in seen:
                 continue
@@ -75,7 +82,7 @@ class ReviewPacketBuilder:
             ref = self._references.get(citation.reference_id, follow_superseded=False)
             if ref.origin in USER_ORIGINS and not ref.superseded_by:
                 earlier.append(self._resolve(citation))
-        return ReviewPacket(record.id, node.title, node.context_summary, "", "", tuple(earlier), TARGET_QUOTE_CHECK,
+        return ReviewPacket(record.id, node.title, node.context_summary, "", tuple(earlier), TARGET_QUOTE_CHECK,
                             against_reference_id=new_id, subject=subject)
 
     def _text(self, reference_id) -> str:

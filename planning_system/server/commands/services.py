@@ -7,7 +7,9 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import Optional
 
+from assurance_case import AssuranceCases
 from planning_system.server.domain.access import PermissionPolicy
+from planning_system.server.domain.case_verification import CaseVerification
 from planning_system.server.domain.agent_registry import AgentRegistry
 from planning_system.server.domain.authentication import AdminSessions, CredentialIssuer
 from planning_system.server.domain.citation_enforcement import CitationEnforcement
@@ -38,6 +40,8 @@ class Services:
     related: Optional[RelatedReferences] = None          # same-source / same-topic lookup ("search first")
     halt: Optional[HaltSwitch] = None                    # the admin's stop switch (build log #68)
     briefs: Optional[SessionBriefs] = None               # session start prompts (build log #72)
+    cases: Optional[AssuranceCases] = None               # GSN assurance cases, one per node (build log #106)
+    case_verification: Optional[CaseVerification] = None  # the reviewer-backed wrapper around them
 
 
 class ServicesFactory(ABC):

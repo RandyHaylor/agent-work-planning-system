@@ -43,7 +43,7 @@ def test_every_role_maps_to_an_existing_preset(catalog):
         assert catalog.find_preset(preset_name) is not None, preset_name
 
 
-PLANNING_RULES = [("planning-references", "through-the-reader"), ("planning-claims", "claim-tags-and-citations")]
+PLANNING_RULES = [("planning-references", "through-the-reader"), ("planning-claims", "gsn-cases-and-citations")]
 
 
 def test_worker_preset_is_careful_developer_plus_reader_and_claim_rules_without_sample_task(catalog):
@@ -57,22 +57,28 @@ def test_worker_preset_is_careful_developer_plus_reader_and_claim_rules_without_
 
 
 @pytest.mark.parametrize("name", ["Planner", "Dev manager", "Worker"])
-def test_planner_dev_manager_and_worker_get_the_claim_tag_rule(catalog, name):
-    """Build log #50: agents must know the claim tags and citation format or their writes 422."""
+def test_planner_dev_manager_and_worker_get_the_gsn_and_citation_rule(catalog, name):
+    """Build log #106: agents are told GSN is our model (with attribution), how to write a case, the citation format,
+    and that the reviewer judges every sentence and each element's GSN type."""
     entries = [(e["categoryId"], e["optionId"], e["enabled"]) for e in catalog.find_preset(name)["entries"]]
-    assert ("planning-claims", "claim-tags-and-citations", True) in entries
+    assert ("planning-claims", "gsn-cases-and-citations", True) in entries
     text = ruleset.compose_prompt_text(catalog, ruleset.new_ruleset(catalog, catalog.find_preset(name)))
-    for tag in ("requirement", "decision", "technical", "documentation", "plan", "note", "open_items"):
-        assert f"`{tag}`" in text
+    assert ("Our model is GSN, Goal Structuring Notation: the GSN Community Standard Version 3 of the Safety-Critical "
+            "Systems Club (SCSC) Assurance Case Working Group [GSN_SWG], CC BY 4.0, https://scsc.uk/gsn") in text
+    for term in ("Goal", "Strategy", "Solution", "Context", "Assumption", "Justification", "SupportedBy",
+                 "InContextOf", "undeveloped", "Challenges", "planning case add NODE --type Goal"):
+        assert term in text
+    assert "Plain-English glosses are ours" in text
     assert "[<reference id>:<start>-<end>]" in text
-    for prefix in ("RESEARCH:", "ASK USER:", "VERIFY WITH USER:", "planning open-items"):   # build log #61
+    for prefix in ("RESEARCH:", "ASK USER:", "VERIFY WITH USER:", "planning open-items"):
         assert prefix in text
-    assert "a user quote (the why) AND a document reference (the proof)" in text
+    assert "does this sentence make a claim not fully supported by an included user or document reference" in text
+    assert "right GSN type" in text
     assert "planning references search" in text
     assert "planning references supersede OLD NEW --project ID" in text
-    assert "no new node can be added until every earlier planning item in the project has passed review" in text
+    assert "no new node can be added until every earlier planning item and case element in the project has passed review" in text
     assert "the claim and its references don't line up. Neither side is assumed right" in text
-    assert "only items written by a planner or admin are claim-reviewed" in text
+    assert "items and case elements written by a planner or admin are reviewed" in text
 
 
 def test_session_injections_are_the_repo_file_as_is():

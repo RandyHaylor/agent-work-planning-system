@@ -4,9 +4,16 @@ from __future__ import annotations
 QUOTE_CHARS = 240
 SUMMARY_CHARS = 300
 
-CLAIM_TAGS = ("Claim tags (one per item, in --tags): requirement / decision = cite a user quote; plan / technical = cite a "
-              "user quote AND a document; documentation = cite documents; note = no citation needed; "
-              "open_items = every line starts RESEARCH:, ASK USER: or VERIFY WITH USER: (guesses go here).")
+GSN_MODEL = ("Our model is GSN, Goal Structuring Notation (GSN Community Standard v3, SCSC Assurance Case Working "
+             "Group, CC BY 4.0, https://scsc.uk/gsn). Each node has an assurance case of GSN elements: Goal (a claim), "
+             "Strategy (how a goal is broken into sub-goals), Solution (a citation of the evidence), Context, "
+             "Assumption, Justification; linked SupportedBy (goal -> sub-goal, strategy or solution; strategy -> "
+             "goal) or InContextOf (goal or strategy -> context, assumption or justification). A goal or strategy "
+             "not yet argued is marked undeveloped.")
+REVIEWED = ("Every element and item a planner or admin writes is reviewed as soon as it is written: for each sentence, "
+            "\"does this sentence make a claim not fully supported by an included user or document reference\" (an "
+            "element's included references are its own citations and the Solutions under it). For a case element the "
+            "reviewer also judges whether it is the right GSN type. No tag or label changes that.")
 EVIDENCE = ("Evidence: `planning load <url-or-file>` -> reader id (for source code, test output or any file you "
             "cite line by line, add `--strategy text_passthrough` so every line is kept; the default turns HTML "
             "into its visible text); `planning search`/`planning lines` to find the lines; "
@@ -40,8 +47,7 @@ def content_lines(content) -> list[str]:
         return ["- (no content yet)"]
     lines = []
     for item in content:
-        tags = ",".join(item.tags) or "untagged"
-        lines.append(f"- [{tags}] {item.text.strip()}")
+        lines.append(f"- {item.text.strip()}")
         lines += [f'    quote {q.citation}: "{one_line(q.text, QUOTE_CHARS)}"' for q in item.quotes]
     return lines
 

@@ -115,6 +115,12 @@ class CanSupersedeDocument(Permission):
 
 
 @dataclass(frozen=True)
+class CanEditCase(Permission):
+    """Edit the node's assurance case: the planner of the node's project, or admin (build log #106)."""
+    node_id: int
+
+
+@dataclass(frozen=True)
 class CanReviewRecord(Permission):
     """CanReviewProject for the record's project (the ledger then checks the caller holds it)."""
     review_id: str

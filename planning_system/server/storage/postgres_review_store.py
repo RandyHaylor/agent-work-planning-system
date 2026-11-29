@@ -18,7 +18,6 @@ CONTENT_REVIEWS = Table(
     Column("project_id", BigInteger, nullable=False),
     Column("node_id", BigInteger, nullable=False, index=True),
     Column("content_reference_id", Text, nullable=False, index=True),
-    Column("claim_tag", Text, nullable=False),
     Column("status", Text, nullable=False),
     Column("reviewer", Text),
     Column("taken_at", DateTime(timezone=True)),
@@ -31,12 +30,13 @@ CONTENT_REVIEWS = Table(
     Column("replaces_reference_id", Text),
     Column("findings", JSON, nullable=False, server_default="[]"),
     Column("reviewed_with", JSON),                                # the verdict's reviewer
+    Column("subject_version", Text),                              # case_element: the element fingerprint
     Index("ix_content_reviews_project_status", "project_id", "status"),
 )
 
-_FIELDS = ("id", "project_id", "node_id", "content_reference_id", "claim_tag", "status", "reviewer", "taken_at",
+_FIELDS = ("id", "project_id", "node_id", "content_reference_id", "status", "reviewer", "taken_at",
            "reason", "suggested_title", "created_at", "decided_at", "target_kind", "against_reference_id",
-           "replaces_reference_id")
+           "replaces_reference_id", "subject_version")
 _ORDER = (CONTENT_REVIEWS.c.created_at, CONTENT_REVIEWS.c.id)
 
 

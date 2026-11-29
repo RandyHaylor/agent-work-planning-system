@@ -75,12 +75,21 @@ def bulk_turn(packet: ReviewPacket, sentences: list[str]) -> str:
 
 
 def _claim_and_references(packet: ReviewPacket) -> str:
-    return (f"CLAIM TAG: {packet.claim_tag}\n"
-            f"NODE TITLE: {packet.node_title}\n"
+    return (_element_lines(packet)
+            + f"NODE TITLE: {packet.node_title}\n"
             f"NODE CONTEXT SUMMARY: {packet.node_context_summary}\n"
             f"FULL CLAIM:\n{packet.claim_text}\n\n"
             "INCLUDED REFERENCES:\n"
             + ("\n".join(reference_block(i, c) for i, c in enumerate(packet.citations)) or "(none)\n"))
+
+
+def _element_lines(packet: ReviewPacket) -> str:
+    """A GSN case element (build log #106): its identifier, type and neighbours; the claim is its statement and the
+    included references are its own citations and those of the Solutions under it."""
+    if not packet.element_type:
+        return ""
+    return (f"GSN ELEMENT: {packet.element_id} ({packet.element_type})\n"
+            f"ITS PLACE IN THE CASE:\n{packet.structure or '(no links)'}\n")
 
 
 def _title_rules(node_title: str, lead: str) -> str:

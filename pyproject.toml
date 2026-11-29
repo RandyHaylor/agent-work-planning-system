@@ -21,6 +21,7 @@ dependencies = [
     "python-docx>=1.1",
     "json-source-map>=1.0.5",
     "pysbd>=0.3.4",
+    "jsonschema>=4.18",
 ]
 
 [project.scripts]
@@ -44,14 +45,28 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["ai_project_planning_server", "planning_system"]
+packages = ["ai_project_planning_server", "planning_system", "assurance_case"]
 
 # Module boundaries (modularity review 2026-11-27, fix 2). Run: uv run --extra test lint-imports
 # (also run by tests/planning_system/test_import_contracts.py). Each domain package is imported only
 # through its __init__; `fakes` (test support) is the allowed submodule.
 # All HTTP routing lives in server.http_api (build log #58); domain modules hold no HTTP code.
 [tool.importlinter]
-root_packages = ["planning_system"]
+root_packages = ["planning_system", "assurance_case"]
+
+# The GSN assurance-case core is a standalone tool (build log #106): it imports nothing from the planning system,
+# and verification wraps it from outside.
+[[tool.importlinter.contracts]]
+name = "assurance_case core is standalone"
+type = "forbidden"
+source_modules = ["assurance_case"]
+forbidden_modules = ["planning_system"]
+
+[[tool.importlinter.contracts]]
+name = "assurance_case core never imports its verification wrapper"
+type = "forbidden"
+source_modules = ["assurance_case"]
+forbidden_modules = ["planning_system.server.domain.case_verification"]
 
 [[tool.importlinter.contracts]]
 name = "domain.access is imported only through its package"
@@ -78,7 +93,7 @@ allow_indirect_imports = true
 name = "domain.citation_enforcement is imported only through its package"
 type = "forbidden"
 source_modules = ["planning_system.server.commands", "planning_system.server.http_api", "planning_system.server.storage", "planning_system.server.adapters", "planning_system.server.bootstrap", "planning_system.server.composition", "planning_system.server.domain.access", "planning_system.server.domain.agent_registry", "planning_system.server.domain.authentication", "planning_system.server.domain.content_review", "planning_system.server.domain.context_assembly", "planning_system.server.domain.project_tree", "planning_system.server.domain.references", "planning_system.server.domain.task_assignment"]
-forbidden_modules = ["planning_system.server.domain.citation_enforcement.citation_checker", "planning_system.server.domain.citation_enforcement.citation_enforcement", "planning_system.server.domain.citation_enforcement.claim_policy", "planning_system.server.domain.citation_enforcement.interface", "planning_system.server.domain.citation_enforcement.line_prefix_rule", "planning_system.server.domain.citation_enforcement.title_rules", "planning_system.server.domain.citation_enforcement.types"]
+forbidden_modules = ["planning_system.server.domain.citation_enforcement.citation_checker", "planning_system.server.domain.citation_enforcement.citation_enforcement", "planning_system.server.domain.citation_enforcement.interface","planning_system.server.domain.citation_enforcement.title_rules", "planning_system.server.domain.citation_enforcement.types"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
@@ -128,6 +143,13 @@ name = "domain.session_brief is imported only through its package"
 type = "forbidden"
 source_modules = ["planning_system.server.commands", "planning_system.server.http_api", "planning_system.server.storage", "planning_system.server.adapters", "planning_system.server.bootstrap", "planning_system.server.composition", "planning_system.server.domain_wiring", "planning_system.server.domain.access", "planning_system.server.domain.agent_registry", "planning_system.server.domain.authentication", "planning_system.server.domain.citation_enforcement", "planning_system.server.domain.content_review", "planning_system.server.domain.context_assembly", "planning_system.server.domain.project_tree", "planning_system.server.domain.references", "planning_system.server.domain.system_halt", "planning_system.server.domain.task_assignment"]
 forbidden_modules = ["planning_system.server.domain.session_brief.brief_facts", "planning_system.server.domain.session_brief.brief_sections", "planning_system.server.domain.session_brief.interface", "planning_system.server.domain.session_brief.planner_brief", "planning_system.server.domain.session_brief.ports", "planning_system.server.domain.session_brief.session_brief_writer", "planning_system.server.domain.session_brief.types", "planning_system.server.domain.session_brief.worker_brief"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "domain.case_verification is imported only through its package"
+type = "forbidden"
+source_modules = ["planning_system.server.commands", "planning_system.server.http_api", "planning_system.server.storage", "planning_system.server.composition", "planning_system.server.domain_wiring", "planning_system.server.domain.content_review", "planning_system.server.domain.project_tree", "planning_system.server.domain.references", "planning_system.server.domain.session_brief"]
+forbidden_modules = ["planning_system.server.domain.case_verification.case_verification", "planning_system.server.domain.case_verification.element_fingerprint", "planning_system.server.domain.case_verification.element_packet_builder", "planning_system.server.domain.case_verification.evidence_scope", "planning_system.server.domain.case_verification.interface", "planning_system.server.domain.case_verification.types", "planning_system.server.domain.case_verification.wiring"]
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]

@@ -1,7 +1,6 @@
 """POST /nodes/{id}/content/{reference_id}/status: close an open content item as resolved or withdrawn (build log
-#89). The note saying why is required and is stored as the caller's own content item through the same gate as any
-content (claim tags, citations, review), so a resolve citing the user's answer is tagged decision / requirement.
-The status is a property of the item, not a new type; open-items skips closed items and their reviews don't gate new nodes.
+#89). The note saying why is required and is stored as the caller's own content item through the same steps as any
+content (citation check, review by author). The status is a property of the item, not a new type; open-items skips closed items and their reviews don't gate new nodes.
 Who: the item's author, a planner, or admin."""
 from __future__ import annotations
 
@@ -29,7 +28,7 @@ class SetContentStatus(WriteCommand):
     reference_id: str
     status: str
     note: str
-    tags: tuple[str, ...] = ("note",)
+    tags: tuple[str, ...] = ()
 
     def __post_init__(self):
         if self.status not in CLOSED_CONTENT_STATUSES:
@@ -45,10 +44,10 @@ class SetContentStatus(WriteCommand):
         if principal.role not in (ADMIN, PLANNER) and item.author != content_author(principal):
             raise Forbidden(f"content {item.reference_id} was written by {item.author}; only "
                             f"its author or a planner may mark it {self.status}: add your own note instead")
-        claim = services.enforcement.check_content(self.note, self.tags)
+        checked = services.enforcement.check_content(self.note)
         note = services.tree.add_content(self.node_id, self.note, self.tags, content_author(principal))
         closed = services.tree.set_content_status(self.node_id, self.reference_id, self.status, note.reference_id)
-        return ClosedContent(closed, submit(services, self.node_id, note, claim, principal))
+        return ClosedContent(closed, submit(services, self.node_id, note, checked, principal))
 
     def _open_item(self, services):
         item = next((c for c in services.tree.content(self.node_id) if c.reference_id == self.reference_id), None)

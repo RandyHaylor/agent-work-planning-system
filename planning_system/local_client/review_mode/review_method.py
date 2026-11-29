@@ -25,7 +25,7 @@ class ReviewMethod(ABC):
 
 
 def verdict_from(sentences: list[str], unsupported: dict[int, str], suggested_title: Optional[str]) -> Verdict:
-    """Shared by both methods. The same question for every claim tag; never a check for omissions (build log
+    """Shared by both methods. The same question for every item; never a check for omissions (build log
     #96)."""
     failures = [f"sentence {number} unsupported: {unsupported[number] or sentences[number - 1]}"
                 for number in sorted(unsupported)]

@@ -5,6 +5,7 @@ from __future__ import annotations
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 
+from assurance_case import InMemoryCaseStore
 from planning_system.server.domain.agent_registry.fakes import InMemoryAgentRegistryStorage
 from planning_system.server.domain.authentication.fakes import InMemoryCredentialStorage
 from planning_system.server.domain.content_review.fakes import InMemoryReviewStorage
@@ -52,7 +53,7 @@ def in_memory_stores() -> Stores:
     return Stores(tree=InMemoryTreeStorage(), references=InMemoryReferenceStorage(),
                   temp_cache=InMemoryTempCacheStorage(), credentials=InMemoryCredentialStorage(),
                   agent_registry=InMemoryAgentRegistryStorage(), reviews=InMemoryReviewStorage(),
-                  halts=InMemoryHaltStore())
+                  halts=InMemoryHaltStore(), cases=InMemoryCaseStore())
 
 
 @dataclass(frozen=True)

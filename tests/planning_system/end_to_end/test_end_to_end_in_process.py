@@ -128,9 +128,7 @@ def test_walkthrough(api):
     cited = worker.reader_cite(cache_id, line, line)
     assert cited["reference_id"] == cache_id
     assert cited["citation"] == f"[{cache_id}:{line}-{line}]"
-    with pytest.raises(Invalid):
-        worker.add_content(task["id"], f"TTL is 72 hours {cited['citation']}", ["finding"])   # no claim tag
-    added = worker.add_content(task["id"], f"TTL is 72 hours {cited['citation']}", ["finding", "documentation"])
+    added = worker.add_content(task["id"], f"TTL is 72 hours {cited['citation']}", ["finding"])
     assert added["review"] is None and "not claim-reviewed" in added["message"]     # a worker turn-in (#95)
 
     # the planner can read the reference because it can read a node that cites it
@@ -199,10 +197,8 @@ def test_citation_gate_and_content_review(api, http):
     user = quote.store_user_exchange("s-1", "Use 72 hours.", "How long should entries live?")
     user_id = user["reference_id"]
 
-    # spec 11: no citation -> 422 saying what to add; nothing stored, no review record
-    with pytest.raises(Invalid) as error:
-        worker.add_content(task["id"], "Entries live 72 hours", ["requirement"])
-    assert "needs a user quote" in str(error.value)
+    # a bad citation -> 422 naming it; nothing stored, no review record. Whether a claim is backed is the
+    # reviewer's call, not a write rule (build log #106)
     with pytest.raises(Invalid) as error:
         worker.add_content(task["id"], f"Entries live 72 hours [{user_id}:2-9]", ["requirement"])
     assert "has 2 lines" in str(error.value)
@@ -216,12 +212,10 @@ def test_citation_gate_and_content_review(api, http):
     first_review = added["review"]["id"]
     assert [r["id"] for r in reviews.list(project["id"], "pending").json()] == [first_review]
 
-    # build log #61: open_items need no citation, open no content review, and are listed per project
-    with pytest.raises(Invalid) as error:
-        worker.add_content(task["id"], "RESEARCH: eviction policy\nWe use LRU", ["open_items"])
-    assert "RESEARCH:" in str(error.value) and "ASK USER:" in str(error.value)
-    todo = worker.add_content(task["id"], "RESEARCH: eviction policy\nASK USER: max entry size", ["open_items"])
-    assert todo["review"] is None and "not reviewed" in todo["message"]
+    # open items: lines starting RESEARCH: / ASK USER: / VERIFY WITH USER: are listed per project, whatever else the
+    # item says (a worker's turn-in is not reviewed, #95)
+    todo = worker.add_content(task["id"], "RESEARCH: eviction policy\nWe use LRU for now\nASK USER: max entry size")
+    assert todo["review"] is None
     assert [r["id"] for r in reviews.list(project["id"], "pending").json()] == [first_review]
     [open_item] = planner.open_items(project["id"])
     assert (open_item["node_id"], open_item["reference_id"]) == (task["id"], todo["reference_id"])
@@ -240,7 +234,7 @@ def test_citation_gate_and_content_review(api, http):
     taken = reviewer.take(project["id"])
     assert taken.status_code == 200, taken.text
     packet = taken.json()
-    assert packet["review_id"] == first_review and packet["claim_tag"] == "requirement"
+    assert packet["review_id"] == first_review
     assert packet["kind"] == "content"
     [citation] = packet["citations"]
     assert citation["quoted_text"] == "Use 72 hours."
@@ -334,7 +328,7 @@ def test_session_brief_route_and_task_session_start_prompt(api):
     assert prompt == f"{brief['text']}\n\n{guidance}"                # the brief FIRST, then the role guidance
     head = prompt.index(guidance)
     assert prompt.index(f'YOU ONLY DO THIS ONE JOB (grid size, task {task["id"]})') < head
-    assert prompt.index(f"planning content add {task['id']} --tags") < head
+    assert prompt.index(f"planning content add {task['id']} --text") < head
     assert "Decide the maze grid size." in prompt and "Make it a ten by ten grid." in prompt
     assert "A browser maze game for kids." in prompt                 # ancestors' summaries
     assert '"context_summary"' not in prompt and not prompt.lstrip().startswith("{")   # no JSON dump

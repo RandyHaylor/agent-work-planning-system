@@ -6,6 +6,7 @@ Create Date: 2026-11-29 14:21:39.726888
 """
 from alembic import op
 import sqlalchemy as sa
+from sqlalchemy.dialects import postgresql
 
 
 revision = '0001_initial'
@@ -42,7 +43,6 @@ def upgrade() -> None:
     sa.Column('project_id', sa.BigInteger(), nullable=False),
     sa.Column('node_id', sa.BigInteger(), nullable=False),
     sa.Column('content_reference_id', sa.Text(), nullable=False),
-    sa.Column('claim_tag', sa.Text(), nullable=False),
     sa.Column('status', sa.Text(), nullable=False),
     sa.Column('reviewer', sa.Text(), nullable=True),
     sa.Column('taken_at', sa.DateTime(timezone=True), nullable=True),
@@ -55,7 +55,16 @@ def upgrade() -> None:
     sa.Column('replaces_reference_id', sa.Text(), nullable=True),
     sa.Column('findings', sa.JSON(), server_default='[]', nullable=False),
     sa.Column('reviewed_with', sa.JSON(), nullable=True),
+    sa.Column('subject_version', sa.Text(), nullable=True),
     sa.PrimaryKeyConstraint('id')
+    )
+    op.create_table('assurance_cases',
+    sa.Column('id', sa.Text(), nullable=False),
+    sa.Column('subject', sa.Text(), nullable=False),
+    sa.Column('document', postgresql.JSONB(astext_type=sa.Text()), nullable=False),
+    sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
+    sa.PrimaryKeyConstraint('id'),
+    sa.UniqueConstraint('subject')
     )
     op.create_index(op.f('ix_content_reviews_content_reference_id'), 'content_reviews', ['content_reference_id'], unique=False)
     op.create_index(op.f('ix_content_reviews_node_id'), 'content_reviews', ['node_id'], unique=False)
@@ -167,6 +176,7 @@ def downgrade() -> None:
     op.drop_index(op.f('ix_content_reviews_node_id'), table_name='content_reviews')
     op.drop_index(op.f('ix_content_reviews_content_reference_id'), table_name='content_reviews')
     op.drop_table('content_reviews')
+    op.drop_table('assurance_cases')
     op.drop_table('agent_sessions')
     op.drop_table('admin_password')
     # ### end Alembic commands ###

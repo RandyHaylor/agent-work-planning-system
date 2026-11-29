@@ -6,6 +6,7 @@ from __future__ import annotations
 import dataclasses
 import uuid
 from datetime import timedelta
+from typing import Mapping, Optional
 
 from planning_system.errors import Conflict, NotFound
 
@@ -13,30 +14,41 @@ from .interface import ReviewLedger
 from .ports import Clock, ReviewStoragePort
 from .review_packet_builder import ReviewPacketBuilder
 from .types import (BLOCKING_STATUSES, DEFAULT_LEASE, PENDING, PASSED, FAILED, STATUSES,
-                    SUPERSEDED, TAKEN, GATING_KINDS, TARGET_QUOTE_CHECK, TARGET_SUPERSEDE, ReviewRecord)
+                    SUPERSEDED, TAKEN, GATING_KINDS, TARGET_CASE_ELEMENT, TARGET_QUOTE_CHECK, TARGET_SUPERSEDE,
+                    ReviewRecord)
 
 
 class ReviewLedgerService(ReviewLedger):
     def __init__(self, storage: ReviewStoragePort, references, tree, clock: Clock,
-                 lease: timedelta = DEFAULT_LEASE):
+                 lease: timedelta = DEFAULT_LEASE, extra_packet_builders: Optional[Mapping] = None,
+                 project_citations=None):
+        """extra_packet_builders: target kind -> callable(record) -> ReviewPacket, for kinds whose subject lives
+        outside this module (case_element: the case_verification wrapper)."""
         self._storage, self._clock, self._lease = storage, clock, lease
-        self._packets = ReviewPacketBuilder(references, tree)
+        self._packets = ReviewPacketBuilder(references, tree, extra_packet_builders, project_citations)
 
-    def open(self, project_id, node_id, content_reference_id, claim_tag):
-        return self._add(project_id, node_id, content_reference_id, claim_tag)
+    def open(self, project_id, node_id, content_reference_id):
+        return self._add(project_id, node_id, content_reference_id)
 
-    def open_supersede(self, project_id, node_id, content_reference_id, claim_tag, replaces_reference_id,
+    def open_case_element(self, project_id, node_id, element_key, subject_version):
+        return self._add(project_id, node_id, element_key, target_kind=TARGET_CASE_ELEMENT,
+                         subject_version=subject_version)
+
+    def for_item(self, content_reference_id):
+        return self._storage.find(content_reference_id=content_reference_id)
+
+    def open_supersede(self, project_id, node_id, content_reference_id, replaces_reference_id,
                        against_reference_id):
-        return self._add(project_id, node_id, content_reference_id, claim_tag, target_kind=TARGET_SUPERSEDE,
+        return self._add(project_id, node_id, content_reference_id, target_kind=TARGET_SUPERSEDE,
                          replaces_reference_id=replaces_reference_id, against_reference_id=against_reference_id)
 
     def open_quote_check(self, project_id, node_id, content_reference_id, new_quote_reference_id):
-        return self._add(project_id, node_id, content_reference_id, "", target_kind=TARGET_QUOTE_CHECK,
+        return self._add(project_id, node_id, content_reference_id, target_kind=TARGET_QUOTE_CHECK,
                          against_reference_id=new_quote_reference_id)
 
-    def _add(self, project_id, node_id, content_reference_id, claim_tag, **kind) -> ReviewRecord:
+    def _add(self, project_id, node_id, content_reference_id, **kind) -> ReviewRecord:
         record = ReviewRecord(id=f"rev-{uuid.uuid4()}", project_id=project_id, node_id=node_id,
-                              content_reference_id=content_reference_id, claim_tag=claim_tag, status=PENDING,
+                              content_reference_id=content_reference_id, status=PENDING,
                               reviewer=None, taken_at=None, reason="", suggested_title=None,
                               created_at=self._clock.now(), decided_at=None, **kind)
         self._storage.add(record)

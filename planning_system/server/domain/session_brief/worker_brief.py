@@ -6,7 +6,7 @@ rules); a turn-in that can't be claimed without doing it; then the rest of the p
 planning/experiments/task_framing: this layout built only its task 5/5 and turned in 5/5 (Haiku)."""
 from __future__ import annotations
 
-from .brief_sections import CLAIM_TAGS, EVIDENCE, FAILED_REVIEW, ancestor_lines, content_lines
+from .brief_sections import EVIDENCE, FAILED_REVIEW, ancestor_lines, content_lines
 from .types import BriefFacts
 
 
@@ -39,16 +39,15 @@ class WorkerBrief:
             "checked) needs a citation. Save the test run's output to a file, `planning load <file> --strategy "
             "text_passthrough` (keeps every line; also use it for source files you cite), then "
             "`planning cite <reader-id> <start> <end>` the lines that show the result, and put that "
-            "[ref:start-end] after the claim. A claim with no citation is refused.",
-            f'  planning content add {task.id} --tags <tag> --text "... [ref:start-end]"',
+            "[ref:start-end] after the claim. The planner checks every claim against its citations.",
+            f'  planning content add {task.id} --text "... [ref:start-end]"',
             "",
             f'Details about the in-progress project "{project.title}" that may be relevant to your job '
             "(other people's work; for your information only):",
             *ancestor_lines(facts.ancestors),
             "",
             "COMMANDS:",
-            f"- Read your task's items back (id, text, tags, author, latest review): `planning content list {task.id}`",
-            "- " + CLAIM_TAGS,
+            f"- Read your task's items back (id, text, author, latest review): `planning content list {task.id}`",
             "- " + FAILED_REVIEW,
             "- " + EVIDENCE,
             "Rules for writing content: `planning guidance worker`",

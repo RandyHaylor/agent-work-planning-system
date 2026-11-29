@@ -108,10 +108,10 @@ class PlanningApiClient(PlanningApiClientInterface):
     def content_list(self, node_id):
         return self._call("GET", f"/nodes/{node_id}/content")
 
-    def resolve_content(self, node_id, reference_id, note, tags=("note",)):
+    def resolve_content(self, node_id, reference_id, note, tags=()):
         return self._content_status(node_id, reference_id, "resolved", note, tags)
 
-    def withdraw_content(self, node_id, reference_id, note, tags=("note",)):
+    def withdraw_content(self, node_id, reference_id, note, tags=()):
         return self._content_status(node_id, reference_id, "withdrawn", note, tags)
 
     def _content_status(self, node_id, reference_id, status, note, tags):
@@ -168,6 +168,31 @@ class PlanningApiClient(PlanningApiClientInterface):
     def open_items(self, project_id):
         return self._call("GET", f"/projects/{project_id}/open-items")
 
+    # assurance cases (GSN, build log #106)
+    def case_show(self, node_id):
+        return self._call("GET", f"/nodes/{node_id}/case")
+
+    def case_add(self, node_id, element_type, statement, element_id=None, reference=None, supports=None,
+                 in_context_of=None, undeveloped=False):
+        body = {"type": element_type, "statement": statement, "element_id": element_id, "reference": reference,
+                "supports": supports, "in_context_of": in_context_of, "undeveloped": bool(undeveloped)}
+        return self._call("POST", f"/nodes/{node_id}/case/elements", _without_none(body))
+
+    def case_update(self, node_id, element_id, statement=None, reference=None, undeveloped=None, defeated=None):
+        body = {"statement": statement, "reference": reference, "undeveloped": undeveloped, "defeated": defeated}
+        return self._call("PATCH", f"/nodes/{node_id}/case/elements/{element_id}", _without_none(body))
+
+    def case_remove(self, node_id, element_id):
+        return self._call("DELETE", f"/nodes/{node_id}/case/elements/{element_id}")
+
+    def case_link(self, node_id, source, target, relationship):
+        return self._call("POST", f"/nodes/{node_id}/case/links",
+                          {"relationship": relationship, "source": source, "target": target})
+
+    def case_unlink(self, node_id, source, target, relationship):
+        return self._call("POST", f"/nodes/{node_id}/case/links/remove",
+                          {"relationship": relationship, "source": source, "target": target})
+
     def search_references(self, query, limit=10):
         return self._call("GET", "/references/search", params={"q": query, "limit": limit})
 
@@ -214,3 +239,7 @@ class PlanningApiClient(PlanningApiClientInterface):
 
     def guidance_rules(self):
         return self._call("GET", "/guidance/rules")
+
+
+def _without_none(body: dict) -> dict:
+    return {key: value for key, value in body.items() if value is not None}

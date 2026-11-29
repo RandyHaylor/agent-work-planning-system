@@ -1,10 +1,8 @@
-"""citation_enforcement: every content write carries one claim tag and the citations that tag needs;
-titles make no claims. Public: CitationEnforcement (ABC), CitationEnforcementService, ClaimPolicy,
-CheckedClaim, CLAIM_TAGS."""
+"""citation_enforcement: citations in written text are well-formed, resolvable, current and in range; titles make
+no claims. Whether text is backed by its citations is the reviewer's call (build log #106). Public:
+CitationEnforcement (ABC), CitationEnforcementService, CheckedCitations, MAX_TITLE_LENGTH."""
 from .citation_enforcement import CitationEnforcementService
-from .claim_policy import ClaimPolicy
 from .interface import CitationEnforcement
-from .types import CLAIM_TAGS, OPEN_ITEMS, CheckedClaim, MAX_TITLE_LENGTH
+from .types import CheckedCitations, MAX_TITLE_LENGTH
 
-__all__ = ["CLAIM_TAGS", "CheckedClaim", "CitationEnforcement", "CitationEnforcementService", "ClaimPolicy",
-           "MAX_TITLE_LENGTH", "OPEN_ITEMS"]
+__all__ = ["CheckedCitations", "CitationEnforcement", "CitationEnforcementService", "MAX_TITLE_LENGTH"]

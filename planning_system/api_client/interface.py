@@ -156,6 +156,32 @@ class PlanningApiClientInterface(ABC):
     @abstractmethod
     def open_items(self, project_id: int) -> list: ...                 # GET /projects/{id}/open-items (log #61)
 
+    # assurance cases (GSN, build log #106)
+    @abstractmethod
+    def case_show(self, node_id: int) -> dict: ...                     # GET /nodes/{id}/case
+
+    @abstractmethod
+    def case_add(self, node_id: int, element_type: str, statement: str, element_id: Optional[str] = None,
+                 reference: Optional[str] = None, supports: Optional[str] = None,
+                 in_context_of: Optional[str] = None, undeveloped: bool = False) -> dict: ...
+    # POST /nodes/{id}/case/elements
+
+    @abstractmethod
+    def case_update(self, node_id: int, element_id: str, statement: Optional[str] = None,
+                    reference: Optional[str] = None, undeveloped: Optional[bool] = None,
+                    defeated: Optional[bool] = None) -> dict: ...      # PATCH /nodes/{id}/case/elements/{element}
+
+    @abstractmethod
+    def case_remove(self, node_id: int, element_id: str) -> dict: ...  # DELETE /nodes/{id}/case/elements/{element}
+
+    @abstractmethod
+    def case_link(self, node_id: int, source: str, target: str, relationship: str) -> dict: ...
+    # POST /nodes/{id}/case/links
+
+    @abstractmethod
+    def case_unlink(self, node_id: int, source: str, target: str, relationship: str) -> dict: ...
+    # POST /nodes/{id}/case/links/remove
+
     # references search + document supersede (build log #100)
     @abstractmethod
     def search_references(self, query: str, limit: int = 10) -> list: ...       # GET /references/search

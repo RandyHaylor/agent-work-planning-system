@@ -3,8 +3,8 @@ done), then what the user's messages are, then reference details labelled as bac
 Round 1 of planning/experiments/task_framing: this layout planned 5/5 where the old one built the app 5/5."""
 from __future__ import annotations
 
-from .brief_sections import (CLAIM_TAGS, EVIDENCE, FAILED_REVIEW, USER_QUOTES, ancestor_lines, content_lines, level_position,
-                             quote_lines)
+from .brief_sections import (EVIDENCE, FAILED_REVIEW, GSN_MODEL, REVIEWED, USER_QUOTES, ancestor_lines, content_lines,
+                             level_position, quote_lines)
 from .types import BriefFacts
 
 COMMANDS = (
@@ -13,15 +13,22 @@ COMMANDS = (
     "- Every item you write is reviewed as soon as it is written; no new node can be added until every earlier "
     "planning item in the project has passed review (the refusal names the open reviews). Content can still be "
     "added to existing nodes; that is how a failed review gets fixed.",
-    "- Add content: `planning content add <node> --tags <tag> --text \"... [ref:start-end]\"`",
-    "- Read a node's items back (id, text, tags, author, latest review): `planning content list <node>`",
+    "- The node's argument (GSN): `planning case add <node> --type Goal --statement \"...\"` (prints its id, e.g. "
+    "G1); `planning case add <node> --type Solution --statement \"the user asked for it\" --reference "
+    "\"[ref:start-end]\" --supports G1`; `--in-context-of G1` for Context / Assumption / Justification; "
+    "`planning case link <node> SOURCE TARGET --as SupportedBy|InContextOf|Challenges`; `planning case update <node> "
+    "ID [--statement ...] [--undeveloped true/false]`; `planning case remove <node> ID`; `planning case show <node>` "
+    "(every element and its review).",
+    "- Add content (task instructions for a worker, notes, open questions): `planning content add <node> --text "
+    "\"... [ref:start-end]\"`",
+    "- Read a node's items back (id, text, author, latest review): `planning content list <node>`",
     "- A content item (e.g. a worker's report) is never overwritten: only its author may replace it "
     "(`planning content replace`); to comment or correct, add your own note item.",
     "- Close an item (e.g. an answered ASK USER, or a report that no longer applies): "
-    "`planning content resolve <node> <item> --note \"... [ref:start-end]\" --tags decision` (cite the user's "
+    "`planning content resolve <node> <item> --note \"... [ref:start-end]\"` (cite the user's "
     "answer) or `planning content withdraw <node> <item> --note ...`. Closed items leave the open-items list, and "
     "their reviews no longer hold back new nodes.",
-    "- Open items: `planning content add <node> --tags open_items --text \"ASK USER: ...\"`; "
+    "- Open items: `planning content add <node> --text \"ASK USER: ...\"` (one per line: ASK USER:, RESEARCH: or VERIFY WITH USER:); "
     "list them: `planning open-items --project <id>`",
     "- A newer copy of a document you cited: `planning references supersede OLD NEW --project <id>` (the old copy "
     "stays as history); every item citing the old copy is then reviewed against the newer one. A user's newer "
@@ -45,8 +52,9 @@ class PlannerBrief:
         return "\n".join([
             f'YOUR TASK (your only output this session): write the "{node.level_label}" node {node.id} '
             f'("{node.title}") of planning project {project.id} on the planning server.',
-            f"- Record what the user tells you as requirement or decision content on node {node.id}, citing their "
-            "words (`planning client exchanges`, then `planning cite-exchange <local-id>` prints the citation).",
+            f"- Record what the user needs and decides in node {node.id}'s assurance case (GSN): a Goal stating it, "
+            "SupportedBy a Solution citing their words (`planning client exchanges`, then `planning cite-exchange "
+            "<local-id>` prints the citation).",
             f"- Anything you would otherwise have to guess goes in as an open item on node {node.id} "
             "(`ASK USER: ...` or `RESEARCH: ...`), then you ask the user those questions or do that research.",
             "- When this level is settled, create the next level's node(s) under it and continue there.",
@@ -54,7 +62,7 @@ class PlannerBrief:
             "task node you create must itself carry, as cited content, each requirement and decision its worker "
             "needs (controls, libraries, how pieces connect, what done looks like); anything you leave on a higher "
             "node never reaches the worker. Plan a task for joining the pieces into the working whole.",
-            f"- Done when node {node.id} holds the user's cited requirements and your open items are answered "
+            f"- Done when node {node.id}'s case holds the user's cited requirements and your open items are answered "
             "or listed.",
             "You do not write or run application code. Software is built later by worker agents from task nodes "
             "the planner creates.",
@@ -75,7 +83,8 @@ class PlannerBrief:
             f"- Planning levels, top down: {levels}.{level_position(node.level_label, facts.level_names)}",
             "",
             *COMMANDS,
-            "- " + CLAIM_TAGS,
+            "- " + GSN_MODEL,
+            "- " + REVIEWED,
             "- " + FAILED_REVIEW,
             "- " + EVIDENCE,
             "- " + USER_QUOTES,

@@ -1,6 +1,6 @@
 """SentenceBySentenceReview: runs one review as a conversation and builds the verdict.
 Every sentence is asked; any "yes" (unsupported claim) fails the review, naming the sentence. The same turns for
-every claim tag (build log #96)."""
+every item (build log #96, #106)."""
 from __future__ import annotations
 
 from typing import Optional

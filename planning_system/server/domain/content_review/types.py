@@ -16,8 +16,10 @@ DEFAULT_LEASE = timedelta(minutes=10)
 TARGET_CONTENT = "content"           # one content item: its claim against its citations
 TARGET_SUPERSEDE = "supersede"       # a content item against the newer reference that superseded one it cites
 TARGET_QUOTE_CHECK = "quote_check"   # a new user quote against every user quote cited in the project
-TARGET_KINDS = (TARGET_CONTENT, TARGET_SUPERSEDE, TARGET_QUOTE_CHECK)
-GATING_KINDS = frozenset({TARGET_CONTENT, TARGET_SUPERSEDE})   # keep a new node from being added (#99, #100)
+TARGET_CASE_ELEMENT = "case_element"  # one GSN element of a node's assurance case (case_verification, #106)
+TARGET_KINDS = (TARGET_CONTENT, TARGET_SUPERSEDE, TARGET_QUOTE_CHECK, TARGET_CASE_ELEMENT)
+# keep a new node from being added (#99, #100, #106)
+GATING_KINDS = frozenset({TARGET_CONTENT, TARGET_SUPERSEDE, TARGET_CASE_ELEMENT})
 
 
 @dataclass(frozen=True)
@@ -41,8 +43,8 @@ class ReviewRecord:
     id: str                          # "rev-<uuid4>"
     project_id: int
     node_id: int
-    content_reference_id: str        # the content item under review (quote_check: the item first citing the quote)
-    claim_tag: str                   # "" for a quote check
+    content_reference_id: str        # the item under review (quote_check: the item first citing the quote;
+                                     # case_element: the element key "<case id>#<element id>")
     status: str
     reviewer: Optional[str]          # agent id holding / having held it
     taken_at: Optional[datetime]
@@ -55,6 +57,7 @@ class ReviewRecord:
     replaces_reference_id: Optional[str] = None  # supersede: the older (now superseded) reference the item cites
     findings: tuple[str, ...] = ()               # quote_check: the earlier quotes (reference ids) it changes
     reviewed_with: Optional[ReviewedWith] = None  # the reviewer of the submitted verdict
+    subject_version: Optional[str] = None        # case_element: fingerprint of what was put up for review
 
 
 @dataclass(frozen=True)
@@ -82,14 +85,16 @@ class ReviewPacket:
     review_id: str
     node_title: str
     node_context_summary: str
-    claim_tag: str                   # "" for quote_check packets
-    claim_text: str                  # "" for quote_check packets
+    claim_text: str                  # "" for quote_check packets; case_element: the element's statement
     citations: tuple[ResolvedCitation, ...]
     kind: str = TARGET_CONTENT
     against_reference_id: Optional[str] = None          # supersede / quote_check: the newer reference
     against_text: str = ""                              # supersede, documents: the whole newer copy
     comparisons: tuple[Comparison, ...] = ()            # supersede, documents: old cited lines -> newer copy
     subject: Optional[ResolvedCitation] = None          # quote_check / supersede of a quote: the newer statement
+    element_id: str = ""                                # case_element: the GSN element identifier
+    element_type: str = ""                              # case_element: the GSN type the writer gave it
+    structure: str = ""                                 # case_element: its GSN neighbours, one per line
 
 
 @dataclass(frozen=True)

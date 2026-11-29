@@ -65,12 +65,33 @@ COMMANDS: tuple[CommandSpec, ...] = (
     # close an open item; the note is your own content item, cited like any content (build log #89)
     CommandSpec(("content", "resolve"), TARGET_API, "resolve_content", (
         NODE_ID, Arg("reference_id", "reference_id"), Arg("--note", "note", required=True),
-        Arg("--tags", "tags", "strs", default=["note"], help="the note's claim tag, e.g. decision when it cites "
-                                                             "the user's answer (default: note)"))),
+        Arg("--tags", "tags", "strs", default=[], help="free labels (the code never reads them)"))),
     CommandSpec(("content", "withdraw"), TARGET_API, "withdraw_content", (
         NODE_ID, Arg("reference_id", "reference_id"), Arg("--note", "note", required=True),
-        Arg("--tags", "tags", "strs", default=["note"]))),
+        Arg("--tags", "tags", "strs", default=[]))),
     CommandSpec(("open-items",), TARGET_API, "open_items", (Arg("--project", "project_id", "int", required=True),)),
+    # the node's assurance case, modelled on GSN (GSN Community Standard v3, SCSC ACWG, CC BY 4.0; build log #106)
+    CommandSpec(("case", "show"), TARGET_API, "case_show", (NODE_ID,)),
+    CommandSpec(("case", "add"), TARGET_API, "case_add", (
+        NODE_ID, Arg("--type", "element_type", required=True,
+                     help="GSN element type: Goal | Strategy | Solution | Context | Assumption | Justification"),
+        Arg("--statement", "statement", required=True), Arg("--id", "element_id", help="default: next G1/S1/Sn1..."),
+        Arg("--reference", "reference", help="Solution only: the citation of its evidence [ref:start-end]"),
+        Arg("--supports", "supports", help="SupportedBy-link it under this Goal or Strategy"),
+        Arg("--in-context-of", "in_context_of", help="InContextOf-link it to this Goal or Strategy"),
+        Arg("--undeveloped", "undeveloped", "flag", help="a Goal or Strategy whose argument is not yet developed")),
+        mapper="drop_unset"),
+    CommandSpec(("case", "update"), TARGET_API, "case_update", (
+        NODE_ID, Arg("element_id", "element_id"), Arg("--statement", "statement"), Arg("--reference", "reference"),
+        Arg("--undeveloped", "undeveloped", help="true | false"), Arg("--defeated", "defeated", help="true | false")),
+        mapper="drop_unset"),
+    CommandSpec(("case", "remove"), TARGET_API, "case_remove", (NODE_ID, Arg("element_id", "element_id"))),
+    CommandSpec(("case", "link"), TARGET_API, "case_link", (
+        NODE_ID, Arg("source", "source"), Arg("target", "target"),
+        Arg("--as", "relationship", required=True, help="SupportedBy | InContextOf | Challenges"))),
+    CommandSpec(("case", "unlink"), TARGET_API, "case_unlink", (
+        NODE_ID, Arg("source", "source"), Arg("target", "target"),
+        Arg("--as", "relationship", required=True, help="SupportedBy | InContextOf | Challenges"))),
     CommandSpec(("supplementary", "create"), TARGET_API, "create_supplementary_task", (
         Arg("--kind", "kind", required=True), Arg("--title", "title", required=True),
         Arg("--summary", "context_summary", required=True)), mapper="own_task"),

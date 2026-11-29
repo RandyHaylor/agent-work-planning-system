@@ -6,10 +6,11 @@ from .interface import ReviewLedger
 from .ports import Clock, ReviewStoragePort
 from .review_ledger import ReviewLedgerService
 from .types import (BLOCKING_STATUSES, DEFAULT_LEASE, FAILED, GATING_KINDS, PASSED, PENDING,
-    Comparison, ResolvedCitation, ReviewedWith, ReviewPacket, ReviewRecord, STATUSES, SUPERSEDED, TAKEN, TARGET_CONTENT,
-    TARGET_KINDS, TARGET_QUOTE_CHECK, TARGET_SUPERSEDE, Verdict)
+    Comparison, ResolvedCitation, ReviewedWith, ReviewPacket, ReviewRecord, STATUSES, SUPERSEDED, TAKEN,
+    TARGET_CASE_ELEMENT, TARGET_CONTENT, TARGET_KINDS, TARGET_QUOTE_CHECK, TARGET_SUPERSEDE, Verdict)
+from .review_packet_builder import resolve_citation
 
 __all__ = ["BLOCKING_STATUSES", "Clock", "Comparison", "DEFAULT_LEASE", "FAILED", "GATING_KINDS",
            "PASSED", "PENDING", "ResolvedCitation", "ReviewedWith", "ReviewLedger", "ReviewLedgerService", "ReviewPacket",
-           "ReviewRecord", "ReviewStoragePort", "STATUSES", "SUPERSEDED", "TAKEN", "TARGET_CONTENT", "TARGET_KINDS",
-           "TARGET_QUOTE_CHECK", "TARGET_SUPERSEDE", "Verdict"]
+           "ReviewRecord", "ReviewStoragePort", "STATUSES", "SUPERSEDED", "TAKEN", "TARGET_CASE_ELEMENT",
+           "TARGET_CONTENT", "TARGET_KINDS", "TARGET_QUOTE_CHECK", "TARGET_SUPERSEDE", "Verdict", "resolve_citation"]

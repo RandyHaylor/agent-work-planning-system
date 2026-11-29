@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "assurance_case/case.schema.json",
+  "title": "GSN assurance case",
+  "description": "One assurance case modelled on the GSN Community Standard v3 (SCSC Assurance Case Working Group, CC BY 4.0, https://scsc.uk/gsn). Element keys follow gsn2x where they fit.",
+  "type": "object",
+  "required": ["id", "subject", "elements"],
+  "additionalProperties": false,
+  "properties": {
+    "id": {"type": "string", "minLength": 1},
+    "subject": {"type": "string"},
+    "elements": {
+      "type": "object",
+      "propertyNames": {"minLength": 1},
+      "additionalProperties": {"$ref": "#/$defs/element"}
+    }
+  },
+  "$defs": {
+    "identifiers": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true},
+    "element": {
+      "type": "object",
+      "required": ["type", "statement"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {"enum": ["Goal", "Strategy", "Solution", "Context", "Assumption", "Justification"]},
+        "statement": {"type": "string"},
+        "reference": {"type": "string"},
+        "undeveloped": {"const": true},
+        "defeated": {"const": true},
+        "supportedBy": {"$ref": "#/$defs/identifiers"},
+        "inContextOf": {"$ref": "#/$defs/identifiers"},
+        "challenges": {"$ref": "#/$defs/identifiers"}
+      }
+    }
+  }
+}
