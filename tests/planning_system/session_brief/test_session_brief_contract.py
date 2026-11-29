@@ -106,6 +106,25 @@ def test_4_planner_brief_has_project_node_levels_quotes_and_rules_pointer(env):
     assert "you merge each finished task's branch into main" in text
 
 
+def test_4b_planner_brief_states_the_review_gate_and_supersede(env):
+    """Build log #102: reviews on write; no new node until earlier nodes pass; no done gate; supersede, never
+    replace."""
+    briefs, (_, _, task), _ = env
+    text = briefs.brief(task.id, PLANNER, LEVELS).text
+    assert "Every item you write is reviewed as soon as it is written" in text
+    assert "no new node can be added until every earlier planning item in the project has passed review" in text
+    assert "planning references supersede OLD NEW --project" in text
+    assert "the claim and its references don't line up. Neither side is assumed right" in text   # #93 stays
+    for gone in ("block done", "can't be set done", "candidate", "confirm-supersede", "whole node"):
+        assert gone not in text
+
+
+def test_4c_worker_brief_says_turn_ins_are_not_claim_reviewed(env):
+    briefs, (_, _, task), _ = env
+    text = briefs.brief(task.id, WORKER, LEVELS).text
+    assert "A claim with no citation is refused" in text and "will fail review" not in text
+
+
 def test_5_briefs_are_short_and_not_json(env):
     briefs, (_, _, task), _ = env
     for role in (WORKER, PLANNER):

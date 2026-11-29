@@ -39,7 +39,7 @@ class WorkerBrief:
             "checked) needs a citation. Save the test run's output to a file, `planning load <file> --strategy "
             "text_passthrough` (keeps every line; also use it for source files you cite), then "
             "`planning cite <reader-id> <start> <end>` the lines that show the result, and put that "
-            "[ref:start-end] after the claim. A claim with no citation will fail review.",
+            "[ref:start-end] after the claim. A claim with no citation is refused.",
             f'  planning content add {task.id} --tags <tag> --text "... [ref:start-end]"',
             "",
             f'Details about the in-progress project "{project.title}" that may be relevant to your job '

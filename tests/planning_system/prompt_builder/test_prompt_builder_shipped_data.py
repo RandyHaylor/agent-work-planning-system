@@ -68,8 +68,15 @@ def test_planner_dev_manager_and_worker_get_the_claim_tag_rule(catalog, name):
     for prefix in ("RESEARCH:", "ASK USER:", "VERIFY WITH USER:", "planning open-items"):   # build log #61
         assert prefix in text
     assert "a user quote (the why) AND a document reference (the proof)" in text
-    for command in ("planning references search", "propose-supersede", "confirm-supersede"):   # supersede spec
-        assert command in text
+    assert "planning references search" in text
+    # build log #102: the guidance matches the review rework (#95-#101)
+    assert "planning references supersede OLD NEW --project ID" in text
+    assert "no new node can be added until every earlier planning item in the project has passed review" in text
+    assert "the claim and its references don't line up. Neither side is assumed right" in text     # #93 stays
+    assert "only items written by a planner or admin are claim-reviewed" in text
+    for gone in ("propose-supersede", "confirm-supersede", "candidate", "trial review", "set done",
+                 "block done", "whole node", "nothing lost"):
+        assert gone not in text
 
 
 def test_session_injections_are_the_repo_file_as_is():

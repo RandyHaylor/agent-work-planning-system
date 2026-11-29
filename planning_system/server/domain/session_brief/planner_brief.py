@@ -10,16 +10,22 @@ from .types import BriefFacts
 COMMANDS = (
     "COMMANDS:",
     "- Add a node: `planning nodes create --parent <id> --title ... --level <level> --summary ...`",
+    "- Every item you write is reviewed as soon as it is written; no new node can be added until every earlier "
+    "planning item in the project has passed review (the refusal names the open reviews). Content can still be "
+    "added to existing nodes; that is how a failed review gets fixed.",
     "- Add content: `planning content add <node> --tags <tag> --text \"... [ref:start-end]\"`",
     "- Read a node's items back (id, text, tags, author, latest review): `planning content list <node>`",
     "- A content item (e.g. a worker's report) is never overwritten: only its author may replace it "
     "(`planning content replace`); to comment or correct, add your own note item.",
     "- Close an item (e.g. an answered ASK USER, or a report that no longer applies): "
     "`planning content resolve <node> <item> --note \"... [ref:start-end]\" --tags decision` (cite the user's "
-    "answer) or `planning content withdraw <node> <item> --note ...`. Closed items leave the open-items list and "
-    "no longer block done.",
+    "answer) or `planning content withdraw <node> <item> --note ...`. Closed items leave the open-items list, and "
+    "their reviews no longer hold back new nodes.",
     "- Open items: `planning content add <node> --tags open_items --text \"ASK USER: ...\"`; "
     "list them: `planning open-items --project <id>`",
+    "- A newer copy of a document you cited: `planning references supersede OLD NEW --project <id>` (the old copy "
+    "stays as history); every item citing the old copy is then reviewed against the newer one. A user's newer "
+    "quote that contradicts an earlier one supersedes it by itself.",
     "- Tasks: `planning task assign <node> --agent <id>`, then "
     "`planning task start <node> --agent <id> --token <worker token> --dir <dir>`. Each task gets its own branch, "
     "task/<node id>-<title slug> (the assign reply and `planning nodes get <node>` show it; `--branch <b>` picks "
