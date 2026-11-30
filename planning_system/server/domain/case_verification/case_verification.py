@@ -28,24 +28,25 @@ class CaseVerificationService(CaseVerification):
                 key = element_key(project_id, part.identifier)
                 self._reviews.supersede_for(key)
                 opened.append(self._reviews.open_element(project_id, node_id, key, fingerprint(part)))
-        return opened + self._re_review_parent(project_id, node_id, argument, opened)
+        return opened + self._re_review_reliant(project_id, node_id, argument, opened)
 
-    def _re_review_parent(self, project_id, node_id, argument, opened):
-        """Re-review on child submit (build log #131, #134): each submitted, non-draft element of the direct parent
-        node with a part this submit opened in its direct scope (the child's Goal under the parent's Goal or under
-        a Strategy of the parent node) is reviewed again. Ancestors further up are not."""
-        parent_id = self._tree.get(node_id).parent_id
-        if parent_id is None:
-            return []
+    def _re_review_reliant(self, project_id, node_id, argument, opened):
+        """Re-review on submit (build log #131, #134, #136): each submitted, non-draft element of this node or of its
+        direct parent node with a part this submit opened in its direct scope (SupportedBy it) is reviewed again,
+        once: elements this submit already opened are skipped. Only parts whose own text changed count as a change;
+        a re-review does not spread further, and ancestors further up are not reviewed."""
         opened_ids = {split_key(r.content_reference_id)[1] for r in opened}
+        parent_id = self._tree.get(node_id).parent_id
         reopened = []
-        for element in argument.parts(parent_id):
-            if (self._latest(project_id, element.identifier, fingerprint(element)) is None
-                    or not opened_ids & directly_supported_ids(argument.case, element)):
-                continue
-            key = element_key(project_id, element.identifier)
-            self._reviews.supersede_for(key)
-            reopened.append(self._reviews.open_element(project_id, parent_id, key, fingerprint(element)))
+        for owner in (node_id,) if parent_id is None else (node_id, parent_id):
+            for element in argument.parts(owner):
+                if (element.identifier in opened_ids
+                        or self._latest(project_id, element.identifier, fingerprint(element)) is None
+                        or not opened_ids & directly_supported_ids(argument.case, element)):
+                    continue
+                key = element_key(project_id, element.identifier)
+                self._reviews.supersede_for(key)
+                reopened.append(self._reviews.open_element(project_id, owner, key, fingerprint(element)))
         return reopened
 
     def statuses(self, argument):

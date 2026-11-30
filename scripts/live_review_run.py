@@ -243,6 +243,13 @@ def main() -> int:
                         and turn_in["reference_id"] not in {r["content_reference_id"] for r in supersede_reviews})
         print("  supersede reviews opened for submitted elements only and decided:", bool(supersede_ok),
               sorted(r["content_reference_id"] for r in supersede_reviews))
+        # build log #135: the task Goal ("live 72 hours") is re-reviewed on the expiry node's submit and relies on
+        # its Goal ("expire after 24 hours"): the contradiction fails
+        relied = next((r for r in listed if r.get("content_reference_id") == f"{pid}#N{tid}"
+                       and r.get("target_kind") == "element" and r.get("status") != "superseded"), {})
+        contradiction_ok = relied.get("status") == "failed"
+        print("  task Goal (72h) relying on the expiry Goal (24h) fails as a contradiction:", contradiction_ok,
+              relied.get("status"), str(relied.get("reason", ""))[:160])
 
         haiku_ok = True
         if not skip_claude:
@@ -255,7 +262,7 @@ def main() -> int:
             haiku_ok = decided.get("status") in ("passed", "failed")
             print("  Haiku decided the element:", haiku_ok, decided)
         good = (project_ok and turn_in_ok and reviews_ok and gate_ok and tree_ok and quotes_loaded
-                and bool(supersede_ok) and haiku_ok)
+                and bool(supersede_ok) and contradiction_ok and haiku_ok)
         print("LIVE REVIEW RUN", "PASSED" if good else "CHECK RESULTS")
         return 0 if good else 1
     finally:

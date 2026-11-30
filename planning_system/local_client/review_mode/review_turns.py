@@ -86,11 +86,18 @@ def _claim_and_references(packet: ReviewPacket) -> str:
 
 def _relied_on_lines(packet: ReviewPacket) -> str:
     """The Goals and Strategies directly under the element (build log #134): claims it relies on, each reviewed on its
-    own, so a sentence one of them states counts as supported. They are not references."""
+    own, so a sentence one of them states counts as supported. They are not references. A sentence that contradicts
+    one is not supported (build log #135; user 2026-11-30: "Yes, contradiction fails"); the rule sits here, beside
+    the claims, so the shared rules (and every element without relied-on claims) read as before."""
     if not packet.relies_on:
         return ""
     return ("\nCLAIMS THIS RELIES ON (reviewed separately; not references: a sentence that one of these claims "
-            "states counts as supported):\n" + "\n".join(f"- {claim}" for claim in packet.relies_on) + "\n")
+            "states counts as supported):\n" + "\n".join(f"- {claim}" for claim in packet.relies_on) + "\n"
+            + RELIED_ON_CONTRADICTION_RULE + "\n")
+
+
+RELIED_ON_CONTRADICTION_RULE = ("Rule: a sentence that contradicts a relied-on claim or a cited reference is not "
+                                "supported, even when a reference supports it.")
 
 
 def _element_lines(packet: ReviewPacket) -> str:

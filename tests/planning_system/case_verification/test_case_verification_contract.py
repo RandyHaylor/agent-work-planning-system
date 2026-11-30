@@ -57,14 +57,14 @@ def test_parts_are_drafts_until_submitted_then_each_is_reviewed_once(world):
     assert services.case_verification.submit(project.id, node.id) == []        # nothing changed: nothing reopened
 
 
-def test_a_changed_part_is_a_draft_again_and_only_it_is_reviewed_again(world):
+def test_a_changed_part_is_a_draft_again_and_only_it_and_what_relies_on_it_are_reviewed_again(world):
     services, stores, project, node, ref, _ = world
     item = goal_with_solution(services, project, node, ref)
     first = services.case_verification.submit(project.id, node.id)
     write(services, project, node, "Sn1", "Solution", "The user said 72 hours", [ref], "G1", item.reference_id)
     assert services.case_verification.draft_nodes(project.id) == [project.id, node.id]
     opened = services.case_verification.submit(project.id, node.id)
-    assert ids(opened) == ["Sn1"]
+    assert ids(opened) == ["G1", "Sn1"]                  # G1 relies on Sn1 directly (build log #136)
     old_sn1 = next(r for r in first if r.content_reference_id.endswith("#Sn1"))
     assert services.reviews.get(old_sn1.id).status == "superseded"
 
@@ -242,12 +242,37 @@ def test_a_changed_child_goal_statement_re_reviews_the_parent(world):
 
 
 def test_a_change_deeper_in_the_child_does_not_re_review_the_parent(world):
+    """Sn1 is directly under G1 (same node, re-reviewed, build log #136), not under the parent node's Goal."""
     services, stores, project, node, ref, _ = world
     item = goal_with_solution(services, project, node, ref)
     services.case_verification.submit(project.id, project.id)
     services.case_verification.submit(project.id, node.id)
     write(services, project, node, "Sn1", "Solution", "The user said 72 hours", [ref], "G1", item.reference_id)
-    assert ids(services.case_verification.submit(project.id, node.id)) == ["Sn1"]
+    assert ids(services.case_verification.submit(project.id, node.id)) == ["G1", "Sn1"]
+
+
+# Same-node re-review (build log #136). User 2026-11-30: "Yes, same rule" ("Any element whose direct support changed
+# on submit is re-reviewed, same node or parent node.").
+
+def test_a_changed_part_re_reviews_the_same_node_goal_that_relies_on_it(world):
+    services, stores, project, node, ref, _ = world
+    item = write(services, project, node, "G1", "Goal", "Entries live 72 hours")
+    write(services, project, node, "Sn1", "Solution", "The user's answer", [ref], under="G1")
+    services.case_verification.submit(project.id, node.id)
+    write(services, project, node, "G1", "Goal", "Entries expire after 24 hours", replaces=item.reference_id)
+    opened = services.case_verification.submit(project.id, node.id)
+    assert ids(opened) == sorted([node_goal_id(node.id), "G1"])
+    assert len(opened) == len({r.content_reference_id for r in opened})       # each opened once
+
+
+def test_an_element_changed_in_the_same_submit_is_opened_once(world):
+    services, stores, project, node, ref, _ = world
+    item = goal_with_solution(services, project, node, ref)
+    services.case_verification.submit(project.id, node.id)
+    services.tree.update(node.id, goal_statement="Entries expire after 72 hours.")
+    write(services, project, node, "Sn1", "Solution", "The user said 72 hours", [ref], "G1", item.reference_id)
+    opened = services.case_verification.submit(project.id, node.id)
+    assert ids(opened) == sorted([node_goal_id(node.id), "G1", "Sn1"])
 
 
 def test_a_strategy_of_the_parent_node_over_the_child_is_re_reviewed_not_the_parent_goal(world):

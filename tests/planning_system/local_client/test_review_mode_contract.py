@@ -19,7 +19,7 @@ from planning_system.local_client.harness_adapters.fakes import FakeAiCliAdapter
 from planning_system.local_client.review_mode import (ReviewerBackendFactory, ReviewerUnavailable, ReviewModeLoop,
                                                       ReviewPacket, UnparseableVerdict, Verdict)
 from planning_system.local_client.review_mode.fakes import FakeReviewModeLoop
-from planning_system.local_client.review_mode.review_turns import opening_turn
+from planning_system.local_client.review_mode.review_turns import bulk_turn, opening_turn
 from planning_system.local_client.review_mode.reviewer_backends import ClaudeCodeBackend, PiBackend
 from planning_system.model_calls import FakeOneShotModelCall, ModelCallFailed, load_model_endpoints
 from planning_system.local_client.review_mode.reviewer_backends.fakes import (FakeReviewerBackend, turn_reply,
@@ -182,6 +182,22 @@ def test_relied_on_claims_are_shown_as_claims_reviewed_separately_not_as_referen
     assert "CLAIMS THIS RELIES ON (reviewed separately" in prompt
     assert "N2 (Goal) Entries expire on time." in prompt
     assert "CLAIMS THIS RELIES ON" not in opening_turn(PACKET)
+
+
+def test_a_sentence_contradicting_a_relied_on_claim_is_not_supported():
+    """Build log #135. User 2026-11-30: "Yes, contradiction fails" ("Add to the reviewer rule: a sentence that
+    contradicts a relied-on claim or a cited reference is not supported."). The 72h parent over a 24h child."""
+    packet = ReviewPacket.from_json({
+        "review_id": "rev-3", "node_title": "lifetime", "node_context_summary": "",
+        "claim_text": "Entries live 72 hours.", "citations": [], "element_id": "N1", "element_type": "Goal",
+        "relies_on": ["N2 (Goal) Entries expire after 24 hours."]})
+    sentences = ["Entries live 72 hours."]
+    for prompt in (opening_turn(packet), bulk_turn(packet, sentences)):
+        assert "contradicts a relied-on claim or a cited reference is not supported" in prompt
+        assert "Entries expire after 24 hours." in prompt and "Entries live 72 hours." in prompt
+        assert ("Does this sentence make a claim not fully supported by an included user or document reference?"
+                in prompt)
+    assert "contradicts a relied-on claim" not in opening_turn(PACKET)          # no relied-on claims: prompt as before
 
 
 @pytest.mark.parametrize("answer, expected", [

@@ -13,8 +13,9 @@ class CaseVerification(ABC):
     def submit(self, project_id: int, node_id: int) -> list:
         """Draft, then submit: every part of the node (its Goal, its open elements) that changed since its latest
         live element review, or never had one, gets its older reviews superseded and one new element review. Each
-        submitted element of the direct parent node with an opened part directly SupportedBy it (e.g. the child's
-        Goal) is re-reviewed the same way. Returns the opened records."""
+        submitted, non-draft element of this node or of the direct parent node with an opened part directly
+        SupportedBy it (e.g. G1 under the node's Goal, or the child's Goal) is re-reviewed the same way, once.
+        Returns the opened records."""
 
     @abstractmethod
     def statuses(self, argument) -> dict[str, ElementStatus]:

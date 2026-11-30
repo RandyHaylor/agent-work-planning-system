@@ -216,11 +216,13 @@ def test_citation_checks_drafts_submit_and_review(api, http):
     with pytest.raises(Conflict):
         planner.create_node(modules["id"], "cache sizing", "build", "How big.")
 
-    # replace -> a draft again -> resubmit: only G1 is reviewed again, its old review superseded
+    # replace -> a draft again -> resubmit: G1 is reviewed again, its old review superseded, and the node's Goal
+    # that relies on G1 is re-reviewed (#136)
     planner.replace_content(task["id"], goal["reference_id"], "Use 72 hours for entries")
-    [again] = planner.submit_node(task["id"])["review_ids"]
+    again = planner.submit_node(task["id"])["review_ids"]
+    assert len(again) == 2
     statuses = {r["id"]: r["status"] for r in reviews.list(project["id"]).json()}
-    assert statuses[seen["id"]] == "superseded" and statuses[again] == "pending"
+    assert statuses[seen["id"]] == "superseded" and {statuses[r] for r in again} == {"pending"}
     pass_all(reviewer, project["id"])
     assert planner.create_node(modules["id"], "cache sizing", "build", "How big.")["title"] == "cache sizing"
 
