@@ -61,7 +61,7 @@ class DomainServicesFactory(ServicesFactory):
         tree = ProjectTreeService(stores.tree, references, s.clock)
         agents = AgentRegistryService(stores.agent_registry, s.clock)
         issuer = CredentialIssuerService(stores.credentials, s.policy)
-        verified = verified_cases(stores.cases, references, tree, lambda **wiring: ReviewLedgerService(
+        verified = verified_cases(stores.cases, stores.case_citations, references, tree, lambda **wiring: ReviewLedgerService(
             stores.reviews, references, tree, s.clock, s.review_lease, **wiring))
         return Services(
             tree=tree, references=references, temp_cache=temp_cache,

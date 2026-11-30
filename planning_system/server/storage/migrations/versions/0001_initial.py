@@ -122,6 +122,17 @@ def upgrade() -> None:
     )
     op.create_index(op.f('ix_references_sha256'), 'references', ['sha256'], unique=False)
     op.execute(f'CREATE INDEX ix_references_full_text ON "references" USING gin ({FULL_TEXT})')
+    op.create_table('case_citations',
+    sa.Column('case_id', sa.Text(), nullable=False),
+    sa.Column('element_id', sa.Text(), nullable=False),
+    sa.Column('reference_id', sa.Text(), nullable=False),
+    sa.Column('start_line', sa.Integer(), nullable=False),
+    sa.Column('end_line', sa.Integer(), nullable=False),
+    sa.ForeignKeyConstraint(['case_id'], ['assurance_cases.id'], ondelete='CASCADE'),
+    sa.ForeignKeyConstraint(['reference_id'], ['references.id'], ),
+    sa.PrimaryKeyConstraint('case_id', 'element_id', 'reference_id', 'start_line', 'end_line')
+    )
+    op.create_index('ix_case_citations_reference_id', 'case_citations', ['reference_id'], unique=False)
     op.create_table('temp_cache_entries',
     sa.Column('cache_id', sa.Text(), nullable=False),
     sa.Column('owner', sa.Text(), nullable=False),
@@ -164,6 +175,8 @@ def downgrade() -> None:
     op.drop_index(op.f('ix_temp_cache_entries_owner'), table_name='temp_cache_entries')
     op.drop_index(op.f('ix_temp_cache_entries_created_at'), table_name='temp_cache_entries')
     op.drop_table('temp_cache_entries')
+    op.drop_index('ix_case_citations_reference_id', table_name='case_citations')
+    op.drop_table('case_citations')
     op.execute('DROP INDEX IF EXISTS ix_references_full_text')
     op.drop_index(op.f('ix_references_sha256'), table_name='references')
     op.drop_table('references')

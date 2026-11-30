@@ -7,7 +7,8 @@ from dataclasses import dataclass
 from typing import Callable
 
 from assurance_case import AssuranceCases, CaseStore
-from planning_system.server.domain.case_quotes import QuoteReferenceProvider
+from planning_system.server.domain.case_quotes import (CaseCitationStoragePort, CitationListedCaseStore,
+                                                       QuoteReferenceProvider)
 from planning_system.server.domain.content_review import TARGET_CASE_ELEMENT
 
 from .case_verification import CaseVerificationService
@@ -30,13 +31,15 @@ class _ProjectCitationIndex:
         return found + (self.verification.project_citations(project_id) if self.verification else [])
 
 
-def verified_cases(case_store: CaseStore, references, tree, make_ledger: Callable) -> VerifiedCases:
-    """make_ledger(extra_packet_builders=..., project_citations=...) -> a ReviewLedger."""
+def verified_cases(case_store: CaseStore, case_citations: CaseCitationStoragePort, references, tree,
+                   make_ledger: Callable) -> VerifiedCases:
+    """make_ledger(extra_packet_builders=..., project_citations=...) -> a ReviewLedger. Every case save also
+    rewrites the case's citation list (build log #120), which verification reads."""
     quotes = QuoteReferenceProvider(references)
-    cases = AssuranceCases(case_store, references=quotes)
+    cases = AssuranceCases(CitationListedCaseStore(case_store, case_citations), references=quotes)
     handle = _ProjectCitationIndex()
     ledger = make_ledger(extra_packet_builders={TARGET_CASE_ELEMENT: ElementPacketBuilder(cases, quotes,
                                                                                           tree).build},
                          project_citations=lambda project_id: handle.project_citations(tree, project_id))
-    handle.verification = CaseVerificationService(cases, ledger, tree)
+    handle.verification = CaseVerificationService(cases, case_citations, ledger, tree)
     return VerifiedCases(cases, ledger, handle.verification)

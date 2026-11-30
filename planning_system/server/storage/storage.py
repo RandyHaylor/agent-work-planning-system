@@ -9,6 +9,7 @@ from assurance_case import CaseStore
 from planning_system.configuration import ConfigSection
 from planning_system.server.domain.agent_registry import AgentRegistryStoragePort
 from planning_system.server.domain.authentication import CredentialStoragePort
+from planning_system.server.domain.case_quotes import CaseCitationStoragePort
 from planning_system.server.domain.content_review import ReviewStoragePort
 from planning_system.server.domain.project_tree import TreeStoragePort
 from planning_system.server.domain.references import ReferenceStoragePort, TempCacheStoragePort
@@ -19,6 +20,7 @@ from alembic.config import Config as AlembicConfig
 
 from .engine_setup import Transactions, TransactionsInterface, create_engine_from_section
 from .postgres_agent_registry_store import PostgresAgentRegistryStore
+from .postgres_case_citation_store import PostgresCaseCitationStore
 from .postgres_case_store import PostgresCaseStore
 from .postgres_credential_store import PostgresCredentialStore
 from .postgres_halt_store import PostgresHaltStore
@@ -40,6 +42,7 @@ class Stores:
     reviews: ReviewStoragePort
     halts: Optional[HaltStoragePort] = None
     cases: Optional[CaseStore] = None              # assurance cases (build log #106)
+    case_citations: Optional[CaseCitationStoragePort] = None   # which case elements cite which quote (#120)
 
 
 @dataclass(frozen=True)
@@ -50,7 +53,8 @@ class Storage:
         return Stores(tree=PostgresTreeStore(conn), references=PostgresReferenceStore(conn),
                       temp_cache=PostgresTempCacheStore(conn), credentials=PostgresCredentialStore(conn),
                       agent_registry=PostgresAgentRegistryStore(conn), reviews=PostgresReviewStore(conn),
-                      halts=PostgresHaltStore(conn), cases=PostgresCaseStore(conn))
+                      halts=PostgresHaltStore(conn), cases=PostgresCaseStore(conn),
+                      case_citations=PostgresCaseCitationStore(conn))
 
 
 def create_storage(section: ConfigSection) -> Storage:

@@ -1,7 +1,8 @@
 """CaseVerificationService: verification of node assurance cases over the review ledger (build log #106).
 User 2026-11-29: "I don't wanna fake functionality for verification inside that tool; verification would happen by
 referencing that tool from outside"; "The verification is a wrapper layer around [the tool]."
-Every element is reviewed alike: no type, flag or label the writer sets exempts it."""
+Every element is reviewed alike: no type, flag or label the writer sets exempts it. Which elements cite a quote is
+read from the citation list kept beside the cases (build log #120), not by scanning case documents."""
 from __future__ import annotations
 
 from typing import Optional
@@ -11,7 +12,7 @@ from planning_system.server.domain.content_review import SUPERSEDED
 from planning_system.server.domain.project_tree import ProjectCitation
 
 from .element_fingerprint import element_key, fingerprint
-from .evidence_scope import evidence_in_scope, own_citations
+from .evidence_scope import evidence_in_scope
 from .interface import CaseVerification
 from .types import UNREVIEWED, ElementStatus
 
@@ -22,8 +23,9 @@ def case_subject(node_id: int) -> str:
 
 
 class CaseVerificationService(CaseVerification):
-    def __init__(self, cases: AssuranceCases, reviews, tree):
-        self._cases, self._reviews, self._tree = cases, reviews, tree
+    def __init__(self, cases: AssuranceCases, citations, reviews, tree):
+        """citations: the CaseCitationStoragePort the cases' saves keep up to date."""
+        self._cases, self._citations, self._reviews, self._tree = cases, citations, reviews, tree
 
     def sync(self, project_id, node_id, before, after):
         opened = []
@@ -43,17 +45,20 @@ class CaseVerificationService(CaseVerification):
         return found
 
     def reverify_citing(self, project_id, reference_id):
+        """Every element with the reference in its evidence scope, in the cases whose elements cite it."""
+        nodes = self._project_subjects(project_id)
         opened = []
-        for node_id, case in self._project_cases(project_id):
+        for case_id in dict.fromkeys(r.case_id for r in self._citations.citing(reference_id) if r.subject in nodes):
+            case = self._cases.get(case_id)
             for element in case.elements:
                 if any(c.reference_id == reference_id for c in evidence_in_scope(case, element)):
-                    opened.append(self._reopen(project_id, node_id, case, element))
+                    opened.append(self._reopen(project_id, nodes[case.subject], case, element))
         return opened
 
     def project_citations(self, project_id):
-        return [ProjectCitation(node_id, element_key(case, element.identifier), frozenset(), citation)
-                for node_id, case in self._project_cases(project_id)
-                for element in case.elements for citation in own_citations(element)]
+        nodes = self._project_subjects(project_id)
+        return [ProjectCitation(nodes[r.subject], f"{r.case_id}#{r.element_id}", frozenset(), r.citation)
+                for r in self._citations.for_subjects(nodes)]
 
     def _reopen(self, project_id, node_id, case, element):
         key = element_key(case, element.identifier)
@@ -67,11 +72,9 @@ class CaseVerificationService(CaseVerification):
             return live[-1]
         return None
 
-    def _project_cases(self, project_id):
-        for node in self._tree.list_nodes(project_id):
-            case = self._cases.for_subject(case_subject(node.id))
-            if case is not None:
-                yield node.id, case
+    def _project_subjects(self, project_id) -> dict[str, int]:
+        """The case subject of every node in the project -> the node's id."""
+        return {case_subject(node.id): node.id for node in self._tree.list_nodes(project_id)}
 
     @staticmethod
     def _removed(before: Optional[AssuranceCase], after: AssuranceCase) -> list[str]:

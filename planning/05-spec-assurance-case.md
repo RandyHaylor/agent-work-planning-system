@@ -70,9 +70,13 @@ planning_system/server/domain/case_verification/   VERIFICATION WRAPPER (imports
 planning_system/server/domain/case_quotes/   OUR QUOTES IN CASES (imports assurance_case, references, content_review)
   quote_locator.py                   a library citation <-> the inline reference JSON; parse what callers write
   quote_provider.py                  QuoteReferenceProvider: the reference library as the core's ReferenceProvider
+  citation_list.py                   the citation list derived from the inline references: ElementCitation,
+                                     CaseCitationStoragePort, CitationListedCaseStore (a CaseStore decorator whose
+                                     save also rewrites the case's rows)
 
 planning_system/server/... INTEGRATION
   storage/postgres_case_store.py     CaseStore over table assurance_cases (jsonb document)
+  storage/postgres_case_citation_store.py   the citation list over table case_citations
   commands/case_commands.py          GetNodeCase, AddCaseElement, UpdateCaseElement, RemoveCaseElement,
                                      LinkCaseElements, UnlinkCaseElements
   commands/case_editing.py           shared steps: load/open the node's case, check references, save, sync,
@@ -119,7 +123,16 @@ User 2026-11-29: "it seems critical that you would be able to add quotes. Perhap
 - Ours: `{"source": "urn:planning:reference:<reference id>", "selector": {"type": "FragmentSelector", "conformsTo": "http://tools.ietf.org/rfc/rfc5147", "value": "line=<start-1>,<end>"}}` (RFC 5147 line positions count from 0, so `[id:3-5]` is `line=2,5`). Callers may write the shorthand `[id:start-end]`; the server stores the JSON.
 - Write check (as for content): each reference must be ours, exist, be current and be in range. A case statement holds no citations: quotes go in references.
 - Reading a case (GET /nodes/{id}/case, `planning case show`) returns each element's references as `{reference, label, current, quote}`, read through `QuoteReferenceProvider`.
-- Verification reads evidence from the elements' references (own + Solutions under it via SupportedBy); the supersede flow and the all-quotes check use the same inline references.
+- Verification reads evidence from the elements' references (own + Solutions under it via SupportedBy).
+
+## Citation list (build log #120)
+
+User 2026-11-29: "Citations can be in a side table why would you remove that?"; "Quotes can be in the assurance inline, doesn't mean we can't still have the list".
+
+- The inline references in the case JSON stay the source; the core is unchanged and knows nothing of the list.
+- Table `case_citations`: one row per (case_id, element_id, reference_id, start_line, end_line), all five the primary key. `case_id` is a foreign key to `assurance_cases.id` (on delete cascade), `reference_id` a foreign key to `references.id`, so the database refuses a citation of a reference that does not exist. Index `ix_case_citations_reference_id`. The case's subject is read by joining `assurance_cases`.
+- Derived from the inline references (`element_citations(case)`) and rewritten by `CitationListedCaseStore.save` right after the case document, in the same transaction, so the two never disagree.
+- Used for "which elements cite reference X": the supersede flow (`reverify_citing`: the cases the list names, then each element whose evidence scope holds X) and the project's case citations (`project_citations`: the all-quotes check and the quote-check packet).
 
 ## Verification wrapper
 
@@ -145,7 +158,8 @@ User: "does this sentence make a claim not fully supported by an included user o
 ## Integration tests
 
 - core: `tests/planning_system/assurance_case/test_assurance_case_contract.py` [InMemoryCaseStore] (kept under `tests/planning_system/` so the standard test command runs it; it imports only `assurance_case`): build a goal/strategy/solution case; refused connections (Solution SupportedBy Goal, Context SupportedBy anything, InContextOf to a Goal); cycle refused; duplicate / missing identifier refused; a Solution needs a reference, any element may carry them, a reference listed twice is refused; reference JSON round trip, malformed reference refused; references read through an injected provider and as raw locators without one; undeveloped only on Goal/Strategy; Challenge from Goal/Solution only; document round trip validates against the schema; a document that breaks the schema is refused.
-- storage: `tests/planning_system/storage/test_case_store_contract.py` [InMemory, Postgres].
+- storage: `tests/planning_system/storage/test_case_store_contract.py` [InMemory, Postgres]; `test_case_citation_list_contract.py` [InMemory, Postgres]: the list matches the inline references after add, link, update, unlink and remove; lookups by reference and subject; Postgres refuses a citation of a missing reference.
+- case_verification: the supersede lookup goes through the citation list.
 - verification: `tests/planning_system/case_verification/test_case_verification_contract.py`: element reviews opened on add, re-opened on statement/evidence change, superseded on remove; evidence scope is the element's own references plus Solutions reached by SupportedBy; packet carries type, statement, neighbours and resolved quotes; the core reads the quotes through our provider.
 - quotes: `tests/planning_system/case_quotes/test_case_quotes_contract.py`: citation <-> inline JSON, JSON or shorthand accepted, anything else refused, provider loads the quote and knows a missing one is not current.
 - end to end: `tests/planning_system/end_to_end/test_assurance_case_in_process.py`: planner builds a case; a failed element blocks a new node; fixing it unblocks; worker can't edit the case; uncited content passes the write and is judged by the reviewer; `case show` returns the inline reference with its quote loaded; a reference that is not ours, out of range, a Solution with none, or a citation in a statement is refused.

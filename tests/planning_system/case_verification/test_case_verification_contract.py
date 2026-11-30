@@ -8,6 +8,7 @@ from planning_system.server.domain.case_quotes import case_reference
 from planning_system.server.domain.case_verification import UNREVIEWED, case_subject
 from planning_system.server.domain.content_review import Verdict
 from planning_system.server.domain.references import parse_citation
+from planning_system.server.storage.fakes import in_memory_stores
 
 G, SN, C = ElementType.GOAL, ElementType.SOLUTION, ElementType.CONTEXT
 SUPPORTED_BY = RelationshipType.SUPPORTED_BY
@@ -106,6 +107,25 @@ def test_a_superseded_reference_reopens_every_element_citing_it(world):
     case, _ = edit(services, project, node, goal_with_solution(citation))
     reference_id = citation.source.rsplit(":", 1)[1]
     opened = services.case_verification.reverify_citing(project.id, reference_id)
+    assert sorted(r.content_reference_id.split("#")[1] for r in opened) == ["G1", "Sn1"]
+
+
+def test_supersede_finds_the_citing_cases_through_the_citation_list():
+    """Build log #120: "which elements cite X" is read from the list kept beside the cases, not from case JSON."""
+    stores = in_memory_stores()
+    services = fake_services(stores)
+    project = services.tree.create(None, "Cache", "what we're doing", "A cache.")
+    node = services.tree.create(project.id, "lifetime", "requirements", "How long entries live.")
+    quote = services.references.store_user_exchange("s-1", "Use 72 hours.", "How long?")
+    case, _ = edit(services, project, node, goal_with_solution(case_reference(parse_citation(f"[{quote.id}:2-2]"))))
+    [row] = stores.case_citations.citing(quote.id)
+    assert (row.case_id, row.subject, row.element_id) == (case.identifier, case_subject(node.id), "Sn1")
+    saved = stores.case_citations.citing(quote.id)
+    stores.case_citations.replace(case.identifier, [])          # the list, not the case, says who cites it
+    assert services.case_verification.reverify_citing(project.id, quote.id) == []
+    assert services.case_verification.project_citations(project.id) == []
+    stores.case_citations.replace(case.identifier, saved)
+    opened = services.case_verification.reverify_citing(project.id, quote.id)
     assert sorted(r.content_reference_id.split("#")[1] for r in opened) == ["G1", "Sn1"]
 
 

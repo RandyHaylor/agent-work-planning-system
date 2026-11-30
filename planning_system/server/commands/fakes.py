@@ -12,6 +12,7 @@ from typing import Any, Callable, Optional
 
 from assurance_case import InMemoryCaseStore
 from planning_system.contract import Forbidden, NotFound, Principal
+from planning_system.server.domain.case_quotes.fakes import InMemoryCaseCitationStore
 from planning_system.server.domain.case_verification import verified_cases
 from planning_system.server.domain.access.fakes import TablePermissionPolicy
 from planning_system.server.domain.access import CredentialScope, NodeFacts, ReferenceFacts, TempEntryFacts
@@ -52,7 +53,8 @@ def fake_services(stores=None) -> Services:
     temp_cache = FakeTempCache(stores.temp_cache, stores.references, ReferenceClock())
     reader = ReaderService(temp_cache, references, Ingestion(stores.references, temp_cache=temp_cache),
                            load_config(SCANNER_CONFIG_PATH))
-    verified = verified_cases(stores.cases or InMemoryCaseStore(), references, tree,
+    verified = verified_cases(stores.cases or InMemoryCaseStore(),
+                              stores.case_citations or InMemoryCaseCitationStore(), references, tree,
                               lambda **wiring: FakeReviewLedger(references, tree, **wiring))
     return Services(tree=tree, references=references, temp_cache=temp_cache,
                     context=FakeContextAssembler(tree, references), agents=agents, issuer=auth,
