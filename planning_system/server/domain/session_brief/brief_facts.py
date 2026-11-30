@@ -19,19 +19,22 @@ USER_ORIGINS = frozenset({ORIGIN_USER_EXCHANGE, ORIGIN_PROPOSAL_RESPONSE})
 
 
 class BriefFactsReader:
-    def __init__(self, tree, references):
+    def __init__(self, tree, references, reviews):
         self._tree = tree
         self._references = references
+        self._reviews = reviews
 
-    def read(self, node_id: int, level_names: Sequence[str], with_user_quotes: bool) -> BriefFacts:
+    def read(self, node_id: int, level_names: Sequence[str], with_user_quotes: bool,
+             with_review_history: bool = False) -> BriefFacts:
         node = self._tree.get(node_id)
         all_ancestors = self._tree.ancestors(node_id)
         ancestors = [a for a in all_ancestors if a.state != ABANDONED]
         project = all_ancestors[0] if all_ancestors else node
         user_quotes = self._user_quotes(project.id) if with_user_quotes else ()
+        history = tuple(self._reviews.node_histories(node_id)) if with_review_history else ()
         return BriefFacts(_line(node), _line(project), tuple(_line(a) for a in ancestors),
                           tuple(self._content_line(c) for c in self._tree.content(node_id)),
-                          user_quotes, tuple(level_names))
+                          user_quotes, tuple(level_names), history)
 
     def _content_line(self, content) -> ContentLine:
         text = self._references.get(content.reference_id).text

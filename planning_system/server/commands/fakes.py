@@ -64,7 +64,7 @@ def fake_services(stores=None) -> Services:
                     reader=reader,
                     related=FakeRelatedReferences(stores.references),
                     halt=HaltSwitchService(stores.halts or InMemoryHaltStore(), TickingClock()),
-                    briefs=FakeSessionBriefs(tree, references),
+                    briefs=FakeSessionBriefs(tree, references, verified.verification),
                     argument=verified.argument, case_verification=verified.verification, quotes=verified.quotes)
 
 

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Optional
 
 UNREVIEWED = "unreviewed"
@@ -15,3 +16,24 @@ class ElementStatus:
     review_id: Optional[str] = None
     reason: str = ""
     draft: bool = True               # never submitted, or its type, statement or references changed since
+
+
+@dataclass(frozen=True)
+class ReviewHistoryEntry:
+    """One review of a part, as the planner sees it (build log #138): what it judged and what it said."""
+    review_id: str
+    kind: str                        # element | supersede
+    verdict: str                     # passed | failed once decided; else pending | taken | superseded
+    superseded: bool                 # a later submit or close replaced it
+    reason: str
+    statement: str                   # the statement as it was put up for review
+    references: tuple                # tuple[str, ...]: its own references then (citations "[ref:a-b]")
+    created_at: datetime
+    decided_at: Optional[datetime]
+
+
+@dataclass(frozen=True)
+class PartHistory:
+    """A part of a node ("G1 Goal", "N4 Goal") and its reviews, oldest first."""
+    element: str
+    reviews: tuple                   # tuple[ReviewHistoryEntry, ...]

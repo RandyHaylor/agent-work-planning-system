@@ -31,12 +31,15 @@ CONTENT_REVIEWS = Table(
     Column("findings", JSON, nullable=False, server_default="[]"),
     Column("reviewed_with", JSON),                                # the verdict's reviewer
     Column("subject_version", Text),                              # element: the submitted fingerprint
+    Column("judged_statement", Text, nullable=False, server_default=""),   # element / supersede: as submitted
+    Column("judged_references", JSON, nullable=False, server_default="[]"),
+    Column("verdict", Text),                                      # passed | failed once decided (#138)
     Index("ix_content_reviews_project_status", "project_id", "status"),
 )
 
 _FIELDS = ("id", "project_id", "node_id", "content_reference_id", "status", "reviewer", "taken_at",
            "reason", "suggested_title", "created_at", "decided_at", "target_kind", "against_reference_id",
-           "replaces_reference_id", "subject_version")
+           "replaces_reference_id", "subject_version", "judged_statement", "verdict")
 _ORDER = (CONTENT_REVIEWS.c.created_at, CONTENT_REVIEWS.c.id)
 
 
@@ -85,10 +88,12 @@ class PostgresReviewStore(ReviewStoragePort):
 
     def _records(self, statement):
         return [ReviewRecord(**{f: r._mapping[f] for f in _FIELDS}, findings=tuple(r._mapping["findings"] or ()),
+                             judged_references=tuple(r._mapping["judged_references"] or ()),
                              reviewed_with=ReviewedWith.from_dict(r._mapping["reviewed_with"]))
                 for r in self._conn.execute(statement)]
 
 
 def _row(record: ReviewRecord) -> dict:
     return {**{f: getattr(record, f) for f in _FIELDS}, "findings": list(record.findings),
+            "judged_references": list(record.judged_references),
             "reviewed_with": dataclasses.asdict(record.reviewed_with) if record.reviewed_with else None}

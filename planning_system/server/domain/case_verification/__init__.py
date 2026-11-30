@@ -4,12 +4,13 @@ in the review ledger, where the reviewer judges it: is every sentence of its sta
 references in its evidence scope (its own and those of the Solutions directly under it; the Goals and Strategies
 directly under it are claims it relies on, reviewed separately), and (for a content element) is it the right GSN type. Draft nodes and failed or
 pending reviews gate new nodes. Public: CaseVerification (ABC), CaseVerificationService, ElementStatus, UNREVIEWED,
-VerifiedArgument, verified_argument, element_key."""
+PartHistory, ReviewHistoryEntry, VerifiedArgument, verified_argument, element_key."""
 from .case_verification import CaseVerificationService
 from .element_fingerprint import element_key
 from .interface import CaseVerification
-from .types import UNREVIEWED, ElementStatus
+from .types import UNREVIEWED, ElementStatus, PartHistory, ReviewHistoryEntry
 from .wiring import VerifiedArgument, verified_argument
 
-__all__ = ["CaseVerification", "CaseVerificationService", "ElementStatus", "UNREVIEWED", "VerifiedArgument",
+__all__ = ["CaseVerification", "CaseVerificationService", "ElementStatus", "PartHistory", "ReviewHistoryEntry",
+           "UNREVIEWED", "VerifiedArgument",
            "element_key", "verified_argument"]

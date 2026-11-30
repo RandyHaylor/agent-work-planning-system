@@ -76,6 +76,17 @@ def test_reviewed_with_round_trip(review_store):
     assert review_store.get("rev-none").reviewed_with is None
 
 
+def test_judged_subject_and_kept_verdict_round_trip(review_store):
+    """What a review judged and its decided verdict after it was superseded (build log #138)."""
+    judged = record("rev-j", status="superseded", verdict=FAILED, reason="says 72, not 24",
+                    judged_statement="Entries live 24 hours", judged_references=("ref-q:1-1", "ref-d:2-3"))
+    review_store.add(judged)
+    review_store.add(record("rev-plain"))
+    assert review_store.get("rev-j") == judged
+    plain = review_store.get("rev-plain")
+    assert (plain.judged_statement, plain.judged_references, plain.verdict) == ("", (), None)
+
+
 def test_ledger_stores_the_verdicts_reviewer():
     ledger = ReviewLedgerService(InMemoryReviewStorage(), None, None, TickingClock(), None, None)
     ledger._storage.add(record("rev-l", status=TAKEN, reviewer="r1", taken_at=T0))

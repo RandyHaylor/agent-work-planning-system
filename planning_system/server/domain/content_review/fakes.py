@@ -70,17 +70,19 @@ class FakeReviewLedger(ReviewLedger):
         self._records: dict[str, ReviewRecord] = {}
         self._ids = itertools.count(1)
 
-    def open_element(self, project_id, node_id, element_key, subject_version):
-        return self._new(project_id, node_id, element_key, subject_version=subject_version)
+    def open_element(self, project_id, node_id, element_key, subject_version, judged):
+        return self._new(project_id, node_id, element_key, subject_version=subject_version,
+                         judged_statement=judged.statement, judged_references=tuple(judged.references))
 
     def for_item(self, content_reference_id):
         return sorted((r for r in self._records.values() if r.content_reference_id == content_reference_id),
                       key=lambda r: (r.created_at, r.id))
 
     def open_supersede(self, project_id, node_id, content_reference_id, replaces_reference_id,
-                       against_reference_id):
+                       against_reference_id, judged):
         return self._new(project_id, node_id, content_reference_id, target_kind="supersede",
-                         replaces_reference_id=replaces_reference_id, against_reference_id=against_reference_id)
+                         replaces_reference_id=replaces_reference_id, against_reference_id=against_reference_id,
+                         judged_statement=judged.statement, judged_references=tuple(judged.references))
 
     def open_quote_check(self, project_id, node_id, content_reference_id, new_quote_reference_id):
         return self._new(project_id, node_id, content_reference_id, target_kind="quote_check",
@@ -122,7 +124,8 @@ class FakeReviewLedger(ReviewLedger):
 
     def submit(self, review_id, reviewer, verdict):
         record = self._held(review_id, reviewer)
-        record = dataclasses.replace(record, status=PASSED if verdict.passed else FAILED, reason=verdict.reason,
+        outcome = PASSED if verdict.passed else FAILED
+        record = dataclasses.replace(record, status=outcome, verdict=outcome, reason=verdict.reason,
                                      suggested_title=verdict.suggested_title, findings=tuple(verdict.findings),
                                      reviewed_with=verdict.reviewed_with, decided_at=self._clock.now())
         self._records[record.id] = record

@@ -22,6 +22,15 @@ class CaseVerification(ABC):
         """Element id -> its current verification and whether it is a draft."""
 
     @abstractmethod
+    def history(self, project_id: int, element_id: str) -> tuple:
+        """Every element and supersede review of the part, oldest first, as ReviewHistoryEntry: verdict, reason and the
+        statement and references it judged (build log #138). () when it never had one."""
+
+    @abstractmethod
+    def node_histories(self, node_id: int) -> tuple:
+        """The node's parts (its Goal, then its open elements), each as a PartHistory with its history."""
+
+    @abstractmethod
     def draft_nodes(self, project_id: int) -> list[int]:
         """The project's nodes with a draft part (abandoned nodes and review tasks are not counted)."""
 

@@ -74,7 +74,7 @@ class DomainServicesFactory(ServicesFactory):
             reader=ReaderService(temp_cache, references, ingestion, s.scanner_config, s.json_reader),
             related=RelatedReferenceFinder(stores.references),
             halt=HaltSwitchService(stores.halts, s.clock) if stores.halts is not None else None,
-            briefs=SessionBriefWriter(tree, references))
+            briefs=SessionBriefWriter(tree, references, verified.verification))
 
 
 __all__ = ["DomainServicesFactory", "DomainSettings", "SystemClock"]

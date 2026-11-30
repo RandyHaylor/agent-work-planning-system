@@ -7,7 +7,8 @@ import pytest
 
 from planning_system.contract import Conflict, NotFound
 from planning_system.server.domain.content_review import (FAILED, PASSED, PENDING, SUPERSEDED, TAKEN,
-                                                          ReviewLedgerService, ReviewSubject, Verdict)
+                                                          JudgedSubject, ReviewLedgerService, ReviewSubject,
+                                                          Verdict)
 from planning_system.server.domain.references import citations_in
 from planning_system.server.domain.content_review.fakes import (FakeReviewLedger, InMemoryReviewStorage,
                                                                 TickingClock)
@@ -58,7 +59,8 @@ def make_ledger(request, world):
 
 
 def open_one(ledger, world):
-    return ledger.open_element(world["project"].id, world["node"].id, world["content"].reference_id, "v1")
+    return ledger.open_element(world["project"].id, world["node"].id, world["content"].reference_id, "v1",
+                               JudgedSubject("TTL is 72 hours", ("ref-doc:2-2",)))
 
 
 # 9
@@ -66,6 +68,8 @@ def test_9_open_is_pending_and_listed(make_ledger, world):
     ledger = make_ledger()
     record = open_one(ledger, world)
     assert record.status == PENDING and record.id.startswith("rev-") and record.reviewer is None
+    assert (record.judged_statement, record.judged_references, record.verdict) == \
+        ("TTL is 72 hours", ("ref-doc:2-2",), None)                    # what it judged, kept (#138)
     assert [r.id for r in ledger.list(world["project"].id, PENDING)] == [record.id]
     assert ledger.list(world["project"].id, FAILED) == []
     assert ledger.list(world["project"].id, node_id=world["node"].id)[0].id == record.id
@@ -98,7 +102,7 @@ def test_9c_only_the_holder_submits_or_releases(make_ledger, world):
     decided = ledger.submit(record.id, "reviewer-a", Verdict(False, "quote does not say 72", "cache lifetime"))
     assert (decided.status, decided.reason, decided.suggested_title) == (FAILED, "quote does not say 72",
                                                                          "cache lifetime")
-    assert decided.decided_at is not None
+    assert decided.decided_at is not None and decided.verdict == FAILED
     with pytest.raises(Conflict):
         ledger.submit(record.id, "reviewer-a", Verdict(True, "again"))
 
@@ -131,6 +135,8 @@ def test_9f_supersede_for_marks_the_elements_records_superseded(make_ledger, wor
     pending = open_one(ledger, world)
     ledger.supersede_for(world["content"].reference_id)
     assert {ledger.get(record.id).status, ledger.get(pending.id).status} == {SUPERSEDED}
+    assert (ledger.get(record.id).verdict, ledger.get(pending.id).verdict) == (FAILED, None)   # kept (#138)
+    assert ledger.get(record.id).reason == "no"
     assert ledger.blocking_in_project(world["project"].id) == []
 
 
@@ -162,9 +168,10 @@ def test_document_supersede_packet_compares_old_cited_lines_with_the_newer_copy(
     references.supersede("ref-doc", "ref-doc2")
     ledger = make_ledger()
     record = ledger.open_supersede(world["project"].id, world["node"].id, world["content"].reference_id,
-                                   "ref-doc", "ref-doc2")
+                                   "ref-doc", "ref-doc2", JudgedSubject("TTL is 72 hours", ("ref-doc:2-2",)))
     assert (record.target_kind, record.against_reference_id, record.replaces_reference_id) == \
         ("supersede", "ref-doc2", "ref-doc")
+    assert record.judged_statement == "TTL is 72 hours"
     assert [r.id for r in ledger.blocking_in_project(world["project"].id)] == [record.id]    # gates like content
     packet = ledger.take_next(world["project"].id, "reviewer-a")
     assert (packet.kind, packet.against_reference_id, packet.against_text, packet.subject) == \
@@ -184,7 +191,7 @@ def test_quote_supersede_packet_carries_the_newer_statement(make_ledger, world):
     references.supersede(world["user"].id, newer.id)
     ledger = make_ledger()
     ledger.open_supersede(world["project"].id, world["node"].id, world["content"].reference_id,
-                          world["user"].id, newer.id)
+                          world["user"].id, newer.id, JudgedSubject("TTL is 72 hours"))
     packet = ledger.take_next(world["project"].id, "reviewer-a")
     assert (packet.kind, packet.subject.quoted_text, packet.subject.pre_text) == \
         ("supersede", "Make it 24 hours.", "Still 72 hours?")

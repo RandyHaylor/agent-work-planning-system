@@ -50,3 +50,4 @@ class BriefFacts:
     content: tuple                   # tuple[ContentLine, ...] the node's own content
     user_quotes: tuple               # tuple[Quote, ...] user quotes cited anywhere in the project
     level_names: tuple               # tuple[str, ...] the planning levels, from the shipped guidance
+    review_history: tuple = ()       # planner only: the node's parts, each with .element and .reviews (#138)

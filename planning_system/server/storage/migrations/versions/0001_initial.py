@@ -56,6 +56,9 @@ def upgrade() -> None:
     sa.Column('findings', sa.JSON(), server_default='[]', nullable=False),
     sa.Column('reviewed_with', sa.JSON(), nullable=True),
     sa.Column('subject_version', sa.Text(), nullable=True),
+    sa.Column('judged_statement', sa.Text(), server_default='', nullable=False),
+    sa.Column('judged_references', sa.JSON(), server_default='[]', nullable=False),
+    sa.Column('verdict', sa.Text(), nullable=True),
     sa.PrimaryKeyConstraint('id')
     )
     op.create_index(op.f('ix_content_reviews_content_reference_id'), 'content_reviews', ['content_reference_id'], unique=False)

@@ -57,6 +57,17 @@ class ReviewRecord:
     findings: tuple[str, ...] = ()               # quote_check: the earlier quotes (reference ids) it changes
     reviewed_with: Optional[ReviewedWith] = None  # the reviewer of the submitted verdict
     subject_version: Optional[str] = None        # element: fingerprint of what was put up for review
+    judged_statement: str = ""                   # element / supersede: the statement as it was put up for review
+    judged_references: tuple[str, ...] = ()      # element / supersede: its own references then (citations "[ref:a-b]")
+    verdict: Optional[str] = None                # passed | failed once decided; kept when later superseded (#138)
+
+
+@dataclass(frozen=True)
+class JudgedSubject:
+    """What an element or supersede review judges, as written when it was opened (build log #138): kept on the record
+    so a later rewording never changes what an old review is shown to have judged."""
+    statement: str
+    references: tuple[str, ...] = ()             # the element's own references (citations "[ref:a-b]")
 
 
 @dataclass(frozen=True)

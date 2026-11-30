@@ -26,17 +26,18 @@ class ReviewLedgerService(ReviewLedger):
         self._storage, self._clock, self._lease = storage, clock, lease
         self._packets = ReviewPacketBuilder(references, tree, subjects, project_citations)
 
-    def open_element(self, project_id, node_id, element_key, subject_version):
+    def open_element(self, project_id, node_id, element_key, subject_version, judged):
         return self._add(project_id, node_id, element_key, target_kind=TARGET_ELEMENT,
-                         subject_version=subject_version)
+                         subject_version=subject_version, **_judged(judged))
 
     def for_item(self, content_reference_id):
         return self._storage.find(content_reference_id=content_reference_id)
 
     def open_supersede(self, project_id, node_id, content_reference_id, replaces_reference_id,
-                       against_reference_id):
+                       against_reference_id, judged):
         return self._add(project_id, node_id, content_reference_id, target_kind=TARGET_SUPERSEDE,
-                         replaces_reference_id=replaces_reference_id, against_reference_id=against_reference_id)
+                         replaces_reference_id=replaces_reference_id, against_reference_id=against_reference_id,
+                         **_judged(judged))
 
     def open_quote_check(self, project_id, node_id, content_reference_id, new_quote_reference_id):
         return self._add(project_id, node_id, content_reference_id, target_kind=TARGET_QUOTE_CHECK,
@@ -79,7 +80,8 @@ class ReviewLedgerService(ReviewLedger):
         return self._packets.build(record)
 
     def submit(self, review_id, reviewer, verdict):
-        record = dataclasses.replace(self._held(review_id, reviewer), status=PASSED if verdict.passed else FAILED,
+        outcome = PASSED if verdict.passed else FAILED
+        record = dataclasses.replace(self._held(review_id, reviewer), status=outcome, verdict=outcome,
                                      reason=verdict.reason, suggested_title=verdict.suggested_title,
                                      findings=tuple(verdict.findings), reviewed_with=verdict.reviewed_with,
                                      decided_at=self._clock.now())
@@ -103,3 +105,7 @@ class ReviewLedgerService(ReviewLedger):
             raise Conflict(f"review {review_id} is {record.status} ({holder}); only its holder may decide or "
                            "release it")
         return record
+
+
+def _judged(judged) -> dict:
+    return {"judged_statement": judged.statement, "judged_references": tuple(judged.references)}

@@ -6,15 +6,17 @@ from abc import ABC, abstractmethod
 from datetime import timedelta
 from typing import Optional
 
-from .types import ReviewPacket, ReviewRecord, Verdict
+from .types import JudgedSubject, ReviewPacket, ReviewRecord, Verdict
 
 
 class ReviewLedger(ABC):
     @abstractmethod
-    def open_element(self, project_id: int, node_id: int, element_key: str, subject_version: str) -> ReviewRecord:
+    def open_element(self, project_id: int, node_id: int, element_key: str, subject_version: str,
+                     judged: JudgedSubject) -> ReviewRecord:
         """A new pending record for one GSN element of the argument (a node's Goal or a content element, build log
-        #124); subject_version: the fingerprint of what was submitted. Its packet reads the subject through the
-        subject reader the ledger was given. Gates new nodes."""
+        #124); subject_version: the fingerprint of what was submitted; judged: its statement and references as
+        submitted, kept on the record (#138). Its packet reads the subject through the subject reader the ledger was
+        given. Gates new nodes."""
 
     @abstractmethod
     def for_item(self, content_reference_id: str) -> list[ReviewRecord]:
@@ -22,7 +24,8 @@ class ReviewLedger(ABC):
 
     @abstractmethod
     def open_supersede(self, project_id: int, node_id: int, content_reference_id: str,
-                       replaces_reference_id: str, against_reference_id: str) -> ReviewRecord:
+                       replaces_reference_id: str, against_reference_id: str,
+                       judged: JudgedSubject) -> ReviewRecord:
         """A supersede review (build log #100): the element's evidence cites replaces_reference_id, which
         against_reference_id has superseded; does its claim still hold given the newer reference? Gates new nodes."""
 
@@ -34,7 +37,8 @@ class ReviewLedger(ABC):
 
     @abstractmethod
     def supersede_for(self, content_reference_id: str) -> None:
-        """Every not-yet-superseded record of that element -> superseded (resubmitted or closed)."""
+        """Every not-yet-superseded record of that element -> superseded (resubmitted or closed); a decided record
+        keeps its verdict and reason."""
 
     @abstractmethod
     def get(self, review_id: str) -> ReviewRecord:

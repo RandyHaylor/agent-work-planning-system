@@ -101,3 +101,30 @@ def test_a_worker_raised_spike_blocks_new_nodes_until_submitted_and_passed(api, 
     planner.submit_node(spike["id"])
     pass_all(reviewer, pid)
     assert planner.create_node(module["id"], "Other", "build", "Other work.")["title"] == "Other"
+
+
+def test_a_failed_review_and_its_reason_stay_in_the_history_after_the_fix(api, http):
+    """User 2026-11-30 (build log #138): "Every element carries its full review history (verdict, reason, the
+    statement it judged); the node brief and `argument show` present it to the planner/admin."""
+    admin, project, reviewer = start(api, http)
+    module = chain(admin, reviewer, project)
+    pid = project["id"]
+    planner = api.with_token(admin.mint_credential("planner", pid, None, "planner-1")["token"])
+    item = planner.add_content(module["id"], "Entries live 24 hours", gsn_type="Goal")
+    planner.submit_node(module["id"])
+    taken = reviewer.take(pid).json()
+    reviewer.verdict(taken["review_id"], False, "no quote says 24 hours")
+    pass_all(reviewer, pid)
+    planner.replace_content(module["id"], item["reference_id"], "Entries live until the user clears them")
+    planner.submit_node(module["id"])
+    pass_all(reviewer, pid)
+
+    history = {e["id"]: e for e in admin.argument_show(pid)["elements"]}["G1"]["history"]
+    assert [(h["verdict"], h["superseded"], h["kind"], h["statement"], h["reason"]) for h in history] == [
+        ("failed", True, "element", "Entries live 24 hours", "no quote says 24 hours"),
+        ("passed", False, "element", "Entries live until the user clears them", "supported")]
+
+    text = planner.brief(module["id"], "planner")["text"]
+    assert '#1 FAILED (superseded) [element] "Entries live 24 hours" no refs: no quote says 24 hours' in text
+    assert '#2 passed [element] "Entries live until the user clears them" no refs: supported' in text
+    assert "REVIEW HISTORY" not in planner.brief(module["id"], "worker")["text"]

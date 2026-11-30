@@ -38,6 +38,7 @@ class ElementView:
     in_context_of: tuple[str, ...]
     challenges: tuple[str, ...]
     review: dict                     # {status, review_id, reason, draft}
+    history: tuple[dict, ...]        # every review, oldest first: verdict, reason, what it judged (build log #138)
 
 
 @dataclass(frozen=True)
@@ -82,7 +83,8 @@ class GetProjectArgument(ReadCommand):
     def run(self, services, principal: Optional[Principal]) -> Any:
         argument = services.argument.argument(self.project_id)
         statuses = services.case_verification.statuses(argument)
-        views = tuple(_element_view(services, argument, element, statuses[element.identifier])
+        views = tuple(_element_view(services, argument, element, statuses[element.identifier],
+                                    services.case_verification.history(self.project_id, element.identifier))
                       for element in argument.case.elements)
         links = tuple({"relationship": link.relationship, "source": link.source, "target": link.target}
                       for link in services.argument.links(self.project_id))
@@ -120,7 +122,7 @@ class UnlinkArgument(WriteCommand):
         return {"removed": True}
 
 
-def _element_view(services, argument, element, status) -> ElementView:
+def _element_view(services, argument, element, status, history) -> ElementView:
     case = argument.case
 
     def targets(kind):
@@ -134,7 +136,15 @@ def _element_view(services, argument, element, status) -> ElementView:
                        targets(RelationshipType.SUPPORTED_BY), targets(RelationshipType.IN_CONTEXT_OF),
                        targets(RelationshipType.CHALLENGES),
                        {"status": status.status, "review_id": status.review_id, "reason": status.reason,
-                        "draft": status.draft})
+                        "draft": status.draft},
+                       tuple(_history_entry(h) for h in history))
+
+
+def _history_entry(entry) -> dict:
+    return {"review_id": entry.review_id, "kind": entry.kind, "verdict": entry.verdict,
+            "superseded": entry.superseded, "reason": entry.reason, "statement": entry.statement,
+            "references": list(entry.references), "created_at": entry.created_at.isoformat(),
+            "decided_at": entry.decided_at.isoformat() if entry.decided_at else None}
 
 
 __all__ = ["GetProjectArgument", "LinkArgument", "SubmitNode", "UnlinkArgument"]

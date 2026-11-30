@@ -71,3 +71,24 @@ def quote_lines(quotes) -> list[str]:
     if not quotes:
         return ["- (none cited yet)"]
     return [f'- {q.citation}: "{one_line(q.text, QUOTE_CHARS)}"' for q in quotes]
+
+
+def review_history_lines(parts) -> list[str]:
+    """Each part of the node and its reviews, oldest first (build log #138); failures in capitals."""
+    if not parts:
+        return ["- (no parts yet)"]
+    lines = []
+    for part in parts:
+        if not part.reviews:
+            lines.append(f"- {part.element}: never submitted")
+            continue
+        lines.append(f"- {part.element}:")
+        for number, review in enumerate(part.reviews, 1):
+            verdict = "FAILED" if review.verdict == "failed" else review.verdict
+            if review.superseded and review.verdict != "superseded":
+                verdict += " (superseded)"
+            refs = f"refs {', '.join(review.references)}" if review.references else "no refs"
+            reason = f": {one_line(review.reason, SUMMARY_CHARS)}" if review.reason.strip() else ""
+            lines.append(f'    #{number} {verdict} [{review.kind}] "{one_line(review.statement, SUMMARY_CHARS)}" '
+                         f"{refs}{reason}")
+    return lines

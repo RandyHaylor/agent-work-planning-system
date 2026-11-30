@@ -5,14 +5,15 @@ Every part is reviewed alike: no type, flag or label the writer sets exempts it.
 from the citation list kept beside the elements (build log #120)."""
 from __future__ import annotations
 
-from planning_system.server.domain.case_quotes import element_citations
-from planning_system.server.domain.content_review import GATING_KINDS, SUPERSEDED, TARGET_ELEMENT
+from planning_system.server.domain.case_quotes import citation_of, element_citations
+from planning_system.server.domain.content_review import GATING_KINDS, SUPERSEDED, TARGET_ELEMENT, JudgedSubject
 from planning_system.server.domain.project_tree import ABANDONED, REVIEW, ProjectCitation
+from planning_system.server.domain.references import format_citation
 
 from .element_fingerprint import element_key, fingerprint, split_key
 from .evidence_scope import directly_supported_ids, evidence_in_scope
 from .interface import CaseVerification
-from .types import UNREVIEWED, ElementStatus
+from .types import UNREVIEWED, ElementStatus, PartHistory, ReviewHistoryEntry
 
 
 class CaseVerificationService(CaseVerification):
@@ -27,7 +28,7 @@ class CaseVerificationService(CaseVerification):
             if self._latest(project_id, part.identifier, fingerprint(part)) is None:
                 key = element_key(project_id, part.identifier)
                 self._reviews.supersede_for(key)
-                opened.append(self._reviews.open_element(project_id, node_id, key, fingerprint(part)))
+                opened.append(self._reviews.open_element(project_id, node_id, key, fingerprint(part), judged(part)))
         return opened + self._re_review_reliant(project_id, node_id, argument, opened)
 
     def _re_review_reliant(self, project_id, node_id, argument, opened):
@@ -46,7 +47,8 @@ class CaseVerificationService(CaseVerification):
                     continue
                 key = element_key(project_id, element.identifier)
                 self._reviews.supersede_for(key)
-                reopened.append(self._reviews.open_element(project_id, owner, key, fingerprint(element)))
+                reopened.append(self._reviews.open_element(project_id, owner, key, fingerprint(element),
+                                                           judged(element)))
         return reopened
 
     def statuses(self, argument):
@@ -59,6 +61,17 @@ class CaseVerificationService(CaseVerification):
                 ElementStatus(element.identifier, shown.status, shown.id, shown.reason, draft) if shown
                 else ElementStatus(element.identifier, UNREVIEWED, draft=draft))
         return found
+
+    def history(self, project_id, element_id):
+        return tuple(_entry(r) for r in self._reviews.for_item(element_key(project_id, element_id))
+                     if r.target_kind in GATING_KINDS)
+
+    def node_histories(self, node_id):
+        ancestors = self._tree.ancestors(node_id)
+        project_id = ancestors[0].id if ancestors else node_id
+        argument = self._arguments.argument(project_id)
+        return tuple(PartHistory(f"{part.identifier} {part.element_type.value}",
+                                 self.history(project_id, part.identifier)) for part in argument.parts(node_id))
 
     def draft_nodes(self, project_id):
         argument = self._arguments.argument(project_id)
@@ -90,7 +103,7 @@ class CaseVerificationService(CaseVerification):
                                                                                             element)):
                 opened.append(self._reviews.open_supersede(project_id, argument.node_of(element.identifier),
                                                            element_key(project_id, element.identifier),
-                                                           old_reference_id, new_reference_id))
+                                                           old_reference_id, new_reference_id, judged(element)))
         return opened
 
     def project_citations(self, project_id):
@@ -112,3 +125,15 @@ class CaseVerificationService(CaseVerification):
     def _live(self, project_id, element_id, kinds):
         return [r for r in self._reviews.for_item(element_key(project_id, element_id))
                 if r.status != SUPERSEDED and r.target_kind in kinds]
+
+
+def judged(element) -> JudgedSubject:
+    """What a review of the element judges, as written now (build log #138); references as citations "[ref:a-b]"."""
+    return JudgedSubject(element.statement, tuple(format_citation(citation_of(r)) for r in element.references))
+
+
+def _entry(record) -> ReviewHistoryEntry:
+    superseded = record.status == SUPERSEDED
+    return ReviewHistoryEntry(record.id, record.target_kind, record.verdict or record.status, superseded,
+                              record.reason, record.judged_statement, tuple(record.judged_references),
+                              record.created_at, record.decided_at)

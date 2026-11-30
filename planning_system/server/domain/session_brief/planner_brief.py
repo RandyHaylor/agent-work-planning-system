@@ -4,7 +4,7 @@ Round 1 of planning/experiments/task_framing: this layout planned 5/5 where the 
 from __future__ import annotations
 
 from .brief_sections import (EVIDENCE, FAILED_REVIEW, GSN_MODEL, REVIEWED, USER_QUOTES, ancestor_lines, content_lines,
-                             level_position, quote_lines)
+                             level_position, quote_lines, review_history_lines)
 from .types import BriefFacts
 
 COMMANDS = (
@@ -47,6 +47,7 @@ COMMANDS = (
 
 class PlannerBrief:
     needs_user_quotes = True
+    needs_review_history = True
 
     def render(self, facts: BriefFacts) -> str:
         project, node = facts.project, facts.node
@@ -85,6 +86,10 @@ class PlannerBrief:
             "- User quotes cited in this project so far:",
             *("  " + line for line in quote_lines(facts.user_quotes)),
             f"- Planning levels, top down: {levels}.{level_position(node.level_label, facts.level_names)}",
+            "",
+            f"REVIEW HISTORY of node {node.id}'s parts (oldest first; each review: verdict, what it judged, reason). "
+            "A failed review's reason is what to fix before you submit again:",
+            *review_history_lines(facts.review_history),
             "",
             *COMMANDS,
             "- " + GSN_MODEL,

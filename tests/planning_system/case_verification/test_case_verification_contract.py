@@ -308,3 +308,59 @@ def test_only_the_direct_parent_is_re_reviewed(world):
     write(services, project, child, "Sn1", "Solution", "The user's answer", [ref])
     opened = services.case_verification.submit(project.id, child.id)
     assert ids(opened) == sorted([node_goal_id(node.id), node_goal_id(child.id), "Sn1"])
+
+
+# Review history (build log #138). User 2026-11-30: "So when a review fails, the REASON it fails must be added somehow
+# ... in a review history that is visible and presented to the planner/admin agent who's iterating on it."
+
+def decide(services, project, element_id, passed, reason):
+    """Takes pending reviews until the element's comes up, decides it, puts the others back."""
+    held = []
+    while True:
+        packet = services.reviews.take_next(project.id, "r")
+        assert packet is not None, f"no pending review for {element_id}"
+        if packet.element_id == element_id:
+            services.reviews.submit(packet.review_id, "r", Verdict(passed, reason))
+            break
+        held.append(packet.review_id)
+    for review_id in held:
+        services.reviews.release(review_id, "r")
+
+
+def test_history_keeps_each_review_with_the_statement_it_judged_and_its_reason(world):
+    services, stores, project, node, ref, _ = world
+    item = write(services, project, node, "G1", "Goal", "Entries live 24 hours", [ref])
+    services.case_verification.submit(project.id, node.id)
+    decide(services, project, "G1", False, "quote says 72 hours, not 24")
+    write(services, project, node, "G1", "Goal", "Entries live 72 hours", [ref], replaces=item.reference_id)
+    services.case_verification.submit(project.id, node.id)
+    decide(services, project, "G1", True, "matches the quote")
+    history = services.case_verification.history(project.id, "G1")
+    assert [(h.verdict, h.superseded, h.kind, h.statement, h.reason) for h in history] == [
+        ("failed", True, "element", "Entries live 24 hours", "quote says 72 hours, not 24"),
+        ("passed", False, "element", "Entries live 72 hours", "matches the quote")]
+    assert all(len(h.references) == 1 and h.references[0] for h in history)
+    assert history[0].decided_at is not None and history[0].created_at < history[1].created_at
+
+
+def test_history_shows_pending_and_undecided_superseded_reviews_and_no_quote_checks(world):
+    services, stores, project, node, ref, _ = world
+    item = write(services, project, node, "G1", "Goal", "Entries live 24 hours")
+    services.case_verification.submit(project.id, node.id)
+    write(services, project, node, "G1", "Goal", "Entries live 72 hours", replaces=item.reference_id)
+    services.case_verification.submit(project.id, node.id)
+    services.reviews.open_quote_check(project.id, node.id, element_key(project.id, "G1"), "ref-x")
+    history = services.case_verification.history(project.id, "G1")
+    assert [(h.verdict, h.superseded, h.statement) for h in history] == [
+        ("superseded", True, "Entries live 24 hours"), ("pending", False, "Entries live 72 hours")]
+    assert services.case_verification.history(project.id, "G9") == ()
+
+
+def test_node_histories_lists_each_part_of_the_node_in_order(world):
+    services, stores, project, node, ref, _ = world
+    goal_with_solution(services, project, node, ref)
+    services.case_verification.submit(project.id, node.id)
+    decide(services, project, "G1", False, "no quote says that")
+    parts = services.case_verification.node_histories(node.id)
+    assert [p.element for p in parts] == [f"{node_goal_id(node.id)} Goal", "G1 Goal", "Sn1 Solution"]
+    assert [(h.verdict, h.reason) for h in parts[1].reviews] == [("failed", "no quote says that")]

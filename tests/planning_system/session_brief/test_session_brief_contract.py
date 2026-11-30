@@ -1,10 +1,13 @@
 """Contract tests for session_brief (build log #71/#72): a session's start prompt is ONLY a short brief.
 Runs on [fake, real]; the tree is the project_tree fake over the references fake."""
+from datetime import datetime, timezone
+
 import pytest
 
 from assurance_case import reference_to_dict
 from planning_system.contract import Invalid
 from planning_system.server.domain.case_quotes import case_reference
+from planning_system.server.domain.case_verification import PartHistory, ReviewHistoryEntry
 from planning_system.server.domain.project_tree import ElementFields
 from planning_system.server.domain.project_tree.fakes import FakeProjectTree, InMemoryTreeStorage, TickingClock
 from planning_system.server.domain.references import parse_citation
@@ -15,6 +18,25 @@ from planning_system.server.domain.session_brief.fakes import FakeSessionBriefs
 LEVELS = ("What we're doing", "Definition of done", "High-level plan", "Walkthroughs", "Module specs",
           "Test scaffold (per module)", "Build (task nodes per module)")
 MAX_LINES = 80
+T0 = datetime(2026, 11, 30, tzinfo=timezone.utc)
+
+
+def review(verdict, statement, reason, superseded=False, refs=("ref-q:1-2",)):
+    return ReviewHistoryEntry("rev-1", "element", verdict, superseded, reason, statement, refs, T0, T0)
+
+
+class Histories:
+    """Stands in for case_verification's node_histories: the task node's parts and their reviews."""
+
+    def __init__(self, node_id):
+        self._node_id = node_id
+
+    def node_histories(self, node_id):
+        if node_id != self._node_id:
+            return ()
+        return (PartHistory("N4 Goal", ()),
+                PartHistory("G1 Goal", (review("failed", "Grid is 12x12", "quote says 10 by 10", superseded=True),
+                                        review("passed", "Grid is 10x10", "matches the quote"))))
 
 
 @pytest.fixture(params=["fake", "real"])
@@ -30,7 +52,7 @@ def env(request):
     cited = reference_to_dict(case_reference(parse_citation(f"[{quote.id}:1-2]")))
     tree.add_content(task.id, "Grid is 10x10", (), "planner-1", ElementFields("G1", "Goal", (cited,)))
     tree.add_content(task.id, "Mazes are for kids", (), "planner-1", ElementFields("C1", "Context"))
-    return cls(tree, refs), (project, l2, task), quote
+    return cls(tree, refs, Histories(task.id)), (project, l2, task), quote
 
 
 def test_1_worker_brief_names_role_task_and_turn_in(env):
@@ -66,7 +88,7 @@ def test_1b_worker_brief_states_the_task_branch(cls):
     project = tree.create(None, "Maze game", "what we're doing", "PROJECT-SUMMARY")
     task = tree.create(project.id, "Grid size", "definition of done", "TASK-SUMMARY")
     tree.update(task.id, branch="task/7-grid-size")
-    text = cls(tree, refs).brief(task.id, WORKER, LEVELS).text
+    text = cls(tree, refs, Histories(None)).brief(task.id, WORKER, LEVELS).text
     assert ("Work on branch task/7-grid-size (create it from main if it doesn't exist) and commit there; "
             "don't merge.") in text
 
@@ -166,3 +188,20 @@ def test_7_brief_on_a_project_node(env):
     text = briefs.brief(project.id, PLANNER, LEVELS).text
     assert f'node {project.id} ("Maze game") of planning project {project.id}' in text
     assert "(none: this is the project)" in text
+
+
+def test_8_planner_brief_shows_each_parts_review_history_with_failure_reasons(env):
+    """Build log #138. User 2026-11-30: "the node brief and `argument show` present it to the planner/admin"."""
+    briefs, (_, _, task), _ = env
+    text = briefs.brief(task.id, PLANNER, LEVELS).text
+    assert "REVIEW HISTORY" in text
+    assert "- N4 Goal: never submitted" in text
+    assert '#1 FAILED (superseded) [element] "Grid is 12x12" refs ref-q:1-2: quote says 10 by 10' in text
+    assert '#2 passed [element] "Grid is 10x10" refs ref-q:1-2: matches the quote' in text
+    assert text.index("#1 FAILED") < text.index("#2 passed") < text.index("COMMANDS:")
+
+
+def test_9_worker_brief_has_no_review_history(env):
+    briefs, (_, _, task), _ = env
+    text = briefs.brief(task.id, WORKER, LEVELS).text
+    assert "REVIEW HISTORY" not in text and "quote says 10 by 10" not in text

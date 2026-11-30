@@ -12,6 +12,7 @@ from .types import BriefFacts
 
 class WorkerBrief:
     needs_user_quotes = False
+    needs_review_history = False
 
     def render(self, facts: BriefFacts) -> str:
         task, project = facts.node, facts.project
