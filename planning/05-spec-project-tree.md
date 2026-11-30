@@ -12,7 +12,8 @@ class Node:
     id: NodeId
     parent_id: NodeId | None
     position: int                    # order among siblings
-    title: str                       # generic topic, no claims
+    title: str                       # generic topic, no claims (brief)
+    goal_statement: str              # the node's GSN Goal: the full claim, reviewed (05-spec-gsn-node-tree.md)
     level_label: str                 # "what we're doing", ..., "build"
     state: str                       # "assigned" | "in_progress" | "done" | "abandoned"
     labels: frozenset[str]           # descriptive, e.g. "tech spike", "requirement request", "review"
@@ -26,7 +27,19 @@ class Node:
 class NodeContent:                   # content attached to a node
     reference_id: ReferenceId        # text is a fixed reference (origin "node")
     tags: frozenset[str]             # descriptive
+    author: AgentId
+    status: str                      # open | resolved | withdrawn
+    element: ElementFields | None    # a GSN element (planner/admin); None = a plain item (a worker's proposal)
+
+@dataclass(frozen=True)
+class ElementFields:                 # 05-spec-gsn-node-tree.md; project_tree stores these, node_argument reads them
+    element_id: str                  # G1, S1, Sn1, C1, A1, J1: unique in the project, kept across replace
+    gsn_type: str                    # Goal | Strategy | Solution | Context | Assumption | Justification
+    references: tuple[dict, ...]     # inline W3C Web Annotation references
+    under: str | None                # an element of the same node it hangs under; None = the node's Goal
 ```
+
+Each node is a GSN Goal and parent -> child is SupportedBy (`05-spec-gsn-node-tree.md`); project_tree stores the fields, `node_argument` derives the argument.
 
 ## ProjectTree (the one public interface)
 

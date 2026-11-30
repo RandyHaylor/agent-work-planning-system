@@ -1,0 +1,89 @@
+# Spec: GSN as the node tree
+
+Approved design: `GSN-as-node-tree.md` (user, 2026-11-29: "Approve and build"). Build log #123 onward. This spec replaces the per-node case of `05-spec-assurance-case.md` (#106-#122); the standalone `assurance_case/` core, the inline reference format, `case_quotes` and the verification wrapper are kept and re-used.
+
+Lines marked **(agent interpretation)** are the build agent's reading, not the user's words; each is also in the build log.
+
+## Our model
+
+We model planning on **GSN, Goal Structuring Notation**: the GSN Community Standard Version 3 of the Safety-Critical Systems Club (SCSC) Assurance Case Working Group [GSN_SWG], CC BY 4.0, <https://scsc.uk/gsn>, and use its vocabulary. The whole project is one argument; the node tree **is** the case.
+
+## The user's decisions (from `GSN-as-node-tree.md`)
+
+| Decision | User's words |
+|---|---|
+| Each node is a Goal; parent -> child is SupportedBy; a node's content becomes the elements attached to that Goal | "lets see if we can have gsn BE our node tree model"; "Child Goals support parent" |
+| Levels 1-4 are a plain SupportedBy chain; level 5 branching may use a Strategy | "Pure support chain" |
+| The title stays brief; a separate Goal statement field holds the full claim, and that field is reviewed | "why can't it be a generic/brief version of the goal with a field for the full written goal?" |
+| Content items are GSN elements (Goal / Strategy / Solution / Context / Assumption / Justification); the reviewer judges each one's type | "Fold GSN into content" |
+| Workers write proposals (ordinary content); the planner or admin updates the real elements | "workers write proposals, and the planner or admin updates the real nodes" |
+| Undeveloped is a state only, never a task | "undeveloped is a state, never a task" |
+| Abandoned node = Defeated | "Abandoned = Defeated" |
+| Only an escalation that disputes an element records a Challenge; questions and clarification requests stay plain sibling tasks | "Only disputes are Challenges" |
+| A spike's findings support something only through an explicit planner link | "Yes, explicit link only" |
+| The open-items list is dropped | "Drop it" |
+| Draft, then submit: a node's parts are drafts while built; the planner submits the node and every part is reviewed once; a node in draft blocks new nodes like a failed review | "we'll want a node to be able to be built out without triggering a string of reviews for every single edit maybe"; "Draft, then submit" |
+
+## Removed
+
+1. The separate per-node case: table `assurance_cases`, `planning case ...`, the `/nodes/{id}/case...` routes and the api_client `case_*` methods.
+2. The open-items list: `GET /projects/{id}/open-items`, `planning open-items`.
+3. Review on write: no write opens a claim review any more; `planning nodes submit` does.
+
+## Data
+
+- `nodes.goal_statement` (text, default empty): the node's Goal statement. Editable by the planner or admin through `nodes create --goal` / `nodes update --goal`.
+- `node_content` gains `gsn_type`, `element_id`, `element_references` (JSON list of inline references) and `under`. An item with a `gsn_type` is a GSN element; one without is a plain item (a worker's proposal).
+- `argument_links (project_id, relationship, source, target)`: links a planner adds by hand (a Strategy over child Goals, a spike's findings, a Challenge).
+- `element_citations (project_id, element_id, reference_id, start_line, end_line)`: the citation list, derived from the elements' inline references and rewritten on every element write (was `case_citations`). `reference_id` is a foreign key to `references`.
+
+## The argument (derived, never stored)
+
+`node_argument` builds the project's GSN case from the tree with the core (`CaseEditor`, so the core's structure rules check it) on every write that changes it, and on every read of it:
+
+- **Node Goal** `N<node id>`: statement = the goal statement (the title until one is written). **Defeated** when the node is abandoned.
+- **Content elements**: every open item with a `gsn_type`, identifier `element_id` (GSN-style, unique in the project: G1, S1, Sn1, C1, A1, J1), statement = the item's text, references = its inline references.
+- **Relationships**:
+  - a main child node (not a tech spike, requirement request or review task): parent Goal SupportedBy child Goal, unless a link already puts something SupportedBy over the child Goal (a Strategy) **(agent interpretation)**;
+  - a content element hangs under its `under` element (an element of the same node) or else the node's Goal: SupportedBy for Goal / Strategy / Solution, InContextOf for Context / Assumption / Justification;
+  - every link in `argument_links`.
+- Side tasks (tech spike, requirement request, review) are not linked to the parent: they are their own Goals until a planner links them (spikes: "explicit link only") **(agent interpretation for requirement requests and review tasks)**.
+- **Undeveloped** is computed: a Goal or Strategy with nothing SupportedBy under it. It is never stored and never a task.
+- Closed items (resolved / withdrawn) are left out of the argument **(agent interpretation)**.
+- A write whose result breaks a GSN rule is refused (422) and nothing is stored.
+
+## Writing elements
+
+- `planning content add NODE --type T --text "..." [--refs REF ...] [--under ID]` (planner or admin). The text holds no citations: quotes are the element's references, `[id:a-b]` or the inline JSON, each checked like any citation (exists, current, in range). A Solution needs one.
+- Planner and admin content must have a type ("Planners must pick a type for each item"); worker content must not (a proposal). A worker's proposal keeps inline `[id:a-b]` citations as before.
+- `content replace` (author or admin) may change text, references, type and `under`; the element keeps its id.
+- `content resolve|withdraw` close an item; the note is a new item, typed when written by a planner or admin (`--type`). Closing an element supersedes its reviews.
+- `planning argument link|unlink --project P SOURCE TARGET --as SupportedBy|InContextOf|Challenges` (planner or admin): node Goals are `N<id>`.
+- `planning supplementary create ... [--goal "..."] [--challenges ID]`: an escalation that disputes an element records a Challenge from the new node's Goal to it.
+- `planning argument show --project P`: every element with its node, type, statement, references (quotes loaded), links, undeveloped / defeated, review status and whether it is a draft.
+
+## Draft, then submit
+
+- A **part** of a node is its Goal statement or one of its open elements.
+- A part is a **draft** while its fingerprint (type, statement, own references) differs from the fingerprint of its latest live review, i.e. it was never submitted or changed since **(agent interpretation: links and evidence further down do not make a part a draft)**.
+- `planning nodes submit NODE` (planner or admin): refused without a Goal statement; every draft part gets its older reviews superseded and one new `element` review. A user quote an element cites that is new to the project gets the all-quotes check, once per element and quote.
+- **Gate**: no new node (or supplementary task) while any node of the project is in draft or any review of a gating kind is pending, taken or failed (409 naming them). Abandoned nodes and review tasks are not counted as drafts **(agent interpretation)**. A review task can always be added.
+
+## Review
+
+- Kinds: `element` (a node Goal or content element), `supersede`, `quote_check`. `element` and `supersede` gate.
+- Element packet: claim = the statement; included references = its own references and those of every Solution reached through SupportedBy, never through a defeated element (child Goals' evidence included); its GSN neighbours; `judge_type` is true for content elements (the writer chose the type) and false for node Goals (every node is a Goal).
+- The reviewer asks the per-sentence question, then, when `judge_type`, the GSN type question.
+- Supersede: a superseded reference opens a supersede review for every submitted element with it in its evidence scope (packet: the claim, its references as cited, the newer reference).
+
+## Removed vs kept (code)
+
+- Removed: `commands/case_commands.py`, `commands/case_editing.py`, `commands/list_open_items.py`, `storage/postgres_case_store.py`, `CanEditCase` (now `CanEditArgument`), `Stores.cases`, review kinds `content` and `case_element` (now `element`).
+- Kept: `assurance_case/` (unchanged), `case_quotes` (provider, locator; citation list now per project element), `case_verification` (evidence scope, fingerprint, packets; submit, statuses, drafts, supersede), the client's type check and per-sentence question.
+
+## Tests
+
+- `tests/planning_system/node_argument/`: derivation (chain, Strategy link, spike not linked, challenge, defeated, undeveloped, closed items left out), refused ill-formed writes, element ids.
+- `tests/planning_system/case_verification/`: submit opens reviews only for draft parts; drafts; evidence scope across nodes; supersede reviews; packets.
+- `tests/planning_system/end_to_end/test_gsn_node_tree_in_process.py`: draft blocks; submit; failed part blocks; fix + resubmit unblocks; worker proposals; challenge escalation; spike link; argument show.
+- storage: element citation list and argument links [fake, Postgres].

@@ -1,5 +1,7 @@
 # Spec: assurance cases (GSN) attached to nodes
 
+> **PARTLY REPLACED (2026-11-29, build log #123+) by `05-spec-gsn-node-tree.md`.** The node tree is now the case. Replaced: the per-node case (one case per node, table `assurance_cases`, `planning case ...`, the `/nodes/{id}/case...` routes, `commands/case_commands.py` and `case_editing.py`, `CanEditCase`, `CitationListedCaseStore`, `case_citations` keyed by case), and review on every edit. Still current: the standalone core `assurance_case/`, the vocabulary and attribution, the inline reference format and `QuoteReferenceProvider`, the citation list idea (now per project element, table `element_citations`), the evidence scope and the reviewer's GSN type judgment.
+
 Build log #106-#115, references #116-#119. Replaces the claim-tag gate (`citation_enforcement/claim_policy.py`).
 
 ## Our model: GSN
