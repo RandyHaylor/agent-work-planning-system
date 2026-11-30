@@ -63,7 +63,18 @@ def _route_cases(ids):
         (lambda c: c.create_project("T", "S"), "POST", "/projects", {"title": "T", "context_summary": "S"}),
         (lambda c: c.create_node(p, "N", "task", "S", labels=["x"], depends_on=[t], position=0), "POST", "/nodes",
          {"parent_id": p, "title": "N", "level_label": "task", "context_summary": "S", "labels": ["x"],
-          "depends_on": [t], "position": 0}),
+          "depends_on": [t], "position": 0, "goal_statement": ""}),
+        (lambda c: c.create_node(p, "N", "task", "S", goal_statement="N does X."), "POST", "/nodes",
+         {"parent_id": p, "title": "N", "level_label": "task", "context_summary": "S", "labels": [],
+          "depends_on": None, "position": None, "goal_statement": "N does X."}),
+        (lambda c: c.update_node(t, goal_statement="T does Y."), "PATCH", f"/nodes/{t}",
+         {"goal_statement": "T does Y."}),
+        (lambda c: c.submit_node(t), "POST", f"/nodes/{t}/submit", None),
+        (lambda c: c.argument_show(p), "GET", f"/projects/{p}/argument", None),
+        (lambda c: c.argument_link(p, "S1", f"N{t}", "SupportedBy"), "POST", f"/projects/{p}/argument/links",
+         {"relationship": "SupportedBy", "source": "S1", "target": f"N{t}"}),
+        (lambda c: c.argument_unlink(p, "S1", f"N{t}", "SupportedBy"), "POST",
+         f"/projects/{p}/argument/links/remove", {"relationship": "SupportedBy", "source": "S1", "target": f"N{t}"}),
         (lambda c: c.nodes_by_state(p, "open"), "GET", "/nodes", None),
         (lambda c: c.get_node(t), "GET", f"/nodes/{t}", None),
         (lambda c: c.children(p), "GET", f"/nodes/{p}/children", None),
@@ -76,10 +87,18 @@ def _route_cases(ids):
          {"agent_id": "agent-1", "branch": "feat/x"}),
         (lambda c: c.assign(t, "agent-1"), "POST", f"/nodes/{t}/assign", {"agent_id": "agent-1"}),
         (lambda c: c.create_supplementary_task(t, "tech_spike", "Spike", "S"), "POST", f"/nodes/{t}/supplementary",
-         {"kind": "tech_spike", "title": "Spike", "context_summary": "S"}),
+         {"kind": "tech_spike", "title": "Spike", "context_summary": "S", "goal_statement": ""}),
+        (lambda c: c.create_supplementary_task(t, "requirement_request", "Dispute", "S", "G1 is wrong.", "G1"), "POST",
+         f"/nodes/{t}/supplementary", {"kind": "requirement_request", "title": "Dispute", "context_summary": "S",
+                                       "goal_statement": "G1 is wrong.", "challenges": "G1"}),
         (lambda c: c.add_content(t, "done it", ["verdict"]), "POST", f"/nodes/{t}/content",
          {"text": "done it", "tags": ["verdict"]}),
+        (lambda c: c.add_content(t, "the user asked", gsn_type="Solution", references=["[q:2-2]"], under="G1"),
+         "POST", f"/nodes/{t}/content", {"text": "the user asked", "tags": [], "type": "Solution",
+                                         "references": ["[q:2-2]"], "under": "G1"}),
         (lambda c: c.replace_content(t, 9, "v2"), "PUT", f"/nodes/{t}/content/9", {"text": "v2"}),
+        (lambda c: c.replace_content(t, 9, "v2", gsn_type="Context"), "PUT", f"/nodes/{t}/content/9",
+         {"text": "v2", "type": "Context"}),
         (lambda c: c.content_list(t), "GET", f"/nodes/{t}/content", None),
         (lambda c: c.resolve_content(t, 9, "answered", ["decision"]), "POST", f"/nodes/{t}/content/9/status",
          {"status": "resolved", "note": "answered", "tags": ["decision"]}),
@@ -102,7 +121,7 @@ def _route_cases(ids):
     ]
 
 
-ROUTE_CASE_COUNT = 39
+ROUTE_CASE_COUNT = 48
 
 
 @pytest.mark.parametrize("case_index", range(ROUTE_CASE_COUNT))

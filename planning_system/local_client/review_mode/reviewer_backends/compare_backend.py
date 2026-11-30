@@ -1,4 +1,4 @@
-"""CompareReviewerBackend: granularity `both` (build log #69). A content review runs once per method (per_sentence,
+"""CompareReviewerBackend: granularity `both` (build log #69). An element review runs once per method (per_sentence,
 then bulk), each in its own fresh conversation (its own backend: for claude_code its own reviewer session); the
 submitted verdict fails if either fails, and each run's reason is tagged with its method. Supersede and quote-check
 reviews have one method, so they run once (on the first backend). Disagreements are logged and handed to the
@@ -9,7 +9,7 @@ from __future__ import annotations
 import logging
 from typing import Callable, Optional, Sequence
 
-from ..types import KIND_CONTENT, ReviewPacket, Verdict
+from ..types import KIND_ELEMENT, ReviewPacket, Verdict
 from .interface import ReviewerBackend
 
 log = logging.getLogger(__name__)
@@ -39,7 +39,7 @@ class CompareReviewerBackend(ReviewerBackend):
         return self
 
     def review(self, packet: ReviewPacket) -> Verdict:
-        if packet.kind != KIND_CONTENT:
+        if packet.kind != KIND_ELEMENT:
             return self._runs[0][1].review(packet)
         verdicts = {label: backend.review(packet) for label, backend in self._runs}
         agreed = len({verdict.passed for verdict in verdicts.values()}) == 1

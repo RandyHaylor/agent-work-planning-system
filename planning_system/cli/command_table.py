@@ -7,6 +7,10 @@ from .types import (TARGET_API, TARGET_GUIDANCE_EDITOR, TARGET_HELP, TARGET_LOCA
 GUIDANCE_ROLES = ("admin", "planner", "worker")
 
 NODE_ID = Arg("node_id", "node_id", "int")
+GSN_TYPE_HELP = ("planner / admin: the item's GSN element type: Goal | Strategy | Solution | Context | Assumption | "
+                 "Justification (workers write proposals: no type)")
+REFS_HELP = "the element's quotes: each [ref:start-end] or the inline reference JSON (a Solution needs one)"
+UNDER_HELP = "the element of the same node it hangs under (default: the node's Goal)"
 
 COMMANDS: tuple[CommandSpec, ...] = (
     # Identity and credentials
@@ -36,6 +40,8 @@ COMMANDS: tuple[CommandSpec, ...] = (
     CommandSpec(("nodes", "create"), TARGET_API, "create_node", (
         Arg("--parent", "parent_id", "int", required=True), Arg("--title", "title", required=True),
         Arg("--level", "level_label", required=True), Arg("--summary", "context_summary", required=True),
+        Arg("--goal", "goal_statement", default="",
+            help="the node's GSN Goal: the full claim, reviewed when the node is submitted (the title stays brief)"),
         Arg("--labels", "labels", "strs"), Arg("--depends-on", "depends_on", "ints"),
         Arg("--position", "position", "int"))),
     CommandSpec(("nodes", "list"), TARGET_API, "nodes_by_state", (
@@ -45,8 +51,10 @@ COMMANDS: tuple[CommandSpec, ...] = (
     CommandSpec(("nodes", "ancestors"), TARGET_API, "ancestors", (NODE_ID,)),
     CommandSpec(("nodes", "ready"), TARGET_API, "ready_children", (NODE_ID,)),
     CommandSpec(("nodes", "update"), TARGET_API, "update_node", (
-        NODE_ID, Arg("--title", "title"), Arg("--summary", "context_summary"), Arg("--labels", "labels", "strs"),
-        Arg("--depends-on", "depends_on", "ints")), mapper="drop_unset"),
+        NODE_ID, Arg("--title", "title"), Arg("--goal", "goal_statement"), Arg("--summary", "context_summary"),
+        Arg("--labels", "labels", "strs"), Arg("--depends-on", "depends_on", "ints")), mapper="drop_unset"),
+    # draft, then submit (build log #124): every draft part of the node goes up for review once
+    CommandSpec(("nodes", "submit"), TARGET_API, "submit_node", (NODE_ID,)),
     CommandSpec(("nodes", "move"), TARGET_API, "move_node", (
         NODE_ID, Arg("--parent", "new_parent_id", "int", required=True),
         Arg("--position", "position", "int", required=True))),
@@ -55,48 +63,44 @@ COMMANDS: tuple[CommandSpec, ...] = (
     # a session's short start prompt (build log #72)
     CommandSpec(("brief",), TARGET_API, "brief", (
         NODE_ID, Arg("--role", "role", default="worker", help="worker | planner"))),
+    # a planner's or admin's item is a GSN element (a draft until `nodes submit`); a worker's is a proposal
     CommandSpec(("content", "add"), TARGET_API, "add_content", (
-        NODE_ID, Arg("--text", "text"), Arg("--file", "file"), Arg("--tags", "tags", "strs")), mapper="text_or_file"),
+        NODE_ID, Arg("--text", "text"), Arg("--file", "file"), Arg("--tags", "tags", "strs"),
+        Arg("--type", "gsn_type", help=GSN_TYPE_HELP), Arg("--refs", "references", "strs", help=REFS_HELP),
+        Arg("--under", "under", help=UNDER_HELP)), mapper="text_or_file"),
     CommandSpec(("content", "replace"), TARGET_API, "replace_content", (
-        NODE_ID, Arg("reference_id", "reference_id"), Arg("--text", "text"), Arg("--file", "file")),
-        mapper="text_or_file"),
-    # the node's items with author and latest review (build log #88)
+        NODE_ID, Arg("reference_id", "reference_id"), Arg("--text", "text"), Arg("--file", "file"),
+        Arg("--type", "gsn_type", help="a new GSN type for the element"),
+        Arg("--refs", "references", "strs", help="replaces the element's quotes"),
+        Arg("--under", "under", help=UNDER_HELP)), mapper="text_or_file"),
+    # the node's items with author, GSN fields and review (build log #88, #124)
     CommandSpec(("content", "list"), TARGET_API, "content_list", (NODE_ID,)),
-    # close an open item; the note is your own content item, cited like any content (build log #89)
+    # close an open item; the note is your own item (an element for a planner: give --type) (build log #89)
     CommandSpec(("content", "resolve"), TARGET_API, "resolve_content", (
         NODE_ID, Arg("reference_id", "reference_id"), Arg("--note", "note", required=True),
-        Arg("--tags", "tags", "strs", default=[], help="free labels (the code never reads them)"))),
+        Arg("--tags", "tags", "strs", default=[], help="free labels (the code never reads them)"),
+        Arg("--type", "gsn_type", help="the note's GSN type (planner / admin)"),
+        Arg("--refs", "references", "strs", help=REFS_HELP))),
     CommandSpec(("content", "withdraw"), TARGET_API, "withdraw_content", (
         NODE_ID, Arg("reference_id", "reference_id"), Arg("--note", "note", required=True),
-        Arg("--tags", "tags", "strs", default=[]))),
-    CommandSpec(("open-items",), TARGET_API, "open_items", (Arg("--project", "project_id", "int", required=True),)),
-    # the node's assurance case, modelled on GSN (GSN Community Standard v3, SCSC ACWG, CC BY 4.0; build log #106)
-    CommandSpec(("case", "show"), TARGET_API, "case_show", (NODE_ID,)),
-    CommandSpec(("case", "add"), TARGET_API, "case_add", (
-        NODE_ID, Arg("--type", "element_type", required=True,
-                     help="GSN element type: Goal | Strategy | Solution | Context | Assumption | Justification"),
-        Arg("--statement", "statement", required=True), Arg("--id", "element_id", help="default: next G1/S1/Sn1..."),
-        Arg("--refs", "references", "strs",
-            help="its quotes: each [ref:start-end] or the inline reference JSON (a Solution needs one)"),
-        Arg("--supports", "supports", help="SupportedBy-link it under this Goal or Strategy"),
-        Arg("--in-context-of", "in_context_of", help="InContextOf-link it to this Goal or Strategy"),
-        Arg("--undeveloped", "undeveloped", "flag", help="a Goal or Strategy whose argument is not yet developed")),
-        mapper="drop_unset"),
-    CommandSpec(("case", "update"), TARGET_API, "case_update", (
-        NODE_ID, Arg("element_id", "element_id"), Arg("--statement", "statement"),
-        Arg("--refs", "references", "strs", help="replaces its quotes: each [ref:start-end] or reference JSON"),
-        Arg("--undeveloped", "undeveloped", help="true | false"), Arg("--defeated", "defeated", help="true | false")),
-        mapper="drop_unset"),
-    CommandSpec(("case", "remove"), TARGET_API, "case_remove", (NODE_ID, Arg("element_id", "element_id"))),
-    CommandSpec(("case", "link"), TARGET_API, "case_link", (
-        NODE_ID, Arg("source", "source"), Arg("target", "target"),
+        Arg("--tags", "tags", "strs", default=[]),
+        Arg("--type", "gsn_type", help="the note's GSN type (planner / admin)"),
+        Arg("--refs", "references", "strs", help=REFS_HELP))),
+    # the project's argument, modelled on GSN (GSN Community Standard v3, SCSC ACWG, CC BY 4.0; build log #124)
+    CommandSpec(("argument", "show"), TARGET_API, "argument_show",
+                (Arg("--project", "project_id", "int", required=True),)),
+    CommandSpec(("argument", "link"), TARGET_API, "argument_link", (
+        Arg("--project", "project_id", "int", required=True), Arg("source", "source"), Arg("target", "target"),
         Arg("--as", "relationship", required=True, help="SupportedBy | InContextOf | Challenges"))),
-    CommandSpec(("case", "unlink"), TARGET_API, "case_unlink", (
-        NODE_ID, Arg("source", "source"), Arg("target", "target"),
+    CommandSpec(("argument", "unlink"), TARGET_API, "argument_unlink", (
+        Arg("--project", "project_id", "int", required=True), Arg("source", "source"), Arg("target", "target"),
         Arg("--as", "relationship", required=True, help="SupportedBy | InContextOf | Challenges"))),
     CommandSpec(("supplementary", "create"), TARGET_API, "create_supplementary_task", (
         Arg("--kind", "kind", required=True), Arg("--title", "title", required=True),
-        Arg("--summary", "context_summary", required=True)), mapper="own_task"),
+        Arg("--summary", "context_summary", required=True), Arg("--goal", "goal_statement", default=""),
+        Arg("--challenges", "challenges",
+            help="only when the escalation disputes an element: its id (records a GSN Challenge)")),
+        mapper="own_task"),
     # Tasks (planner)
     CommandSpec(("task", "assign"), TARGET_API, "assign", (
         NODE_ID, Arg("--agent", "agent_id", required=True),

@@ -5,12 +5,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
-from assurance_case import CaseStore
 from planning_system.configuration import ConfigSection
 from planning_system.server.domain.agent_registry import AgentRegistryStoragePort
 from planning_system.server.domain.authentication import CredentialStoragePort
-from planning_system.server.domain.case_quotes import CaseCitationStoragePort
+from planning_system.server.domain.case_quotes import ElementCitationStoragePort
 from planning_system.server.domain.content_review import ReviewStoragePort
+from planning_system.server.domain.node_argument import ArgumentLinkStoragePort
 from planning_system.server.domain.project_tree import TreeStoragePort
 from planning_system.server.domain.references import ReferenceStoragePort, TempCacheStoragePort
 from planning_system.server.domain.system_halt import HaltStoragePort
@@ -20,9 +20,9 @@ from alembic.config import Config as AlembicConfig
 
 from .engine_setup import Transactions, TransactionsInterface, create_engine_from_section
 from .postgres_agent_registry_store import PostgresAgentRegistryStore
-from .postgres_case_citation_store import PostgresCaseCitationStore
-from .postgres_case_store import PostgresCaseStore
+from .postgres_argument_link_store import PostgresArgumentLinkStore
 from .postgres_credential_store import PostgresCredentialStore
+from .postgres_element_citation_store import PostgresElementCitationStore
 from .postgres_halt_store import PostgresHaltStore
 from .postgres_reference_store import PostgresReferenceStore
 from .postgres_review_store import PostgresReviewStore
@@ -41,8 +41,8 @@ class Stores:
     agent_registry: AgentRegistryStoragePort
     reviews: ReviewStoragePort
     halts: Optional[HaltStoragePort] = None
-    cases: Optional[CaseStore] = None              # assurance cases (build log #106)
-    case_citations: Optional[CaseCitationStoragePort] = None   # which case elements cite which quote (#120)
+    argument_links: Optional[ArgumentLinkStoragePort] = None              # hand-added GSN links (build log #124)
+    element_citations: Optional[ElementCitationStoragePort] = None        # which element cites which quote (#120)
 
 
 @dataclass(frozen=True)
@@ -53,8 +53,8 @@ class Storage:
         return Stores(tree=PostgresTreeStore(conn), references=PostgresReferenceStore(conn),
                       temp_cache=PostgresTempCacheStore(conn), credentials=PostgresCredentialStore(conn),
                       agent_registry=PostgresAgentRegistryStore(conn), reviews=PostgresReviewStore(conn),
-                      halts=PostgresHaltStore(conn), cases=PostgresCaseStore(conn),
-                      case_citations=PostgresCaseCitationStore(conn))
+                      halts=PostgresHaltStore(conn), argument_links=PostgresArgumentLinkStore(conn),
+                      element_citations=PostgresElementCitationStore(conn))
 
 
 def create_storage(section: ConfigSection) -> Storage:

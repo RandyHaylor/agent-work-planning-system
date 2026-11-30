@@ -147,23 +147,23 @@ class FakeProjectTree(ProjectTree):
                 self._s.save(dataclasses.replace(child, position=i))
 
     def create(self, parent_id, title, level_label, context_summary, labels=(), depends_on=None,
-               position=None):
+               position=None, goal_statement=""):
         if parent_id is not None:
             self.get(parent_id)
         self._check_placement(parent_id, labels)
         node = Node(self._s.new_id(), parent_id, 10**9, title, level_label, ASSIGNED,
                     frozenset(labels), context_summary, self._clock.now(),
-                    tuple(depends_on) if depends_on is not None else None, None, None)
+                    tuple(depends_on) if depends_on is not None else None, None, None, goal_statement)
         self._s.save(node)
         self._place(parent_id, node.id, position)
         return self.get(node.id)
 
-    def insert_before(self, task_id, title, labels, context_summary):
+    def insert_before(self, task_id, title, labels, context_summary, goal_statement=""):
         task = self.get(task_id)
         siblings = self.children(task.parent_id)
         old_deps = self._effective_deps(task, siblings)
         new = self.create(task.parent_id, title, task.level_label, context_summary,
-                          labels=labels, position=task.position)
+                          labels=labels, position=task.position, goal_statement=goal_statement)
         task = self.get(task_id)
         self._s.save(dataclasses.replace(task, depends_on=tuple(old_deps) + (new.id,),
                                          last_verified=self._clock.now()))
@@ -210,10 +210,10 @@ class FakeProjectTree(ProjectTree):
     def _touch(self, node_id):
         self._s.save(dataclasses.replace(self.get(node_id), last_verified=self._clock.now()))
 
-    def add_content(self, node_id, text, tags, author):
+    def add_content(self, node_id, text, tags, author, element=None):
         self.get(node_id)
         ref = self._refs.store_node_text(text, node_id)
-        content = NodeContent(ref.id, frozenset(tags), author)
+        content = NodeContent(ref.id, frozenset(tags), author, element=element)
         self._s.add_content(node_id, content)
         self._touch(node_id)
         return content
@@ -229,12 +229,13 @@ class FakeProjectTree(ProjectTree):
         self._touch(node_id)
         return content
 
-    def replace_content(self, node_id, old_reference_id, new_text, tags=None):
+    def replace_content(self, node_id, old_reference_id, new_text, tags=None, element=None):
         old = next((c for c in self.content(node_id) if c.reference_id == old_reference_id), None)
         if old is None:
             raise NotFound(f"content {old_reference_id} on node {node_id}")
         ref = self._refs.store_node_text(new_text, node_id, replaces=old_reference_id)
-        content = dataclasses.replace(old, reference_id=ref.id, tags=old.tags if tags is None else frozenset(tags))
+        content = dataclasses.replace(old, reference_id=ref.id, tags=old.tags if tags is None else frozenset(tags),
+                                      element=old.element if element is None else element)
         self._s.replace_content(node_id, old_reference_id, content)
         self._touch(node_id)
         return content

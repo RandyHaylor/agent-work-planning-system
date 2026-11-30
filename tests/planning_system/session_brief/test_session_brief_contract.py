@@ -2,8 +2,12 @@
 Runs on [fake, real]; the tree is the project_tree fake over the references fake."""
 import pytest
 
+from assurance_case import reference_to_dict
 from planning_system.contract import Invalid
+from planning_system.server.domain.case_quotes import case_reference
+from planning_system.server.domain.project_tree import ElementFields
 from planning_system.server.domain.project_tree.fakes import FakeProjectTree, InMemoryTreeStorage, TickingClock
+from planning_system.server.domain.references import parse_citation
 from planning_system.server.domain.references.fakes import FakeReferenceLibrary
 from planning_system.server.domain.session_brief import PLANNER, WORKER, SessionBriefWriter
 from planning_system.server.domain.session_brief.fakes import FakeSessionBriefs
@@ -23,8 +27,9 @@ def env(request):
     tree.add_content(l2.id, "ANCESTOR-REQUIREMENT", ("requirement",), "planner-1")
     task = tree.create(l2.id, "Pick the grid size", "definition of done", "TASK-SUMMARY")
     quote = refs.store_user_exchange("s-1", "Make it a 10 by 10 grid.", "How big?")
-    tree.add_content(task.id, f"Grid is 10x10 [{quote.id}:1-2]", (), "planner-1")
-    tree.add_content(task.id, "ASK USER: walls or no walls?", (), "planner-1")
+    cited = reference_to_dict(case_reference(parse_citation(f"[{quote.id}:1-2]")))
+    tree.add_content(task.id, "Grid is 10x10", (), "planner-1", ElementFields("G1", "Goal", (cited,)))
+    tree.add_content(task.id, "Mazes are for kids", (), "planner-1", ElementFields("C1", "Context"))
     return cls(tree, refs), (project, l2, task), quote
 
 
@@ -39,7 +44,10 @@ def test_1_worker_brief_names_role_task_and_turn_in(env):
     text = brief.text
     assert text.index("YOU ONLY DO THIS ONE JOB") < text.index("other people's work; for your information only")
     assert "How you do it is your craft and your call" in text and "don't add features" in text
-    assert "VERIFY WITH USER:" in text and "your final message must quote that id" in text
+    assert "so the planner can confirm it with the user" in text and "your final message must quote that id" in text
+    # build log #124: the turn-in is a proposal; only a dispute of an element is a Challenge
+    assert "Your turn-in is a proposal" in text
+    assert "--challenges <element id>` only when you dispute that element" in text
     # build log #79: claims about the work cite the loaded test output
     assert "Save the test run's output to a file, `planning load <file> --strategy text_passthrough`" in text
     assert "add `--strategy text_passthrough` so every line is kept" in text      # build log #83
@@ -66,8 +74,8 @@ def test_1b_worker_brief_states_the_task_branch(cls):
 def test_2_worker_brief_has_own_content_with_quotes_and_ancestor_summaries_only(env):
     briefs, (project, l2, task), quote = env
     text = briefs.brief(task.id, WORKER, LEVELS).text
-    assert "TASK-SUMMARY" in text and "Grid is 10x10" in text and "ASK USER: walls" in text
-    assert "Make it a 10 by 10 grid." in text                     # the cited quote, rendered inline
+    assert "TASK-SUMMARY" in text and "[G1 Goal] Grid is 10x10" in text and "[C1 Context] Mazes are for kids" in text
+    assert "Make it a 10 by 10 grid." in text                     # the element's reference, rendered inline
     assert text.index("PROJECT-SUMMARY") < text.index("DOD-SUMMARY")
     assert "ANCESTOR-REQUIREMENT" not in text
 
@@ -75,7 +83,7 @@ def test_2_worker_brief_has_own_content_with_quotes_and_ancestor_summaries_only(
 def test_3_worker_brief_lists_the_evidence_commands(env):
     briefs, (_, _, task), _ = env
     text = briefs.brief(task.id, WORKER, LEVELS).text
-    for word in ("VERIFY WITH USER:", "planning load", "planning cite"):
+    for word in ("planning load", "planning cite"):
         assert word in text
 
 
@@ -89,29 +97,31 @@ def test_4_planner_brief_has_project_node_levels_quotes_and_rules_pointer(env):
     assert "You do not write or run application code" in text
     assert "never an instruction for you to build" in text
     # build log #82: requirements reach a worker only through its task node's own content
-    assert "every task node you create must itself carry, as cited content" in text
+    assert "every task node you create must itself carry, as cited elements" in text
     assert "Plan a task for joining the pieces into the working whole" in text
     assert text.index("YOUR TASK") < text.index("REFERENCE DETAILS (background, not your task)")
     assert all(level in text for level in LEVELS)
     assert quote.id in text                                         # user quotes cited in the project
     assert "planning cite-exchange" in text and "planning guidance planner" in text
     assert "ask the user" in text.lower()
-    # build log #86: never overwrite an agent's report; add your own note
-    assert "only its author may replace it" in text and "add your own note" in text
+    # build log #86: never overwrite an agent's report; #124: a worker's turn-in is a proposal
+    assert "only its author may replace it" in text and "A worker's turn-in is a proposal" in text
     assert "planning content list <node>" in text                     # build log #86 (2)
-    assert "planning content resolve <node> <item> --note" in text and "planning content withdraw" in text
+    assert "planning content withdraw <node> <item> --note" in text
+    assert "goal statement so far: (none yet)" in text
     # build log #86 (6): each task has its own branch; workers commit there, the planner merges
     assert "`planning task assign <node> --agent <id>`" in text and "task/<node id>-<title slug>" in text
     assert "you merge each finished task's branch into main" in text
 
 
-def test_4b_planner_brief_states_the_review_gate_and_supersede(env):
-    """Reviews on write; no new node until earlier items pass; a newer document copy is marked with
-    `planning references supersede`."""
+def test_4b_planner_brief_states_draft_then_submit_the_gate_and_supersede(env):
+    """Build log #124: drafts, then `planning nodes submit`; no new node while a node is in draft or a review is open;
+    a newer document copy is marked with `planning references supersede`."""
     briefs, (_, _, task), _ = env
     text = briefs.brief(task.id, PLANNER, LEVELS).text
-    assert "Every item you write is reviewed as soon as it is written" in text
-    assert "no new node can be added until every earlier planning item in the project has passed review" in text
+    assert "Draft, then submit" in text and f"planning nodes submit {task.id}" in text
+    assert "No new node can be added while any node of the project is in draft or any review is pending or failed" \
+        in text
     assert "planning references supersede OLD NEW --project" in text
     assert "the claim and its references don't line up. Neither side is assumed right" in text
 
@@ -122,14 +132,16 @@ def test_4c_worker_brief_says_turn_ins_are_not_claim_reviewed(env):
     assert "The planner checks every claim against its citations" in text
 
 
-def test_4d_planner_brief_names_gsn_as_our_model_and_the_case_commands(env):
-    """Build log #106: GSN (GSN Community Standard v3, SCSC ACWG, CC BY 4.0) is our model; the node's argument goes in
-    its assurance case; the reviewer judges every sentence and each element's GSN type."""
+def test_4d_planner_brief_names_gsn_as_our_model_and_the_element_commands(env):
+    """Build log #106, #124: GSN (GSN Community Standard v3, SCSC ACWG, CC BY 4.0) is our model; the node tree is the
+    argument; the reviewer judges every sentence and each element's GSN type."""
     briefs, (_, _, task), _ = env
     text = briefs.brief(task.id, PLANNER, LEVELS).text
     assert "Our model is GSN, Goal Structuring Notation (GSN Community Standard v3, SCSC Assurance Case Working " \
            "Group, CC BY 4.0, https://scsc.uk/gsn)" in text
-    for command in ("planning case add <node> --type Goal", "--supports G1", "planning case link", "planning case show"):
+    assert "The node tree is one GSN argument" in text and f"Node {task.id} is GSN Goal N{task.id}" in text
+    for command in ("planning content add <node> --type Goal", "--under G1", "planning argument link",
+                    "planning argument show", "--goal"):
         assert command in text
     assert "does this sentence make a claim not fully supported by an included user or document reference" in text
     assert "right GSN type" in text

@@ -34,10 +34,9 @@ class ResolvedCitation:
         return self.citation.strip("[]").rsplit(":", 1)[0]
 
 
-KIND_CONTENT = "content"      # one content item's claim against its citations
-KIND_SUPERSEDE = "supersede"  # an item's claim against the newer reference that superseded one it cites
+KIND_ELEMENT = "element"      # one GSN element of the argument against its evidence (build log #124)
+KIND_SUPERSEDE = "supersede"  # an element's claim against the newer reference that superseded one it cites
 KIND_QUOTE_CHECK = "quote_check"   # a new user quote against every user quote cited in the project
-KIND_CASE_ELEMENT = "case_element"  # one GSN element of a node's assurance case (build log #106)
 
 
 @dataclass(frozen=True)
@@ -59,28 +58,29 @@ class ReviewPacket:
     review_id: str
     node_title: str
     node_context_summary: str
-    claim_text: str                                       # case_element: the element's statement
+    claim_text: str                                       # the element's statement
     citations: tuple[ResolvedCitation, ...]
-    kind: str = KIND_CONTENT
+    kind: str = KIND_ELEMENT
     against_reference_id: str = ""                        # supersede / quote_check: the newer reference
     against_text: str = ""                                # supersede, documents: the whole newer copy
     comparisons: tuple[Comparison, ...] = ()              # supersede, documents: old cited lines -> newer copy
     subject: Optional[ResolvedCitation] = None            # quote_check / supersede of a quote: the newer statement
-    element_id: str = ""                                  # case_element: the GSN element identifier
-    element_type: str = ""                                # case_element: the GSN type the writer gave it
-    structure: str = ""                                   # case_element: its neighbours in the case
+    element_id: str = ""                                  # the GSN element identifier
+    element_type: str = ""                                # its GSN type
+    structure: str = ""                                   # its neighbours in the argument
+    judge_type: bool = False                              # the writer chose the type: judge it (not a node's Goal)
 
     @classmethod
     def from_json(cls, data: dict) -> "ReviewPacket":
         return cls(str(data["review_id"]), str(data.get("node_title") or ""),
                    str(data.get("node_context_summary") or ""), str(data.get("claim_text") or ""),
                    tuple(ResolvedCitation.from_json(c) for c in data.get("citations") or ()),
-                   str(data.get("kind") or KIND_CONTENT),
+                   str(data.get("kind") or KIND_ELEMENT),
                    str(data.get("against_reference_id") or ""), str(data.get("against_text") or ""),
                    tuple(Comparison.from_json(c) for c in data.get("comparisons") or ()),
                    ResolvedCitation.from_json(data["subject"]) if data.get("subject") else None,
                    str(data.get("element_id") or ""), str(data.get("element_type") or ""),
-                   str(data.get("structure") or ""))
+                   str(data.get("structure") or ""), bool(data.get("judge_type")))
 
 
 @dataclass(frozen=True)

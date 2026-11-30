@@ -19,18 +19,19 @@ class NodeContentStore:
         self._storage = storage
         self._references = references
 
-    def add(self, node_id, text, tags, author):
+    def add(self, node_id, text, tags, author, element=None):
         self._require_node(node_id)
         reference = self._references.store_node_text(text, node_id)
-        content = NodeContent(reference.id, frozenset(tags), author)
+        content = NodeContent(reference.id, frozenset(tags), author, element=element)
         self._storage.add_content(node_id, content)
         return content
 
-    def replace(self, node_id, old_reference_id, new_text, tags=None):
+    def replace(self, node_id, old_reference_id, new_text, tags=None, element=None):
         old = self._item(node_id, old_reference_id)
         reference = self._references.store_node_text(new_text, node_id, replaces=old_reference_id)
         content = dataclasses.replace(old, reference_id=reference.id,
-                                      tags=old.tags if tags is None else frozenset(tags))
+                                      tags=old.tags if tags is None else frozenset(tags),
+                                      element=old.element if element is None else element)
         self._storage.replace_content(node_id, old_reference_id, content)
         return content
 

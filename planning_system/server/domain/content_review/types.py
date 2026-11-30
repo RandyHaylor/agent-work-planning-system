@@ -13,13 +13,12 @@ BLOCKING_STATUSES = frozenset({PENDING, TAKEN, FAILED})   # no new node in the p
 DEFAULT_LEASE = timedelta(minutes=10)
 
 # what a record is about
-TARGET_CONTENT = "content"           # one content item: its claim against its citations
-TARGET_SUPERSEDE = "supersede"       # a content item against the newer reference that superseded one it cites
+TARGET_ELEMENT = "element"           # one GSN element of the argument (a node's Goal or a content element, #124)
+TARGET_SUPERSEDE = "supersede"       # an element against the newer reference that superseded one in its evidence
 TARGET_QUOTE_CHECK = "quote_check"   # a new user quote against every user quote cited in the project
-TARGET_CASE_ELEMENT = "case_element"  # one GSN element of a node's assurance case (case_verification, #106)
-TARGET_KINDS = (TARGET_CONTENT, TARGET_SUPERSEDE, TARGET_QUOTE_CHECK, TARGET_CASE_ELEMENT)
-# keep a new node from being added (#99, #100, #106)
-GATING_KINDS = frozenset({TARGET_CONTENT, TARGET_SUPERSEDE, TARGET_CASE_ELEMENT})
+TARGET_KINDS = (TARGET_ELEMENT, TARGET_SUPERSEDE, TARGET_QUOTE_CHECK)
+# keep a new node from being added (#99, #100, #124)
+GATING_KINDS = frozenset({TARGET_ELEMENT, TARGET_SUPERSEDE})
 
 
 @dataclass(frozen=True)
@@ -43,8 +42,8 @@ class ReviewRecord:
     id: str                          # "rev-<uuid4>"
     project_id: int
     node_id: int
-    content_reference_id: str        # the item under review (quote_check: the item first citing the quote;
-                                     # case_element: the element key "<case id>#<element id>")
+    content_reference_id: str        # the element key "<project id>#<element id>" (quote_check: of the element
+                                     # first citing the quote)
     status: str
     reviewer: Optional[str]          # agent id holding / having held it
     taken_at: Optional[datetime]
@@ -52,12 +51,12 @@ class ReviewRecord:
     suggested_title: Optional[str]   # SoT's amended_short_title; NOT auto-applied
     created_at: datetime
     decided_at: Optional[datetime]
-    target_kind: str = TARGET_CONTENT
+    target_kind: str = TARGET_ELEMENT
     against_reference_id: Optional[str] = None   # supersede: the newer reference; quote_check: the new user quote
     replaces_reference_id: Optional[str] = None  # supersede: the older (now superseded) reference the item cites
     findings: tuple[str, ...] = ()               # quote_check: the earlier quotes (reference ids) it changes
     reviewed_with: Optional[ReviewedWith] = None  # the reviewer of the submitted verdict
-    subject_version: Optional[str] = None        # case_element: fingerprint of what was put up for review
+    subject_version: Optional[str] = None        # element: fingerprint of what was put up for review
 
 
 @dataclass(frozen=True)
@@ -85,16 +84,31 @@ class ReviewPacket:
     review_id: str
     node_title: str
     node_context_summary: str
-    claim_text: str                  # "" for quote_check packets; case_element: the element's statement
+    claim_text: str                  # the element's statement; "" for quote_check packets
     citations: tuple[ResolvedCitation, ...]
-    kind: str = TARGET_CONTENT
+    kind: str = TARGET_ELEMENT
     against_reference_id: Optional[str] = None          # supersede / quote_check: the newer reference
     against_text: str = ""                              # supersede, documents: the whole newer copy
     comparisons: tuple[Comparison, ...] = ()            # supersede, documents: old cited lines -> newer copy
     subject: Optional[ResolvedCitation] = None          # quote_check / supersede of a quote: the newer statement
-    element_id: str = ""                                # case_element: the GSN element identifier
-    element_type: str = ""                              # case_element: the GSN type the writer gave it
-    structure: str = ""                                 # case_element: its GSN neighbours, one per line
+    element_id: str = ""                                # the GSN element identifier
+    element_type: str = ""                              # its GSN type
+    structure: str = ""                                 # its GSN neighbours, one per line
+    judge_type: bool = False                            # the writer chose the type: the reviewer judges it
+
+
+@dataclass(frozen=True)
+class ReviewSubject:
+    """What an element or supersede review is about, as the argument reads it: handed to the ledger by the
+    verification wrapper (content_review knows nothing of GSN)."""
+    node_title: str
+    node_context_summary: str
+    claim_text: str
+    citations: tuple[Citation, ...]                     # the references in its evidence scope
+    element_id: str = ""
+    element_type: str = ""
+    structure: str = ""
+    judge_type: bool = False
 
 
 @dataclass(frozen=True)

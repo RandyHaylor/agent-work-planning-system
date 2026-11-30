@@ -1,156 +1,169 @@
-"""case_verification: the wrapper that verifies a node's GSN assurance case through the review ledger (spec
-planning/05-spec-assurance-case.md, build log #106). Runs over the in-process fakes (fake_services)."""
+"""case_verification: the wrapper that verifies the project's GSN argument (the node tree) through the review ledger:
+draft, then submit (spec planning/05-spec-gsn-node-tree.md, build log #124). Runs over the in-process fakes."""
 import pytest
 
-from assurance_case import ElementType, RelationshipType
+from assurance_case import reference_to_dict
 from planning_system.server.commands.fakes import fake_services
 from planning_system.server.domain.case_quotes import case_reference
-from planning_system.server.domain.case_verification import UNREVIEWED, case_subject
+from planning_system.server.domain.case_verification import UNREVIEWED, element_key
 from planning_system.server.domain.content_review import Verdict
+from planning_system.server.domain.node_argument import node_goal_id
+from planning_system.server.domain.project_tree import ElementFields
 from planning_system.server.domain.references import parse_citation
 from planning_system.server.storage.fakes import in_memory_stores
-
-G, SN, C = ElementType.GOAL, ElementType.SOLUTION, ElementType.CONTEXT
-SUPPORTED_BY = RelationshipType.SUPPORTED_BY
 
 
 @pytest.fixture
 def world():
-    services = fake_services()
-    project = services.tree.create(None, "Cache", "what we're doing", "A cache.")
-    node = services.tree.create(project.id, "lifetime", "requirements", "How long entries live.")
+    stores = in_memory_stores()
+    services = fake_services(stores)
+    project = services.tree.create(None, "Cache", "what we're doing", "A cache.", goal_statement="We build a cache.")
+    node = services.tree.create(project.id, "lifetime", "definition of done", "How long entries live.",
+                                goal_statement="Entries expire on time.")
     quote = services.references.store_user_exchange("s-1", "Use 72 hours.", "How long?")
-    return services, project, node, case_reference(parse_citation(f"[{quote.id}:2-2]"))
+    ref = reference_to_dict(case_reference(parse_citation(f"[{quote.id}:2-2]")))
+    return services, stores, project, node, ref, quote.id
 
 
-def edit(services, project, node, change):
-    before = services.cases.for_subject(case_subject(node.id))
-    after = services.cases.edit(case_subject(node.id), change)
-    opened = services.case_verification.sync(project.id, node.id, before, after)
-    return after, opened
+def write(services, project, node, element_id, gsn_type, text, refs=(), under=None, replaces=None):
+    fields = ElementFields(element_id, gsn_type, tuple(refs), under)
+    services.argument.check_element(project.id, node.id, fields, text)
+    if replaces is None:
+        item = services.tree.add_content(node.id, text, (), "planner-1", fields)
+    else:
+        item = services.tree.replace_content(node.id, replaces, text, None, fields)
+    services.case_verification.record_citations(project.id, node.id, fields)
+    return item
 
 
-def goal_with_solution(citation):
-    return lambda e: (e.add_element("G1", G, "Entries live 72 hours").add_element("Sn1", SN, "The user's answer",
-                                                                                     references=[citation])
-                      .link(SUPPORTED_BY, "G1", "Sn1"))
+def goal_with_solution(services, project, node, ref):
+    write(services, project, node, "G1", "Goal", "Entries live 72 hours")
+    return write(services, project, node, "Sn1", "Solution", "The user's answer", [ref], under="G1")
 
 
-def test_every_new_element_is_put_up_for_review_and_gates_new_nodes(world):
-    services, project, node, citation = world
-    case, opened = edit(services, project, node, goal_with_solution(citation))
-    assert len(opened) == 2 and {r.target_kind for r in opened} == {"case_element"}
-    assert {r.content_reference_id for r in opened} == {f"{case.identifier}#G1", f"{case.identifier}#Sn1"}
-    assert {r.id for r in services.reviews.blocking_in_project(project.id)} == {r.id for r in opened}
-    assert {s.status for s in services.case_verification.statuses(case).values()} == {"pending"}
+def ids(records):
+    return sorted(r.content_reference_id.split("#")[1] for r in records)
 
 
-def test_an_unchanged_element_is_not_reviewed_again(world):
-    services, project, node, citation = world
-    edit(services, project, node, goal_with_solution(citation))
-    _, opened = edit(services, project, node, lambda e: e.add_element("C1", C, "Phones offline")
-                     .link(RelationshipType.IN_CONTEXT_OF, "G1", "C1"))
-    assert [r.content_reference_id.split("#")[1] for r in opened] == ["C1"]
+def test_parts_are_drafts_until_submitted_then_each_is_reviewed_once(world):
+    services, stores, project, node, ref, _ = world
+    goal_with_solution(services, project, node, ref)
+    assert services.reviews.blocking_in_project(project.id) == []              # nothing reviewed while drafting
+    assert services.case_verification.draft_nodes(project.id) == [project.id, node.id]
+    opened = services.case_verification.submit(project.id, node.id)
+    assert ids(opened) == sorted([node_goal_id(node.id), "G1", "Sn1"])
+    assert {r.target_kind for r in opened} == {"element"}
+    assert services.case_verification.draft_nodes(project.id) == [project.id]
+    assert services.case_verification.submit(project.id, node.id) == []        # nothing changed: nothing reopened
 
 
-def test_a_changed_statement_or_evidence_reopens_the_review(world):
-    services, project, node, citation = world
-    case, first = edit(services, project, node, lambda e: e.add_element("G1", G, "Entries live 72 hours"))
-    _, opened = edit(services, project, node, lambda e: e.add_element("Sn1", SN, "answer", references=[citation])
-                     .link(SUPPORTED_BY, "G1", "Sn1"))
-    assert sorted(r.content_reference_id.split("#")[1] for r in opened) == ["G1", "Sn1"]   # G1's evidence grew
-    assert services.reviews.get(first[0].id).status == "superseded"
-    _, opened = edit(services, project, node, lambda e: e.update_element("G1", statement="Entries live 3 days"))
-    assert [r.content_reference_id.split("#")[1] for r in opened] == ["G1"]
+def test_a_changed_part_is_a_draft_again_and_only_it_is_reviewed_again(world):
+    services, stores, project, node, ref, _ = world
+    item = goal_with_solution(services, project, node, ref)
+    first = services.case_verification.submit(project.id, node.id)
+    write(services, project, node, "Sn1", "Solution", "The user said 72 hours", [ref], "G1", item.reference_id)
+    assert services.case_verification.draft_nodes(project.id) == [project.id, node.id]
+    opened = services.case_verification.submit(project.id, node.id)
+    assert ids(opened) == ["Sn1"]
+    old_sn1 = next(r for r in first if r.content_reference_id.endswith("#Sn1"))
+    assert services.reviews.get(old_sn1.id).status == "superseded"
 
 
-def test_removing_an_element_supersedes_its_reviews(world):
-    services, project, node, citation = world
-    case, opened = edit(services, project, node, goal_with_solution(citation))
-    edit(services, project, node, lambda e: e.remove_element("Sn1"))
-    sn1 = next(r for r in opened if r.content_reference_id.endswith("#Sn1"))
-    assert services.reviews.get(sn1.id).status == "superseded"
+def test_the_goal_statement_is_a_part(world):
+    services, stores, project, node, ref, _ = world
+    services.case_verification.submit(project.id, node.id)
+    services.tree.update(node.id, goal_statement="Entries expire after 72 hours.")
+    assert ids(services.case_verification.submit(project.id, node.id)) == [node_goal_id(node.id)]
 
 
 def test_packet_carries_statement_type_neighbours_and_the_quotes_in_scope(world):
-    services, project, node, citation = world
-    edit(services, project, node, goal_with_solution(citation))
-    packet = services.reviews.take_next(project.id, "reviewer-a")
-    assert (packet.kind, packet.element_id, packet.element_type) == ("case_element", "G1", "Goal")
-    assert packet.claim_text == "Entries live 72 hours"
-    assert "supported by: Sn1 (Solution) The user's answer" in packet.structure
-    assert [c.quoted_text for c in packet.citations] == ["Use 72 hours."]       # the Solution under it
+    services, stores, project, node, ref, _ = world
+    goal_with_solution(services, project, node, ref)
+    services.case_verification.submit(project.id, node.id)
+    packets = {p.element_id: p for p in (services.reviews.take_next(project.id, "r") for _ in range(3))}
+    goal = packets["G1"]
+    assert (goal.kind, goal.element_type, goal.claim_text, goal.judge_type) == ("element", "Goal",
+                                                                                "Entries live 72 hours", True)
+    assert "supported by: Sn1 (Solution) The user's answer" in goal.structure
+    assert [c.quoted_text for c in goal.citations] == ["Use 72 hours."]          # the Solution under it
+    node_goal = packets[node_goal_id(node.id)]
+    assert node_goal.judge_type is False and node_goal.claim_text == "Entries expire on time."
+    assert [c.quoted_text for c in node_goal.citations] == ["Use 72 hours."]     # the evidence under its elements
 
 
-def test_a_defeated_solution_supports_nothing(world):
-    services, project, node, citation = world
-    edit(services, project, node, goal_with_solution(citation))
-    edit(services, project, node, lambda e: e.set_defeated("Sn1", True))
-    packets = [services.reviews.take_next(project.id, "r") for _ in range(2)]
-    goal = next(p for p in packets if p.element_id == "G1")
-    assert goal.citations == ()
-
-
-def test_verdicts_show_in_statuses(world):
-    services, project, node, citation = world
-    case, _ = edit(services, project, node, goal_with_solution(citation))
-    for _ in range(2):
-        packet = services.reviews.take_next(project.id, "r")
-        services.reviews.submit(packet.review_id, "r", Verdict(packet.element_id == "Sn1", "sentence 1 unsupported"))
-    statuses = services.case_verification.statuses(case)
-    assert (statuses["G1"].status, statuses["Sn1"].status) == ("failed", "passed")
-    assert statuses["G1"].reason == "sentence 1 unsupported"
-
-
-def test_a_superseded_reference_reopens_every_element_citing_it(world):
-    services, project, node, citation = world
-    case, _ = edit(services, project, node, goal_with_solution(citation))
-    reference_id = citation.source.rsplit(":", 1)[1]
-    opened = services.case_verification.reverify_citing(project.id, reference_id)
-    assert sorted(r.content_reference_id.split("#")[1] for r in opened) == ["G1", "Sn1"]
-
-
-def test_supersede_finds_the_citing_cases_through_the_citation_list():
-    """Build log #120: "which elements cite X" is read from the list kept beside the cases, not from case JSON."""
-    stores = in_memory_stores()
-    services = fake_services(stores)
-    project = services.tree.create(None, "Cache", "what we're doing", "A cache.")
-    node = services.tree.create(project.id, "lifetime", "requirements", "How long entries live.")
-    quote = services.references.store_user_exchange("s-1", "Use 72 hours.", "How long?")
-    case, _ = edit(services, project, node, goal_with_solution(case_reference(parse_citation(f"[{quote.id}:2-2]"))))
-    [row] = stores.case_citations.citing(quote.id)
-    assert (row.case_id, row.subject, row.element_id) == (case.identifier, case_subject(node.id), "Sn1")
-    saved = stores.case_citations.citing(quote.id)
-    stores.case_citations.replace(case.identifier, [])          # the list, not the case, says who cites it
-    assert services.case_verification.reverify_citing(project.id, quote.id) == []
-    assert services.case_verification.project_citations(project.id) == []
-    stores.case_citations.replace(case.identifier, saved)
-    opened = services.case_verification.reverify_citing(project.id, quote.id)
-    assert sorted(r.content_reference_id.split("#")[1] for r in opened) == ["G1", "Sn1"]
-
-
-def test_project_citations_list_the_cases_citations(world):
-    services, project, node, citation = world
-    case, _ = edit(services, project, node, goal_with_solution(citation))
-    [cited] = services.case_verification.project_citations(project.id)
-    assert (cited.node_id, cited.content_reference_id) == (node.id, f"{case.identifier}#Sn1")
-
-
-def test_an_element_never_reviewed_is_unreviewed(world):
-    services, project, node, citation = world
-    case = services.cases.edit(case_subject(node.id), lambda e: e.add_element("G1", G, "x"))
-    assert services.case_verification.statuses(case)["G1"].status == UNREVIEWED
-
-
-def test_a_goal_citing_a_quote_itself_has_it_in_scope(world):
-    services, project, node, citation = world
-    edit(services, project, node, lambda e: e.add_element("G1", G, "Entries live 72 hours", references=[citation]))
+def test_a_goals_evidence_includes_its_child_goals_evidence(world):
+    services, stores, project, node, ref, _ = world
+    goal_with_solution(services, project, node, ref)
+    services.case_verification.submit(project.id, project.id)
     packet = services.reviews.take_next(project.id, "r")
+    assert packet.element_id == node_goal_id(project.id)
     assert [c.quoted_text for c in packet.citations] == ["Use 72 hours."]
 
 
-def test_the_core_reads_the_case_quotes_through_our_provider(world):
-    services, project, node, citation = world
-    case, _ = edit(services, project, node, goal_with_solution(citation))
-    [read] = services.cases.references_of(case.element("Sn1"))
-    assert (read.text, read.current, read.label) == ("Use 72 hours.", True, f"[{citation.source.rsplit(':', 1)[1]}:2-2]")
+def test_a_defeated_node_supports_nothing(world):
+    services, stores, project, node, ref, _ = world
+    goal_with_solution(services, project, node, ref)
+    services.tree.set_state(node.id, "abandoned")
+    services.case_verification.submit(project.id, project.id)
+    assert services.reviews.take_next(project.id, "r").citations == ()
+    assert services.case_verification.draft_nodes(project.id) == []             # abandoned nodes are not drafts
+
+
+def test_verdicts_show_in_statuses(world):
+    services, stores, project, node, ref, _ = world
+    goal_with_solution(services, project, node, ref)
+    services.case_verification.submit(project.id, node.id)
+    for _ in range(3):
+        packet = services.reviews.take_next(project.id, "r")
+        services.reviews.submit(packet.review_id, "r", Verdict(packet.element_id != "G1", "sentence 1 unsupported"))
+    statuses = services.case_verification.statuses(services.argument.argument(project.id))
+    assert (statuses["G1"].status, statuses["Sn1"].status) == ("failed", "passed")
+    assert statuses["G1"].reason == "sentence 1 unsupported" and not statuses["G1"].draft
+    assert statuses[node_goal_id(project.id)].status == UNREVIEWED and statuses[node_goal_id(project.id)].draft
+
+
+def test_a_superseded_reference_gets_a_supersede_review_of_every_submitted_element_with_it_in_scope(world):
+    services, stores, project, node, ref, quote_id = world
+    goal_with_solution(services, project, node, ref)
+    newer = services.references.store_user_exchange("s-1", "Use 24 hours.", "Sure?")
+    assert services.case_verification.reverify_citing(project.id, quote_id, newer.id) == []   # nothing submitted
+    services.case_verification.submit(project.id, node.id)
+    opened = services.case_verification.reverify_citing(project.id, quote_id, newer.id)
+    assert ids(opened) == sorted([node_goal_id(node.id), "G1", "Sn1"])
+    assert {(r.target_kind, r.replaces_reference_id, r.against_reference_id) for r in opened} == {
+        ("supersede", quote_id, newer.id)}
+
+
+def test_supersede_finds_the_citing_elements_through_the_citation_list(world):
+    """Build log #120: "which elements cite X" is read from the list kept beside the elements."""
+    services, stores, project, node, ref, quote_id = world
+    goal_with_solution(services, project, node, ref)
+    services.case_verification.submit(project.id, node.id)
+    [row] = stores.element_citations.citing(quote_id)
+    assert (row.project_id, row.node_id, row.element_id) == (project.id, node.id, "Sn1")
+    stores.element_citations.replace(project.id, "Sn1", [])
+    assert services.case_verification.reverify_citing(project.id, quote_id, "ref-newer") == []
+    assert services.case_verification.project_citations(project.id) == []
+
+
+def test_project_citations_list_the_elements_citations(world):
+    services, stores, project, node, ref, _ = world
+    goal_with_solution(services, project, node, ref)
+    [cited] = services.case_verification.project_citations(project.id)
+    assert (cited.node_id, cited.content_reference_id) == (node.id, element_key(project.id, "Sn1"))
+
+
+def test_forgetting_a_closed_element_supersedes_its_reviews_and_citations(world):
+    services, stores, project, node, ref, quote_id = world
+    goal_with_solution(services, project, node, ref)
+    opened = services.case_verification.submit(project.id, node.id)
+    services.case_verification.forget(project.id, "Sn1")
+    sn1 = next(r for r in opened if r.content_reference_id.endswith("#Sn1"))
+    assert services.reviews.get(sn1.id).status == "superseded"
+    assert stores.element_citations.citing(quote_id) == []
+
+
+def test_review_tasks_are_never_drafts(world):
+    services, stores, project, node, ref, _ = world
+    review = services.tree.create(node.id, "review", "build", "Review claims.", labels=("review",))
+    assert review.id not in services.case_verification.draft_nodes(project.id)

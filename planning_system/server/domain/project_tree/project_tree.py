@@ -41,12 +41,12 @@ class ProjectTreeService(ProjectTree):
         return self._reader.list_nodes(project_id, state)
 
     def create(self, parent_id, title, level_label, context_summary, labels=(), depends_on=None,
-               position=None):
+               position=None, goal_statement=""):
         return self._editor.create(parent_id, title, level_label, context_summary, labels,
-                                   depends_on, position)
+                                   depends_on, position, goal_statement)
 
-    def insert_before(self, task_id, title, labels, context_summary):
-        return self._editor.insert_before(task_id, title, labels, context_summary)
+    def insert_before(self, task_id, title, labels, context_summary, goal_statement=""):
+        return self._editor.insert_before(task_id, title, labels, context_summary, goal_statement)
 
     def update(self, node_id, **fields):
         return self._editor.update(node_id, fields)
@@ -60,8 +60,8 @@ class ProjectTreeService(ProjectTree):
     def assign(self, node_id, assignee):
         return self._editor.assign(node_id, assignee)
 
-    def add_content(self, node_id, text, tags, author):
-        content = self._content.add(node_id, text, tags, author)
+    def add_content(self, node_id, text, tags, author, element=None):
+        content = self._content.add(node_id, text, tags, author, element)
         self._editor.touch(node_id)
         return content
 
@@ -70,7 +70,7 @@ class ProjectTreeService(ProjectTree):
         self._editor.touch(node_id)
         return content
 
-    def replace_content(self, node_id, old_reference_id, new_text, tags=None):
-        content = self._content.replace(node_id, old_reference_id, new_text, tags)
+    def replace_content(self, node_id, old_reference_id, new_text, tags=None, element=None):
+        content = self._content.replace(node_id, old_reference_id, new_text, tags, element)
         self._editor.touch(node_id)
         return content

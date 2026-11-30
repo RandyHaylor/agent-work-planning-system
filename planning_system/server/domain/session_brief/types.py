@@ -25,6 +25,7 @@ class NodeLine:
     level_label: str
     summary: str
     branch: Optional[str] = None     # the task's branch, set on assign (build log #91)
+    goal_statement: str = ""         # the node's GSN Goal (build log #124)
 
 
 @dataclass(frozen=True)
@@ -37,7 +38,8 @@ class Quote:
 class ContentLine:
     tags: tuple                      # tuple[str, ...]
     text: str
-    quotes: tuple                    # tuple[Quote, ...]
+    quotes: tuple                    # tuple[Quote, ...]: an element's references, or a proposal's inline citations
+    element: str = ""                # "G1 Goal" for a GSN element; "" for a proposal
 
 
 @dataclass(frozen=True)

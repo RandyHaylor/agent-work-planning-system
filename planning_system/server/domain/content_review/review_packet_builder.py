@@ -1,62 +1,64 @@
 """review_packet_builder (private): one review record -> a packet with everything a reviewer needs resolved and
-inlined (SoT's "no Read needed" pattern), so a reviewer needs no tools.
-- content: the claim and every cited quote. A citation of a superseded reference is resolved to the newest
-  version, the range mapped with difflib.
-- supersede (build log #100): the claim and its quotes AS CITED (not followed to the newer version), then the
+inlined (SoT's "no Read needed" pattern), so a reviewer needs no tools. What an element is (its statement, the
+references in its evidence scope, its GSN type and neighbours) comes from the subject reader the ledger was given
+(the verification wrapper), so this module knows nothing of GSN.
+- element: the statement and every quote in its evidence scope. A citation of a superseded reference is resolved to
+  the newest version, the range mapped with difflib.
+- supersede (build log #100): the statement and its quotes AS CITED (not followed to the newer version), then the
   newer reference: a user quote as `subject` (the newer statement as cited in the project); a document as, for each
   citation of the older copy, the old lines and the diff-matched lines in the newer copy, plus the whole newer copy.
 - quote_check (supersede spec 2, change (a)): the new user statement as cited, and every OTHER user quote cited
   anywhere in the project."""
 from __future__ import annotations
 
-from typing import Callable, Mapping, Optional
+from typing import Callable
 
 from planning_system.errors import DomainError
-from planning_system.server.domain.references.citation_syntax import citations_in
 from planning_system.server.domain.references.citation_syntax import slice_lines
 from planning_system.server.domain.references import (ORIGIN_PROPOSAL_RESPONSE, ORIGIN_USER_EXCHANGE, Citation,
                                                       map_line_range)
 
-from .types import (TARGET_QUOTE_CHECK, TARGET_SUPERSEDE, Comparison, ResolvedCitation, ReviewPacket,
-                    ReviewRecord)
+from .types import (TARGET_ELEMENT, TARGET_QUOTE_CHECK, TARGET_SUPERSEDE, Comparison, ResolvedCitation,
+                    ReviewPacket, ReviewRecord, ReviewSubject)
 
 USER_ORIGINS = (ORIGIN_USER_EXCHANGE, ORIGIN_PROPOSAL_RESPONSE)
 
 
 class ReviewPacketBuilder:
-    def __init__(self, references, tree, extra_builders: Optional[Mapping[str, Callable]] = None,
-                 project_citations: Optional[Callable] = None):
-        """project_citations: project id -> every citation in the project (default: its content items')."""
+    def __init__(self, references, tree, subjects: Callable[[ReviewRecord], ReviewSubject],
+                 project_citations: Callable):
+        """subjects: record -> what it is about; project_citations: project id -> every citation in the project."""
         self._references, self._tree = references, tree
-        self._project_citations = project_citations or (lambda project_id: tree.project_citations(project_id))
-        self._builders = {TARGET_SUPERSEDE: self._supersede_packet, TARGET_QUOTE_CHECK: self._quote_check_packet,
-                          **(extra_builders or {})}
+        self._subjects, self._project_citations = subjects, project_citations
+        self._builders = {TARGET_ELEMENT: self._element_packet, TARGET_SUPERSEDE: self._supersede_packet,
+                          TARGET_QUOTE_CHECK: self._quote_check_packet}
 
     def build(self, record: ReviewRecord) -> ReviewPacket:
-        return self._builders.get(record.target_kind, self._content_packet)(record)
+        return self._builders[record.target_kind](record)
 
-    def _content_packet(self, record: ReviewRecord) -> ReviewPacket:
-        claim_text = self._text(record.content_reference_id)
-        node = self._tree.get(record.node_id)
-        citations = tuple(self._resolve(c) for c in citations_in(claim_text))
-        return ReviewPacket(record.id, node.title, node.context_summary, claim_text, citations)
+    def _element_packet(self, record: ReviewRecord) -> ReviewPacket:
+        subject = self._subjects(record)
+        return self._packet(record, subject, tuple(self._resolve(c) for c in subject.citations), TARGET_ELEMENT)
 
     def _supersede_packet(self, record: ReviewRecord) -> ReviewPacket:
-        claim_text = self._text(record.content_reference_id)
-        node = self._tree.get(record.node_id)
-        as_cited = tuple(resolve_citation(self._references, c, follow_superseded=False)
-                         for c in citations_in(claim_text))
+        subject = self._subjects(record)
+        as_cited = tuple(resolve_citation(self._references, c, follow_superseded=False) for c in subject.citations)
         new_id = record.against_reference_id
         new = self._references.get(new_id, follow_superseded=False)
         if new.origin in USER_ORIGINS:
-            return ReviewPacket(record.id, node.title, node.context_summary, claim_text, as_cited,
-                                TARGET_SUPERSEDE, against_reference_id=new_id, subject=self._newer_statement(record))
+            return self._packet(record, subject, as_cited, TARGET_SUPERSEDE, against_reference_id=new_id,
+                                subject=self._newer_statement(record))
         old_text = self._text(record.replaces_reference_id)
-        comparisons = tuple(self._compare(c, old_text, new.text) for c in citations_in(claim_text)
+        comparisons = tuple(self._compare(c, old_text, new.text) for c in subject.citations
                             if c.reference_id == record.replaces_reference_id)
-        return ReviewPacket(record.id, node.title, node.context_summary, claim_text, as_cited,
-                            TARGET_SUPERSEDE, against_reference_id=new_id, against_text=new.text,
-                            comparisons=comparisons)
+        return self._packet(record, subject, as_cited, TARGET_SUPERSEDE, against_reference_id=new_id,
+                            against_text=new.text, comparisons=comparisons)
+
+    @staticmethod
+    def _packet(record, about: ReviewSubject, citations, kind, **extra) -> ReviewPacket:
+        return ReviewPacket(record.id, about.node_title, about.node_context_summary, about.claim_text,
+                            citations, kind, element_id=about.element_id, element_type=about.element_type,
+                            structure=about.structure, judge_type=about.judge_type, **extra)
 
     def _newer_statement(self, record: ReviewRecord) -> ResolvedCitation:
         """The newer user quote as cited in the project (its first citation); the whole entry if none cites it."""

@@ -72,7 +72,12 @@ SERVER_COMMANDS = [
     (["nodes", "create", "--parent", "1", "--title", "N", "--level", "task", "--summary", "S", "--labels", "a", "b",
       "--depends-on", "2", "3", "--position", "0"], "create_node",
      {"parent_id": 1, "title": "N", "level_label": "task", "context_summary": "S", "labels": ["a", "b"],
-      "depends_on": [2, 3], "position": 0}),
+      "depends_on": [2, 3], "position": 0, "goal_statement": ""}),
+    (["nodes", "create", "--parent", "1", "--title", "N", "--level", "task", "--summary", "S", "--goal", "N does X."],
+     "create_node", {"parent_id": 1, "title": "N", "level_label": "task", "context_summary": "S",
+                     "goal_statement": "N does X."}),
+    (["nodes", "update", "3", "--goal", "It does Y."], "update_node", {"node_id": 3, "goal_statement": "It does Y."}),
+    (["nodes", "submit", "3"], "submit_node", {"node_id": 3}),
     (["nodes", "list", "--project", "1", "--state", "open"], "nodes_by_state", {"project_id": 1, "state": "open"}),
     (["nodes", "get", "3"], "get_node", {"node_id": 3}),
     (["nodes", "children", "3"], "children", {"node_id": 3}),
@@ -94,19 +99,19 @@ SERVER_COMMANDS = [
      {"node_id": 3, "reference_id": "ref-9", "note": "answered [q:2-2]", "tags": []}),
     (["content", "withdraw", "3", "ref-9", "--note", "not needed"], "withdraw_content",
      {"node_id": 3, "reference_id": "ref-9", "note": "not needed", "tags": []}),
-    # the node's assurance case (GSN, build log #106)
-    (["case", "show", "3"], "case_show", {"node_id": 3}),
-    (["case", "add", "3", "--type", "Solution", "--statement", "the user asked", "--refs", "[q:2-2]",
-      "--supports", "G1"], "case_add",
-     {"node_id": 3, "element_type": "Solution", "statement": "the user asked", "references": ["[q:2-2]"],
-      "supports": "G1", "undeveloped": False}),
-    (["case", "update", "3", "G1", "--statement", "s2", "--undeveloped", "true"], "case_update",
-     {"node_id": 3, "element_id": "G1", "statement": "s2", "undeveloped": "true"}),
-    (["case", "remove", "3", "G1"], "case_remove", {"node_id": 3, "element_id": "G1"}),
-    (["case", "link", "3", "G1", "S1", "--as", "SupportedBy"], "case_link",
-     {"node_id": 3, "source": "G1", "target": "S1", "relationship": "SupportedBy"}),
-    (["case", "unlink", "3", "G1", "C1", "--as", "InContextOf"], "case_unlink",
-     {"node_id": 3, "source": "G1", "target": "C1", "relationship": "InContextOf"}),
+    # GSN elements and the project's argument (build log #124)
+    (["content", "add", "3", "--type", "Solution", "--text", "the user asked", "--refs", "[q:2-2]",
+      "--under", "G1"], "add_content",
+     {"node_id": 3, "gsn_type": "Solution", "text": "the user asked", "references": ["[q:2-2]"], "under": "G1"}),
+    (["content", "replace", "3", "ref-9", "--text", "v2", "--type", "Context"], "replace_content",
+     {"node_id": 3, "reference_id": "ref-9", "text": "v2", "gsn_type": "Context"}),
+    (["content", "withdraw", "3", "ref-9", "--note", "dropped", "--type", "Justification"], "withdraw_content",
+     {"node_id": 3, "reference_id": "ref-9", "note": "dropped", "tags": [], "gsn_type": "Justification"}),
+    (["argument", "show", "--project", "1"], "argument_show", {"project_id": 1}),
+    (["argument", "link", "--project", "1", "S1", "N5", "--as", "SupportedBy"], "argument_link",
+     {"project_id": 1, "source": "S1", "target": "N5", "relationship": "SupportedBy"}),
+    (["argument", "unlink", "--project", "1", "N6", "G1", "--as", "Challenges"], "argument_unlink",
+     {"project_id": 1, "source": "N6", "target": "G1", "relationship": "Challenges"}),
     (["task", "assign", "3", "--agent", "a1", "--branch", "feat/x"], "assign",
      {"node_id": 3, "agent_id": "a1", "branch": "feat/x"}),
     (["task", "assign", "3", "--agent", "a1"], "assign", {"node_id": 3, "agent_id": "a1"}),   # default branch
@@ -155,7 +160,11 @@ def test_1_each_server_command_calls_one_api_method_and_prints_json(harness, arg
 def test_1_supplementary_targets_own_task_from_me(harness):
     assert harness.run("supplementary", "create", "--kind", "tech_spike", "--title", "S", "--summary", "x") == 0
     assert harness.api.calls[-1] == ("create_supplementary_task",
-                                     {"node_id": 42, "kind": "tech_spike", "title": "S", "context_summary": "x"})
+                                     {"node_id": 42, "kind": "tech_spike", "title": "S", "context_summary": "x",
+                                      "goal_statement": "", "challenges": None})
+    assert harness.run("supplementary", "create", "--kind", "requirement_request", "--title", "D", "--summary", "x",
+                       "--goal", "G1 is wrong.", "--challenges", "G1") == 0
+    assert harness.api.calls[-1][1]["challenges"] == "G1"
 
 
 def test_1_admin_login_prints_token(harness):

@@ -6,8 +6,7 @@ from __future__ import annotations
 from .add_node_content import AddNodeContent
 from .assemble_node_context import AssembleNodeContext
 from .assign_task import AssignTask
-from .case_commands import (AddCaseElement, GetNodeCase, LinkCaseElements, RemoveCaseElement, UnlinkCaseElements,
-                            UpdateCaseElement)
+from .argument_commands import GetProjectArgument, LinkArgument, SubmitNode, UnlinkArgument
 from .cite_cache_item import CiteCacheItem
 from .create_node import CreateNode
 from .create_project import CreateProject
@@ -20,7 +19,6 @@ from .list_ancestors import ListAncestors
 from .list_children import ListChildren
 from .list_nodes_by_state import ListNodesByState
 from .list_node_content import ListNodeContent
-from .list_open_items import ListOpenItems
 from .list_ready_children import ListReadyChildren
 from .get_review import GetReview
 from .get_session_brief import GetSessionBrief
@@ -78,14 +76,11 @@ CORE_ROUTES = {
     ("POST", "/nodes/{node_id}/content/{reference_id}/status"): SetContentStatus,   # build log #89
     ("GET", "/nodes/{node_id}/context"): AssembleNodeContext,
     ("GET", "/nodes/{node_id}/brief"): GetSessionBrief,             # build log #72
-    ("GET", "/projects/{project_id}/open-items"): ListOpenItems,     # build log #61
-    # assurance cases (GSN; 05-spec-assurance-case.md, build log #106)
-    ("GET", "/nodes/{node_id}/case"): GetNodeCase,
-    ("POST", "/nodes/{node_id}/case/elements"): AddCaseElement,
-    ("PATCH", "/nodes/{node_id}/case/elements/{element_id}"): UpdateCaseElement,
-    ("DELETE", "/nodes/{node_id}/case/elements/{element_id}"): RemoveCaseElement,
-    ("POST", "/nodes/{node_id}/case/links"): LinkCaseElements,
-    ("POST", "/nodes/{node_id}/case/links/remove"): UnlinkCaseElements,
+    # the node tree as one GSN argument (05-spec-gsn-node-tree.md, build log #124)
+    ("POST", "/nodes/{node_id}/submit"): SubmitNode,
+    ("GET", "/projects/{project_id}/argument"): GetProjectArgument,
+    ("POST", "/projects/{project_id}/argument/links"): LinkArgument,
+    ("POST", "/projects/{project_id}/argument/links/remove"): UnlinkArgument,
     # content review (05-spec-citation-enforcement-and-review.md "Routes")
     ("GET", "/reviews"): ListReviews,
     ("POST", "/reviews/take"): TakeReview,

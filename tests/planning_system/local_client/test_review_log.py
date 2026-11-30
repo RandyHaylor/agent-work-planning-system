@@ -53,7 +53,7 @@ def test_every_turn_raw_answer_parsed_answer_timing_and_identity_are_logged(log)
                                                       log, project_id=4)
     verdict = backend.review(PACKET)
     [record] = log.recent()
-    assert record["review_id"] == "rev-l" and record["kind"] == "content" and record["project_id"] == 4
+    assert record["review_id"] == "rev-l" and record["kind"] == "element" and record["project_id"] == 4
     assert (record["backend"], record["model"], record["profile"], record["granularity"]) == \
         ("local_llm", "gemma-test", "local", "per_sentence")
     assert record["prompt_version"] == PROMPT_VERSION and len(PROMPT_VERSION) == 12
@@ -142,9 +142,8 @@ def test_server_stores_the_reviewer_with_the_verdict_and_show_and_list_return_it
 
     storage = InMemoryStorage()
     services = fake_services(storage.stores)
-    project = services.tree.create(None, "P", "what we're doing", "p")
-    item = services.tree.add_content(project.id, "A plain note.", ("note",), "planner-1")
-    record = services.reviews.open(project.id, project.id, item.reference_id)
+    project = services.tree.create(None, "P", "what we're doing", "p", goal_statement="We build P.")
+    [record] = services.case_verification.submit(project.id, project.id)
     admin = Principal(None, "admin")
     runner = CommandRunner(storage.transactions, storage.stores_for, FixedServicesFactory(services),
                            type("AllowAll", (), {"check": lambda self, *a: None})())

@@ -115,8 +115,9 @@ class CanSupersedeDocument(Permission):
 
 
 @dataclass(frozen=True)
-class CanEditCase(Permission):
-    """Edit the node's assurance case: the planner of the node's project, or admin (build log #106)."""
+class CanEditArgument(Permission):
+    """Submit a node or hand-link elements in its project's GSN argument: the project's planner or admin (#124).
+    node_id: any node of the project (its project node for a project-wide action)."""
     node_id: int
 
 

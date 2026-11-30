@@ -10,7 +10,7 @@ from planning_system.server.domain.content_review.fakes import InMemoryReviewSto
 from planning_system.server.domain.content_review.ports import ReviewStoragePort
 from planning_system.server.domain.content_review.review_ledger import ReviewLedgerService
 from planning_system.server.domain.content_review.types import (FAILED, PENDING, TAKEN, ReviewedWith, ReviewRecord,
-                                                                Verdict)
+                                                                ReviewSubject, Verdict)
 from planning_system.server.storage import PostgresReviewStore
 from planning_system.server.storage.postgres_review_store import CONTENT_REVIEWS
 
@@ -62,7 +62,7 @@ def test_supersede_and_quote_check_round_trip(review_store):
     review_store.add(check)
     review_store.add(record("rev-c"))
     assert review_store.get("rev-s") == sup and review_store.get("rev-q") == check
-    assert review_store.get("rev-c").target_kind == "content"
+    assert review_store.get("rev-c").target_kind == "element"
     assert [r.id for r in review_store.find(target_kind="quote_check")] == ["rev-q"]
 
 
@@ -77,7 +77,7 @@ def test_reviewed_with_round_trip(review_store):
 
 
 def test_ledger_stores_the_verdicts_reviewer():
-    ledger = ReviewLedgerService(InMemoryReviewStorage(), None, None, TickingClock())
+    ledger = ReviewLedgerService(InMemoryReviewStorage(), None, None, TickingClock(), None, None)
     ledger._storage.add(record("rev-l", status=TAKEN, reviewer="r1", taken_at=T0))
     with_ = ReviewedWith("local_llm", "gemma", "local", "per_sentence", "v1")
     assert ledger.submit("rev-l", "r1", Verdict(True, "ok", reviewed_with=with_)).reviewed_with == with_
@@ -113,23 +113,17 @@ def test_two_ledgers_on_two_connections_take_different_records(engine):
             store.add(record(f"rev-{name}-{project}", project_id=project, created=created,
                              content_reference_id="ref-none"))
 
-    class NoQuotes:                                   # packet building reads these
-        def get(self, ref_id, follow_superseded=True):
-            from planning_system.server.domain.references.types import Reference
-            return Reference(ref_id, "node", "no citations", "sha")
+    def subject(record):                              # packet building reads this
+        return ReviewSubject("t", "c", "no citations", ())
 
-    class Tree:
-        def get(self, node_id):
-            from types import SimpleNamespace
-            return SimpleNamespace(title="t", context_summary="c")
+    def ledger(conn):
+        return ReviewLedgerService(PostgresReviewStore(conn), None, None, TickingClock(), subject, lambda p: [])
 
     try:
         with engine.connect() as first, engine.connect() as second:
             t1, t2 = first.begin(), second.begin()
-            a = ReviewLedgerService(PostgresReviewStore(first), NoQuotes(), Tree(), TickingClock()).take_next(
-                project, "a")
-            b = ReviewLedgerService(PostgresReviewStore(second), NoQuotes(), Tree(), TickingClock()).take_next(
-                project, "b")
+            a = ledger(first).take_next(project, "a")
+            b = ledger(second).take_next(project, "b")
             assert a.review_id != b.review_id
             t1.commit()
             t2.commit()

@@ -9,7 +9,7 @@ from typing import Optional
 
 from ..review_conversation import ReviewConversation
 from ..sentence_splitter import SentenceSplitter
-from ..types import KIND_CONTENT, ReviewerIdentity, ReviewPacket, Verdict
+from ..types import KIND_ELEMENT, ReviewerIdentity, ReviewPacket, Verdict
 from .recording_conversation import RecordingConversation
 
 
@@ -26,7 +26,7 @@ class ReviewRecorder:
             "logged_at": datetime.now(timezone.utc).isoformat(), "review_id": packet.review_id,
             "kind": packet.kind, "project_id": project_id, **(identity.as_dict() if identity else {}),
             "element": f"{packet.element_id} ({packet.element_type})" if packet.element_type else None,
-            "sentences": self._splitter.split(packet.claim_text) if packet.kind == KIND_CONTENT else [],
+            "sentences": self._splitter.split(packet.claim_text) if packet.kind == KIND_ELEMENT else [],
             "runs": [], "verdict": None, "error": None}
 
     def conversation(self, inner: ReviewConversation, label: str) -> ReviewConversation:

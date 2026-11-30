@@ -84,8 +84,8 @@ class RulePermissionPolicy(PermissionPolicy):
     def can_supersede_document(self, p, project_id):
         return _is_admin(p) or _plans_project(p, project_id)
 
-    # assurance cases (build log #106)
-    def can_edit_case(self, p, project_id):
+    # the GSN argument (build log #124)
+    def can_edit_argument(self, p, project_id):
         return _is_admin(p) or _plans_project(p, project_id)
 
     # references

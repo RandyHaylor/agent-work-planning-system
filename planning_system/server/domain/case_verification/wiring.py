@@ -1,25 +1,23 @@
-"""wiring: builds the review ledger together with case verification over one transaction's stores. The cases are
-opened with our quote provider injected (reading a case loads its quotes). The ledger needs the case_element packet
-builder and every citation in a project's cases; verification needs the ledger."""
+"""wiring: builds the node argument, the review ledger and verification together over one transaction's stores. The
+ledger needs the element subject reader and every citation in a project; verification needs the ledger."""
 from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Callable
 
-from assurance_case import AssuranceCases, CaseStore
-from planning_system.server.domain.case_quotes import (CaseCitationStoragePort, CitationListedCaseStore,
-                                                       QuoteReferenceProvider)
-from planning_system.server.domain.content_review import TARGET_CASE_ELEMENT
+from planning_system.server.domain.case_quotes import ElementCitationStoragePort, QuoteReferenceProvider
+from planning_system.server.domain.node_argument import ArgumentLinkStoragePort, NodeArgumentService
 
 from .case_verification import CaseVerificationService
-from .element_packet_builder import ElementPacketBuilder
+from .element_subjects import ElementSubjects
 
 
 @dataclass(frozen=True)
-class VerifiedCases:
-    cases: AssuranceCases
+class VerifiedArgument:
+    argument: NodeArgumentService
     reviews: object                       # the ReviewLedger
     verification: CaseVerificationService
+    quotes: QuoteReferenceProvider        # reads an element's references with their quotes loaded
 
 
 class _ProjectCitationIndex:
@@ -31,15 +29,12 @@ class _ProjectCitationIndex:
         return found + (self.verification.project_citations(project_id) if self.verification else [])
 
 
-def verified_cases(case_store: CaseStore, case_citations: CaseCitationStoragePort, references, tree,
-                   make_ledger: Callable) -> VerifiedCases:
-    """make_ledger(extra_packet_builders=..., project_citations=...) -> a ReviewLedger. Every case save also
-    rewrites the case's citation list (build log #120), which verification reads."""
-    quotes = QuoteReferenceProvider(references)
-    cases = AssuranceCases(CitationListedCaseStore(case_store, case_citations), references=quotes)
+def verified_argument(links: ArgumentLinkStoragePort, citations: ElementCitationStoragePort, references, tree,
+                      make_ledger: Callable) -> VerifiedArgument:
+    """make_ledger(subjects=..., project_citations=...) -> a ReviewLedger."""
+    argument = NodeArgumentService(tree, references, links)
     handle = _ProjectCitationIndex()
-    ledger = make_ledger(extra_packet_builders={TARGET_CASE_ELEMENT: ElementPacketBuilder(cases, quotes,
-                                                                                          tree).build},
+    ledger = make_ledger(subjects=ElementSubjects(argument, tree),
                          project_citations=lambda project_id: handle.project_citations(tree, project_id))
-    handle.verification = CaseVerificationService(cases, case_citations, ledger, tree)
-    return VerifiedCases(cases, ledger, handle.verification)
+    handle.verification = CaseVerificationService(argument, citations, ledger, tree)
+    return VerifiedArgument(argument, ledger, handle.verification, QuoteReferenceProvider(references))

@@ -1,7 +1,8 @@
 """POST /nodes/{id}/content/{reference_id}/status: close an open content item as resolved or withdrawn (build log
-#89). The note saying why is required and is stored as the caller's own content item through the same steps as any
-content (citation check, review by author). The status is a property of the item, not a new type; open-items skips closed items and their reviews don't gate new nodes.
-Who: the item's author, a planner, or admin."""
+#89). The note saying why is required and is stored as the caller's own item through the same steps as any content: a
+GSN element (a draft, with its type) from a planner or admin, a proposal from a worker. The status is a property of
+the item, not a new type. A closed element leaves the argument: its citation rows go and its reviews are superseded,
+so they no longer hold back new nodes. Who: the item's author, a planner, or admin."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -12,14 +13,14 @@ from planning_system.server.domain.access import ADMIN, PLANNER
 from planning_system.server.domain.project_tree import CLOSED_CONTENT_STATUSES, CONTENT_OPEN
 
 from .command import WriteCommand
-from .content_submission import SubmittedContent, content_author, submit
+from .content_submission import StoredContent, add_item, content_author, project_of
 from .permissions import CanAddContent, Permission
 
 
 @dataclass(frozen=True)
 class ClosedContent:
     item: Any                        # the closed NodeContent (status, status_note)
-    note: SubmittedContent           # the note item, submitted for review like any content
+    note: StoredContent              # the note item
 
 
 @dataclass(frozen=True)
@@ -29,12 +30,14 @@ class SetContentStatus(WriteCommand):
     status: str
     note: str
     tags: tuple[str, ...] = ()
+    type: Optional[str] = None                 # the note's GSN type (planner / admin)
+    references: Optional[tuple] = None         # the note's quotes (planner / admin)
 
     def __post_init__(self):
         if self.status not in CLOSED_CONTENT_STATUSES:
             raise Invalid(f"status must be one of {sorted(CLOSED_CONTENT_STATUSES)}, not {self.status!r}")
         if not self.note.strip():
-            raise Invalid("a note saying why is required (--note \"... [ref:start-end]\")")
+            raise Invalid("a note saying why is required (--note \"...\")")
 
     def required_permission(self) -> Permission:
         return CanAddContent(self.node_id)
@@ -44,10 +47,11 @@ class SetContentStatus(WriteCommand):
         if principal.role not in (ADMIN, PLANNER) and item.author != content_author(principal):
             raise Forbidden(f"content {item.reference_id} was written by {item.author}; only "
                             f"its author or a planner may mark it {self.status}: add your own note instead")
-        checked = services.enforcement.check_content(self.note)
-        note = services.tree.add_content(self.node_id, self.note, self.tags, content_author(principal))
+        note = add_item(services, self.node_id, principal, self.note, self.tags, self.type, self.references)
         closed = services.tree.set_content_status(self.node_id, self.reference_id, self.status, note.reference_id)
-        return ClosedContent(closed, submit(services, self.node_id, note, checked, principal))
+        if closed.element is not None:
+            services.case_verification.forget(project_of(services, self.node_id), closed.element.element_id)
+        return ClosedContent(closed, note)
 
     def _open_item(self, services):
         item = next((c for c in services.tree.content(self.node_id) if c.reference_id == self.reference_id), None)

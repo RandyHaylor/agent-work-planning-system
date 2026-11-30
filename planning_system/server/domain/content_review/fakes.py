@@ -1,5 +1,5 @@
 """Test support: InMemoryReviewStorage (the storage port in memory; no row locks, one process) and
-FakeReviewLedger (a compact ledger over a plain dict; packets resolve quotes the simple way)."""
+FakeReviewLedger (a compact ledger over a plain dict)."""
 from __future__ import annotations
 
 import dataclasses
@@ -7,14 +7,12 @@ import itertools
 from datetime import datetime, timedelta, timezone
 
 from planning_system.errors import Conflict, NotFound
-from planning_system.server.domain.references.citation_syntax import citations_in
-from planning_system.server.domain.references import ORIGIN_PROPOSAL_RESPONSE, ORIGIN_USER_EXCHANGE
 
 from .interface import ReviewLedger
 from .ports import Clock, ReviewStoragePort
 from .review_packet_builder import ReviewPacketBuilder
 from .types import (BLOCKING_STATUSES, DEFAULT_LEASE, FAILED, GATING_KINDS, PASSED, PENDING,
-                    SUPERSEDED, TAKEN, ResolvedCitation, ReviewPacket, ReviewRecord)
+                    SUPERSEDED, TAKEN, ReviewRecord)
 
 
 class TickingClock(Clock):
@@ -62,22 +60,18 @@ class InMemoryReviewStorage(ReviewStoragePort):
 
 
 class FakeReviewLedger(ReviewLedger):
-    def __init__(self, references, tree, clock: Clock | None = None, lease: timedelta = DEFAULT_LEASE,
-                 extra_packet_builders=None, project_citations=None):
-        self.project_citations = project_citations
-        self._references, self._tree = references, tree
+    """A compact ledger over a plain dict; packets come from the real packet builder."""
+
+    def __init__(self, references, tree, subjects, project_citations, clock: Clock | None = None,
+                 lease: timedelta = DEFAULT_LEASE):
+        self._packets = ReviewPacketBuilder(references, tree, subjects, project_citations)
         self._clock = clock or TickingClock()
         self._lease = lease
         self._records: dict[str, ReviewRecord] = {}
         self._ids = itertools.count(1)
-        self.extra_packet_builders = dict(extra_packet_builders or {})
 
-    def open(self, project_id, node_id, content_reference_id):
-        return self._new(project_id, node_id, content_reference_id)
-
-    def open_case_element(self, project_id, node_id, element_key, subject_version):
-        return self._new(project_id, node_id, element_key, target_kind="case_element",
-                         subject_version=subject_version)
+    def open_element(self, project_id, node_id, element_key, subject_version):
+        return self._new(project_id, node_id, element_key, subject_version=subject_version)
 
     def for_item(self, content_reference_id):
         return sorted((r for r in self._records.values() if r.content_reference_id == content_reference_id),
@@ -124,21 +118,7 @@ class FakeReviewLedger(ReviewLedger):
             return None
         record = dataclasses.replace(pending[0], status=TAKEN, reviewer=reviewer, taken_at=self._clock.now())
         self._records[record.id] = record
-        node = self._tree.get(record.node_id)
-        if record.target_kind != "content":    # reuses the real builder for the other kinds
-            return ReviewPacketBuilder(self._references, self._tree, self.extra_packet_builders,
-                                       self.project_citations).build(record)
-        text = self._references.get(record.content_reference_id, follow_superseded=False).text
-        return ReviewPacket(record.id, node.title, node.context_summary, text,
-                            tuple(self._resolved(c) for c in citations_in(text)))
-
-    def _resolved(self, c):
-        ref = self._references.get(c.reference_id, follow_superseded=False)
-        lines = ref.text.splitlines()
-        user = ref.origin in (ORIGIN_USER_EXCHANGE, ORIGIN_PROPOSAL_RESPONSE)
-        return ResolvedCitation(c, ref.origin, "\n".join(lines[c.start_line - 1:c.end_line]),
-                                "\n".join(lines[:c.start_line - 1]) if ref.origin == ORIGIN_USER_EXCHANGE else "",
-                                ref.text if user else "")
+        return self._packets.build(record)
 
     def submit(self, review_id, reviewer, verdict):
         record = self._held(review_id, reviewer)

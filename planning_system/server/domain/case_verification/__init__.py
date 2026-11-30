@@ -1,13 +1,14 @@
-"""case_verification: the verification wrapper around the standalone assurance_case core (GSN, build log #106).
-Each element of a node's case is put up for review in the review ledger and judged by the reviewer: is every
-sentence of its statement backed by the user or document references in its scope, and is it the right GSN type.
-Failed or pending element reviews gate new nodes like content reviews. Public: CaseVerification (ABC),
-CaseVerificationService, ElementPacketBuilder, ElementStatus, case_subject, UNREVIEWED."""
-from .case_verification import CaseVerificationService, case_subject
-from .element_packet_builder import ElementPacketBuilder
+"""case_verification: the verification wrapper around the standalone assurance_case core (GSN, build log #106, #124).
+The project's argument is the node tree (node_argument). Submitting a node puts each of its draft parts up for review
+in the review ledger, where the reviewer judges it: is every sentence of its statement backed by the user or document
+references in its evidence scope, and (for a content element) is it the right GSN type. Draft nodes and failed or
+pending reviews gate new nodes. Public: CaseVerification (ABC), CaseVerificationService, ElementStatus, UNREVIEWED,
+VerifiedArgument, verified_argument, element_key."""
+from .case_verification import CaseVerificationService
+from .element_fingerprint import element_key
 from .interface import CaseVerification
 from .types import UNREVIEWED, ElementStatus
-from .wiring import VerifiedCases, verified_cases
+from .wiring import VerifiedArgument, verified_argument
 
-__all__ = ["CaseVerification", "CaseVerificationService", "ElementPacketBuilder", "ElementStatus", "UNREVIEWED",
-           "VerifiedCases", "case_subject", "verified_cases"]
+__all__ = ["CaseVerification", "CaseVerificationService", "ElementStatus", "UNREVIEWED", "VerifiedArgument",
+           "element_key", "verified_argument"]

@@ -2,7 +2,7 @@
 from abc import ABC, abstractmethod
 from typing import Iterable, Optional
 
-from .types import AgentId, Node, NodeContent, NodeId, ProjectCitation, ReferenceId
+from .types import AgentId, ElementFields, Node, NodeContent, NodeId, ProjectCitation, ReferenceId
 
 
 class ProjectTree(ABC):
@@ -41,11 +41,11 @@ class ProjectTree(ABC):
     @abstractmethod
     def create(self, parent_id: Optional[NodeId], title: str, level_label: str, context_summary: str,
                labels: Iterable[str] = (), depends_on: Optional[tuple] = None,
-               position: Optional[int] = None) -> Node: ...
+               position: Optional[int] = None, goal_statement: str = "") -> Node: ...
 
     @abstractmethod
     def insert_before(self, task_id: NodeId, title: str, labels: Iterable[str],
-                      context_summary: str) -> Node:
+                      context_summary: str, goal_statement: str = "") -> Node:
         """Requirement request or tech spike: new sibling before the task, always added to its depends_on."""
 
     @abstractmethod
@@ -62,13 +62,17 @@ class ProjectTree(ABC):
         """Sets state to "assigned"."""
 
     @abstractmethod
-    def add_content(self, node_id: NodeId, text: str, tags: Iterable[str], author: AgentId) -> NodeContent:
-        """Stores text via ReferenceLibrary; records who wrote it (build log #86)."""
+    def add_content(self, node_id: NodeId, text: str, tags: Iterable[str], author: AgentId,
+                    element: Optional[ElementFields] = None) -> NodeContent:
+        """Stores text via ReferenceLibrary; records who wrote it (build log #86); element: its GSN fields when the
+        item is a GSN element."""
 
     @abstractmethod
     def replace_content(self, node_id: NodeId, old_reference_id: ReferenceId,
-                        new_text: str, tags: Optional[Iterable[str]] = None) -> NodeContent:
-        """New reference that supersedes the old one; tags None keeps the old item's tags. Keeps the author."""
+                        new_text: str, tags: Optional[Iterable[str]] = None,
+                        element: Optional[ElementFields] = None) -> NodeContent:
+        """New reference that supersedes the old one; tags None keeps the old item's tags, element None its GSN
+        fields. Keeps the author."""
 
     @abstractmethod
     def set_content_status(self, node_id: NodeId, reference_id: ReferenceId, status: str,

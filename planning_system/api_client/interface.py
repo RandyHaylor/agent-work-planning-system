@@ -56,7 +56,7 @@ class PlanningApiClientInterface(ABC):
     @abstractmethod
     def create_node(self, parent_id: int, title: str, level_label: str, context_summary: str,
                     labels: Sequence[str] = (), depends_on: Optional[Sequence[int]] = None,
-                    position: Optional[int] = None) -> dict: ...       # POST /nodes
+                    position: Optional[int] = None, goal_statement: str = "") -> dict: ...  # POST /nodes
 
     @abstractmethod
     def nodes_by_state(self, project_id: int, state: str) -> list: ...  # GET /nodes?project_id=&state=
@@ -87,25 +87,49 @@ class PlanningApiClientInterface(ABC):
         """POST /nodes/{id}/assign; no branch -> the server names the task's own branch (build log #91)."""
 
     @abstractmethod
-    def create_supplementary_task(self, node_id: int, kind: str, title: str,
-                                  context_summary: str) -> dict: ...   # POST /nodes/{id}/supplementary
+    def create_supplementary_task(self, node_id: int, kind: str, title: str, context_summary: str,
+                                  goal_statement: str = "", challenges: Optional[str] = None) -> dict:
+        """POST /nodes/{id}/supplementary; challenges: the element an escalation disputes (a GSN Challenge)."""
 
     @abstractmethod
-    def add_content(self, node_id: int, text: str, tags: Iterable[str] = ()) -> dict: ...  # POST /nodes/{id}/content
+    def add_content(self, node_id: int, text: str, tags: Iterable[str] = (), gsn_type: Optional[str] = None,
+                    references: Optional[list] = None, under: Optional[str] = None) -> dict:
+        """POST /nodes/{id}/content. gsn_type: a planner's or admin's GSN element (a draft until the node is
+        submitted); none for a worker's proposal. references: each the inline reference JSON (dict) or "[id:a-b]"."""
 
     @abstractmethod
-    def replace_content(self, node_id: int, reference_id: str, text: str) -> dict: ...  # PUT /nodes/{id}/content/{ref}
+    def replace_content(self, node_id: int, reference_id: str, text: str, gsn_type: Optional[str] = None,
+                        references: Optional[list] = None, under: Optional[str] = None) -> dict:
+        """PUT /nodes/{id}/content/{ref}; None keeps the element's type, references and place."""
 
     @abstractmethod
     def content_list(self, node_id: int) -> list: ...                  # GET /nodes/{id}/content (build log #88)
 
     @abstractmethod
-    def resolve_content(self, node_id: int, reference_id: str, note: str,
-                        tags: Iterable[str] = ("note",)) -> dict: ...  # POST /nodes/{id}/content/{ref}/status (#89)
+    def resolve_content(self, node_id: int, reference_id: str, note: str, tags: Iterable[str] = ("note",),
+                        gsn_type: Optional[str] = None, references: Optional[list] = None) -> dict:
+        """POST /nodes/{id}/content/{ref}/status (#89); the note is the caller's item (typed for a planner)."""
 
     @abstractmethod
-    def withdraw_content(self, node_id: int, reference_id: str, note: str,
-                         tags: Iterable[str] = ("note",)) -> dict: ...  # POST /nodes/{id}/content/{ref}/status (#89)
+    def withdraw_content(self, node_id: int, reference_id: str, note: str, tags: Iterable[str] = ("note",),
+                         gsn_type: Optional[str] = None, references: Optional[list] = None) -> dict:
+        """POST /nodes/{id}/content/{ref}/status (#89)."""
+
+    # the project's GSN argument (build log #124)
+    @abstractmethod
+    def submit_node(self, node_id: int) -> dict:
+        """POST /nodes/{id}/submit: every draft part of the node goes up for review -> {node_id, review_ids}."""
+
+    @abstractmethod
+    def argument_show(self, project_id: int) -> dict: ...              # GET /projects/{id}/argument
+
+    @abstractmethod
+    def argument_link(self, project_id: int, source: str, target: str, relationship: str) -> dict: ...
+    # POST /projects/{id}/argument/links
+
+    @abstractmethod
+    def argument_unlink(self, project_id: int, source: str, target: str, relationship: str) -> dict: ...
+    # POST /projects/{id}/argument/links/remove
 
     @abstractmethod
     def context(self, node_id: int) -> dict: ...                       # GET /nodes/{id}/context
@@ -152,36 +176,6 @@ class PlanningApiClientInterface(ABC):
     @abstractmethod
     def store_user_exchange(self, session_id: str, user_message: str, pre_text: str) -> dict:
         """POST /references/user-exchange (quote key only)."""
-
-    @abstractmethod
-    def open_items(self, project_id: int) -> list: ...                 # GET /projects/{id}/open-items (log #61)
-
-    # assurance cases (GSN, build log #106)
-    @abstractmethod
-    def case_show(self, node_id: int) -> dict: ...                     # GET /nodes/{id}/case
-
-    @abstractmethod
-    def case_add(self, node_id: int, element_type: str, statement: str, element_id: Optional[str] = None,
-                 references: Optional[list] = None, supports: Optional[str] = None,
-                 in_context_of: Optional[str] = None, undeveloped: bool = False) -> dict: ...
-    # POST /nodes/{id}/case/elements; references: the element's quotes, each the inline reference JSON (dict) or
-    # the citation shorthand "[id:a-b]"
-
-    @abstractmethod
-    def case_update(self, node_id: int, element_id: str, statement: Optional[str] = None,
-                    references: Optional[list] = None, undeveloped: Optional[bool] = None,
-                    defeated: Optional[bool] = None) -> dict: ...      # PATCH /nodes/{id}/case/elements/{element}
-
-    @abstractmethod
-    def case_remove(self, node_id: int, element_id: str) -> dict: ...  # DELETE /nodes/{id}/case/elements/{element}
-
-    @abstractmethod
-    def case_link(self, node_id: int, source: str, target: str, relationship: str) -> dict: ...
-    # POST /nodes/{id}/case/links
-
-    @abstractmethod
-    def case_unlink(self, node_id: int, source: str, target: str, relationship: str) -> dict: ...
-    # POST /nodes/{id}/case/links/remove
 
     # references search + document supersede (build log #100)
     @abstractmethod

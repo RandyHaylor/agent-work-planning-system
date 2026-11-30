@@ -149,8 +149,22 @@ allow_indirect_imports = true
 name = "domain.case_verification is imported only through its package"
 type = "forbidden"
 source_modules = ["planning_system.server.commands", "planning_system.server.http_api", "planning_system.server.storage", "planning_system.server.composition", "planning_system.server.domain_wiring", "planning_system.server.domain.content_review", "planning_system.server.domain.project_tree", "planning_system.server.domain.references", "planning_system.server.domain.session_brief"]
-forbidden_modules = ["planning_system.server.domain.case_verification.case_verification", "planning_system.server.domain.case_verification.element_fingerprint", "planning_system.server.domain.case_verification.element_packet_builder", "planning_system.server.domain.case_verification.evidence_scope", "planning_system.server.domain.case_verification.interface", "planning_system.server.domain.case_verification.types", "planning_system.server.domain.case_verification.wiring"]
+forbidden_modules = ["planning_system.server.domain.case_verification.case_verification", "planning_system.server.domain.case_verification.element_fingerprint", "planning_system.server.domain.case_verification.element_subjects", "planning_system.server.domain.case_verification.evidence_scope", "planning_system.server.domain.case_verification.interface", "planning_system.server.domain.case_verification.types", "planning_system.server.domain.case_verification.wiring"]
 allow_indirect_imports = true
+
+# The node tree as one GSN argument (build log #124)
+[[tool.importlinter.contracts]]
+name = "domain.node_argument is imported only through its package"
+type = "forbidden"
+source_modules = ["planning_system.server.commands", "planning_system.server.http_api", "planning_system.server.storage", "planning_system.server.composition", "planning_system.server.domain_wiring", "planning_system.server.domain.case_verification", "planning_system.server.domain.content_review", "planning_system.server.domain.project_tree", "planning_system.server.domain.references", "planning_system.server.domain.session_brief"]
+forbidden_modules = ["planning_system.server.domain.node_argument.argument_builder", "planning_system.server.domain.node_argument.element_naming", "planning_system.server.domain.node_argument.interface", "planning_system.server.domain.node_argument.node_argument", "planning_system.server.domain.node_argument.ports", "planning_system.server.domain.node_argument.types"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
+name = "the node tree knows nothing of the argument built over it"
+type = "forbidden"
+source_modules = ["planning_system.server.domain.project_tree", "planning_system.server.domain.content_review"]
+forbidden_modules = ["planning_system.server.domain.node_argument", "planning_system.server.domain.case_verification", "assurance_case"]
 
 [[tool.importlinter.contracts]]
 name = "domain.case_quotes is imported only through its package"

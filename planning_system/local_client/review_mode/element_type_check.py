@@ -1,6 +1,7 @@
-"""ElementTypeCheck: reviews one GSN case element (build log #106). First the statement, by the configured method
-(the same per-sentence question as any item); then, in the same conversation, one turn asking whether the element is
-the right GSN element type. The writer proposes the type; the reviewer judges it. Either failing fails the review.
+"""ElementTypeCheck: reviews one GSN element of the argument (build log #106, #124). First the statement, by the
+configured method (the per-sentence question); then, in the same conversation, when the writer chose the type (a
+content element; not a node's Goal), one turn asking whether it is the right GSN element type. The writer proposes the
+type; the reviewer judges it. Either failing fails the review.
 User 2026-11-29: "Agents self classifying defeats the purpose."
 
 The type definitions below are our plain-English glosses of the GSN element types (GSN Community Standard v3, SCSC
@@ -63,6 +64,8 @@ class ElementTypeCheck(ReviewMethod):
 
     def run(self, packet: ReviewPacket, conversation: ReviewConversation) -> Verdict:
         statement = self._statement_method.run(packet, conversation)
+        if not packet.judge_type:            # a node's Goal: every node is a Goal by design, nobody chose it
+            return statement
         typed = read_type_answer(conversation.say(type_turn(packet)))
         if typed.right_type:
             return Verdict(statement.passed, statement.reason, statement.suggested_title)

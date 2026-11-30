@@ -11,35 +11,30 @@ from .types import ReviewPacket, ReviewRecord, Verdict
 
 class ReviewLedger(ABC):
     @abstractmethod
-    def open(self, project_id: int, node_id: int, content_reference_id: str) -> ReviewRecord:
-        """A new pending record for one content item."""
-
-    @abstractmethod
-    def open_case_element(self, project_id: int, node_id: int, element_key: str,
-                          subject_version: str) -> ReviewRecord:
-        """A new pending record for one assurance-case element (case_verification, build log #106); its packet is
-        built by the case_element packet builder the ledger was given. Gates new nodes like a content review."""
+    def open_element(self, project_id: int, node_id: int, element_key: str, subject_version: str) -> ReviewRecord:
+        """A new pending record for one GSN element of the argument (a node's Goal or a content element, build log
+        #124); subject_version: the fingerprint of what was submitted. Its packet reads the subject through the
+        subject reader the ledger was given. Gates new nodes."""
 
     @abstractmethod
     def for_item(self, content_reference_id: str) -> list[ReviewRecord]:
-        """Every record about that item (content item or element key), oldest first."""
+        """Every record about that element key, oldest first."""
 
     @abstractmethod
     def open_supersede(self, project_id: int, node_id: int, content_reference_id: str,
                        replaces_reference_id: str, against_reference_id: str) -> ReviewRecord:
-        """A supersede review (build log #100): the item cites replaces_reference_id, which against_reference_id has
-        superseded; does the item's claim still hold given the newer reference? Gates new nodes like a content
-        review."""
+        """A supersede review (build log #100): the element's evidence cites replaces_reference_id, which
+        against_reference_id has superseded; does its claim still hold given the newer reference? Gates new nodes."""
 
     @abstractmethod
     def open_quote_check(self, project_id: int, node_id: int, content_reference_id: str,
                          new_quote_reference_id: str) -> ReviewRecord:
         """The all-quotes check (supersede spec 2): does the new user quote change any user quote cited in the
-        project? content_reference_id = the item that first cites it here. Never gates."""
+        project? content_reference_id = the element that first cites it here. Never gates."""
 
     @abstractmethod
     def supersede_for(self, content_reference_id: str) -> None:
-        """Every not-yet-superseded record of that content item -> superseded (on replace_content)."""
+        """Every not-yet-superseded record of that element -> superseded (resubmitted or closed)."""
 
     @abstractmethod
     def get(self, review_id: str) -> ReviewRecord:

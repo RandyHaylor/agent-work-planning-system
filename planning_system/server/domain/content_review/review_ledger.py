@@ -6,7 +6,7 @@ from __future__ import annotations
 import dataclasses
 import uuid
 from datetime import timedelta
-from typing import Mapping, Optional
+from typing import Callable
 
 from planning_system.errors import Conflict, NotFound
 
@@ -14,24 +14,20 @@ from .interface import ReviewLedger
 from .ports import Clock, ReviewStoragePort
 from .review_packet_builder import ReviewPacketBuilder
 from .types import (BLOCKING_STATUSES, DEFAULT_LEASE, PENDING, PASSED, FAILED, STATUSES,
-                    SUPERSEDED, TAKEN, GATING_KINDS, TARGET_CASE_ELEMENT, TARGET_QUOTE_CHECK, TARGET_SUPERSEDE,
+                    SUPERSEDED, TAKEN, GATING_KINDS, TARGET_ELEMENT, TARGET_QUOTE_CHECK, TARGET_SUPERSEDE,
                     ReviewRecord)
 
 
 class ReviewLedgerService(ReviewLedger):
     def __init__(self, storage: ReviewStoragePort, references, tree, clock: Clock,
-                 lease: timedelta = DEFAULT_LEASE, extra_packet_builders: Optional[Mapping] = None,
-                 project_citations=None):
-        """extra_packet_builders: target kind -> callable(record) -> ReviewPacket, for kinds whose subject lives
-        outside this module (case_element: the case_verification wrapper)."""
+                 subjects: Callable, project_citations: Callable, lease: timedelta = DEFAULT_LEASE):
+        """subjects: record -> ReviewSubject (what an element / supersede review is about; the verification
+        wrapper's); project_citations: project id -> every citation in the project."""
         self._storage, self._clock, self._lease = storage, clock, lease
-        self._packets = ReviewPacketBuilder(references, tree, extra_packet_builders, project_citations)
+        self._packets = ReviewPacketBuilder(references, tree, subjects, project_citations)
 
-    def open(self, project_id, node_id, content_reference_id):
-        return self._add(project_id, node_id, content_reference_id)
-
-    def open_case_element(self, project_id, node_id, element_key, subject_version):
-        return self._add(project_id, node_id, element_key, target_kind=TARGET_CASE_ELEMENT,
+    def open_element(self, project_id, node_id, element_key, subject_version):
+        return self._add(project_id, node_id, element_key, target_kind=TARGET_ELEMENT,
                          subject_version=subject_version)
 
     def for_item(self, content_reference_id):

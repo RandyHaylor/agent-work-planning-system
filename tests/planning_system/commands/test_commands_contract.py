@@ -10,7 +10,8 @@ from pathlib import Path
 
 import pytest
 
-from planning_system.contract import Forbidden, Invalid, Principal
+from planning_system.contract import Forbidden, Invalid, NotFound, Principal
+from planning_system.server.domain.content_review import Verdict
 from planning_system.server import commands as C
 from planning_system.server.commands import permissions as P
 from planning_system.server.commands.catalog import CORE_ROUTES, REFERENCE_ROUTES, ROUTES
@@ -214,11 +215,39 @@ def test_5_assign_task_assigns_and_mints_in_the_same_transaction(world):
     assert [t.mode for t in storage.transactions.records] == ["read_write"]
 
 
+def _submitted_and_passed(s, project, *nodes):
+    for node in nodes:
+        s.tree.update(node.id, goal_statement=f"{node.title} is settled.")
+        s.case_verification.submit(project.id, node.id)
+    while (packet := s.reviews.take_next(project.id, "r")) is not None:
+        s.reviews.submit(packet.review_id, "r", Verdict(True, "ok"))
+
+
 def test_6b_supplementary_inserts_before_the_workers_task(world):
     s = world["s"]
+    _submitted_and_passed(s, world["project"], world["project"], world["task"])
     r, _ = runner(FakeRequestAuthorizer(), s)
     new = r.run(C.CreateSupplementaryTask(world["task"].id, "requirement_request", "Ask", "c"), world["worker"])
     assert new.id in s.tree.get(world["task"].id).depends_on
+
+
+def test_an_escalation_that_disputes_an_element_records_a_challenge_to_it(world):
+    """User 2026-11-29: "Only disputes are Challenges"; a question gets none."""
+    s = world["s"]
+    _submitted_and_passed(s, world["project"], world["project"], world["task"])
+    r, _ = runner(FakeRequestAuthorizer(), s)
+    question = r.run(C.CreateSupplementaryTask(world["task"].id, "requirement_request", "Ask", "c"),
+                     world["worker"])
+    _submitted_and_passed(s, world["project"], question)
+    dispute = r.run(C.CreateSupplementaryTask(world["task"].id, "requirement_request", "Dispute", "c",
+                                              "The task's goal is wrong.", f"N{world['task'].id}"), world["worker"])
+    challenges = {(r.source, r.target) for r in s.argument.argument(world["project"].id).case.relationships
+                  if r.relationship_type.value == "Challenges"}
+    assert challenges == {(f"N{dispute.id}", f"N{world['task'].id}")}
+    _submitted_and_passed(s, world["project"], dispute)
+    with pytest.raises(NotFound):
+        r.run(C.CreateSupplementaryTask(world["task"].id, "requirement_request", "Dispute", "c", "x", "G9"),
+              world["worker"])
 
 
 @pytest.mark.parametrize("command,principal", [

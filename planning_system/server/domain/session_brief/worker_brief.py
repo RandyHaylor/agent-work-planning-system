@@ -30,11 +30,14 @@ class WorkerBrief:
                "don't merge."] if task.branch else []),
             "- If you have to choose something other people's work will depend on (for example the name and shape "
             "of what you expose, or where it lives), make a sensible choice, do the job, and list that choice in "
-            "your turn-in as an open item starting `VERIFY WITH USER:`.",
+            "your turn-in so the planner can confirm it with the user.",
+            "- If a rule above looks wrong, don't work around it: raise it with `planning supplementary create --kind "
+            "requirement_request --title ... --summary ...`, adding `--challenges <element id>` only when you "
+            "dispute that element (a question or a request for clarification gets no --challenges).",
             f"- The job is not finished until it is handed over: run `planning content add {task.id} ...` saying "
             "what you built, where it is, how you checked it, and citing the rules' quotes. That command returns a "
             "reference id; your final message must quote that id. No id means not handed over, whatever you built. "
-            "The planner reviews it; you can't mark it done.",
+            "Your turn-in is a proposal: the planner checks it and writes the real elements; you can't mark it done.",
             "- Evidence for your turn-in: every claim about your work (tests pass, files written, what you "
             "checked) needs a citation. Save the test run's output to a file, `planning load <file> --strategy "
             "text_passthrough` (keeps every line; also use it for source files you cite), then "

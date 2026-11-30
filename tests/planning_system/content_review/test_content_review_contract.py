@@ -7,7 +7,8 @@ import pytest
 
 from planning_system.contract import Conflict, NotFound
 from planning_system.server.domain.content_review import (FAILED, PASSED, PENDING, SUPERSEDED, TAKEN,
-                                                          ReviewLedgerService, Verdict)
+                                                          ReviewLedgerService, ReviewSubject, Verdict)
+from planning_system.server.domain.references import citations_in
 from planning_system.server.domain.content_review.fakes import (FakeReviewLedger, InMemoryReviewStorage,
                                                                 TickingClock)
 from planning_system.server.domain.project_tree.fakes import FakeProjectTree, InMemoryTreeStorage
@@ -29,18 +30,35 @@ def world():
     return dict(references=references, tree=tree, project=project, node=node, user=user, content=content)
 
 
+def subjects(world):
+    """What the verification wrapper hands the ledger; here a record's key is the content item and its citations are
+    inline (content_review never reads GSN itself)."""
+    def subject(record):
+        node = world["tree"].get(record.node_id)
+        text = world["references"].get(record.content_reference_id, follow_superseded=False).text
+        return ReviewSubject(node.title, node.context_summary, text, tuple(citations_in(text)), "G1", "Goal",
+                             "supported by: Sn1", True)
+    return subject
+
+
+def project_citations(world):
+    return lambda project_id: world["tree"].project_citations(project_id)
+
+
 @pytest.fixture(params=["fake", "real"])
 def make_ledger(request, world):
     def make(clock=None):
         clock = clock or TickingClock()
         if request.param == "fake":
-            return FakeReviewLedger(world["references"], world["tree"], clock)
-        return ReviewLedgerService(InMemoryReviewStorage(), world["references"], world["tree"], clock)
+            return FakeReviewLedger(world["references"], world["tree"], subjects(world), project_citations(world),
+                                    clock)
+        return ReviewLedgerService(InMemoryReviewStorage(), world["references"], world["tree"], clock,
+                                   subjects(world), project_citations(world))
     return make
 
 
 def open_one(ledger, world):
-    return ledger.open(world["project"].id, world["node"].id, world["content"].reference_id)
+    return ledger.open_element(world["project"].id, world["node"].id, world["content"].reference_id, "v1")
 
 
 # 9
@@ -105,7 +123,7 @@ def test_9e_lease_expiry_returns_a_taken_record_to_pending(make_ledger, world):
     assert ledger.get(record.id).reviewer == "reviewer-b"
 
 
-def test_9f_supersede_for_marks_the_content_items_records_superseded(make_ledger, world):
+def test_9f_supersede_for_marks_the_elements_records_superseded(make_ledger, world):
     ledger = make_ledger()
     record = open_one(ledger, world)
     ledger.take_next(world["project"].id, "reviewer-a")
@@ -194,9 +212,12 @@ def test_quote_check_packet_lists_every_other_user_quote_cited_in_the_project(ma
 def test_10_packet_inlines_the_quotes(make_ledger, world):
     ledger = make_ledger()
     record = open_one(ledger, world)
+    assert (record.target_kind, record.subject_version) == ("element", "v1")
     packet = ledger.take_next(world["project"].id, "reviewer-a")
     assert packet.review_id == record.id
     assert (packet.node_title, packet.node_context_summary) == ("cache lifetime", "How long entries live.")
+    assert (packet.kind, packet.element_id, packet.element_type, packet.structure, packet.judge_type) == (
+        "element", "G1", "Goal", "supported by: Sn1", True)
     assert packet.claim_text.startswith("TTL is 72 hours")
     user, doc = packet.citations
     assert (user.origin, user.quoted_text) == ("user_exchange", "Use 72 hours.")

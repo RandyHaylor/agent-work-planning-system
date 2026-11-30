@@ -50,21 +50,13 @@ def upgrade() -> None:
     sa.Column('suggested_title', sa.Text(), nullable=True),
     sa.Column('created_at', sa.DateTime(timezone=True), nullable=False),
     sa.Column('decided_at', sa.DateTime(timezone=True), nullable=True),
-    sa.Column('target_kind', sa.Text(), server_default='content', nullable=False),
+    sa.Column('target_kind', sa.Text(), server_default='element', nullable=False),
     sa.Column('against_reference_id', sa.Text(), nullable=True),
     sa.Column('replaces_reference_id', sa.Text(), nullable=True),
     sa.Column('findings', sa.JSON(), server_default='[]', nullable=False),
     sa.Column('reviewed_with', sa.JSON(), nullable=True),
     sa.Column('subject_version', sa.Text(), nullable=True),
     sa.PrimaryKeyConstraint('id')
-    )
-    op.create_table('assurance_cases',
-    sa.Column('id', sa.Text(), nullable=False),
-    sa.Column('subject', sa.Text(), nullable=False),
-    sa.Column('document', postgresql.JSONB(astext_type=sa.Text()), nullable=False),
-    sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
-    sa.PrimaryKeyConstraint('id'),
-    sa.UniqueConstraint('subject')
     )
     op.create_index(op.f('ix_content_reviews_content_reference_id'), 'content_reviews', ['content_reference_id'], unique=False)
     op.create_index(op.f('ix_content_reviews_node_id'), 'content_reviews', ['node_id'], unique=False)
@@ -106,6 +98,7 @@ def upgrade() -> None:
     sa.Column('depends_on_explicit', sa.Boolean(), nullable=False),
     sa.Column('assignee', sa.Text(), nullable=True),
     sa.Column('branch', sa.Text(), nullable=True),
+    sa.Column('goal_statement', sa.Text(), server_default='', nullable=False),
     sa.ForeignKeyConstraint(['parent_id'], ['nodes.id'], ),
     sa.PrimaryKeyConstraint('id')
     )
@@ -122,17 +115,28 @@ def upgrade() -> None:
     )
     op.create_index(op.f('ix_references_sha256'), 'references', ['sha256'], unique=False)
     op.execute(f'CREATE INDEX ix_references_full_text ON "references" USING gin ({FULL_TEXT})')
-    op.create_table('case_citations',
-    sa.Column('case_id', sa.Text(), nullable=False),
+    op.create_table('element_citations',
+    sa.Column('project_id', sa.BigInteger(), nullable=False),
     sa.Column('element_id', sa.Text(), nullable=False),
     sa.Column('reference_id', sa.Text(), nullable=False),
     sa.Column('start_line', sa.Integer(), nullable=False),
     sa.Column('end_line', sa.Integer(), nullable=False),
-    sa.ForeignKeyConstraint(['case_id'], ['assurance_cases.id'], ondelete='CASCADE'),
+    sa.Column('node_id', sa.BigInteger(), nullable=False),
+    sa.ForeignKeyConstraint(['project_id'], ['nodes.id'], ),
+    sa.ForeignKeyConstraint(['node_id'], ['nodes.id'], ),
     sa.ForeignKeyConstraint(['reference_id'], ['references.id'], ),
-    sa.PrimaryKeyConstraint('case_id', 'element_id', 'reference_id', 'start_line', 'end_line')
+    sa.PrimaryKeyConstraint('project_id', 'element_id', 'reference_id', 'start_line', 'end_line')
     )
-    op.create_index('ix_case_citations_reference_id', 'case_citations', ['reference_id'], unique=False)
+    op.create_index('ix_element_citations_reference_id', 'element_citations', ['reference_id'], unique=False)
+    op.create_table('argument_links',
+    sa.Column('project_id', sa.BigInteger(), nullable=False),
+    sa.Column('relationship', sa.Text(), nullable=False),
+    sa.Column('source', sa.Text(), nullable=False),
+    sa.Column('target', sa.Text(), nullable=False),
+    sa.Column('added', sa.BigInteger(), sa.Identity(always=False), nullable=False),
+    sa.ForeignKeyConstraint(['project_id'], ['nodes.id'], ),
+    sa.PrimaryKeyConstraint('project_id', 'relationship', 'source', 'target')
+    )
     op.create_table('temp_cache_entries',
     sa.Column('cache_id', sa.Text(), nullable=False),
     sa.Column('owner', sa.Text(), nullable=False),
@@ -153,6 +157,10 @@ def upgrade() -> None:
     sa.Column('author', sa.Text(), nullable=False),
     sa.Column('status', sa.Text(), server_default='open', nullable=False),
     sa.Column('status_note', sa.Text(), nullable=True),
+    sa.Column('element_id', sa.Text(), nullable=True),
+    sa.Column('gsn_type', sa.Text(), nullable=True),
+    sa.Column('element_references', sa.JSON(), server_default='[]', nullable=False),
+    sa.Column('under', sa.Text(), nullable=True),
     sa.ForeignKeyConstraint(['node_id'], ['nodes.id'], ),
     sa.PrimaryKeyConstraint('node_id', 'ordinal')
     )
@@ -175,8 +183,9 @@ def downgrade() -> None:
     op.drop_index(op.f('ix_temp_cache_entries_owner'), table_name='temp_cache_entries')
     op.drop_index(op.f('ix_temp_cache_entries_created_at'), table_name='temp_cache_entries')
     op.drop_table('temp_cache_entries')
-    op.drop_index('ix_case_citations_reference_id', table_name='case_citations')
-    op.drop_table('case_citations')
+    op.drop_table('argument_links')
+    op.drop_index('ix_element_citations_reference_id', table_name='element_citations')
+    op.drop_table('element_citations')
     op.execute('DROP INDEX IF EXISTS ix_references_full_text')
     op.drop_index(op.f('ix_references_sha256'), table_name='references')
     op.drop_table('references')
@@ -189,7 +198,6 @@ def downgrade() -> None:
     op.drop_index(op.f('ix_content_reviews_node_id'), table_name='content_reviews')
     op.drop_index(op.f('ix_content_reviews_content_reference_id'), table_name='content_reviews')
     op.drop_table('content_reviews')
-    op.drop_table('assurance_cases')
     op.drop_table('agent_sessions')
     op.drop_table('admin_password')
     # ### end Alembic commands ###

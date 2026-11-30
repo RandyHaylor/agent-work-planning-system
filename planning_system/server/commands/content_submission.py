@@ -1,33 +1,39 @@
-"""content_submission: the steps the content commands share after the citation check passes: open the review
-record for the stored item and say "submitted for review", never "approved". Reviews are by author (build log #95):
-every item written by a planner or admin is reviewed; a worker's turn-in is not (the planner evaluates it). No label
-a writer puts on an item changes that (build log #106)."""
+"""content_submission: the steps the content commands share (05-spec-gsn-node-tree.md, build log #124).
+
+A content item written by a planner or admin is a GSN element: it must have a type ("Planners must pick a type for
+each item"), its text holds no citations (quotes are its references, each checked like any citation), it hangs under
+its node's Goal or another element of that node, and the argument it makes must keep every GSN rule. It is a draft:
+nothing is reviewed until the planner submits the node ("Draft, then submit").
+A worker writes a proposal: ordinary content, no type, its citations inline as before; the planner or admin turns it
+into elements ("workers write proposals, and the planner or admin updates the real nodes"). A user quote a proposal
+cites for the first time in the project gets the all-quotes check at once."""
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Optional
+from typing import Iterable, Optional, Union
 
+from assurance_case import reference_to_dict
+from planning_system.contract import Forbidden, Invalid
 from planning_system.server.domain.access import ADMIN, PLANNER
+from planning_system.server.domain.case_quotes import citation_of, parse_reference
+from planning_system.server.domain.node_argument import element_type
+from planning_system.server.domain.project_tree import ElementFields
+from planning_system.server.domain.references import citations_in, format_citation
 
 from .supersede_flow import open_quote_checks
 
-SUBMITTED_MESSAGE = "submitted for review (not approved)"
-TURN_IN_MESSAGE = "stored; worker turn-ins are not claim-reviewed (the planner evaluates them)"
-REVIEWED_AUTHOR_ROLES = (PLANNER, ADMIN)
+ELEMENT_AUTHOR_ROLES = (PLANNER, ADMIN)
+DRAFT_MESSAGE = "draft: reviewed when the node is submitted (`planning nodes submit <node>`)"
+PROPOSAL_MESSAGE = "stored as a proposal; the planner or admin turns it into GSN elements"
 
 
 @dataclass(frozen=True)
-class SubmittedReview:
-    id: str
-    status: str
-
-
-@dataclass(frozen=True)
-class SubmittedContent:
+class StoredContent:
     reference_id: str
     tags: frozenset
-    review: Optional[SubmittedReview]
-    message: str = SUBMITTED_MESSAGE
+    element_id: Optional[str]          # None: a proposal
+    gsn_type: Optional[str]
+    message: str
 
 
 def content_author(principal) -> str:
@@ -40,11 +46,59 @@ def project_of(services, node_id: int) -> int:
     return ancestors[0].id if ancestors else node_id
 
 
-def submit(services, node_id: int, content, checked, principal) -> SubmittedContent:
-    """checked: the CheckedCitations of the text; principal: the writer. A user quote cited for the first time in
-    the project also gets the all-quotes check (supersede spec 2)."""
+def writes_elements(principal) -> bool:
+    return principal.role in ELEMENT_AUTHOR_ROLES
+
+
+def require_shape(principal, gsn_type: Optional[str]) -> None:
+    """A planner or admin item must name its GSN type; a worker's must not (a proposal)."""
+    if writes_elements(principal) and not gsn_type:
+        raise Invalid("a planner or admin item is a GSN element: give its type (--type Goal | Strategy | Solution | "
+                      "Context | Assumption | Justification)")
+    if not writes_elements(principal) and gsn_type:
+        raise Forbidden("workers write proposals (no --type); the planner or admin writes the GSN elements")
+
+
+def checked_element(services, node_id: int, text: str, gsn_type: str,
+                    references: Optional[Iterable[Union[str, dict]]], under: Optional[str],
+                    element_id: Optional[str] = None) -> ElementFields:
+    """The element's fields, checked before anything is stored: a known type, no citation in the text, every
+    reference ours and current and in range, and the argument with it still keeping every GSN rule."""
+    kind = element_type(gsn_type)
+    if citations_in(text):
+        raise Invalid("an element's text holds no citations: give the quotes as its references (--refs)")
+    parsed = tuple(parse_reference(item) for item in (references or ()))
+    for reference in parsed:
+        services.enforcement.check_content(format_citation(citation_of(reference)))
+    project_id = project_of(services, node_id)
+    fields = ElementFields(element_id or services.argument.next_element_id(project_id, kind.value), kind.value,
+                           tuple(reference_to_dict(r) for r in parsed), under)
+    services.argument.check_element(project_id, node_id, fields, text)
+    return fields
+
+
+def stored_element(services, node_id: int, content) -> StoredContent:
+    services.case_verification.record_citations(project_of(services, node_id), node_id, content.element)
+    return StoredContent(content.reference_id, content.tags, content.element.element_id, content.element.gsn_type,
+                         DRAFT_MESSAGE)
+
+
+def stored_proposal(services, node_id: int, content, checked) -> StoredContent:
+    """checked: the CheckedCitations of the text."""
     open_quote_checks(services, project_of(services, node_id), node_id, content.reference_id, checked.citations)
-    if principal.role not in REVIEWED_AUTHOR_ROLES:
-        return SubmittedContent(content.reference_id, content.tags, None, TURN_IN_MESSAGE)
-    record = services.reviews.open(project_of(services, node_id), node_id, content.reference_id)
-    return SubmittedContent(content.reference_id, content.tags, SubmittedReview(record.id, record.status))
+    return StoredContent(content.reference_id, content.tags, None, None, PROPOSAL_MESSAGE)
+
+
+def add_item(services, node_id: int, principal, text: str, tags, gsn_type: Optional[str] = None,
+             references=None, under: Optional[str] = None) -> StoredContent:
+    """One new item: an element (planner / admin) or a proposal (worker)."""
+    require_shape(principal, gsn_type)
+    if gsn_type:
+        fields = checked_element(services, node_id, text, gsn_type, references, under)
+        return stored_element(services, node_id, services.tree.add_content(node_id, text, tags,
+                                                                           content_author(principal), fields))
+    if references or under:
+        raise Invalid("--refs and --under belong to GSN elements (planner or admin, with --type)")
+    checked = services.enforcement.check_content(text)
+    return stored_proposal(services, node_id, services.tree.add_content(node_id, text, tags,
+                                                                       content_author(principal)), checked)

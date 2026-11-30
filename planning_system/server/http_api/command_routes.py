@@ -61,10 +61,12 @@ class NodeBody(BaseModel):
     labels: list[str] = Field(default_factory=list)
     depends_on: Optional[list[int]] = None
     position: Optional[int] = None
+    goal_statement: str = ""                  # the node's GSN Goal: the full claim (build log #124)
 
 
 class NodePatch(BaseModel):
     title: Optional[str] = None
+    goal_statement: Optional[str] = None
     level_label: Optional[str] = None
     context_summary: Optional[str] = None
     labels: Optional[list[str]] = None
@@ -90,16 +92,34 @@ class SupplementaryBody(BaseModel):
     kind: str
     title: str
     context_summary: str
+    goal_statement: str = ""
+    challenges: Optional[str] = None          # the element an escalation disputes (a GSN Challenge)
 
 
 class ContentBody(BaseModel):
     text: str
     tags: list[str] = Field(default_factory=list)
+    type: Optional[str] = None                # GSN element type (planner / admin); none = a worker's proposal
+    references: Optional[list[Union[dict, str]]] = None   # quotes: the inline reference JSON or [id:a-b]
+    under: Optional[str] = None               # the element of the same node it hangs under
 
 
 class ReplaceContentBody(BaseModel):
     text: str
     tags: Optional[list[str]] = None          # None keeps the old item's tags
+    type: Optional[str] = None                # None keeps the element's type
+    references: Optional[list[Union[dict, str]]] = None   # None keeps the element's references
+    under: Optional[str] = None               # None keeps where it hangs
+
+
+class LinkBody(BaseModel):
+    relationship: str                         # SupportedBy | InContextOf | Challenges
+    source: str
+    target: str
+
+
+def _tuple(items):
+    return None if items is None else tuple(items)
 
 
 class TakeReviewBody(BaseModel):
@@ -205,7 +225,7 @@ def create_project(body: ProjectBody, principal: Principal = Who, runner=Runner)
 def create_node(body: NodeBody, principal: Principal = Who, runner=Runner):
     depends_on = None if body.depends_on is None else tuple(body.depends_on)
     return _run(runner, C.CreateNode(body.parent_id, body.title, body.level_label, body.context_summary,
-                                     tuple(body.labels), depends_on, body.position), principal)
+                                     tuple(body.labels), depends_on, body.position, body.goal_statement), principal)
 
 
 @router.get("/nodes")
@@ -257,21 +277,21 @@ def assign_task(node_id: int, body: AssignBody, principal: Principal = Who, runn
 @router.post("/nodes/{node_id}/supplementary")
 def create_supplementary_task(node_id: int, body: SupplementaryBody, principal: Principal = Who,
                               runner=Runner):
-    return _run(runner, C.CreateSupplementaryTask(node_id, body.kind, body.title, body.context_summary),
-                principal)
+    return _run(runner, C.CreateSupplementaryTask(node_id, body.kind, body.title, body.context_summary,
+                                                  body.goal_statement, body.challenges), principal)
 
 
 @router.post("/nodes/{node_id}/content")
 def add_node_content(node_id: int, body: ContentBody, principal: Principal = Who, runner=Runner):
-    return _run(runner, C.AddNodeContent(node_id, body.text, tuple(body.tags)), principal,
-                shapes.node_content(node_id, body.text))
+    return _run(runner, C.AddNodeContent(node_id, body.text, tuple(body.tags), body.type, _tuple(body.references),
+                                         body.under), principal, shapes.node_content(node_id, body.text))
 
 
 @router.put("/nodes/{node_id}/content/{reference_id}")
 def replace_node_content(node_id: int, reference_id: str, body: ReplaceContentBody,
                          principal: Principal = Who, runner=Runner):
-    tags = None if body.tags is None else tuple(body.tags)
-    return _run(runner, C.ReplaceNodeContent(node_id, reference_id, body.text, tags), principal,
+    return _run(runner, C.ReplaceNodeContent(node_id, reference_id, body.text, _tuple(body.tags), body.type,
+                                             _tuple(body.references), body.under), principal,
                 shapes.node_content(node_id, body.text))
 
 
@@ -279,13 +299,20 @@ class ContentStatusBody(BaseModel):
     status: str                               # resolved | withdrawn
     note: str                                 # why; stored as the caller's own content item
     tags: list[str] = Field(default_factory=list)
+    type: Optional[str] = None                # the note's GSN type (planner / admin)
+    references: Optional[list[Union[dict, str]]] = None
 
 
 @router.post("/nodes/{node_id}/content/{reference_id}/status")
 def set_content_status(node_id: int, reference_id: str, body: ContentStatusBody, principal: Principal = Who,
                        runner=Runner):
-    return _run(runner, C.SetContentStatus(node_id, reference_id, body.status, body.note, tuple(body.tags)),
-                principal)
+    return _run(runner, C.SetContentStatus(node_id, reference_id, body.status, body.note, tuple(body.tags),
+                                           body.type, _tuple(body.references)), principal)
+
+
+@router.post("/nodes/{node_id}/submit")
+def submit_node(node_id: int, principal: Principal = Who, runner=Runner):
+    return _run(runner, C.SubmitNode(node_id), principal)
 
 
 @router.get("/nodes/{node_id}/content")
@@ -305,71 +332,21 @@ def get_session_brief(node_id: int, role: str = "worker", principal: Principal =
     return _run(runner, C.GetSessionBrief(node_id, role, tuple(guidance.planning_levels())), principal)
 
 
-@router.get("/projects/{project_id}/open-items")
-def list_open_items(project_id: int, principal: Principal = Who, runner=Runner):
-    return _run(runner, C.ListOpenItems(project_id), principal)
+# ---- the project's GSN argument (build log #124)
+
+@router.get("/projects/{project_id}/argument")
+def get_project_argument(project_id: int, principal: Principal = Who, runner=Runner):
+    return _run(runner, C.GetProjectArgument(project_id), principal)
 
 
-# ---- assurance cases (GSN, build log #106)
-
-class CaseElementBody(BaseModel):
-    type: str                                 # Goal | Strategy | Solution | Context | Assumption | Justification
-    statement: str
-    element_id: Optional[str] = None
-    references: Optional[list[Union[dict, str]]] = None   # quotes: the inline reference JSON or [id:a-b]
-    supports: Optional[str] = None            # SupportedBy-link it under this Goal/Strategy
-    in_context_of: Optional[str] = None       # InContextOf-link it to this Goal/Strategy
-    undeveloped: bool = False
+@router.post("/projects/{project_id}/argument/links")
+def link_argument(project_id: int, body: LinkBody, principal: Principal = Who, runner=Runner):
+    return _run(runner, C.LinkArgument(project_id, body.relationship, body.source, body.target), principal)
 
 
-class CaseElementPatch(BaseModel):
-    statement: Optional[str] = None
-    references: Optional[list[Union[dict, str]]] = None   # replaces the element's whole list
-    undeveloped: Optional[bool] = None
-    defeated: Optional[bool] = None
-
-
-class CaseLinkBody(BaseModel):
-    relationship: str                         # SupportedBy | InContextOf | Challenges
-    source: str
-    target: str
-
-
-def _tuple(items):
-    return None if items is None else tuple(items)
-
-
-@router.get("/nodes/{node_id}/case")
-def get_node_case(node_id: int, principal: Principal = Who, runner=Runner):
-    return _run(runner, C.GetNodeCase(node_id), principal)
-
-
-@router.post("/nodes/{node_id}/case/elements")
-def add_case_element(node_id: int, body: CaseElementBody, principal: Principal = Who, runner=Runner):
-    return _run(runner, C.AddCaseElement(node_id, body.type, body.statement, body.element_id, _tuple(body.references),
-                                         body.supports, body.in_context_of, body.undeveloped), principal)
-
-
-@router.patch("/nodes/{node_id}/case/elements/{element_id}")
-def update_case_element(node_id: int, element_id: str, body: CaseElementPatch, principal: Principal = Who,
-                        runner=Runner):
-    return _run(runner, C.UpdateCaseElement(node_id, element_id, body.statement, _tuple(body.references), body.undeveloped,
-                                            body.defeated), principal)
-
-
-@router.delete("/nodes/{node_id}/case/elements/{element_id}")
-def remove_case_element(node_id: int, element_id: str, principal: Principal = Who, runner=Runner):
-    return _run(runner, C.RemoveCaseElement(node_id, element_id), principal)
-
-
-@router.post("/nodes/{node_id}/case/links")
-def link_case_elements(node_id: int, body: CaseLinkBody, principal: Principal = Who, runner=Runner):
-    return _run(runner, C.LinkCaseElements(node_id, body.relationship, body.source, body.target), principal)
-
-
-@router.post("/nodes/{node_id}/case/links/remove")
-def unlink_case_elements(node_id: int, body: CaseLinkBody, principal: Principal = Who, runner=Runner):
-    return _run(runner, C.UnlinkCaseElements(node_id, body.relationship, body.source, body.target), principal)
+@router.post("/projects/{project_id}/argument/links/remove")
+def unlink_argument(project_id: int, body: LinkBody, principal: Principal = Who, runner=Runner):
+    return _run(runner, C.UnlinkArgument(project_id, body.relationship, body.source, body.target), principal)
 
 
 # ---- content review

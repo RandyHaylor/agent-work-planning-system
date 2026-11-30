@@ -9,8 +9,9 @@ UNREVIEWED = "unreviewed"
 
 @dataclass(frozen=True)
 class ElementStatus:
-    """The verification of one element: its latest review that was opened for the element as it stands now."""
+    """The verification of one part: its latest live review, and whether it changed since it was submitted."""
     element_id: str
     status: str                      # pending | taken | passed | failed | unreviewed
     review_id: Optional[str] = None
     reason: str = ""
+    draft: bool = True               # never submitted, or its type, statement or references changed since

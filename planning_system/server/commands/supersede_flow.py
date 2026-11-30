@@ -6,8 +6,8 @@
   the new one at once, before any review. The old quote stays as history; reads follow
   it to the newer one.
 - Documents: the planner marks a newer copy as superseding (SupersedeReference), applied at once.
-- Then every claim-reviewed item (written by a planner or admin, #95) citing the old reference gets a supersede
-  review against the newer one; a mismatch is fixed like any failed review, and gates new nodes until it passes.
+- Then every submitted GSN element with the old reference in its evidence scope gets a supersede review against the
+  newer one; a mismatch is fixed like any failed review, and gates new nodes until it passes.
 
 User 2026-11-28: "you don't do that checks before the superseding item is applied, and you supersede you don't
 replace. Once a superseding user or document reference is added then things get reviewed. The incoming citation is
@@ -18,8 +18,7 @@ from __future__ import annotations
 import logging
 
 from planning_system.errors import Invalid, NotFound
-from planning_system.server.domain.content_review import TARGET_CONTENT, TARGET_QUOTE_CHECK, ReviewRecord
-from planning_system.server.domain.project_tree import CLOSED_CONTENT_STATUSES
+from planning_system.server.domain.content_review import TARGET_QUOTE_CHECK, ReviewRecord
 from planning_system.server.domain.references import (ORIGIN_DOCUMENT, ORIGIN_KNOWLEDGE_BASE,
                                                       ORIGIN_PROPOSAL_RESPONSE, ORIGIN_USER_EXCHANGE)
 
@@ -30,11 +29,9 @@ log = logging.getLogger(__name__)
 
 
 def project_citations(services, project_id: int) -> list:
-    """Every citation in the project: its nodes' content items and its nodes' assurance-case elements."""
-    found = list(services.tree.project_citations(project_id))
-    if services.case_verification is not None:
-        found += services.case_verification.project_citations(project_id)
-    return found
+    """Every citation in the project: its workers' proposals (inline) and its GSN elements' references."""
+    return list(services.tree.project_citations(project_id)) + services.case_verification.project_citations(
+        project_id)
 
 
 def _project_user_quotes(services, project_id: int) -> set[str]:
@@ -47,8 +44,11 @@ def _project_user_quotes(services, project_id: int) -> set[str]:
 def open_quote_checks(services, project_id: int, node_id: int, item_id: str, citations) -> list[ReviewRecord]:
     """A user quote cited for the first time in the project is checked against every user quote cited there."""
     cited = project_citations(services, project_id)
+    checked = {r.against_reference_id for r in services.reviews.for_item(item_id) if r.target_kind == TARGET_QUOTE_CHECK}
     opened = []
     for reference_id in dict.fromkeys(c.reference_id for c in citations):
+        if reference_id in checked:          # already checked for this item (an element submitted again)
+            continue
         if services.references.get(reference_id, follow_superseded=False).origin not in USER_ORIGINS:
             continue
         elsewhere = [c for c in cited if c.citation.reference_id == reference_id and c.content_reference_id != item_id]
@@ -103,25 +103,7 @@ def check_document_pair(services, project_id: int, old_id: str, new_id: str) -> 
 # ---- both
 
 def supersede(services, project_id: int, old_id: str, new_id: str) -> list[ReviewRecord]:
-    """Supersede (never replace) old by new, then a supersede review of every claim-reviewed item citing old."""
+    """Supersede (never replace) old by new, then a supersede review of every submitted element with old in its
+    evidence scope (a worker's proposal is not claim-reviewed: the planner evaluates it)."""
     services.references.supersede(old_id, new_id)
-    reviewed_items = {r.content_reference_id for r in services.reviews.list(project_id)
-                      if r.target_kind == TARGET_CONTENT}
-    opened, seen = [], set()
-    for cited in project_citations(services, project_id):
-        key = (cited.node_id, cited.content_reference_id)
-        if cited.citation.reference_id != old_id or key in seen:
-            continue
-        seen.add(key)
-        if cited.content_reference_id not in reviewed_items or _closed(services, *key):
-            continue                        # a worker's turn-in (not claim-reviewed, #95) or a closed item
-        opened.append(services.reviews.open_supersede(project_id, cited.node_id, cited.content_reference_id,
-                                                      old_id, new_id))
-    if services.case_verification is not None:
-        opened.extend(services.case_verification.reverify_citing(project_id, old_id))
-    return opened
-
-
-def _closed(services, node_id: int, item_id: str) -> bool:
-    item = next((c for c in services.tree.content(node_id) if c.reference_id == item_id), None)
-    return item is not None and item.status in CLOSED_CONTENT_STATUSES
+    return services.case_verification.reverify_citing(project_id, old_id, new_id)

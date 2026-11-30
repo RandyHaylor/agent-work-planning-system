@@ -8,7 +8,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.engine import Connection
 
 from planning_system.server.domain.project_tree import TreeStoragePort
-from planning_system.server.domain.project_tree import Node, NodeContent
+from planning_system.server.domain.project_tree import ElementFields, Node, NodeContent
 
 from .metadata import METADATA
 
@@ -27,6 +27,7 @@ NODES = Table(
     Column("depends_on_explicit", Boolean, nullable=False, default=False),
     Column("assignee", Text, nullable=True),
     Column("branch", Text, nullable=True),
+    Column("goal_statement", Text, nullable=False, server_default=""),   # the node's GSN Goal (build log #124)
 )
 
 NODE_DEPENDENCIES = Table(
@@ -45,13 +46,28 @@ NODE_CONTENT = Table(
     Column("author", Text, nullable=False),         # who wrote the item (build log #87)
     Column("status", Text, nullable=False, server_default="open"),   # build log #89: open / resolved / withdrawn
     Column("status_note", Text, nullable=True),     # the note item that closed it
+    # a GSN element (build log #124); all null / empty for a plain item (a worker's proposal)
+    Column("element_id", Text, nullable=True),
+    Column("gsn_type", Text, nullable=True),
+    Column("element_references", JSON, nullable=False, server_default="[]"),
+    Column("under", Text, nullable=True),
 )
 
 
 def _content_values(content: NodeContent) -> dict:
     """The node_content columns of one item besides node, ordinal and reference id."""
+    element = content.element
     return dict(tags=sorted(content.tags), author=content.author, status=content.status,
-                status_note=content.status_note)
+                status_note=content.status_note, element_id=element.element_id if element else None,
+                gsn_type=element.gsn_type if element else None,
+                element_references=list(element.references) if element else [],
+                under=element.under if element else None)
+
+
+def _content(row) -> NodeContent:
+    element = (ElementFields(row.element_id, row.gsn_type, tuple(row.element_references), row.under)
+               if row.element_id else None)
+    return NodeContent(row.reference_id, frozenset(row.tags), row.author, row.status, row.status_note, element)
 
 
 class PostgresTreeStore(TreeStoragePort):
@@ -70,7 +86,7 @@ class PostgresTreeStore(TreeStoragePort):
                    level_label=node.level_label, state=node.state, labels=sorted(node.labels),
                    context_summary=node.context_summary, last_verified=node.last_verified,
                    depends_on_explicit=node.depends_on is not None, assignee=node.assignee,
-                   branch=node.branch)
+                   branch=node.branch, goal_statement=node.goal_statement)
         statement = insert(NODES).values(**row)
         self._conn.execute(statement.on_conflict_do_update(
             index_elements=[NODES.c.id], set_={k: statement.excluded[k] for k in row if k != "id"}))
@@ -103,7 +119,7 @@ class PostgresTreeStore(TreeStoragePort):
     def content(self, node_id):
         rows = self._conn.execute(select(NODE_CONTENT).where(NODE_CONTENT.c.node_id == node_id)
                                   .order_by(NODE_CONTENT.c.ordinal))
-        return [NodeContent(r.reference_id, frozenset(r.tags), r.author, r.status, r.status_note) for r in rows]
+        return [_content(r) for r in rows]
 
     def _nodes(self, statement) -> list[Node]:
         rows = self._conn.execute(statement).all()
@@ -117,4 +133,4 @@ class PostgresTreeStore(TreeStoragePort):
                      level_label=r.level_label, state=r.state, labels=frozenset(r.labels),
                      context_summary=r.context_summary, last_verified=r.last_verified,
                      depends_on=tuple(deps.get(r.id, ())) if r.depends_on_explicit else None,
-                     assignee=r.assignee, branch=r.branch) for r in rows]
+                     assignee=r.assignee, branch=r.branch, goal_statement=r.goal_statement) for r in rows]

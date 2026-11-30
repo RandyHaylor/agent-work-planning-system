@@ -55,7 +55,7 @@ class FakePlanningServer:
         self.reviews: dict[str, dict] = {}
         self.review_packets: dict[str, dict] = {}
         self.halt_state: dict = {"system": False, "projects": []}
-        self.cases: dict[int, dict] = {}         # node id -> {element id: element view}
+        self.links: dict[int, list] = {}         # project id -> hand-added argument links
         self._fail_next: Optional[tuple[int, Any]] = None
         self._routes = self._build_routes()
 
@@ -224,14 +224,11 @@ class FakePlanningServer:
             ("GET", f"/references/{n}/lines", True, lambda p, b, q, i: {"id": int(i), "lines": []}),
             ("POST", "/references/render", True, lambda p, b, q: {"citation": b["citation"], "text": ""}),
             ("POST", "/references/user-exchange", True, self._user_exchange),
-            ("GET", f"/projects/{n}/open-items", True, self._open_items),
-            ("GET", f"/nodes/{n}/case", True, lambda p, b, q, i: self._case_view(i)),
-            ("POST", f"/nodes/{n}/case/elements", True, self._case_add),
-            ("PATCH", f"/nodes/{n}/case/elements/{rid}", True, self._case_update),
-            ("DELETE", f"/nodes/{n}/case/elements/{rid}", True,
-             lambda p, b, q, i, e: self._case(i).pop(e) and self._case_view(i)),
-            ("POST", f"/nodes/{n}/case/links", True, lambda p, b, q, i: self._case_link(i, b, add=True)),
-            ("POST", f"/nodes/{n}/case/links/remove", True, lambda p, b, q, i: self._case_link(i, b, add=False)),
+            ("POST", f"/nodes/{n}/submit", True, lambda p, b, q, i: {
+                "node_id": self._node(i)["id"], "review_ids": [], "message": "submitted"}),
+            ("GET", f"/projects/{n}/argument", True, self._argument_view),
+            ("POST", f"/projects/{n}/argument/links", True, lambda p, b, q, i: self._link(i, b, add=True)),
+            ("POST", f"/projects/{n}/argument/links/remove", True, lambda p, b, q, i: self._link(i, b, add=False)),
             ("GET", "/references/search", True, lambda p, b, q: [
                 {"id": f"ref-{i}", "origin": "document", "locator": None, "preview": r.get("citation", "")}
                 for i, r in self.references.items() if q["q"].lower() in str(r).lower()]),
@@ -342,43 +339,24 @@ class FakePlanningServer:
         return {"reference_id": reference_id, "citation": f"[{reference_id}:{lines}]"}
 
 
-    def _open_items(self, principal, body, query, project_id):
-        return [{"node_id": node_id, "node_title": self.nodes[node_id]["title"], "reference_id": item["reference_id"],
-                 "lines": _open_item_lines(item["text"])}
-                for node_id, items in self.content.items() for item in items
-                if _open_item_lines(item["text"]) and item.get("status", "open") == "open"]
+    # ---- the project's GSN argument (build log #124), simplified: node Goals and hand links only, no GSN rules
+    def _argument_view(self, principal, body, query, project_id):
+        self._node(project_id)
+        return {"project_id": int(project_id), "elements": [
+            {"id": f"N{node['id']}", "node_id": node["id"], "type": "Goal",
+             "statement": node.get("goal_statement") or node["title"]} for node in self.nodes.values()],
+                "links": self.links.get(int(project_id), [])}
 
-    # ---- assurance cases (GSN, build log #106), simplified: no GSN rules, no reviews
-    def _case(self, node_id) -> dict:
-        return self.cases.setdefault(self._node(node_id)["id"], {})
-
-    def _case_view(self, node_id) -> dict:
-        elements = list(self._case(node_id).values())
-        return {"case_id": f"case-{node_id}" if elements else None, "node_id": int(node_id), "elements": elements}
-
-    def _case_add(self, principal, body, query, node_id):
-        case = self._case(node_id)
-        element_id = body.get("element_id") or f"{body['type'][0].upper()}{len(case) + 1}"
-        case[element_id] = {"id": element_id, "type": body["type"], "statement": body["statement"],
-                            "reference": body.get("reference"), "undeveloped": bool(body.get("undeveloped")),
-                            "defeated": False, "supported_by": [], "in_context_of": [], "challenges": [],
-                            "review": {"status": "pending", "review_id": None, "reason": ""}}
-        if body.get("supports"):
-            case[body["supports"]]["supported_by"].append(element_id)
-        if body.get("in_context_of"):
-            case[body["in_context_of"]]["in_context_of"].append(element_id)
-        return self._case_view(node_id)
-
-    def _case_update(self, principal, body, query, node_id, element_id):
-        self._case(node_id)[element_id].update({k: v for k, v in body.items() if v is not None})
-        return self._case_view(node_id)
-
-    def _case_link(self, node_id, body, add):
-        key = {"supportedby": "supported_by", "incontextof": "in_context_of", "challenges": "challenges"}[
-            body["relationship"].replace("_", "").lower()]
-        targets = self._case(node_id)[body["source"]][key]
-        targets.append(body["target"]) if add else targets.remove(body["target"])
-        return self._case_view(node_id)
+    def _link(self, project_id, body, add):
+        links = self.links.setdefault(self._node(project_id)["id"], [])
+        link = {"relationship": body["relationship"], "source": body["source"], "target": body["target"]}
+        if add:
+            links.append(link)
+            return link
+        if link not in links:
+            raise _Status(404, "no such link")
+        links.remove(link)
+        return {"removed": True}
 
     # ---- content reviews (05-spec-citation-enforcement-and-review.md; no permission checks in the fake)
     def _list_reviews(self, principal, body, query):
@@ -417,11 +395,10 @@ class FakePlanningServer:
 
 
 NO_CONTENT = object()
-OPEN_ITEM_PREFIXES = ("RESEARCH:", "ASK USER:", "VERIFY WITH USER:")
 
 
-def _open_item_lines(text: str) -> list:
-    return [line.strip() for line in text.splitlines() if line.strip().startswith(OPEN_ITEM_PREFIXES)]
+def _without_none(body: dict) -> dict:
+    return {key: value for key, value in body.items() if value is not None}
 
 
 class _Status(Exception):
@@ -498,11 +475,12 @@ class FakePlanningApiClient(PlanningApiClientInterface):
         return self._call("POST", "/projects", {"title": title, "context_summary": context_summary})
 
     def create_node(self, parent_id, title, level_label, context_summary, labels=(), depends_on=None,
-                    position=None):
+                    position=None, goal_statement=""):
         return self._call("POST", "/nodes", {
             "parent_id": parent_id, "title": title, "level_label": level_label,
             "context_summary": context_summary, "labels": list(labels),
-            "depends_on": None if depends_on is None else list(depends_on), "position": position})
+            "depends_on": None if depends_on is None else list(depends_on), "position": position,
+            "goal_statement": goal_statement})
 
     def nodes_by_state(self, project_id, state):
         return self._call("GET", "/nodes", params={"project_id": project_id, "state": state})
@@ -532,26 +510,46 @@ class FakePlanningApiClient(PlanningApiClientInterface):
         body = {"agent_id": agent_id, **({"branch": branch} if branch else {})}
         return self._call("POST", f"/nodes/{node_id}/assign", body)
 
-    def create_supplementary_task(self, node_id, kind, title, context_summary):
-        return self._call("POST", f"/nodes/{node_id}/supplementary",
-                          {"kind": kind, "title": title, "context_summary": context_summary})
+    def create_supplementary_task(self, node_id, kind, title, context_summary, goal_statement="", challenges=None):
+        return self._call("POST", f"/nodes/{node_id}/supplementary", _without_none(
+            {"kind": kind, "title": title, "context_summary": context_summary, "goal_statement": goal_statement,
+             "challenges": challenges}))
 
-    def add_content(self, node_id, text, tags=()):
-        return self._call("POST", f"/nodes/{node_id}/content", {"text": text, "tags": list(tags)})
+    def add_content(self, node_id, text, tags=(), gsn_type=None, references=None, under=None):
+        return self._call("POST", f"/nodes/{node_id}/content", _without_none(
+            {"text": text, "tags": list(tags or ()), "type": gsn_type, "references": references, "under": under}))
 
-    def replace_content(self, node_id, reference_id, text):
-        return self._call("PUT", f"/nodes/{node_id}/content/{reference_id}", {"text": text})
+    def replace_content(self, node_id, reference_id, text, gsn_type=None, references=None, under=None):
+        return self._call("PUT", f"/nodes/{node_id}/content/{reference_id}", _without_none(
+            {"text": text, "type": gsn_type, "references": references, "under": under}))
 
     def content_list(self, node_id):
         return self._call("GET", f"/nodes/{node_id}/content")
 
-    def resolve_content(self, node_id, reference_id, note, tags=()):
-        return self._call("POST", f"/nodes/{node_id}/content/{reference_id}/status",
-                          {"status": "resolved", "note": note, "tags": list(tags or ("note",))})
+    def resolve_content(self, node_id, reference_id, note, tags=(), gsn_type=None, references=None):
+        return self._content_status(node_id, reference_id, "resolved", note, tags, gsn_type, references)
 
-    def withdraw_content(self, node_id, reference_id, note, tags=()):
-        return self._call("POST", f"/nodes/{node_id}/content/{reference_id}/status",
-                          {"status": "withdrawn", "note": note, "tags": list(tags or ("note",))})
+    def withdraw_content(self, node_id, reference_id, note, tags=(), gsn_type=None, references=None):
+        return self._content_status(node_id, reference_id, "withdrawn", note, tags, gsn_type, references)
+
+    def _content_status(self, node_id, reference_id, status, note, tags, gsn_type, references):
+        return self._call("POST", f"/nodes/{node_id}/content/{reference_id}/status", _without_none(
+            {"status": status, "note": note, "tags": list(tags or ("note",)), "type": gsn_type,
+             "references": references}))
+
+    def submit_node(self, node_id):
+        return self._call("POST", f"/nodes/{node_id}/submit")
+
+    def argument_show(self, project_id):
+        return self._call("GET", f"/projects/{project_id}/argument")
+
+    def argument_link(self, project_id, source, target, relationship):
+        return self._call("POST", f"/projects/{project_id}/argument/links",
+                          {"relationship": relationship, "source": source, "target": target})
+
+    def argument_unlink(self, project_id, source, target, relationship):
+        return self._call("POST", f"/projects/{project_id}/argument/links/remove",
+                          {"relationship": relationship, "source": source, "target": target})
 
     def context(self, node_id):
         return self._call("GET", f"/nodes/{node_id}/context")
@@ -598,34 +596,6 @@ class FakePlanningApiClient(PlanningApiClientInterface):
     def store_user_exchange(self, session_id, user_message, pre_text):
         return self._call("POST", "/references/user-exchange",
                           {"session_id": session_id, "user_message": user_message, "pre_text": pre_text})
-
-    def open_items(self, project_id):
-        return self._call("GET", f"/projects/{project_id}/open-items")
-
-    def case_show(self, node_id):
-        return self._call("GET", f"/nodes/{node_id}/case")
-
-    def case_add(self, node_id, element_type, statement, element_id=None, references=None, supports=None,
-                 in_context_of=None, undeveloped=False):
-        body = {"type": element_type, "statement": statement, "element_id": element_id, "references": references,
-                "supports": supports, "in_context_of": in_context_of, "undeveloped": bool(undeveloped)}
-        return self._call("POST", f"/nodes/{node_id}/case/elements", {k: v for k, v in body.items() if v is not None})
-
-    def case_update(self, node_id, element_id, statement=None, references=None, undeveloped=None, defeated=None):
-        body = {"statement": statement, "references": references, "undeveloped": undeveloped, "defeated": defeated}
-        return self._call("PATCH", f"/nodes/{node_id}/case/elements/{element_id}",
-                          {k: v for k, v in body.items() if v is not None})
-
-    def case_remove(self, node_id, element_id):
-        return self._call("DELETE", f"/nodes/{node_id}/case/elements/{element_id}")
-
-    def case_link(self, node_id, source, target, relationship):
-        return self._call("POST", f"/nodes/{node_id}/case/links",
-                          {"relationship": relationship, "source": source, "target": target})
-
-    def case_unlink(self, node_id, source, target, relationship):
-        return self._call("POST", f"/nodes/{node_id}/case/links/remove",
-                          {"relationship": relationship, "source": source, "target": target})
 
     def search_references(self, query, limit=10):
         return self._call("GET", "/references/search", params={"q": query, "limit": limit})

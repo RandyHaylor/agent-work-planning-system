@@ -30,20 +30,21 @@ class NodeEditor:
         self._readiness = readiness or NodeReadiness()
         self._reader = TreeReader(storage, self._readiness)
 
-    def create(self, parent_id, title, level_label, context_summary, labels, depends_on, position):
+    def create(self, parent_id, title, level_label, context_summary, labels, depends_on, position,
+               goal_statement=""):
         self._check_placement(parent_id, labels)
         node = Node(self._storage.new_id(), parent_id, UNPLACED, title, level_label, ASSIGNED,
                     frozenset(labels), context_summary, self._clock.now(),
-                    tuple(depends_on) if depends_on is not None else None, None, None)
+                    tuple(depends_on) if depends_on is not None else None, None, None, goal_statement)
         self._storage.save(node)
         self._slot_in(parent_id, node.id, position)
         return self._reader.get(node.id)
 
-    def insert_before(self, task_id, title, labels, context_summary):
+    def insert_before(self, task_id, title, labels, context_summary, goal_statement=""):
         task = self._reader.get(task_id)
         previous_deps = self._readiness.effective_depends_on(task, self._reader.children(task.parent_id))
         inserted = self.create(task.parent_id, title, task.level_label, context_summary, labels,
-                               None, task.position)
+                               None, task.position, goal_statement)
         self._save_changed(task_id, depends_on=previous_deps + (inserted.id,))
         return self._reader.get(inserted.id)
 

@@ -5,24 +5,27 @@ QUOTE_CHARS = 240
 SUMMARY_CHARS = 300
 
 GSN_MODEL = ("Our model is GSN, Goal Structuring Notation (GSN Community Standard v3, SCSC Assurance Case Working "
-             "Group, CC BY 4.0, https://scsc.uk/gsn). Each node has an assurance case of GSN elements: Goal (a claim), "
-             "Strategy (how a goal is broken into sub-goals), Solution (a reference to the evidence), Context, "
-             "Assumption, Justification; linked SupportedBy (goal -> sub-goal, strategy or solution; strategy -> "
-             "goal) or InContextOf (goal or strategy -> context, assumption or justification). A goal or strategy "
-             "not yet argued is marked undeveloped. Any element can carry references (quotes), stored inline in "
-             "the case.")
-REVIEWED = ("Every element and item a planner or admin writes is reviewed as soon as it is written: for each sentence, "
-            "\"does this sentence make a claim not fully supported by an included user or document reference\" (an "
-            "element's included references are its own references and those of the Solutions under it). For a case element the "
-            "reviewer also judges whether it is the right GSN type. No tag or label changes that.")
+             "Group, CC BY 4.0, https://scsc.uk/gsn). The node tree is one GSN argument: every node is a Goal (N<id>; "
+             "its brief title plus a goal statement, the full claim), each child node's Goal supports its parent's "
+             "(SupportedBy), and a node's content items are GSN elements: Goal (a claim), Strategy (how a goal is "
+             "broken into sub-goals), Solution (a reference to the evidence), Context, Assumption, Justification. "
+             "Goal / Strategy / Solution hang under the node's Goal by SupportedBy, the rest by InContextOf. A Goal "
+             "or Strategy with nothing under it yet is undeveloped (a state, never a task); an abandoned node is "
+             "Defeated. Any element can carry references (quotes), stored inline on it.")
+REVIEWED = ("A node's parts (its goal statement and its elements) are drafts while you build it. "
+            "`planning nodes submit <node>` puts every draft part up for review once: for each sentence, \"does this "
+            "sentence make a claim not fully supported by an included user or document reference\" (an element's "
+            "included references are its own and those of every Solution under it, child nodes included); for an "
+            "element the reviewer also judges whether it is the right GSN type. No tag or label changes that. A node "
+            "in draft blocks new nodes just like a failed review.")
 EVIDENCE = ("Evidence: `planning load <url-or-file>` -> reader id (for source code, test output or any file you "
             "cite line by line, add `--strategy text_passthrough` so every line is kept; the default turns HTML "
             "into its visible text); `planning search`/`planning lines` to find the lines; "
-            "`planning cite <reader-id> <start> <end>` -> a [ref:start-end] citation to paste into --text.")
+            "`planning cite <reader-id> <start> <end>` -> a [ref:start-end] citation (an element's --refs; inline in a "
+            "worker's --text).")
 FAILED_REVIEW = ("A failed review means the claim and its references don't line up. Neither side is assumed right: the "
                  "references may be wrong or not enough, the wording may be wrong, or both. Work out which, then make "
-                 "them match: add, swap or remove references, ask the user for a quote (`ASK USER:`), and/or update "
-                 "the wording.")
+                 "them match: add, swap or remove references, ask the user for a quote, and/or update the wording.")
 USER_QUOTES = ("User quotes: `planning client exchanges` lists what the user said; "
                "`planning cite-exchange <local-id>` stores one and prints its citation, e.g. [ref-...:3-3], covering "
                "exactly the user's words: paste it as is (don't change the line numbers).")
@@ -48,7 +51,7 @@ def content_lines(content) -> list[str]:
         return ["- (no content yet)"]
     lines = []
     for item in content:
-        lines.append(f"- {item.text.strip()}")
+        lines.append(f"- [{item.element}] {item.text.strip()}" if item.element else f"- {item.text.strip()}")
         lines += [f'    quote {q.citation}: "{one_line(q.text, QUOTE_CHARS)}"' for q in item.quotes]
     return lines
 

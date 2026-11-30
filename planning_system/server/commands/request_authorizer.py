@@ -65,7 +65,8 @@ class RequestAuthorizer(RequestAuthorizerInterface):
             P.CanReviewRecord: lambda p, perm, s: self._can_review(
                 p, s.reviews.get(perm.review_id).project_id, s),
             P.CanSupersedeDocument: lambda p, perm, s: s.policy.can_supersede_document(p, perm.project_id),
-            P.CanEditCase: lambda p, perm, s: s.policy.can_edit_case(p, TreeFacts(s).of(perm.node_id).project_id),
+            P.CanEditArgument: lambda p, perm, s: s.policy.can_edit_argument(
+                p, TreeFacts(s).of(perm.node_id).project_id),
         }
 
     def check(self, principal, permission, services):

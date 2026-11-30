@@ -10,10 +10,10 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Callable, Optional
 
-from assurance_case import InMemoryCaseStore
 from planning_system.contract import Forbidden, NotFound, Principal
-from planning_system.server.domain.case_quotes.fakes import InMemoryCaseCitationStore
-from planning_system.server.domain.case_verification import verified_cases
+from planning_system.server.domain.case_quotes.fakes import InMemoryElementCitationStore
+from planning_system.server.domain.case_verification import verified_argument
+from planning_system.server.domain.node_argument.fakes import InMemoryArgumentLinkStore
 from planning_system.server.domain.access.fakes import TablePermissionPolicy
 from planning_system.server.domain.access import CredentialScope, NodeFacts, ReferenceFacts, TempEntryFacts
 from planning_system.server.domain.agent_registry.fakes import FakeAgentRegistry
@@ -53,9 +53,9 @@ def fake_services(stores=None) -> Services:
     temp_cache = FakeTempCache(stores.temp_cache, stores.references, ReferenceClock())
     reader = ReaderService(temp_cache, references, Ingestion(stores.references, temp_cache=temp_cache),
                            load_config(SCANNER_CONFIG_PATH))
-    verified = verified_cases(stores.cases or InMemoryCaseStore(),
-                              stores.case_citations or InMemoryCaseCitationStore(), references, tree,
-                              lambda **wiring: FakeReviewLedger(references, tree, **wiring))
+    verified = verified_argument(stores.argument_links or InMemoryArgumentLinkStore(),
+                                 stores.element_citations or InMemoryElementCitationStore(), references, tree,
+                                 lambda **wiring: FakeReviewLedger(references, tree, **wiring))
     return Services(tree=tree, references=references, temp_cache=temp_cache,
                     context=FakeContextAssembler(tree, references), agents=agents, issuer=auth,
                     admin_sessions=auth, policy=policy,
@@ -65,7 +65,7 @@ def fake_services(stores=None) -> Services:
                     related=FakeRelatedReferences(stores.references),
                     halt=HaltSwitchService(stores.halts or InMemoryHaltStore(), TickingClock()),
                     briefs=FakeSessionBriefs(tree, references),
-                    cases=verified.cases, case_verification=verified.verification)
+                    argument=verified.argument, case_verification=verified.verification, quotes=verified.quotes)
 
 
 class FixedServicesFactory(ServicesFactory):
@@ -140,8 +140,8 @@ class FakeRequestAuthorizer(RequestAuthorizerInterface):
             return policy.can_review(p, project_id, own)
         if isinstance(perm, P.CanSupersedeDocument):
             return policy.can_supersede_document(p, perm.project_id)
-        if isinstance(perm, P.CanEditCase):
-            return policy.can_edit_case(p, node_facts(s, perm.node_id).project_id)
+        if isinstance(perm, P.CanEditArgument):
+            return policy.can_edit_argument(p, node_facts(s, perm.node_id).project_id)
         raise TypeError(f"unknown permission {perm!r}")
 
     def _can_read_item(self, p, reader_id, s) -> bool:

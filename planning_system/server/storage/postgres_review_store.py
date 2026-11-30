@@ -25,12 +25,12 @@ CONTENT_REVIEWS = Table(
     Column("suggested_title", Text),
     Column("created_at", DateTime(timezone=True), nullable=False),
     Column("decided_at", DateTime(timezone=True)),
-    Column("target_kind", Text, nullable=False, server_default="content"),
+    Column("target_kind", Text, nullable=False, server_default="element"),
     Column("against_reference_id", Text),
     Column("replaces_reference_id", Text),
     Column("findings", JSON, nullable=False, server_default="[]"),
     Column("reviewed_with", JSON),                                # the verdict's reviewer
-    Column("subject_version", Text),                              # case_element: the element fingerprint
+    Column("subject_version", Text),                              # element: the submitted fingerprint
     Index("ix_content_reviews_project_status", "project_id", "status"),
 )
 

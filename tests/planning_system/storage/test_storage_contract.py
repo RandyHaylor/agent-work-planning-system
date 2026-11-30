@@ -25,8 +25,8 @@ from planning_system.server.domain.references.ports import ReferenceStoragePort,
 from planning_system.server.domain.references.types import Reference, TempCacheEntry
 from planning_system.server.domain.system_halt import Halt
 from planning_system.server.domain.system_halt.fakes import InMemoryHaltStore
-from planning_system.server.storage.postgres_case_citation_store import PostgresCaseCitationStore
-from planning_system.server.storage.postgres_case_store import PostgresCaseStore
+from planning_system.server.storage.postgres_argument_link_store import PostgresArgumentLinkStore
+from planning_system.server.storage.postgres_element_citation_store import PostgresElementCitationStore
 from planning_system.server.storage import (PostgresAgentRegistryStore, PostgresCredentialStore, PostgresHaltStore,
                                             PostgresReferenceStore, PostgresReviewStore, PostgresTempCacheStore,
                                             PostgresTreeStore, Storage, Stores, Transactions)
@@ -89,8 +89,8 @@ def test_stores_for_binds_every_store_to_one_connection():
     bound = [getattr(stores, f.name) for f in dataclasses.fields(stores)]
     assert {type(s) for s in bound} == {
         PostgresTreeStore, PostgresReferenceStore, PostgresTempCacheStore, PostgresCredentialStore,
-        PostgresAgentRegistryStore, PostgresReviewStore, PostgresHaltStore, PostgresCaseStore,
-        PostgresCaseCitationStore}
+        PostgresAgentRegistryStore, PostgresReviewStore, PostgresHaltStore, PostgresArgumentLinkStore,
+        PostgresElementCitationStore}
     assert all(s._conn is marker for s in bound)
 
 

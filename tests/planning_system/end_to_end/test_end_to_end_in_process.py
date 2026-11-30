@@ -1,8 +1,8 @@
 """In-process end to end: the REAL api_client through the REAL FastAPI app (TestClient transport), real
 domain services, CommandRunner and RequestAuthorizer, over the in-memory stores. Walkthrough-1 style:
-admin session -> project -> nodes -> planner -> assign (worker token) -> worker supplementary task ->
-upload an HTML file into the reader -> toc/search/lines -> cite -> content citing it -> render ->
-user exchange via the quote key -> context -> guidance -> revoke cascade -> end session."""
+admin session -> project -> nodes (each submitted and passed) -> planner -> assign (worker token) -> worker
+supplementary task -> upload an HTML file into the reader -> toc/search/lines -> cite -> a worker's proposal citing it
+-> render -> user exchange via the quote key -> context -> guidance -> revoke cascade -> end session."""
 from dataclasses import replace
 from pathlib import Path
 
@@ -12,16 +12,17 @@ from fastapi.testclient import TestClient
 from planning_system.api_client import ClientSettings
 from planning_system.api_client.planning_api_client import PlanningApiClient
 from planning_system.configuration import ConfigSection
-from planning_system.contract import Forbidden, Invalid
+from planning_system.contract import Conflict, Forbidden, Invalid
 from planning_system.server.adapters.fakes import FakeUploadedFileSource
 from planning_system.server.composition import SourceFetcherByRequest, build_app, domain_settings
 from planning_system.server.domain.authentication.fakes import InMemoryCredentialStorage
 from planning_system.server.domain.authentication.password_hashing import PasswordHasher
 from planning_system.server.domain.references.ingestion.source_fetcher_port import UploadRequest
 from planning_system.server.storage.fakes import InMemoryStorage, in_memory_stores
+from tests.planning_system.end_to_end.gsn_world import (ADMIN_PASSWORD, Reviews, chain, decide_all, pass_all,
+                                                        passed_node, start)
 
 FIXTURE = Path(__file__).parent / "fixtures" / "caching_guide.html"
-ADMIN_PASSWORD = "correct horse battery"
 ROUTERS = [
     {"router": "planning_system.server.http_api.command_routes:router"},
     {"router": "planning_system.server.http_api.reference_routes:router"},
@@ -53,41 +54,21 @@ def api(http):
     return PlanningApiClient(ClientSettings("http://testserver"), http._transport)
 
 
-class Reviews:
-    """The /reviews routes over raw HTTP (the api_client's review methods are built by the client side)."""
-
-    def __init__(self, http, token):
-        self._http, self._headers = http, {"Authorization": f"Bearer {token}"}
-
-    def list(self, project_id, status=None):
-        params = {"project_id": project_id, **({"status": status} if status else {})}
-        return self._http.get("/reviews", params=params, headers=self._headers)
-
-    def take(self, project_id):
-        return self._http.post("/reviews/take", json={"project_id": project_id}, headers=self._headers)
-
-    def verdict(self, review_id, passed, reason, suggested_title=None, findings=()):
-        return self._http.post(f"/reviews/{review_id}/verdict", headers=self._headers,
-                               json={"passed": passed, "reason": reason, "suggested_title": suggested_title,
-                                     "findings": list(findings)})
-
-
-def test_walkthrough(api):
-    # admin session (the popup posts the password)
-    admin = api.with_token(api.start_admin_session(ADMIN_PASSWORD)["token"])
-    assert admin.me()["role"] == "admin"
+def test_walkthrough(api, http):
     with pytest.raises(Forbidden):
         api.start_admin_session("wrong")
-
-    # project and the linear levels 2-4, then two tasks at level 5
-    project = admin.create_project("Cache service", "We are building a caching service.")
-    plan = admin.create_node(project["id"], "Plan", "high-level plan", "Plan the cache.")
-    design = admin.create_node(plan["id"], "Design", "design", "Design the cache.")
-    modules = admin.create_node(design["id"], "Modules", "module specs", "Specify the modules.")
-    task = admin.create_node(modules["id"], "TTL purge", "build", "Purge expired entries at start.")
-    later = admin.create_node(modules["id"], "Limits", "build", "Reject large bodies.")
+    # admin session (the popup posts the password); project and levels 2-4, each submitted and passed
+    admin, project, reviewer = start(api, http)
+    assert admin.me()["role"] == "admin"
+    modules = chain(admin, reviewer, project)
+    plan_id = admin.children(project["id"])[0]["id"]
     with pytest.raises(Invalid):
         admin.create_node(project["id"], "Second plan", "high-level plan", "levels 1-4 are linear")
+    # two tasks at level 5: the first may be created right after the other once it passed
+    task = passed_node(admin, reviewer, modules["id"], "TTL purge", "build", "Purge expired entries at start.",
+                       project["id"])
+    later = passed_node(admin, reviewer, modules["id"], "Limits", "build", "Reject large bodies.", project["id"])
+    assert plan_id != task["id"]
 
     # planner for the project (admin mints it)
     planner_credential = admin.mint_credential("planner", project["id"], None, "planner-1")
@@ -124,12 +105,12 @@ def test_walkthrough(api):
     with pytest.raises(Forbidden):
         planner.reader_toc(cache_id)                      # another agent's temp cache
 
-    # cite: the temp item moves into references keeping its id
+    # cite: the temp item moves into references keeping its id; the worker's turn-in is a proposal
     cited = worker.reader_cite(cache_id, line, line)
     assert cited["reference_id"] == cache_id
     assert cited["citation"] == f"[{cache_id}:{line}-{line}]"
     added = worker.add_content(task["id"], f"TTL is 72 hours {cited['citation']}", ["finding"])
-    assert added["review"] is None and "not claim-reviewed" in added["message"]     # a worker turn-in (#95)
+    assert added["element_id"] is None and "proposal" in added["message"]
 
     # the planner can read the reference because it can read a node that cites it
     rendered = planner.render_citation(cited["citation"])
@@ -168,16 +149,13 @@ def test_walkthrough(api):
         admin.me()
 
 
-def test_citation_gate_and_content_review(api, http):
-    """Spec tests 11-16 + build log #50: no citation -> 422; cited -> review pending -> taken by the
-    review-task worker -> fail -> planner sees it -> node can't be done -> replace -> pass -> done."""
-    admin_token = api.start_admin_session(ADMIN_PASSWORD)["token"]
-    admin = api.with_token(admin_token)
-    project = admin.create_project("Cache service", "We are building a caching service.")
-    plan = admin.create_node(project["id"], "Plan", "high-level plan", "Plan the cache.")
-    design = admin.create_node(plan["id"], "Design", "design", "Design the cache.")
-    modules = admin.create_node(design["id"], "Modules", "module specs", "Specify the modules.")
-    task = admin.create_node(modules["id"], "cache lifetime", "build", "How long entries live.")
+def test_citation_checks_drafts_submit_and_review(api, http):
+    """Spec tests 11-16 + build log #50, #124: a bad citation -> 422; an element is a draft, reviewed only when its
+    node is submitted -> taken by the review-task worker -> fail -> planner sees it -> replace -> resubmit -> pass."""
+    admin, project, reviewer = start(api, http)
+    modules = chain(admin, reviewer, project)
+    task = admin.create_node(modules["id"], "cache lifetime", "build", "How long entries live.",
+                             goal_statement="Cache entries expire on time.")
     planner_token = admin.mint_credential("planner", project["id"], None, "planner-1")["token"]
     planner = api.with_token(planner_token)
     worker_token = planner.assign(task["id"], "worker-1", "feat/ttl")["worker_token"]
@@ -186,123 +164,86 @@ def test_citation_gate_and_content_review(api, http):
     # titles make no claims (spec 16)
     for bad in ("Entries live 72 hours.", "x" * 51, ""):
         with pytest.raises(Invalid):
-            planner.create_node(modules["id"], bad, "build", "c")
+            planner.update_node(task["id"], title=bad)
     with pytest.raises(Invalid):
         planner.update_node(task["id"], title="ttl [ref-x:1-1]")
-    with pytest.raises(Invalid):
-        worker.create_supplementary_task(task["id"], "requirement_request", "Which TTL?", "Ask the user.")
 
     # the user's words, via the quote key
     quote = api.with_token(admin.mint_quote_key("laptop")["token"])
-    user = quote.store_user_exchange("s-1", "Use 72 hours.", "How long should entries live?")
-    user_id = user["reference_id"]
+    user_id = quote.store_user_exchange("s-1", "Use 72 hours.", "How long should entries live?")["reference_id"]
 
-    # a bad citation -> 422 naming it; nothing stored, no review record. Whether a claim is backed is the
-    # reviewer's call, not a write rule (build log #106)
+    # a bad citation -> 422 naming it; nothing stored. Whether a claim is backed is the reviewer's call (#106)
     with pytest.raises(Invalid) as error:
         worker.add_content(task["id"], f"Entries live 72 hours [{user_id}:2-9]", ["requirement"])
     assert "has 2 lines" in str(error.value)
+    with pytest.raises(Invalid):
+        planner.add_content(task["id"], "Entries live 72 hours", gsn_type="Goal", references=[f"[{user_id}:2-9]"])
     assert "Entries live" not in worker.context(task["id"])["context"]
+
+    # an element is a draft: no review while the node is built, and the draft blocks new nodes
+    goal = planner.add_content(task["id"], "Entries live 72 hours", gsn_type="Goal")
+    solution = planner.add_content(task["id"], "The user's answer", gsn_type="Solution",
+                                   references=[f"[{user_id}:2-2]"], under=goal["element_id"])
+    assert (goal["element_id"], solution["element_id"]) == ("G1", "Sn1") and "draft" in goal["message"]
     reviews = Reviews(http, planner_token)
-    assert reviews.list(project["id"]).json() == []
+    assert reviews.list(project["id"], "pending").json() == []
+    with pytest.raises(Conflict) as blocked:
+        planner.create_node(modules["id"], "cache sizing", "build", "How big.")
+    assert f"node {task['id']} is in draft" in str(blocked.value)
 
-    # spec 12: cited -> pending, listed
-    added = planner.add_content(task["id"], f"Entries live 72 hours [{user_id}:2-2]", ["requirement"])
-    assert added["review"]["status"] == "pending" and added["message"] == "submitted for review (not approved)"
-    first_review = added["review"]["id"]
-    assert [r["id"] for r in reviews.list(project["id"], "pending").json()] == [first_review]
+    # submit: every draft part is reviewed once
+    submitted = planner.submit_node(task["id"])
+    assert len(submitted["review_ids"]) == 3                       # the node's Goal, G1, Sn1
+    assert planner.submit_node(task["id"])["review_ids"] == []     # nothing changed since
+    assert Reviews(http, worker_token).take(project["id"]).status_code == 403   # not on a review task
 
-    # open items: lines starting RESEARCH: / ASK USER: / VERIFY WITH USER: are listed per project, whatever else the
-    # item says (a worker's turn-in is not reviewed, #95)
-    todo = worker.add_content(task["id"], "RESEARCH: eviction policy\nWe use LRU for now\nASK USER: max entry size")
-    assert todo["review"] is None
-    assert [r["id"] for r in reviews.list(project["id"], "pending").json()] == [first_review]
-    [open_item] = planner.open_items(project["id"])
-    assert (open_item["node_id"], open_item["reference_id"]) == (task["id"], todo["reference_id"])
-    assert open_item["lines"] == ["RESEARCH: eviction policy", "ASK USER: max entry size"]
-
-    # the planner starts the standing review task (a worker on a task labelled "review")
-    review_task = planner.create_node(modules["id"], "citation review", "build", "Review cited claims.",
-                                      labels=["review"])
-    reviewer_token = planner.assign(review_task["id"], "reviewer-1", "main")["worker_token"]
-    reviewer = Reviews(http, reviewer_token)
-    assert reviewer.take(project["id"]).status_code == 403          # task not started yet
-    planner.set_state(review_task["id"], "in_progress")
-
-    # spec 13: a worker not on a review task -> 403; the review-task worker -> packet; empty -> 204
-    assert Reviews(http, worker_token).take(project["id"]).status_code == 403
-    taken = reviewer.take(project["id"])
-    assert taken.status_code == 200, taken.text
-    packet = taken.json()
-    assert packet["review_id"] == first_review
-    assert packet["kind"] == "content"
-    [citation] = packet["citations"]
+    packets = {p["element_id"]: p for p in decide_all(reviewer, project["id"], lambda p: (
+        p["element_id"] != "G1", "quote does not mention entries", []))}
+    goal_packet = packets["G1"]
+    assert (goal_packet["kind"], goal_packet["element_type"], goal_packet["judge_type"]) == ("element", "Goal", True)
+    [citation] = goal_packet["citations"]
     assert citation["quoted_text"] == "Use 72 hours."
     assert citation["pre_text"] == "How long should entries live?"
-    assert reviewer.take(project["id"]).status_code == 204
-    # build log #50: the holder may read the quotes of the review it holds
-    holder = api.with_token(reviewer_token)
-    assert "Use 72 hours." in holder.render_citation(f"[{user_id}:2-2]")["text"]
+    assert packets[f"N{task['id']}"]["judge_type"] is False      # every node is a Goal: no type question
 
-    # only the holder decides
-    assert Reviews(http, admin_token).verdict(first_review, True, "ok").status_code == 409
-
-    # spec 14: fail -> the planner sees reason + suggested title; node state unchanged
-    failed = reviewer.verdict(first_review, False, "quote does not mention entries", "entry lifetime")
-    assert failed.status_code == 200 and failed.json()["status"] == "failed"
+    # fail -> the planner sees it; node state unchanged; new nodes still refused
     [seen] = reviews.list(project["id"], "failed").json()
-    assert (seen["reason"], seen["suggested_title"]) == ("quote does not mention entries", "entry lifetime")
+    assert (seen["reason"], seen["content_reference_id"]) == ("quote does not mention entries", f"{project['id']}#G1")
     assert planner.get_node(task["id"])["state"] == "assigned"
+    with pytest.raises(Conflict):
+        planner.create_node(modules["id"], "cache sizing", "build", "How big.")
 
-    # spec 15: replace -> old review superseded, new one pending (build log #86: only the author replaces its item)
-    replaced = planner.replace_content(task["id"], added["reference_id"], f"Use 72 hours [{user_id}:2-2]")
-    assert replaced["review"]["status"] == "pending"
+    # replace -> a draft again -> resubmit: only G1 is reviewed again, its old review superseded
+    planner.replace_content(task["id"], goal["reference_id"], "Use 72 hours for entries")
+    [again] = planner.submit_node(task["id"])["review_ids"]
     statuses = {r["id"]: r["status"] for r in reviews.list(project["id"]).json()}
-    assert statuses == {first_review: "superseded", replaced["review"]["id"]: "pending"}
-
-    # a changed title or summary opens no review (build log #97)
-    planner.update_node(task["id"], context_summary="How long cache entries live.")
-    assert [r["id"] for r in reviews.list(project["id"], "pending").json()] == [replaced["review"]["id"]]
-    assert reviewer.take(project["id"]).json()["review_id"] == replaced["review"]["id"]
-    assert reviewer.verdict(replaced["review"]["id"], True, "quote states it").json()["status"] == "passed"
+    assert statuses[seen["id"]] == "superseded" and statuses[again] == "pending"
+    pass_all(reviewer, project["id"])
+    assert planner.create_node(modules["id"], "cache sizing", "build", "How big.")["title"] == "cache sizing"
 
 
-def _decide_all(reviewer, project_id, decide):
-    """Takes every pending review; decide(packet) -> (passed, reason, findings)."""
-    decided = []
-    while True:
-        taken = reviewer.take(project_id)
-        if taken.status_code == 204:
-            return decided
-        packet = taken.json()
-        passed, reason, findings = decide(packet)
-        assert reviewer.verdict(packet["review_id"], passed, reason, None, findings).status_code == 200
-        decided.append(packet)
-
-
-def _brief_world(api):
-    admin = api.with_token(api.start_admin_session(ADMIN_PASSWORD)["token"])
-    project = admin.create_project("Maze game", "A browser maze game for kids.")
-    done = admin.create_node(project["id"], "Done", "definition of done", "What finished means.")
-    plan = admin.create_node(done["id"], "Plan", "high-level plan", "The pieces of the game.")
-    walk = admin.create_node(plan["id"], "Walkthroughs", "walkthroughs", "How a player moves through it.")
-    task = admin.create_node(walk["id"], "Grid size", "module specs", "Decide the maze grid size.")
-    other = admin.create_node(walk["id"], "Scoring", "module specs", "Decide scoring.")
+def _brief_world(api, http):
+    admin, project, reviewer = start(api, http, "Maze game", "A browser maze game for kids.")
+    walk = chain(admin, reviewer, project, (("Done", "definition of done"), ("Plan", "high-level plan"),
+                                            ("Walkthroughs", "walkthroughs")))
+    task = passed_node(admin, reviewer, walk["id"], "Grid size", "module specs", "Decide the maze grid size.",
+                       project["id"])
+    other = passed_node(admin, reviewer, walk["id"], "Scoring", "module specs", "Decide scoring.", project["id"])
     planner = api.with_token(admin.mint_credential("planner", project["id"], None, "planner-1")["token"])
     quote = api.with_token(admin.mint_quote_key("laptop")["token"]).store_user_exchange(
         "s-1", "Make it a ten by ten grid.", "How big should the maze be?")
-    planner.add_content(task["id"], f"The grid is 10x10 [{quote['reference_id']}:2-2]", ["requirement"])
+    planner.add_content(task["id"], "The grid is 10x10", gsn_type="Goal", references=[quote["citation"]])
     worker_token = planner.assign(task["id"], "4b0c6a43-2f6e-4a39-9d36-9b1b8f3f6f10", "feat/grid")["worker_token"]
     return project, task, other, planner, api.with_token(worker_token), quote
 
 
-def test_session_brief_route_and_task_session_start_prompt(api):
+def test_session_brief_route_and_task_session_start_prompt(api, http):
     """Build log #71/#72: the start prompt is ONLY a short brief: no guidance rule set, no JSON dump."""
     from planning_system.api_client import ClientSettings as Settings
     from planning_system.local_client.harness_adapters.fakes import FakeAiCliAdapter
     from planning_system.local_client.task_runner import TaskSessionLauncher, TaskStartRequest
 
-    project, task, other, planner, worker, quote = _brief_world(api)
+    project, task, other, planner, worker, quote = _brief_world(api, http)
     brief = worker.brief(task["id"])
     assert (brief["node_id"], brief["role"]) == (task["id"], "worker")
     with pytest.raises(Forbidden):
@@ -314,6 +255,7 @@ def test_session_brief_route_and_task_session_start_prompt(api):
     assert f'of planning project {project["id"]}' in planner_text and 'working title: "Maze game"' in planner_text
     assert "1. What we're doing" in planner_text and "Module specs" in planner_text   # levels from shipped guidance
     assert quote["reference_id"] in planner_text and "Make it a ten by ten grid." in planner_text
+    assert "Grid size is settled." in planner_text                                  # the node's goal statement
 
     adapter = FakeAiCliAdapter()
     request = TaskStartRequest(task["id"], "4b0c6a43-2f6e-4a39-9d36-9b1b8f3f6f10", "worker", "unused",
@@ -329,7 +271,8 @@ def test_session_brief_route_and_task_session_start_prompt(api):
     head = prompt.index(guidance)
     assert prompt.index(f'YOU ONLY DO THIS ONE JOB (grid size, task {task["id"]})') < head
     assert prompt.index(f"planning content add {task['id']} --text") < head
-    assert "Decide the maze grid size." in prompt and "Make it a ten by ten grid." in prompt
+    assert "[G1 Goal] The grid is 10x10" in prompt and "Make it a ten by ten grid." in prompt
+    assert "Decide the maze grid size." in prompt
     assert "A browser maze game for kids." in prompt                 # ancestors' summaries
     assert '"context_summary"' not in prompt and not prompt.lstrip().startswith("{")   # no JSON dump
     assert len(brief["text"].splitlines()) < 80

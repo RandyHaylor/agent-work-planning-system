@@ -1,15 +1,13 @@
-"""CaseVerificationService: verification of node assurance cases over the review ledger (build log #106).
-User 2026-11-29: "I don't wanna fake functionality for verification inside that tool; verification would happen by
-referencing that tool from outside"; "The verification is a wrapper layer around [the tool]."
-Every element is reviewed alike: no type, flag or label the writer sets exempts it. Which elements cite a quote is
-read from the citation list kept beside the cases (build log #120), not by scanning case documents."""
+"""CaseVerificationService: verification of the project's GSN argument (the node tree) over the review ledger (build
+log #106, #124). User 2026-11-29: "verification would happen by referencing that tool from outside"; "Draft, then
+submit": a node's parts are drafts while it is built; submitting the node reviews every draft part once.
+Every part is reviewed alike: no type, flag or label the writer sets exempts it. Which elements cite a quote is read
+from the citation list kept beside the elements (build log #120)."""
 from __future__ import annotations
 
-from typing import Optional
-
-from assurance_case import AssuranceCase, AssuranceCases
-from planning_system.server.domain.content_review import SUPERSEDED
-from planning_system.server.domain.project_tree import ProjectCitation
+from planning_system.server.domain.case_quotes import element_citations
+from planning_system.server.domain.content_review import GATING_KINDS, SUPERSEDED, TARGET_ELEMENT
+from planning_system.server.domain.project_tree import ABANDONED, REVIEW, ProjectCitation
 
 from .element_fingerprint import element_key, fingerprint
 from .evidence_scope import evidence_in_scope
@@ -17,68 +15,81 @@ from .interface import CaseVerification
 from .types import UNREVIEWED, ElementStatus
 
 
-def case_subject(node_id: int) -> str:
-    """The subject a node's assurance case is filed under."""
-    return f"node:{node_id}"
-
-
 class CaseVerificationService(CaseVerification):
-    def __init__(self, cases: AssuranceCases, citations, reviews, tree):
-        """citations: the CaseCitationStoragePort the cases' saves keep up to date."""
-        self._cases, self._citations, self._reviews, self._tree = cases, citations, reviews, tree
+    def __init__(self, arguments, citations, reviews, tree):
+        """arguments: node_argument.NodeArgument; citations: case_quotes.ElementCitationStoragePort."""
+        self._arguments, self._citations, self._reviews, self._tree = arguments, citations, reviews, tree
 
-    def sync(self, project_id, node_id, before, after):
+    def submit(self, project_id, node_id):
+        argument = self._arguments.argument(project_id)
         opened = []
-        for element in after.elements:
-            if self._current_review(after, element) is None:
-                opened.append(self._reopen(project_id, node_id, after, element))
-        for removed in self._removed(before, after):
-            self._reviews.supersede_for(element_key(after, removed))
+        for part in argument.parts(node_id):
+            if self._latest(project_id, part.identifier, fingerprint(part)) is None:
+                key = element_key(project_id, part.identifier)
+                self._reviews.supersede_for(key)
+                opened.append(self._reviews.open_element(project_id, node_id, key, fingerprint(part)))
         return opened
 
-    def statuses(self, case):
+    def statuses(self, argument):
         found = {}
-        for element in case.elements:
-            record = self._current_review(case, element)
-            found[element.identifier] = (ElementStatus(element.identifier, record.status, record.id, record.reason)
-                                         if record else ElementStatus(element.identifier, UNREVIEWED))
+        for element in argument.case.elements:
+            submitted = self._latest(argument.project_id, element.identifier)
+            draft = submitted is None or submitted.subject_version != fingerprint(element)
+            shown = self._latest_gating(argument.project_id, element.identifier)
+            found[element.identifier] = (
+                ElementStatus(element.identifier, shown.status, shown.id, shown.reason, draft) if shown
+                else ElementStatus(element.identifier, UNREVIEWED, draft=draft))
         return found
 
-    def reverify_citing(self, project_id, reference_id):
-        """Every element with the reference in its evidence scope, in the cases whose elements cite it."""
-        nodes = self._project_subjects(project_id)
+    def draft_nodes(self, project_id):
+        argument = self._arguments.argument(project_id)
+        statuses = self.statuses(argument)
+        drafts = []
+        for node in self._tree.list_nodes(project_id):
+            if node.state == ABANDONED or REVIEW in node.labels:
+                continue
+            if any(statuses[part.identifier].draft for part in argument.parts(node.id)):
+                drafts.append(node.id)
+        return drafts
+
+    def record_citations(self, project_id, node_id, element):
+        self._citations.replace(project_id, element.element_id,
+                                element_citations(project_id, node_id, element.element_id, element.references))
+
+    def forget(self, project_id, element_id):
+        self._citations.replace(project_id, element_id, [])
+        self._reviews.supersede_for(element_key(project_id, element_id))
+
+    def reverify_citing(self, project_id, old_reference_id, new_reference_id):
+        if not any(row.project_id == project_id for row in self._citations.citing(old_reference_id)):
+            return []
+        argument = self._arguments.argument(project_id)
         opened = []
-        for case_id in dict.fromkeys(r.case_id for r in self._citations.citing(reference_id) if r.subject in nodes):
-            case = self._cases.get(case_id)
-            for element in case.elements:
-                if any(c.reference_id == reference_id for c in evidence_in_scope(case, element)):
-                    opened.append(self._reopen(project_id, nodes[case.subject], case, element))
+        for element in argument.case.elements:
+            submitted = self._latest(project_id, element.identifier) is not None
+            if submitted and any(c.reference_id == old_reference_id for c in evidence_in_scope(argument.case,
+                                                                                            element)):
+                opened.append(self._reviews.open_supersede(project_id, argument.node_of(element.identifier),
+                                                           element_key(project_id, element.identifier),
+                                                           old_reference_id, new_reference_id))
         return opened
 
     def project_citations(self, project_id):
-        nodes = self._project_subjects(project_id)
-        return [ProjectCitation(nodes[r.subject], f"{r.case_id}#{r.element_id}", frozenset(), r.citation)
-                for r in self._citations.for_subjects(nodes)]
+        return [ProjectCitation(row.node_id, element_key(project_id, row.element_id), frozenset(), row.citation)
+                for row in self._citations.for_project(project_id)]
 
-    def _reopen(self, project_id, node_id, case, element):
-        key = element_key(case, element.identifier)
-        self._reviews.supersede_for(key)
-        return self._reviews.open_case_element(project_id, node_id, key, fingerprint(case, element))
+    def _latest(self, project_id, element_id, version=None):
+        """The latest live element review of the part (of exactly that version when one is given); None if none."""
+        live = self._live(project_id, element_id, (TARGET_ELEMENT,))
+        if not live or (version is not None and live[-1].subject_version != version):
+            return None
+        return live[-1]
 
-    def _current_review(self, case, element):
-        """The latest live review opened for the element exactly as it stands; None when there is none."""
-        live = [r for r in self._reviews.for_item(element_key(case, element.identifier)) if r.status != SUPERSEDED]
-        if live and live[-1].subject_version == fingerprint(case, element):
-            return live[-1]
-        return None
+    def _latest_gating(self, project_id, element_id):
+        """The latest live element or supersede review of the part: what it shows."""
+        live = self._live(project_id, element_id, GATING_KINDS)
+        return live[-1] if live else None
 
-    def _project_subjects(self, project_id) -> dict[str, int]:
-        """The case subject of every node in the project -> the node's id."""
-        return {case_subject(node.id): node.id for node in self._tree.list_nodes(project_id)}
-
-    @staticmethod
-    def _removed(before: Optional[AssuranceCase], after: AssuranceCase) -> list[str]:
-        if before is None:
-            return []
-        kept = {e.identifier for e in after.elements}
-        return [e.identifier for e in before.elements if e.identifier not in kept]
+    def _live(self, project_id, element_id, kinds):
+        return [r for r in self._reviews.for_item(element_key(project_id, element_id))
+                if r.status != SUPERSEDED and r.target_kind in kinds]

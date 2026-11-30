@@ -6,8 +6,10 @@ from __future__ import annotations
 
 from typing import Sequence
 
+from assurance_case import reference_from_dict
 from planning_system.errors import DomainError
-from planning_system.server.domain.project_tree import ABANDONED
+from planning_system.server.domain.case_quotes import citation_of
+from planning_system.server.domain.project_tree import ABANDONED, CONTENT_OPEN
 from planning_system.server.domain.references import (ORIGIN_PROPOSAL_RESPONSE, ORIGIN_USER_EXCHANGE, citations_in,
                                                       format_citation)
 
@@ -33,8 +35,17 @@ class BriefFactsReader:
 
     def _content_line(self, content) -> ContentLine:
         text = self._references.get(content.reference_id).text
-        quotes = tuple(q for q in (self._quote(c) for c in citations_in(text)) if q is not None)
-        return ContentLine(tuple(sorted(content.tags)), text, quotes)
+        quotes = tuple(q for q in (self._quote(c) for c in self._citations(content, text)) if q is not None)
+        element = content.element
+        return ContentLine(tuple(sorted(content.tags)), text, quotes,
+                           f"{element.element_id} {element.gsn_type}" if element else "")
+
+    @staticmethod
+    def _citations(content, text: str) -> list:
+        """A GSN element's quotes are its references; a proposal's are inline in its text."""
+        if content.element is None:
+            return citations_in(text)
+        return [citation_of(reference_from_dict(r)) for r in content.element.references]
 
     def _quote(self, citation):
         try:
@@ -44,8 +55,7 @@ class BriefFactsReader:
 
     def _user_quotes(self, project_id: int) -> tuple:
         seen, quotes = set(), []
-        for found in self._tree.project_citations(project_id):
-            citation = found.citation
+        for citation in self._project_citations(project_id):
             key = format_citation(citation)
             if key in seen or not self._is_user_quote(citation.reference_id):
                 continue
@@ -55,6 +65,15 @@ class BriefFactsReader:
                 quotes.append(quote)
         return tuple(quotes)
 
+    def _project_citations(self, project_id: int) -> list:
+        found = []
+        for node in self._tree.list_nodes(project_id):
+            for content in self._tree.content(node.id):
+                if content.status == CONTENT_OPEN:
+                    text = self._references.get(content.reference_id, follow_superseded=False).text
+                    found += self._citations(content, text)
+        return found
+
     def _is_user_quote(self, reference_id: str) -> bool:
         try:
             return self._references.get(reference_id, follow_superseded=False).origin in USER_ORIGINS
@@ -63,4 +82,4 @@ class BriefFactsReader:
 
 
 def _line(node) -> NodeLine:
-    return NodeLine(node.id, node.title, node.level_label, node.context_summary, node.branch)
+    return NodeLine(node.id, node.title, node.level_label, node.context_summary, node.branch, node.goal_statement)
