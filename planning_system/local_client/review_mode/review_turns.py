@@ -40,7 +40,7 @@ def opening_turn(packet: ReviewPacket) -> str:
         + _RULES
         + 'Answer every sentence with exactly one JSON object, nothing else: '
         '{"answer": "yes"|"no", "reason": "<=15 words: what is unsupported; empty when no"}\n\n'
-        + _claim_and_references(packet)
+        + _claim_and_references(packet, _CONTRADICTION_QUESTIONS_NOTE)
         + '\nReply now with exactly {"ready": true}.'
     )
 
@@ -48,6 +48,12 @@ def opening_turn(packet: ReviewPacket) -> str:
 def sentence_turn(number: int, total: int, sentence: str) -> str:
     return (f'Sentence {number} of {total}: "{sentence}"\n{SENTENCE_QUESTION}\n'
             'Reply with exactly {"answer": "yes"|"no", "reason": "..."}.')
+
+
+def contradiction_turn(sentence: str, claim: str) -> str:
+    """Per_sentence only (build log #137): one yes/no turn per relied-on claim, in place of the rule line."""
+    return (f'Sentence: "{sentence}"\nDoes this sentence contradict this claim: "{claim}"?\n'
+            'Reply with exactly {"answer": "yes"|"no", "reason": "<=15 words"}.')
 
 
 def title_turn(node_title: str) -> str:
@@ -65,7 +71,7 @@ def bulk_turn(packet: ReviewPacket, sentences: list[str]) -> str:
         "You check a planning item's claim against its included references. Ask of EVERY numbered sentence "
         f"below: {SENTENCE_QUESTION}\n"
         + _RULES + "\n"
-        + _claim_and_references(packet)
+        + _claim_and_references(packet, RELIED_ON_CONTRADICTION_RULE)
         + f"\nNUMBERED SENTENCES OF THE CLAIM:\n{numbered}\n\n"
         + _title_rules(packet.node_title, "Also: ")
         + 'Reply with exactly one JSON object, nothing else: {"unsupported": [{"sentence": <number>, '
@@ -74,30 +80,32 @@ def bulk_turn(packet: ReviewPacket, sentences: list[str]) -> str:
     )
 
 
-def _claim_and_references(packet: ReviewPacket) -> str:
+def _claim_and_references(packet: ReviewPacket, contradiction_line: str) -> str:
     return (_element_lines(packet)
             + f"NODE TITLE: {packet.node_title}\n"
             f"NODE CONTEXT SUMMARY: {packet.node_context_summary}\n"
             f"FULL CLAIM:\n{packet.claim_text}\n\n"
             "INCLUDED REFERENCES:\n"
             + ("\n".join(reference_block(i, c) for i, c in enumerate(packet.citations)) or "(none)\n")
-            + _relied_on_lines(packet))
+            + _relied_on_lines(packet, contradiction_line))
 
 
-def _relied_on_lines(packet: ReviewPacket) -> str:
+def _relied_on_lines(packet: ReviewPacket, contradiction_line: str) -> str:
     """The Goals and Strategies directly under the element (build log #134): claims it relies on, each reviewed on its
     own, so a sentence one of them states counts as supported. They are not references. A sentence that contradicts
-    one is not supported (build log #135; user 2026-11-30: "Yes, contradiction fails"); the rule sits here, beside
-    the claims, so the shared rules (and every element without relied-on claims) read as before."""
+    one is not supported (build log #135; user 2026-11-30: "Yes, contradiction fails"): bulk states the rule here,
+    beside the claims, so the shared rules (and every element without relied-on claims) read as before; per_sentence
+    instead asks a yes/no question per claim (build log #137) and says so here."""
     if not packet.relies_on:
         return ""
     return ("\nCLAIMS THIS RELIES ON (reviewed separately; not references: a sentence that one of these claims "
             "states counts as supported):\n" + "\n".join(f"- {claim}" for claim in packet.relies_on) + "\n"
-            + RELIED_ON_CONTRADICTION_RULE + "\n")
+            + contradiction_line + "\n")
 
 
 RELIED_ON_CONTRADICTION_RULE = ("Rule: a sentence that contradicts a relied-on claim or a cited reference is not "
                                 "supported, even when a reference supports it.")
+_CONTRADICTION_QUESTIONS_NOTE = "After a sentence I may also ask whether it contradicts one of these claims."
 
 
 def _element_lines(packet: ReviewPacket) -> str:
@@ -141,13 +149,24 @@ def read_bulk_answer(answer: str, sentence_count: int) -> BulkAnswer:
     return BulkAnswer(unsupported, title.strip() if isinstance(title, str) and title.strip() else None)
 
 
-def read_sentence_answer(answer: str) -> SentenceAnswer:
+@dataclass(frozen=True)
+class YesNoAnswer:
+    yes: bool
+    reason: str
+
+
+def read_yes_no(answer: str) -> YesNoAnswer:
+    """Any {"answer": "yes"|"no", "reason": ...} turn."""
     data = find_json_object(answer, lambda d: str(d.get("answer", "")).strip().lower() in ("yes", "no"))
     if data is None:
         raise UnparseableVerdict(f"no yes/no answer from reviewer: {answer[:300]!r}")
     reason = data.get("reason")
-    return SentenceAnswer(str(data["answer"]).strip().lower() == "yes",
-                          reason.strip() if isinstance(reason, str) else "")
+    return YesNoAnswer(str(data["answer"]).strip().lower() == "yes", reason.strip() if isinstance(reason, str) else "")
+
+
+def read_sentence_answer(answer: str) -> SentenceAnswer:
+    read = read_yes_no(answer)
+    return SentenceAnswer(read.yes, read.reason)
 
 
 def read_title_answer(answer: str) -> Optional[str]:

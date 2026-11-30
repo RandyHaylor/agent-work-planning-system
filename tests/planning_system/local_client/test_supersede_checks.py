@@ -12,6 +12,7 @@ import json
 import pytest
 
 from planning_system.local_client.review_mode import ReviewPacket, UnparseableVerdict, Verdict
+from planning_system.local_client.review_mode.gsn_type_questions import TypeQuestionChain
 from planning_system.local_client.review_mode.kind_dispatch import ReviewByKind
 from planning_system.local_client.review_mode.quote_check import QuoteCheck
 from planning_system.local_client.review_mode.review_conversation import ReviewConversation
@@ -174,7 +175,8 @@ def test_review_by_kind_routes_supersede_and_quote_check():
             seen.append(self.name)
             return Verdict(True, self.name)
 
-    method = ReviewByKind(Named("content"), Named("supersede"), Named("quote_check"))
+    method = ReviewByKind(Named("content"), Named("supersede"), Named("quote_check"),
+                          type_question=TypeQuestionChain())
     method.run(DOCUMENT, Scripted())
     method.run(quote_packet(1), Scripted())
     assert seen == ["supersede", "quote_check"]

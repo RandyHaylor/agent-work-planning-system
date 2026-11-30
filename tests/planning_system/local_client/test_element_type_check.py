@@ -5,7 +5,8 @@ import dataclasses
 
 import pytest
 
-from planning_system.local_client.review_mode.element_type_check import ElementTypeCheck, type_turn
+from planning_system.local_client.review_mode.element_type_check import ElementTypeCheck
+from planning_system.local_client.review_mode.gsn_type_questions import SingleTypeQuestion, TypeQuestionChain, type_turn
 from planning_system.local_client.review_mode.kind_dispatch import ReviewByKind
 from planning_system.local_client.review_mode.review_turns import opening_turn
 from planning_system.local_client.review_mode.sentence_review import SentenceBySentenceReview
@@ -31,9 +32,9 @@ class Scripted:
         return self
 
 
-def run(*answers, packet=PACKET):
+def run(*answers, packet=PACKET, type_question=SingleTypeQuestion()):
     conversation = Scripted(*answers)
-    verdict = ReviewByKind(SentenceBySentenceReview()).run(packet, conversation)
+    verdict = ReviewByKind(SentenceBySentenceReview(), type_question=type_question).run(packet, conversation)
     return verdict, conversation.sent
 
 
@@ -66,6 +67,12 @@ def test_unsupported_and_wrong_type_name_both():
     assert verdict.reason == "sentence 1 unsupported: no 72; wrong GSN type: Context should be Goal"
 
 
+def test_the_yes_no_chain_fails_a_wrong_type_naming_the_suggestion():
+    verdict, sent = run(*STATEMENT_PASSES, '{"answer": "no", "reason": "a claim, not a setting"}',
+                        '{"answer": "yes", "reason": ""}', type_question=TypeQuestionChain())
+    assert verdict.reason == "wrong GSN type: Context should be Goal (a claim, not a setting)" and len(sent) == 5
+
+
 def test_an_unreadable_type_answer_is_unparseable():
     with pytest.raises(UnparseableVerdict):
         run(*STATEMENT_PASSES, "maybe")
@@ -78,4 +85,5 @@ def test_a_node_goal_gets_no_type_question():
 
 
 def test_every_element_goes_through_the_type_check():
-    assert isinstance(ReviewByKind(SentenceBySentenceReview())._by_kind["element"], ElementTypeCheck)
+    type_question = TypeQuestionChain()
+    assert isinstance(ReviewByKind(SentenceBySentenceReview(), type_question=type_question)._by_kind["element"], ElementTypeCheck)

@@ -10,6 +10,7 @@ from planning_system.model_calls import ModelEndpointFactory, load_model_endpoin
 
 from ...review_worker import ReviewWorkerInterface
 from ..bulk_review import BulkReview
+from ..gsn_type_questions import SingleTypeQuestion, TypeQuestionChain
 from ..kind_dispatch import ReviewByKind
 from ..prompt_version import PROMPT_VERSION
 from ..review_log import LoggingReviewerBackend, ReviewLogFile, ReviewRecorder
@@ -32,8 +33,11 @@ ReviewWorkerFactory = Callable[[str], ReviewWorkerInterface]   # model name -> r
 
 
 def review_method_for(granularity: str) -> ReviewMethod:
-    """Content reviews at the granularity; supersede reviews and quote checks by their one-call checks."""
-    return ReviewByKind(BulkReview() if granularity == BULK else SentenceBySentenceReview())
+    """Element reviews at the granularity (statement and GSN type question; per_sentence asks the type as a yes/no
+    chain, build log #137); supersede reviews and quote checks by their one-call checks."""
+    if granularity == BULK:
+        return ReviewByKind(BulkReview(), type_question=SingleTypeQuestion())
+    return ReviewByKind(SentenceBySentenceReview(), type_question=TypeQuestionChain())
 
 
 def claude_code_review_worker(model: str) -> ReviewWorkerInterface:

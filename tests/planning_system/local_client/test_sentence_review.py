@@ -8,6 +8,7 @@ import pytest
 
 from planning_system.local_client.review_mode import ReviewPacket, UnparseableVerdict, Verdict
 from planning_system.local_client.review_mode.review_conversation import ReviewConversation
+from planning_system.local_client.review_mode.review_turns import RELIED_ON_CONTRADICTION_RULE, contradiction_turn
 from planning_system.local_client.review_mode.reviewer_backends.conversations import TranscriptReplayConversation
 from planning_system.local_client.review_mode.sentence_review import SentenceBySentenceReview
 from planning_system.local_client.review_mode.sentence_splitter import SentenceSplitter
@@ -82,6 +83,39 @@ def test_unreadable_sentence_answer_raises(bad):
 def test_unreadable_title_answer_raises():
     with pytest.raises(UnparseableVerdict):
         SentenceBySentenceReview().run(packet("Reports are CSV."), ScriptedConversation([READY, NO, "fine"]))
+
+
+def relying(claim, *claims):
+    return ReviewPacket.from_json({
+        "review_id": "rev-c", "node_title": "lifetime", "node_context_summary": "", "claim_text": claim,
+        "citations": [], "element_id": "N1", "element_type": "Goal", "relies_on": list(claims)})
+
+
+def test_each_relied_on_claim_gets_its_own_contradiction_question_after_the_support_question():
+    """Build log #137. User 2026-11-30: "both as yes/no chains IF the serial/local mode is set in profile"."""
+    packet = relying("Entries live 72 hours.", "N2 (Goal) Entries are stored.",
+                     "N3 (Goal) Entries expire after 24 hours.")
+    conversation = ScriptedConversation([READY, NO, NO, yes("24 hours, not 72"), TITLE_OK])
+    verdict = SentenceBySentenceReview().run(packet, conversation)
+    assert verdict == Verdict(False, "sentence 1 unsupported: contradicts N3 (Goal) Entries expire after 24 hours.: "
+                                     "24 hours, not 72")
+    assert conversation.turns[2] == contradiction_turn("Entries live 72 hours.", "N2 (Goal) Entries are stored.")
+    assert 'Does this sentence contradict this claim: "N3 (Goal) Entries expire after 24 hours."?' in \
+        conversation.turns[3]
+
+
+def test_no_contradiction_passes_and_the_opening_has_no_rule_line():
+    packet = relying("Entries live 72 hours.", "N2 (Goal) Entries are stored.")
+    conversation = ScriptedConversation([READY, NO, NO, TITLE_OK])
+    assert SentenceBySentenceReview().run(packet, conversation).passed
+    assert "N2 (Goal) Entries are stored." in conversation.turns[0]
+    assert RELIED_ON_CONTRADICTION_RULE not in conversation.turns[0]
+
+
+def test_an_unsupported_sentence_gets_no_contradiction_questions():
+    packet = relying("Entries live 72 hours.", "N2 (Goal) Entries expire after 24 hours.")
+    conversation = ScriptedConversation([READY, yes("no 72"), TITLE_OK])
+    assert SentenceBySentenceReview().run(packet, conversation) == Verdict(False, "sentence 1 unsupported: no 72")
 
 
 def test_empty_claim_fails_without_asking_the_model():

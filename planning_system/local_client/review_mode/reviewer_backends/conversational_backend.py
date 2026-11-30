@@ -7,6 +7,7 @@ from __future__ import annotations
 from abc import abstractmethod
 from typing import Callable, Optional
 
+from ..gsn_type_questions import TypeQuestionChain
 from ..kind_dispatch import ReviewByKind
 from ..review_conversation import ReviewConversation
 from ..review_method import ReviewMethod
@@ -32,7 +33,7 @@ class ConversationalReviewerBackend(ReviewerBackend):
 
     def review(self, packet: ReviewPacket) -> Verdict:
         if self._review_method is None:
-            self._review_method = ReviewByKind(SentenceBySentenceReview())
+            self._review_method = ReviewByKind(SentenceBySentenceReview(), type_question=TypeQuestionChain())
         conversation = self._open_conversation()
         if self._conversation_decorator is not None:
             conversation = self._conversation_decorator(conversation)
