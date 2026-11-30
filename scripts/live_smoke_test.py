@@ -90,10 +90,39 @@ def main() -> int:
         cli(env, "me")
         project = cli(env, "projects", "create", "--title", "Smoke project", "--summary", "A smoke-test project.")
         pid = str(project["id"])
+        # every node is a GSN Goal, a draft until submitted; no new node while a node is a draft or a review is
+        # open (build log #124-#126). A standing review task passes the reviews here, over HTTP, with no model.
+        review_task = cli(env, "nodes", "create", "--parent", pid, "--title", "citation review", "--level", "build",
+                          "--summary", "Review cited claims.", "--labels", "review")
+        reviewer = cli(env, "task", "assign", str(review_task["id"]), "--agent", "smoke-reviewer", "--branch", "main")
+        cli(env, "nodes", "state", str(review_task["id"]), "in_progress")
+        reviewer_headers = {"Authorization": f"Bearer {reviewer['worker_token']}"}
+
+        def pass_all() -> int:
+            passed = 0
+            while True:
+                taken = httpx.post(f"{url}/reviews/take", json={"project_id": int(pid)}, headers=reviewer_headers,
+                                   verify=str(CERT))
+                if taken.status_code == 204:
+                    print(f"   passed {passed} review(s)")
+                    return passed
+                packet = taken.json()
+                httpx.post(f"{url}/reviews/{packet['review_id']}/verdict", headers=reviewer_headers,
+                           json={"passed": True, "reason": "smoke", "findings": []}, verify=str(CERT)
+                           ).raise_for_status()
+                passed += 1
+
+        cli(env, "nodes", "update", pid, "--goal", "We build a smoke-test project.")
+        cli(env, "nodes", "submit", pid)
+        pass_all()
         dod = cli(env, "nodes", "create", "--parent", pid, "--title", "Definition of done",
-                  "--level", "definition of done", "--summary", "What done means.")
+                  "--level", "definition of done", "--summary", "What done means.", "--goal", "Done is defined.")
+        cli(env, "nodes", "submit", str(dod["id"]))
+        pass_all()
         task = cli(env, "nodes", "create", "--parent", str(dod["id"]), "--title", "Caching module",
-                   "--level", "build", "--summary", "Builds the caching module.")
+                   "--level", "build", "--summary", "Builds the caching module.", "--goal", "The cache module works.")
+        cli(env, "nodes", "submit", str(task["id"]))
+        pass_all()
         assigned = cli(env, "task", "assign", str(task["id"]), "--agent", "smoke-worker", "--branch", "feat/smoke")
         worker_env = {**env, "PLANNING_TOKEN": assigned["worker_token"]}
         cli(worker_env, "me")
@@ -122,7 +151,8 @@ def main() -> int:
         first = exchanges[0] if isinstance(exchanges, list) else exchanges
         local_id = first.get("local_id") or first.get("id")
         synced = cli(env, "cite-exchange", str(local_id))
-        ref = synced.get("reference_id") if isinstance(synced, dict) else synced
+        citation = synced.get("reference_id") or synced.get("text") if isinstance(synced, dict) else synced
+        ref = str(citation).strip("[]").split(":")[0]       # cite-exchange prints the citation "[ref-id:1-1]"
         got = cli(env, "references", "get", str(ref))
         assert "yes, use a 5 minute TTL" in json.dumps(got), "synced exchange text missing"
         print("SMOKE TEST PASSED")

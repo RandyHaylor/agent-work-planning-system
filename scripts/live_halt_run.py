@@ -133,17 +133,44 @@ def main() -> int:
 
         _, project = run(admin, "projects", "create", "--title", "Halt test", "--summary", "Proving halt works.")
         pid = str(project["id"])
-        parent = pid
-        for title, level in (("Plan", "high-level plan"), ("Design", "design"), ("Modules", "module specs")):
-            _, node = run(admin, "nodes", "create", "--parent", parent, "--title", title, "--level", level,
-                          "--summary", f"{title} for the halt test.")
-            parent = str(node["id"])
-        modules = parent
-        _, task = run(admin, "nodes", "create", "--parent", modules, "--title", "write a haiku about caches",
-                      "--level", "build", "--summary", "Write one short haiku about caches and stop.")
         _, planner_cred = run(admin, "credentials", "mint", "--role", "planner", "--project", pid,
                               "--agent", "planner-1")
         planner = {**common, "PLANNING_TOKEN": planner_cred["token"]}
+        # the standing review task (never gated, never a draft)
+        _, review_task = run(planner, "nodes", "create", "--parent", pid, "--title", "citation review",
+                             "--level", "build", "--summary", "Review cited claims.", "--labels", "review")
+        _, reviewer_assign = run(planner, "task", "assign", str(review_task["id"]), "--agent", "reviewer-1",
+                                 "--branch", "main")
+        run(planner, "nodes", "state", str(review_task["id"]), "in_progress")
+        reviewer = {**common, "PLANNING_TOKEN": reviewer_assign["worker_token"]}
+        reviewer_headers = {"Authorization": f"Bearer {reviewer_assign['worker_token']}"}
+
+        def pass_all():
+            """Builds the chain: every node is a GSN Goal, a draft until submitted, and no new node while a node is
+            a draft or a review is open (build log #124-#126); these setup reviews are passed over HTTP, no model."""
+            while True:
+                taken = httpx.post(f"{url}/reviews/take", json={"project_id": int(pid)}, headers=reviewer_headers,
+                                   verify=str(CERT))
+                if taken.status_code == 204:
+                    return
+                httpx.post(f"{url}/reviews/{taken.json()['review_id']}/verdict", headers=reviewer_headers,
+                           json={"passed": True, "reason": "setup", "findings": []}, verify=str(CERT)
+                           ).raise_for_status()
+
+        run(planner, "nodes", "update", pid, "--goal", "Halt stops every session reliably.")
+        run(planner, "nodes", "submit", pid)
+        pass_all()
+        parent = pid
+        for title, level in (("Plan", "high-level plan"), ("Design", "design"), ("Modules", "module specs")):
+            _, node = run(planner, "nodes", "create", "--parent", parent, "--title", title, "--level", level,
+                          "--summary", f"{title} for the halt test.", "--goal", f"The {title.lower()} is settled.")
+            parent = str(node["id"])
+            run(planner, "nodes", "submit", parent)
+            pass_all()
+        modules = parent
+        _, task = run(planner, "nodes", "create", "--parent", modules, "--title", "write a haiku about caches",
+                      "--level", "build", "--summary", "Write one short haiku about caches and stop.",
+                      "--goal", "Cache entries live 72 hours.")
         worker_agent = str(uuid.uuid4())
         _, assigned = run(planner, "task", "assign", str(task["id"]), "--agent", worker_agent, "--branch", "main")
         worker = {**common, "PLANNING_TOKEN": assigned["worker_token"]}
@@ -153,15 +180,12 @@ def main() -> int:
                               headers={"Authorization": f"Bearer {quote_cred['token']}"},
                               json={"session_id": "s-1", "user_message": "Use 72 hours.",
                                     "pre_text": "How long should cache entries live?"}).json()["reference_id"]
+        # the planner's typed elements; submitting the node puts each up for review (the Haiku loop's work)
         for text in ("Cache entries live 72 hours", "Cache entries never expire", "Entries last three days",
                      "Entries live 72 hours and are refreshed hourly"):
-            run(worker, "content", "add", str(task["id"]), "--tags", "requirement", "--text", f"{text} [{user_ref}:2-2]")
-        _, review_task = run(planner, "nodes", "create", "--parent", modules, "--title", "citation review",
-                             "--level", "build", "--summary", "Review cited claims.", "--labels", "review")
-        _, reviewer_assign = run(planner, "task", "assign", str(review_task["id"]), "--agent", "reviewer-1",
-                                 "--branch", "main")
-        run(planner, "nodes", "state", str(review_task["id"]), "in_progress")
-        reviewer = {**common, "PLANNING_TOKEN": reviewer_assign["worker_token"]}
+            run(planner, "content", "add", str(task["id"]), "--type", "Goal", "--text", text,
+                "--refs", f"[{user_ref}:2-2]")
+        run(planner, "nodes", "submit", str(task["id"]))
 
         # 1. a real Haiku task session (detached, own process group) and a real Haiku review loop
         run(planner, "task", "start", str(task["id"]), "--agent", worker_agent, "--token", assigned["worker_token"],
@@ -195,8 +219,8 @@ def main() -> int:
         run(common, "resume")
         _, state = run(admin, "admin", "halt", "--project", pid, "--reason", "live halt test")
         print("  server halt state:", json.dumps(state)[:200])
-        code, out = run(worker, "content", "add", str(task["id"]), "--tags", "requirement",
-                        "--text", f"Entries live 72 hours [{user_ref}:2-2]", ok=False)
+        code, out = run(worker, "content", "add", str(task["id"]),
+                        "--text", f"Report: entries live 72 hours [{user_ref}:2-2]", ok=False)
         checks["write refused while server halted"] = code != 0 and "Halted" in str(out)
         print("  write while halted:", code, str(out)[:200])
         code, out = run(reviewer, "review", "serve", "--project", pid, "--profile", "haiku", "--once", ok=False)
@@ -205,8 +229,8 @@ def main() -> int:
         code, _ = run(planner, "nodes", "get", str(task["id"]), ok=False)
         checks["reads work while server halted"] = code == 0
         run(admin, "admin", "unhalt", "--project", pid)
-        code, _ = run(worker, "content", "add", str(task["id"]), "--tags", "requirement",
-                      "--text", f"Entries live 72 hours [{user_ref}:2-2]", ok=False)
+        code, _ = run(worker, "content", "add", str(task["id"]),
+                      "--text", f"Report: entries live 72 hours [{user_ref}:2-2]", ok=False)
         checks["write works again after un-halt"] = code == 0
 
         # 4. review logging (build log #70): one local_llm review (the existing llama.cpp server), then the log and
