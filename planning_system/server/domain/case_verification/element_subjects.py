@@ -1,5 +1,5 @@
 """element_subjects (private): what an element or supersede review is about, read from the project's argument: the
-element's statement, the references in its evidence scope, its GSN type and its neighbours. The ledger builds the
+element's statement, the references in its evidence scope, the claims it relies on, its GSN type and its neighbours. The ledger builds the
 packet from it. A content element's type was chosen by its writer, so the reviewer judges it; a node's Goal is a Goal
 by design (every node is one), so its type is not put to the reviewer."""
 from __future__ import annotations
@@ -8,7 +8,7 @@ from assurance_case import AssuranceCase, Element
 from planning_system.server.domain.content_review import ReviewSubject
 
 from .element_fingerprint import split_key
-from .evidence_scope import evidence_in_scope
+from .evidence_scope import evidence_in_scope, relied_on_claims
 
 
 class ElementSubjects:
@@ -27,7 +27,8 @@ class ElementSubjects:
         return ReviewSubject(node.title, node.context_summary, element.statement,
                              evidence_in_scope(argument.case, element), element.identifier,
                              element.element_type.value, describe_neighbours(argument.case, element),
-                             judge_type=not argument.is_node_goal(element_id))
+                             judge_type=not argument.is_node_goal(element_id),
+                             relies_on=relied_on_claims(argument.case, element))
 
 
 def describe_neighbours(case: AssuranceCase, element: Element) -> str:

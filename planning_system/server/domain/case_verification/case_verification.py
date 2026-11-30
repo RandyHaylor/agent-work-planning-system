@@ -10,7 +10,7 @@ from planning_system.server.domain.content_review import GATING_KINDS, SUPERSEDE
 from planning_system.server.domain.project_tree import ABANDONED, REVIEW, ProjectCitation
 
 from .element_fingerprint import element_key, fingerprint, split_key
-from .evidence_scope import evidence_in_scope, supporting_solution_ids
+from .evidence_scope import directly_supported_ids, evidence_in_scope
 from .interface import CaseVerification
 from .types import UNREVIEWED, ElementStatus
 
@@ -31,19 +31,22 @@ class CaseVerificationService(CaseVerification):
         return opened + self._re_review_parent(project_id, node_id, argument, opened)
 
     def _re_review_parent(self, project_id, node_id, argument, opened):
-        """Re-review on child submit (build log #131): the direct parent's submitted Goal is reviewed again when this
-        submit opened a Solution inside its evidence scope. Ancestors further up are not (agent interpretation)."""
+        """Re-review on child submit (build log #131, #134): each submitted, non-draft element of the direct parent
+        node with a part this submit opened in its direct scope (the child's Goal under the parent's Goal or under
+        a Strategy of the parent node) is reviewed again. Ancestors further up are not."""
         parent_id = self._tree.get(node_id).parent_id
         if parent_id is None:
             return []
-        parent = argument.parts(parent_id)[0]
-        submitted = self._latest(project_id, parent.identifier, fingerprint(parent))
         opened_ids = {split_key(r.content_reference_id)[1] for r in opened}
-        if submitted is None or not opened_ids & set(supporting_solution_ids(argument.case, parent)):
-            return []
-        key = element_key(project_id, parent.identifier)
-        self._reviews.supersede_for(key)
-        return [self._reviews.open_element(project_id, parent_id, key, fingerprint(parent))]
+        reopened = []
+        for element in argument.parts(parent_id):
+            if (self._latest(project_id, element.identifier, fingerprint(element)) is None
+                    or not opened_ids & directly_supported_ids(argument.case, element)):
+                continue
+            key = element_key(project_id, element.identifier)
+            self._reviews.supersede_for(key)
+            reopened.append(self._reviews.open_element(project_id, parent_id, key, fingerprint(element)))
+        return reopened
 
     def statuses(self, argument):
         found = {}

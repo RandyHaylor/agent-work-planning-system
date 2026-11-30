@@ -36,7 +36,8 @@ def test_a_draft_node_blocks_new_nodes_until_it_is_submitted_and_passes(api, htt
         assert f"node {task['id']} is in draft" in str(error.value) and "planning nodes submit" in str(error.value)
 
     # submitted: pending reviews still block, naming them
-    [goal_review, element_review] = planner.submit_node(task["id"])["review_ids"]
+    # (the parent's Goal, which relies on this node's Goal, is re-reviewed too: build log #134)
+    [goal_review, element_review, parent_review] = planner.submit_node(task["id"])["review_ids"]
     with pytest.raises(Conflict) as error:
         planner.create_node(parent["id"], "cache sizing", "build", "How big.")
     assert element_review in str(error.value) and "pending" in str(error.value)

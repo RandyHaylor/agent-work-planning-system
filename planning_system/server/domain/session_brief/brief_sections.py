@@ -15,7 +15,9 @@ GSN_MODEL = ("Our model is GSN, Goal Structuring Notation (GSN Community Standar
 REVIEWED = ("A node's parts (its goal statement and its elements) are drafts while you build it. "
             "`planning nodes submit <node>` puts every draft part up for review once: for each sentence, \"does this "
             "sentence make a claim not fully supported by an included user or document reference\" (an element's "
-            "included references are its own and those of every Solution under it, child nodes included); for an "
+            "included references are its own and those of the Solutions directly under it; the Goals and Strategies "
+            "directly under it are claims it relies on, reviewed separately; nothing further down is included); "
+            "for an "
             "element the reviewer also judges whether it is the right GSN type. No tag or label changes that. A node "
             "in draft blocks new nodes just like a failed review.")
 EVIDENCE = ("Evidence: `planning load <url-or-file>` -> reader id (for source code, test output or any file you "

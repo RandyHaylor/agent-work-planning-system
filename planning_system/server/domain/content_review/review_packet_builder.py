@@ -1,6 +1,6 @@
 """review_packet_builder (private): one review record -> a packet with everything a reviewer needs resolved and
 inlined (SoT's "no Read needed" pattern), so a reviewer needs no tools. What an element is (its statement, the
-references in its evidence scope, its GSN type and neighbours) comes from the subject reader the ledger was given
+references in its evidence scope, the claims it relies on, its GSN type and neighbours) comes from the subject reader the ledger was given
 (the verification wrapper), so this module knows nothing of GSN.
 - element: the statement and every quote in its evidence scope. A citation of a superseded reference is resolved to
   the newest version, the range mapped with difflib.
@@ -58,7 +58,8 @@ class ReviewPacketBuilder:
     def _packet(record, about: ReviewSubject, citations, kind, **extra) -> ReviewPacket:
         return ReviewPacket(record.id, about.node_title, about.node_context_summary, about.claim_text,
                             citations, kind, element_id=about.element_id, element_type=about.element_type,
-                            structure=about.structure, judge_type=about.judge_type, **extra)
+                            structure=about.structure, judge_type=about.judge_type, relies_on=about.relies_on,
+                            **extra)
 
     def _newer_statement(self, record: ReviewRecord) -> ResolvedCitation:
         """The newer user quote as cited in the project (its first citation); the whole entry if none cites it."""

@@ -69,6 +69,7 @@ class ReviewPacket:
     element_type: str = ""                                # its GSN type
     structure: str = ""                                   # its neighbours in the argument
     judge_type: bool = False                              # the writer chose the type: judge it (not a node's Goal)
+    relies_on: tuple[str, ...] = ()                       # claims directly under it, reviewed separately
 
     @classmethod
     def from_json(cls, data: dict) -> "ReviewPacket":
@@ -80,7 +81,8 @@ class ReviewPacket:
                    tuple(Comparison.from_json(c) for c in data.get("comparisons") or ()),
                    ResolvedCitation.from_json(data["subject"]) if data.get("subject") else None,
                    str(data.get("element_id") or ""), str(data.get("element_type") or ""),
-                   str(data.get("structure") or ""), bool(data.get("judge_type")))
+                   str(data.get("structure") or ""), bool(data.get("judge_type")),
+                   tuple(str(c) for c in data.get("relies_on") or ()))
 
 
 @dataclass(frozen=True)

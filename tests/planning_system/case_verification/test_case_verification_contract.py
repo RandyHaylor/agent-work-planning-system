@@ -85,19 +85,47 @@ def test_packet_carries_statement_type_neighbours_and_the_quotes_in_scope(world)
     assert (goal.kind, goal.element_type, goal.claim_text, goal.judge_type) == ("element", "Goal",
                                                                                 "Entries live 72 hours", True)
     assert "supported by: Sn1 (Solution) The user's answer" in goal.structure
-    assert [c.quoted_text for c in goal.citations] == ["Use 72 hours."]          # the Solution under it
+    assert [c.quoted_text for c in goal.citations] == ["Use 72 hours."]          # the Solution directly under it
+    assert goal.relies_on == ()
     node_goal = packets[node_goal_id(node.id)]
     assert node_goal.judge_type is False and node_goal.claim_text == "Entries expire on time."
-    assert [c.quoted_text for c in node_goal.citations] == ["Use 72 hours."]     # the evidence under its elements
+    assert node_goal.citations == ()                                             # G1's Solution is not its own
+    assert node_goal.relies_on == ("G1 (Goal) Entries live 72 hours",)
 
 
-def test_a_goals_evidence_includes_its_child_goals_evidence(world):
+# Direct scope (build log #134). User 2026-11-30: "a Goal is judged on what's directly under it (child Goals + its
+# Solutions), not all evidence below."
+
+def test_a_goal_relies_on_its_child_goals_statement_not_on_their_evidence(world):
     services, stores, project, node, ref, _ = world
     goal_with_solution(services, project, node, ref)
     services.case_verification.submit(project.id, project.id)
     packet = services.reviews.take_next(project.id, "r")
     assert packet.element_id == node_goal_id(project.id)
-    assert [c.quoted_text for c in packet.citations] == ["Use 72 hours."]
+    assert packet.citations == ()
+    assert packet.relies_on == (f"{node_goal_id(node.id)} (Goal) Entries expire on time.",)
+
+
+def test_a_solution_directly_under_a_node_goal_is_its_evidence(world):
+    services, stores, project, node, ref, _ = world
+    write(services, project, node, "Sn1", "Solution", "The user's answer", [ref])
+    services.case_verification.submit(project.id, node.id)
+    packet = next(p for p in (services.reviews.take_next(project.id, "r") for _ in range(2))
+                  if p.element_id == node_goal_id(node.id))
+    assert [c.quoted_text for c in packet.citations] == ["Use 72 hours."] and packet.relies_on == ()
+
+
+def test_a_strategy_relies_on_the_goals_under_it_and_its_goal_relies_on_the_strategy(world):
+    services, stores, project, node, ref, _ = world
+    child = services.tree.create(node.id, "store", "build", "Store entries.", goal_statement="Entries are stored.")
+    write(services, project, child, "Sn1", "Solution", "The user's answer", [ref])
+    write(services, project, node, "S1", "Strategy", "Argue over each storage step")
+    services.argument.link(project.id, "SupportedBy", "S1", node_goal_id(child.id))
+    services.case_verification.submit(project.id, node.id)
+    packets = {p.element_id: p for p in (services.reviews.take_next(project.id, "r") for _ in range(2))}
+    assert packets["S1"].relies_on == (f"{node_goal_id(child.id)} (Goal) Entries are stored.",)
+    assert packets["S1"].citations == ()
+    assert packets[node_goal_id(node.id)].relies_on == ("S1 (Strategy) Argue over each storage step",)
 
 
 def test_a_defeated_node_supports_nothing(world):
@@ -105,7 +133,8 @@ def test_a_defeated_node_supports_nothing(world):
     goal_with_solution(services, project, node, ref)
     services.tree.set_state(node.id, "abandoned")
     services.case_verification.submit(project.id, project.id)
-    assert services.reviews.take_next(project.id, "r").citations == ()
+    packet = services.reviews.take_next(project.id, "r")
+    assert (packet.citations, packet.relies_on) == ((), ())
     assert services.case_verification.draft_nodes(project.id) == []             # abandoned nodes are not drafts
 
 
@@ -129,9 +158,24 @@ def test_a_superseded_reference_gets_a_supersede_review_of_every_submitted_eleme
     assert services.case_verification.reverify_citing(project.id, quote_id, newer.id) == []   # nothing submitted
     services.case_verification.submit(project.id, node.id)
     opened = services.case_verification.reverify_citing(project.id, quote_id, newer.id)
-    assert ids(opened) == sorted([node_goal_id(node.id), "G1", "Sn1"])
+    assert ids(opened) == ["G1", "Sn1"]                    # the node Goal only relies on G1: not in its scope
     assert {(r.target_kind, r.replaces_reference_id, r.against_reference_id) for r in opened} == {
         ("supersede", quote_id, newer.id)}
+
+
+def test_after_a_supersede_a_fixed_child_goal_re_reviews_the_parent_through_the_chain(world):
+    """Build log #134 (agent interpretation): the parent Goal gets no supersede review; the child Goal does and
+    gates; when the fix changes the child Goal's statement, the child's submit re-reviews the parent."""
+    services, stores, project, node, ref, quote_id = world
+    write(services, project, node, "Sn1", "Solution", "The user's answer", [ref])
+    services.case_verification.submit(project.id, project.id)
+    services.case_verification.submit(project.id, node.id)
+    newer = services.references.store_user_exchange("s-1", "Use 24 hours.", "Sure?")
+    opened = services.case_verification.reverify_citing(project.id, quote_id, newer.id)
+    assert ids(opened) == sorted([node_goal_id(node.id), "Sn1"])
+    services.tree.update(node.id, goal_statement="Entries expire after 24 hours.")
+    assert ids(services.case_verification.submit(project.id, node.id)) == sorted([node_goal_id(project.id),
+                                                                                  node_goal_id(node.id)])
 
 
 def test_supersede_finds_the_citing_elements_through_the_citation_list(world):
@@ -169,9 +213,10 @@ def test_review_tasks_are_never_drafts(world):
     assert review.id not in services.case_verification.draft_nodes(project.id)
 
 
-# Re-review on child submit (build log #131). User 2026-11-29: "Re-review on child submit".
+# Re-review on child submit (build log #131, #134). User 2026-11-29: "Re-review on child submit"; 2026-11-30:
+# "Match GSN: re-review direct parent only".
 
-def test_a_child_submit_that_adds_evidence_re_reviews_the_parent_goal(world):
+def test_a_child_submit_re_reviews_the_parent_goal_that_relies_on_it(world):
     services, stores, project, node, ref, _ = world
     [first] = services.case_verification.submit(project.id, project.id)
     goal_with_solution(services, project, node, ref)
@@ -181,17 +226,38 @@ def test_a_child_submit_that_adds_evidence_re_reviews_the_parent_goal(world):
     parent = next(r for r in opened if r.content_reference_id.endswith(f"#{node_goal_id(project.id)}"))
     packet = next(p for p in (services.reviews.take_next(project.id, "r") for _ in range(4))
                   if p.element_id == node_goal_id(project.id))
-    assert packet.review_id == parent.id and [c.quoted_text for c in packet.citations] == ["Use 72 hours."]
+    assert packet.review_id == parent.id and packet.citations == ()
+    assert packet.relies_on == (f"{node_goal_id(node.id)} (Goal) Entries expire on time.",)
     assert services.case_verification.draft_nodes(project.id) == []            # a re-review leaves no draft
 
 
-def test_a_child_submit_that_leaves_the_evidence_alone_does_not_re_review_the_parent(world):
+def test_a_changed_child_goal_statement_re_reviews_the_parent(world):
     services, stores, project, node, ref, _ = world
     goal_with_solution(services, project, node, ref)
     services.case_verification.submit(project.id, project.id)
     services.case_verification.submit(project.id, node.id)
     services.tree.update(node.id, goal_statement="Entries expire after 72 hours.")
-    assert ids(services.case_verification.submit(project.id, node.id)) == [node_goal_id(node.id)]
+    assert ids(services.case_verification.submit(project.id, node.id)) == sorted([node_goal_id(project.id),
+                                                                                  node_goal_id(node.id)])
+
+
+def test_a_change_deeper_in_the_child_does_not_re_review_the_parent(world):
+    services, stores, project, node, ref, _ = world
+    item = goal_with_solution(services, project, node, ref)
+    services.case_verification.submit(project.id, project.id)
+    services.case_verification.submit(project.id, node.id)
+    write(services, project, node, "Sn1", "Solution", "The user said 72 hours", [ref], "G1", item.reference_id)
+    assert ids(services.case_verification.submit(project.id, node.id)) == ["Sn1"]
+
+
+def test_a_strategy_of_the_parent_node_over_the_child_is_re_reviewed_not_the_parent_goal(world):
+    services, stores, project, node, ref, _ = world
+    child = services.tree.create(node.id, "store", "build", "Store entries.", goal_statement="Entries are stored.")
+    write(services, project, node, "S1", "Strategy", "Argue over each storage step")
+    services.argument.link(project.id, "SupportedBy", "S1", node_goal_id(child.id))
+    services.case_verification.submit(project.id, node.id)
+    opened = services.case_verification.submit(project.id, child.id)
+    assert ids(opened) == sorted([node_goal_id(child.id), "S1"])
 
 
 def test_a_draft_parent_is_left_to_its_own_submit(world):

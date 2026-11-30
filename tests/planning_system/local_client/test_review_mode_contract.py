@@ -170,6 +170,20 @@ def test_opening_turn_inlines_quotes_and_the_sentence_question():
         assert expected in prompt
 
 
+def test_relied_on_claims_are_shown_as_claims_reviewed_separately_not_as_references():
+    """Build log #134. User 2026-11-30: "a Goal is judged on what's directly under it (child Goals + its
+    Solutions)"."""
+    packet = ReviewPacket.from_json({
+        "review_id": "rev-2", "node_title": "cache", "node_context_summary": "", "claim_text": "We build a cache.",
+        "citations": [], "element_id": "N1", "element_type": "Goal",
+        "relies_on": ["N2 (Goal) Entries expire on time."]})
+    assert packet.relies_on == ("N2 (Goal) Entries expire on time.",)
+    prompt = opening_turn(packet)
+    assert "CLAIMS THIS RELIES ON (reviewed separately" in prompt
+    assert "N2 (Goal) Entries expire on time." in prompt
+    assert "CLAIMS THIS RELIES ON" not in opening_turn(PACKET)
+
+
 @pytest.mark.parametrize("answer, expected", [
     ('{"passed": true, "reason": "ok"}', Verdict(True, "ok")),
     ('```json\n{"passed": false, "reason": "no", "suggested_title": "x y"}\n```', Verdict(False, "no", "x y")),

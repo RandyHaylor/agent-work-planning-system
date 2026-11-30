@@ -80,12 +80,22 @@ def _claim_and_references(packet: ReviewPacket) -> str:
             f"NODE CONTEXT SUMMARY: {packet.node_context_summary}\n"
             f"FULL CLAIM:\n{packet.claim_text}\n\n"
             "INCLUDED REFERENCES:\n"
-            + ("\n".join(reference_block(i, c) for i, c in enumerate(packet.citations)) or "(none)\n"))
+            + ("\n".join(reference_block(i, c) for i, c in enumerate(packet.citations)) or "(none)\n")
+            + _relied_on_lines(packet))
+
+
+def _relied_on_lines(packet: ReviewPacket) -> str:
+    """The Goals and Strategies directly under the element (build log #134): claims it relies on, each reviewed on its
+    own, so a sentence one of them states counts as supported. They are not references."""
+    if not packet.relies_on:
+        return ""
+    return ("\nCLAIMS THIS RELIES ON (reviewed separately; not references: a sentence that one of these claims "
+            "states counts as supported):\n" + "\n".join(f"- {claim}" for claim in packet.relies_on) + "\n")
 
 
 def _element_lines(packet: ReviewPacket) -> str:
     """A GSN case element (build log #106): its identifier, type and neighbours; the claim is its statement and the
-    included references are its own references and those of the Solutions under it."""
+    included references are its own references and those of the Solutions directly under it."""
     if not packet.element_type:
         return ""
     return (f"GSN ELEMENT: {packet.element_id} ({packet.element_type})\n"

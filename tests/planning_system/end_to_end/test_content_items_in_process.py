@@ -52,7 +52,8 @@ def test_planner_and_admin_write_typed_elements_workers_write_proposals(api, htt
         planner.add_content(task["id"], f"Entries live 72 hours [{user_id}:2-2]", gsn_type="Goal")
     planner.submit_node(task["id"])
     reviewed = {r["content_reference_id"] for r in planner.list_reviews(project["id"], "pending")}
-    assert reviewed == {f"{project['id']}#N{task['id']}", f"{project['id']}#G1", f"{project['id']}#C1"}
+    assert reviewed == {f"{project['id']}#N{task['id']}", f"{project['id']}#G1", f"{project['id']}#C1",
+                        f"{project['id']}#N{modules['id']}"}   # the parent's Goal relies on the task's (#134)
 
 
 def test_reviews_never_block_setting_a_node_done(api, http):

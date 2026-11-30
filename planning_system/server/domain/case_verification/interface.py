@@ -12,9 +12,9 @@ class CaseVerification(ABC):
     @abstractmethod
     def submit(self, project_id: int, node_id: int) -> list:
         """Draft, then submit: every part of the node (its Goal, its open elements) that changed since its latest
-        live element review, or never had one, gets its older reviews superseded and one new element review. When
-        that opens a Solution in the evidence scope of the direct parent's submitted Goal, that Goal is re-reviewed
-        the same way. Returns the opened records."""
+        live element review, or never had one, gets its older reviews superseded and one new element review. Each
+        submitted element of the direct parent node with an opened part directly SupportedBy it (e.g. the child's
+        Goal) is re-reviewed the same way. Returns the opened records."""
 
     @abstractmethod
     def statuses(self, argument) -> dict[str, ElementStatus]:
