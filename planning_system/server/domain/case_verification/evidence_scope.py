@@ -24,6 +24,10 @@ def evidence_in_scope(case: AssuranceCase, element: Element) -> tuple[Citation, 
     return tuple(citation_of(r) for r in evidence_references(case, element))
 
 
+def supporting_solution_ids(case: AssuranceCase, element: Element) -> list[str]:
+    return [s.identifier for s in _supporting_solutions(case, element)]
+
+
 def _supporting_solutions(case: AssuranceCase, element: Element) -> list[Element]:
     solutions, seen, stack = [], set(), [element]
     while stack:

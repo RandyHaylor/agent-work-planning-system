@@ -75,3 +75,29 @@ def test_the_whole_project_is_one_argument(api, http):
     # an abandoned node is Defeated
     planner.set_state(module_b["id"], "abandoned")
     assert {e["id"]: e for e in admin.argument_show(pid)["elements"]}[f"N{module_b['id']}"]["defeated"]
+
+
+def test_a_worker_raised_spike_blocks_new_nodes_until_submitted_and_passed(api, http):
+    """User 2026-11-29 (build log #131): "Yes and that also means review pass required too"."""
+    admin, project, reviewer = start(api, http)
+    module = chain(admin, reviewer, project)
+    pid = project["id"]
+    planner = api.with_token(admin.mint_credential("planner", pid, None, "planner-1")["token"])
+    worker = api.with_token(planner.assign(module["id"], "worker-1")["worker_token"])
+    spike = worker.create_supplementary_task(module["id"], "tech_spike", "Screen size", "Which sizes?")
+
+    def blocked():
+        with pytest.raises(Conflict):
+            planner.create_node(module["id"], "Other", "build", "Other work.")
+
+    blocked()                                                                   # a draft
+    planner.update_node(spike["id"], goal_statement="Screens are at least 320 pixels wide.")
+    planner.submit_node(spike["id"])
+    blocked()                                                                   # submitted, review pending
+    taken = reviewer.take(pid).json()
+    reviewer.verdict(taken["review_id"], False, "unsupported")
+    blocked()                                                                   # review failed
+    planner.update_node(spike["id"], goal_statement="Screen sizes are not settled yet.")
+    planner.submit_node(spike["id"])
+    pass_all(reviewer, pid)
+    assert planner.create_node(module["id"], "Other", "build", "Other work.")["title"] == "Other"

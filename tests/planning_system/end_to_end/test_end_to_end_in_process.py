@@ -193,7 +193,7 @@ def test_citation_checks_drafts_submit_and_review(api, http):
 
     # submit: every draft part is reviewed once
     submitted = planner.submit_node(task["id"])
-    assert len(submitted["review_ids"]) == 3                       # the node's Goal, G1, Sn1
+    assert len(submitted["review_ids"]) == 4      # the node's Goal, G1, Sn1, and the parent's Goal re-reviewed (#131)
     assert planner.submit_node(task["id"])["review_ids"] == []     # nothing changed since
     assert Reviews(http, worker_token).take(project["id"]).status_code == 403   # not on a review task
 
@@ -205,6 +205,7 @@ def test_citation_checks_drafts_submit_and_review(api, http):
     assert citation["quoted_text"] == "Use 72 hours."
     assert citation["pre_text"] == "How long should entries live?"
     assert packets[f"N{task['id']}"]["judge_type"] is False      # every node is a Goal: no type question
+    assert [c["quoted_text"] for c in packets[f"N{modules['id']}"]["citations"]] == ["Use 72 hours."]
 
     # fail -> the planner sees it; node state unchanged; new nodes still refused
     [seen] = reviews.list(project["id"], "failed").json()

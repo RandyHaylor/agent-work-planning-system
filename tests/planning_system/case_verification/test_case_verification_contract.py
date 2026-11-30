@@ -167,3 +167,53 @@ def test_review_tasks_are_never_drafts(world):
     services, stores, project, node, ref, _ = world
     review = services.tree.create(node.id, "review", "build", "Review claims.", labels=("review",))
     assert review.id not in services.case_verification.draft_nodes(project.id)
+
+
+# Re-review on child submit (build log #131). User 2026-11-29: "Re-review on child submit".
+
+def test_a_child_submit_that_adds_evidence_re_reviews_the_parent_goal(world):
+    services, stores, project, node, ref, _ = world
+    [first] = services.case_verification.submit(project.id, project.id)
+    goal_with_solution(services, project, node, ref)
+    opened = services.case_verification.submit(project.id, node.id)
+    assert ids(opened) == sorted([node_goal_id(project.id), node_goal_id(node.id), "G1", "Sn1"])
+    assert services.reviews.get(first.id).status == "superseded"
+    parent = next(r for r in opened if r.content_reference_id.endswith(f"#{node_goal_id(project.id)}"))
+    packet = next(p for p in (services.reviews.take_next(project.id, "r") for _ in range(4))
+                  if p.element_id == node_goal_id(project.id))
+    assert packet.review_id == parent.id and [c.quoted_text for c in packet.citations] == ["Use 72 hours."]
+    assert services.case_verification.draft_nodes(project.id) == []            # a re-review leaves no draft
+
+
+def test_a_child_submit_that_leaves_the_evidence_alone_does_not_re_review_the_parent(world):
+    services, stores, project, node, ref, _ = world
+    goal_with_solution(services, project, node, ref)
+    services.case_verification.submit(project.id, project.id)
+    services.case_verification.submit(project.id, node.id)
+    services.tree.update(node.id, goal_statement="Entries expire after 72 hours.")
+    assert ids(services.case_verification.submit(project.id, node.id)) == [node_goal_id(node.id)]
+
+
+def test_a_draft_parent_is_left_to_its_own_submit(world):
+    services, stores, project, node, ref, _ = world
+    goal_with_solution(services, project, node, ref)
+    assert ids(services.case_verification.submit(project.id, node.id)) == sorted([node_goal_id(node.id), "G1", "Sn1"])
+
+
+def test_an_unlinked_spike_does_not_re_review_the_parent(world):
+    services, stores, project, node, ref, _ = world
+    services.case_verification.submit(project.id, node.id)
+    spike = services.tree.create(node.id, "spike", "build", "Try it.", labels=("tech spike",),
+                                 goal_statement="Redis fits.")
+    write(services, project, spike, "Sn1", "Solution", "The user's answer", [ref])
+    assert ids(services.case_verification.submit(project.id, spike.id)) == sorted([node_goal_id(spike.id), "Sn1"])
+
+
+def test_only_the_direct_parent_is_re_reviewed(world):
+    services, stores, project, node, ref, _ = world
+    child = services.tree.create(node.id, "store", "build", "Store entries.", goal_statement="Entries are stored.")
+    services.case_verification.submit(project.id, project.id)
+    services.case_verification.submit(project.id, node.id)
+    write(services, project, child, "Sn1", "Solution", "The user's answer", [ref])
+    opened = services.case_verification.submit(project.id, child.id)
+    assert ids(opened) == sorted([node_goal_id(node.id), node_goal_id(child.id), "Sn1"])
