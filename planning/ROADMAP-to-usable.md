@@ -63,6 +63,21 @@ Each step is done when a live maze-style run shows it working, not only when its
 - One final fresh maze run, run by an agent that has only RUNNING.md and no help from us. It's done when that run reaches built, tested work.
 - *Status: docs done (build log #146): RUNNING.md is a cold start, every command in it run against a throwaway db and server on port 8796; HANDOFF.md is a short pointer; the session injections no longer say workorder / kb_proposal / stacked PRs ("the reference run" is marked for you in BUILD-ISSUES #1). The final cold-start run is not done.*
 
+## 9. Fixes found in maze run 2 (to build once run 2 ends, so the live run isn't disrupted)
+- **Test scaffolds (level 6) never become files.** Workers can't read the scaffold nodes and the repo has no tests in it, so build workers stop. The scaffold has to reach the repo or the task node as part of the process.
+- **A review left "taken" by a crashed reviewer is never put back in the queue,** so it can block the project.
+- **Review throughput.**
+  - The planner's 10-minute `planning wait` times out while a single reviewer works through big nodes.
+  - Haiku's verdicts drift late in a long reviewer session. Element reviews should also get fresh conversations, as quote checks already do (#144).
+  - The review log grows fast (34 MB in a day).
+- **A worker's escalation node blocks the project.** It starts as a draft with no goal statement, and while any draft exists no new node can be created. When the planner tried to set it to abandoned, auto mode blocked the command, so the user had to approve it. Planner guidance must cover handling escalation drafts. Keep "drafts block" (user: "Yes and that also means review pass required too").
+- **Closing notes:**
+  - They're typed and reviewed (user: "Keep: typed + reviewed").
+  - Gemma failed them every time ("Justification should be Goal"). This needs a better type question or better planner guidance, not exempting them from review.
+- **Where the planner put things.** It created the project repo at `/home/aikenyon/maze-game` and the worker token at `~/.config/`. The setup or brief should give a work directory for these.
+- **Type check gaps.** Both models accept a requirement presented as an Assumption, and a Justification presented as a Strategy (#145).
+- **Live runs and new code.** Pushing client code during a live run breaks the long-running review loop. Restart it with `scripts/live_maze_setup.py --restart-review-loop`.
+
 ## Rules for every step
 - Requirements are the user's words. Inferences are marked as interpretations.
 - Nothing is removed unless it was asked for.
