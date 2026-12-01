@@ -42,7 +42,8 @@ COMMANDS = (
     "task/<node id>-<title slug> (the assign reply and `planning nodes get <node>` show it; `--branch <b>` picks "
     "another); its worker commits there and doesn't merge: you merge each finished task's branch into main.",
     "- Waiting on a worker or on reviews: run `planning wait --project <id> --node <node>` (it blocks until the "
-    "node's worker has exited and its reviews are decided, up to 9 minutes, then reports failed reviews). Nothing "
+    "node's worker has exited and its reviews are decided, up to 9 minutes, then reports failed reviews and how far "
+    "the reviews got). Big nodes take longer than one wait: when it says not settled, run it again. Nothing "
     "wakes you up later, so wait with this command instead of saying you'll check back.",
 )
 

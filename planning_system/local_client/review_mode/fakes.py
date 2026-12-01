@@ -16,6 +16,7 @@ class FakeReviewModeLoop(ReviewModeInterface):
     def __init__(self, api_client: PlanningApiClientInterface, backend: ReviewerBackend, project_id: int,
                  poll_seconds: float = 5.0):
         self._api, self._backend, self._project_id, self._poll = api_client, backend, project_id, poll_seconds
+        self._releases_in_a_row = 0
 
     def run_once(self) -> Optional[str]:
         data = self._api.take_review(self._project_id)
@@ -29,8 +30,10 @@ class FakeReviewModeLoop(ReviewModeInterface):
                 continue
             self._api.submit_review_verdict(packet.review_id, verdict.passed, verdict.reason, verdict.suggested_title,
                                             verdict.findings)
+            self._releases_in_a_row = 0
             return packet.review_id
         self._api.release_review(packet.review_id)
+        self._releases_in_a_row += 1
         return packet.review_id
 
     def serve(self, stop: Event) -> None:
@@ -41,3 +44,5 @@ class FakeReviewModeLoop(ReviewModeInterface):
                 handled = None
             if handled is None:
                 stop.wait(self._poll)
+            elif self._releases_in_a_row:                  # back off after releases in a row (build log #147)
+                stop.wait(min(self._poll * 2 ** (self._releases_in_a_row - 1), 300.0))

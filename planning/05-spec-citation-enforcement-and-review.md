@@ -191,14 +191,14 @@ class ReviewModeLoop:
     def serve(self, stop: Event) -> None
 ```
 
-`take_next` SQL: `SELECT ... FROM content_reviews WHERE project_id=:p AND status='pending' ORDER BY created_at FOR UPDATE SKIP LOCKED LIMIT 1`, then set `taken`, `reviewer`, `taken_at` in the same transaction (CommandRunner owns the transaction, build log #13). Lease default 10 minutes, expired at the start of each `take_next`.
+`take_next` SQL: `SELECT ... FROM content_reviews WHERE project_id=:p AND status='pending' ORDER BY created_at FOR UPDATE SKIP LOCKED LIMIT 1`, then set `taken`, `reviewer`, `taken_at` in the same transaction (CommandRunner owns the transaction, build log #13). Lease default 10 minutes (`config/server.json` `content_review.lease_minutes`, build log #147), expired at the start of each `take_next`: a review left taken by a crashed reviewer goes back to the queue at the first take after the lease, also for the same reviewer's restarted loop.
 
 ## Flow
 
 1. Agent: `POST /nodes/{id}/content {text, tags}`.
 2. `AddNodeContent.run`: `enforcement.check_content` (422 on failure) -> `tree.add_content` -> `reviews.open(...)`, one transaction. Response adds `"review": {"id": "rev-...", "status": "pending"}` and the message `submitted for review (not approved)`.
 3. `ReplaceNodeContent`: same, plus `reviews.supersede_for(old_reference_id)`.
-4. Review-mode client: `POST /reviews/take` -> packet or 204; backend -> `Verdict`; `POST /reviews/{id}/verdict`. Unparseable or backend error: retry once, then `POST /reviews/{id}/release` and log (a broken reviewer must not fail someone's content; SoT denies by default because it blocks synchronously, we don't block).
+4. Review-mode client: `POST /reviews/take` -> packet or 204; backend -> `Verdict`; `POST /reviews/{id}/verdict`. Unparseable or backend error: retry once, then `POST /reviews/{id}/release` and log (a broken reviewer must not fail someone's content; SoT denies by default because it blocks synchronously, we don't block). After a release the loop waits poll_seconds, doubled per release in a row, at most 5 minutes; a verdict resets it (build log #147). The claude_code backend starts a fresh `claude -p` session for every review (build log #147). The review log (`review-log/YYYY-MM-DD.jsonl`, whole records) moves a day file aside at 10 MB (`YYYY-MM-DD.<n>.jsonl`) and drops the oldest files past 200 MB; the reviewer-thinking log the same at 20 MB / 100 MB.
 5. Planner sees failures through the view `GET /reviews?project_id=&status=failed` (CLI `planning review list --status failed`); the planner fixes the content (replace) or, when the user must answer, creates a `requirement request` supplementary task as it already can. The server creates no tasks itself ("the planner is the one that starts/stops tasks").
 
 ## Routes (http_api `command_routes`, every route via CommandRunner)

@@ -1,6 +1,8 @@
 """ReviewWorker: adapted from SoT reviewer_session_lifecycle_manager.py (get_or_spawn /
 send_with_rotation_on_exhaustion), minus SoT's project settings and requirements-tree priming (the planning
-system has no local tree). The session is reused within this process.
+system has no local tree). The session is reused within this process until start_fresh_session. The thinking log is
+size-capped (build log #147): a full file moves aside whole to reviewer-thinking.<n>.log; past the total cap the
+oldest parts go.
 """
 from __future__ import annotations
 
@@ -9,18 +11,25 @@ from pathlib import Path
 from typing import Optional, Sequence
 
 from ..harness_adapters import AiCliAdapterInterface, PersistentReviewerSessionHandle
+from ..log_rotation import SizeCappedLog
 from .interface import ReviewWorkerInterface
 from .types import CONTEXT_EXHAUSTION_RESPONSE_MARKERS, REVIEWER_ALLOWED_TOOL_NAMES, REVIEWER_PRIMING_PROMPT
+
+THINKING_LOG_MAX_BYTES = 20 * 1024 * 1024
+THINKING_LOG_MAX_TOTAL_BYTES = 100 * 1024 * 1024
 
 
 class ReviewWorker(ReviewWorkerInterface):
 
     def __init__(self, adapter: AiCliAdapterInterface, reviewer_model_name: str = "sonnet",
                  thinking_log_path: Optional[Path] = None,
-                 allowed_tool_names: Sequence[str] = tuple(REVIEWER_ALLOWED_TOOL_NAMES)):
+                 allowed_tool_names: Sequence[str] = tuple(REVIEWER_ALLOWED_TOOL_NAMES),
+                 thinking_log_max_bytes: int = THINKING_LOG_MAX_BYTES,
+                 thinking_log_max_total_bytes: int = THINKING_LOG_MAX_TOTAL_BYTES):
         self._adapter = adapter
         self._reviewer_model_name = reviewer_model_name
         self._thinking_log_path = thinking_log_path
+        self._thinking_log_cap = SizeCappedLog(thinking_log_max_bytes, thinking_log_max_total_bytes)
         self._allowed_tool_names = list(allowed_tool_names)
         self._current_handle: Optional[PersistentReviewerSessionHandle] = None
 
@@ -80,7 +89,9 @@ class ReviewWorker(ReviewWorkerInterface):
     def _log(self, kind: str, reviewer_session_id: str, body: str) -> None:
         if self._thinking_log_path is None:
             return
-        self._thinking_log_path.parent.mkdir(parents=True, exist_ok=True)
+        path = self._thinking_log_path
+        path.parent.mkdir(parents=True, exist_ok=True)
+        self._thinking_log_cap.before_write(path, f"{path.stem}*{path.suffix}")
         timestamp = datetime.now(timezone.utc).isoformat()
         with self._thinking_log_path.open("a", encoding="utf-8") as log:
             log.write(f"\n===== {timestamp} | {kind} | reviewer={reviewer_session_id} =====\n")

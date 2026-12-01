@@ -127,6 +127,18 @@ def test_9e_lease_expiry_returns_a_taken_record_to_pending(make_ledger, world):
     assert ledger.get(record.id).reviewer == "reviewer-b"
 
 
+def test_9e2_a_crashed_reviewers_review_goes_back_to_its_restarted_loop(make_ledger, world):
+    """Roadmap step 9 (build log #147): a reviewer crashed holding a review; its loop restarts under the same reviewer
+    id. Before the lease passes the review stays taken; after it, the next take hands it out again."""
+    clock = TickingClock()
+    ledger = make_ledger(clock)
+    record = open_one(ledger, world)
+    ledger.take_next(world["project"].id, "reviewer-1")             # then the loop crashes
+    assert ledger.take_next(world["project"].id, "reviewer-1") is None
+    clock.advance(timedelta(minutes=11))
+    assert ledger.take_next(world["project"].id, "reviewer-1").review_id == record.id
+
+
 def test_9f_supersede_for_marks_the_elements_records_superseded(make_ledger, world):
     ledger = make_ledger()
     record = open_one(ledger, world)

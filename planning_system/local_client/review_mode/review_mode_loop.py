@@ -1,6 +1,7 @@
 """ReviewModeLoop: poll -> take -> backend -> submit (05-spec-citation-enforcement-and-review.md "Flow" 4).
 One review at a time. Unparseable verdict or backend error: retry once, then release (a broken reviewer must not
-fail someone's content)."""
+fail someone's content), then wait before the next take: poll_seconds, doubled after each release in a row up to
+MAX_BACKOFF_SECONDS; a verdict resets it (build log #147: a broken reviewer took one review back 15,460 times)."""
 from __future__ import annotations
 
 import logging
@@ -16,6 +17,7 @@ from .reviewer_backends.interface import ReviewerBackend
 from .types import ReviewerUnavailable, ReviewPacket, UnparseableVerdict, Verdict
 
 ATTEMPTS = 2
+MAX_BACKOFF_SECONDS = 300.0
 
 log = logging.getLogger(__name__)
 
@@ -30,6 +32,7 @@ class ReviewModeLoop(ReviewModeInterface):
         self._project_id = project_id
         self._poll_seconds = poll_seconds
         self._launch_guard = launch_guard or (lambda: None)
+        self._releases_in_a_row = 0
 
     @property
     def project_id(self) -> int:
@@ -45,7 +48,9 @@ class ReviewModeLoop(ReviewModeInterface):
         if verdict is None:
             log.warning("review %s: no usable verdict after %d attempts; releasing", packet.review_id, ATTEMPTS)
             self._api.release_review(packet.review_id)
+            self._releases_in_a_row += 1
         else:
+            self._releases_in_a_row = 0
             identity = getattr(self._backend, "identity", None)
             self._api.submit_review_verdict(packet.review_id, verdict.passed, verdict.reason, verdict.suggested_title,
                                             verdict.findings, identity.as_dict() if identity is not None else None)
@@ -66,6 +71,11 @@ class ReviewModeLoop(ReviewModeInterface):
                 handled = None
             if handled is None:
                 stop.wait(self._poll_seconds)
+            elif self._releases_in_a_row:
+                stop.wait(self._backoff_seconds())
+
+    def _backoff_seconds(self) -> float:
+        return min(self._poll_seconds * 2 ** (self._releases_in_a_row - 1), MAX_BACKOFF_SECONDS)
 
     def _review_with_one_retry(self, packet: ReviewPacket) -> Optional[Verdict]:
         for attempt in range(1, ATTEMPTS + 1):

@@ -110,6 +110,29 @@ def test_18_serve_handles_one_at_a_time_and_stops_gracefully(loop_class, server,
     assert server.reviews[second["id"]]["status"] == "passed"
 
 
+def test_serve_backs_off_while_the_reviewer_keeps_failing(loop_class, server, reviewer_api, review_task):
+    """Maze run 2 (build log #147): a reviewer broken by new code failed one review, released it and took it straight
+    back, 15,460 times, which grew the review log by 68 MB. After a release the loop waits, twice as long after each
+    release in a row (from poll_seconds, capped), and a verdict resets the wait."""
+    record = server.seed_review(review_task[0], review_task[1])
+    attempts = {"n": 0}
+
+    class AlwaysDown(FakeReviewerBackend):
+        def review(self, packet):
+            attempts["n"] += 1
+            raise ReviewerUnavailable("broken")
+
+    stop = threading.Event()
+    thread = threading.Thread(target=loop_class(reviewer_api, AlwaysDown(), review_task[0], poll_seconds=0.02).serve,
+                              args=(stop,))
+    thread.start()
+    time.sleep(0.5)                       # waits 0.02, 0.04, 0.08, 0.16, 0.32: at most 6 releases (12 attempts)
+    stop.set()
+    thread.join(2)
+    assert 2 <= attempts["n"] <= 12
+    assert server.reviews[record["id"]]["status"] == "pending"
+
+
 def test_serve_keeps_polling_when_the_server_is_briefly_unreachable(loop_class, server, review_task):
     """Build log #80: a server restart refused connections and both live review loops died with httpx.ConnectError.
     The api_client now raises ServerUnreachable (an ApiError); the loop keeps polling and reviews after restart."""
@@ -346,6 +369,18 @@ def test_20_claude_code_uses_no_tools_and_given_model():
         adapter, reviewer_model_name=model, allowed_tool_names=[]))
     factory.create("claude_code", "haiku").review(PACKET)
     assert adapter.sessions[0].reviewer_spawn == {"allowed_tool_names": [], "model": "haiku"}
+
+
+def test_claude_code_gives_every_review_a_fresh_session():
+    """Roadmap step 9: "Haiku's verdicts drift late in a long reviewer session. Element reviews should also get fresh
+    conversations, as quote checks already do (#144)." Each review starts a new `claude -p` session (build log #147)."""
+    adapter = FakeAiCliAdapter(reply=lambda handle, prompt: turn_reply(True))
+    factory = ReviewerBackendFactory(review_worker_factory=lambda model: ReviewWorker(
+        adapter, reviewer_model_name=model, allowed_tool_names=[]))
+    backend = factory.create("claude_code", "haiku")
+    backend.review(PACKET)
+    backend.review(PACKET)
+    assert len(adapter.sessions) == 2 and not adapter.sessions[0].alive
 
 
 def test_pi_launch_command_and_environment(tmp_path):

@@ -64,6 +64,19 @@ def test_evidence_check_switches_come_from_config_and_default_on():
     assert (switched.user_quotes, switched.documents) == (False, True)
 
 
+def test_review_lease_comes_from_config_and_the_shipped_config_sets_it():
+    """Roadmap step 9: "A review left "taken" by a crashed reviewer is never put back in the queue". The timeout
+    after which a taken review goes back to the queue is a config value with a default (build log #147)."""
+    import json
+    from datetime import timedelta
+    fetcher = SourceFetcherByRequest({UploadRequest: FakeUploadedFileSource()})
+    assert domain_settings(ConfigSection("server", {}), fetcher).review_lease == timedelta(minutes=10)
+    section = ConfigSection("server", {"content_review": {"lease_minutes": 3}})
+    assert domain_settings(section, fetcher).review_lease == timedelta(minutes=3)
+    shipped = json.loads((Path(__file__).parents[3] / "config" / "server.json").read_text())
+    assert shipped["server"]["content_review"]["lease_minutes"] == 10
+
+
 def test_walkthrough(api, http):
     with pytest.raises(Forbidden):
         api.start_admin_session("wrong")

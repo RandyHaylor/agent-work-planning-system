@@ -120,6 +120,31 @@ def test_log_file_recent_filters_and_limits(log):
     assert sorted(p.name for p in log._directory.glob("*.jsonl"))[0] == "2026-11-20.jsonl"
 
 
+def test_log_file_rotates_by_size_and_caps_the_folder_keeping_whole_records(tmp_path):
+    """Roadmap step 9: "The review log grows fast (34 MB in a day)." A full day file moves aside to a numbered part;
+    past the folder cap the oldest files go. Records are never cut (build log #147)."""
+    log = ReviewLogFile(tmp_path / "review-log", max_file_bytes=1_000, max_total_bytes=3_500)
+    for number in range(12):
+        log.append({"logged_at": "2026-12-01T00:00:00+00:00", "review_id": f"rev-{number}", "turns": "x" * 400})
+    files = list((tmp_path / "review-log").glob("*.jsonl"))
+    assert len(files) > 1 and all(p.stat().st_size < 1_500 for p in files)
+    assert sum(p.stat().st_size for p in files) <= 3_500
+    ids = [r["review_id"] for r in log.recent(last=0)]
+    assert ids == [f"rev-{n}" for n in range(12 - len(ids), 12)] and len(ids) >= 6    # newest kept, in order
+    assert all(r["turns"] == "x" * 400 for r in log.recent(last=0))
+
+
+def test_reviewer_thinking_log_rotates_and_is_capped(tmp_path):
+    from planning_system.local_client.review_worker import ReviewWorker as Worker
+    path = tmp_path / "reviewer-thinking.log"
+    worker = Worker(FakeAiCliAdapter(reply=lambda handle, prompt: "y" * 300), thinking_log_path=path,
+                    allowed_tool_names=[], thinking_log_max_bytes=2_000, thinking_log_max_total_bytes=5_000)
+    for _ in range(30):
+        worker.ask("q" * 300)
+    files = list(tmp_path.glob("reviewer-thinking*.log"))
+    assert len(files) > 1 and sum(p.stat().st_size for p in files) <= 5_000 and path.exists()
+
+
 def test_prompt_version_changes_with_the_prompt_text(tmp_path):
     from planning_system.local_client.review_mode import prompt_version as module
     from pathlib import Path

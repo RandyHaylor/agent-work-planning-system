@@ -72,3 +72,18 @@ def test_other_nodes_and_review_loops_do_not_count():
     runner = Runner([Session("w9", 9, True), Session("loop", 7, True, kind="review_loop")])
     report = NodeWaiter(Api([[]]), runner, clock, clock.sleep).wait(1, 7, timeout_seconds=10)
     assert report["settled"] and report["workers_running"] == []
+
+
+def test_reports_progress_so_a_timed_out_wait_says_what_moved_and_what_to_do():
+    """Roadmap step 9: "The planner's 10-minute `planning wait` times out while a single reviewer works through big
+    nodes." One wait is bounded by the planner's 10-minute tool call, so a timed-out wait reports how far the reviews
+    got (decided during this wait, pending, taken) and tells the planner to run it again (build log #147)."""
+    clock = Clock()
+    api = Api([[{"id": "r1", "status": "pending"}, {"id": "r2", "status": "pending"}, {"id": "r3", "status": "pending"}],
+               [{"id": "r1", "status": "passed"}, {"id": "r2", "status": "taken"}, {"id": "r3", "status": "pending"}]])
+    report = NodeWaiter(api, Runner([]), clock, clock.sleep).wait(1, 7, timeout_seconds=12, poll_seconds=5)
+    assert report["timed_out"] and report["open_reviews"] == 2
+    assert report["progress"] == {"decided_during_wait": 1, "pending": 1, "taken": 1, "waited_seconds": 15}
+    assert "planning wait --project 1 --node 7" in report["next"]
+    settled = NodeWaiter(Api([[{"id": "r1", "status": "passed"}]]), Runner([]), clock, clock.sleep).wait(1, 7)
+    assert "next" not in settled

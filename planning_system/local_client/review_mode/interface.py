@@ -15,5 +15,6 @@ class ReviewModeInterface(ABC):
 
     @abstractmethod
     def serve(self, stop: Event) -> None:
-        """Repeats run_once until `stop` is set; waits poll_seconds when the queue is empty. Finishes the review
-        in hand before returning (graceful stop)."""
+        """Repeats run_once until `stop` is set; waits poll_seconds when the queue is empty, and after a release
+        waits poll_seconds doubled per release in a row (capped). Finishes the review in hand before returning
+        (graceful stop)."""
