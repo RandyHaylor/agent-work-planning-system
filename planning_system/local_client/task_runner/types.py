@@ -11,7 +11,7 @@ TASK_ROLES = ("worker", "planner")   # "planner" = a dev manager for a very larg
 @dataclass(frozen=True)
 class TaskStartRequest:
     node_id: int
-    agent_id: str                     # also the Claude session id (one id, registry key)
+    agent_id: str                     # registry key; each start gets its own harness session id
     role: str                         # "worker" | "planner"
     token: str = field(repr=False)    # goes only into the session's environment, never into the prompt
     working_directory: Path = Path(".")
@@ -30,7 +30,8 @@ class RunningSession:
     """One row of the local running-sessions registry: every process this client started (build log #68).
     agent_id is the row key (task: the agent id; others: "<kind>-<pid>"). node_id: the task node; for a review loop
     the project it reviews; 0 for a reviewer process. process_group: pid leads its own process group (kill the
-    group); False = kill only that pid (a review loop runs in the caller's group)."""
+    group); False = kill only that pid (a review loop runs in the caller's group). harness_session_id: the harness's
+    own id of a task's latest session (Claude: the `--session-id` UUID, fresh per start)."""
     agent_id: str
     node_id: int
     role: str
@@ -39,3 +40,4 @@ class RunningSession:
     alive: bool = True
     kind: str = SESSION_TASK
     process_group: bool = True
+    harness_session_id: Optional[str] = None

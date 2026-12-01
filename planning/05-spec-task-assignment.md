@@ -48,7 +48,7 @@ class Assignment:
 @dataclass(frozen=True)
 class TaskStartRequest:              # local_client side
     node_id: NodeId
-    agent_id: AgentId                # also the Claude session id (one id, registry key)
+    agent_id: AgentId                # registry key; each start gets a fresh Claude session id (recorded in the registry)
     role: str                        # "worker" | "planner" (dev manager)
     token: str
     working_directory: Path          # worktree/branch chosen by planner or user

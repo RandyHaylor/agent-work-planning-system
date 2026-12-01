@@ -22,23 +22,16 @@ from ..types import HeadlessSessionSpec
 from .ai_cli_adapter_claude_code import ClaudeCodeReviewerSessionHandleViaResume
 
 POLL_SECONDS = 0.2
-AGENT_SESSION_NAMESPACE = uuid.UUID("6f1d3c3e-6a0b-4d5c-9a4e-0c2b1f7e8d91")   # fixed: same agent id, same session
-
-
-def claude_session_id_for(agent_id: str) -> str:
-    """`claude --session-id` takes only a UUID (build log #46, #76). A UUID agent id is used as is; any other agent
-    id maps to a stable UUID, so every turn of the same agent resumes the same Claude session."""
-    try:
-        return str(uuid.UUID(agent_id))
-    except ValueError:
-        return str(uuid.uuid5(AGENT_SESSION_NAMESPACE, agent_id))
 
 
 class ClaudeCodeHeadlessSessionHandle(ClaudeCodeReviewerSessionHandleViaResume):
+    """Each handle (= each `planning task start`) is a new Claude session with a fresh UUID id (`claude --session-id`
+    takes only a UUID); its later turns resume it. A second start of the same agent never reuses an earlier
+    session's id, which claude refuses as "already in use". The NDJSON log stays one file per agent id."""
 
     def __init__(self, spec: HeadlessSessionSpec, session_logs_directory: Path):
         super().__init__(
-            reviewer_session_id=claude_session_id_for(spec.session_id),
+            reviewer_session_id=str(uuid.uuid4()),
             allowed_tool_names=list(spec.allowed_tools),
             allowed_read_paths=[str(path) for path in spec.allowed_read_paths],
             priming_already_done=False,

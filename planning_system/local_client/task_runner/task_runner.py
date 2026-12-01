@@ -28,7 +28,8 @@ class TaskRunner(TaskRunnerInterface):
         handle = self._launcher.launch(request)
         self._handles[request.agent_id] = handle
         self._registry.record(RunningSession(request.agent_id, request.node_id, request.role,
-                                             str(request.working_directory), getattr(handle, "pid", None)))
+                                             str(request.working_directory), getattr(handle, "pid", None),
+                                             harness_session_id=handle.session_id))
         return handle.session_id
 
     def stop_task(self, agent_id: str) -> None:

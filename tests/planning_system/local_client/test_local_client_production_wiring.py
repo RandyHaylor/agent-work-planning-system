@@ -68,9 +68,10 @@ def test_headless_session_uses_session_id_then_resume_in_working_dir_with_env(fa
 
 
 @posix_only
-def test_any_agent_id_gets_a_stable_uuid_claude_session_id(fake_claude, tmp_path):
-    """Build log #76: the maze test's planner named a worker `worker-m1-scaffold`; claude needs a UUID session id
-    and the worker died at once. The Claude adapter maps any agent id to a stable UUID (a UUID id is kept)."""
+def test_each_start_gets_a_fresh_uuid_claude_session_id(fake_claude, tmp_path):
+    """Build log #76: claude needs a UUID session id, so any agent id (`worker-m1-scaffold`) works. Maze run 2: a
+    second `planning task start` of the same agent failed with "Session ID ... is already in use" because the id was
+    derived from the agent id. Every session (= every start) now gets a fresh UUID; its turns resume it."""
     import json
     import uuid
     work = tmp_path / "work"
@@ -81,16 +82,27 @@ def test_any_agent_id_gets_a_stable_uuid_claude_session_id(fake_claude, tmp_path
     handle.send_prompt_and_await_response("two")
     first, second = [json.loads(line)["argv"] for line in fake_claude.read_text().splitlines()]
     claude_id = first[first.index("--session-id") + 1]
-    assert str(uuid.UUID(claude_id)) == claude_id                    # a valid UUID
+    assert str(uuid.UUID(claude_id)) == claude_id == handle.session_id   # a valid UUID, exposed by the handle
     assert second[second.index("--resume") + 1] == claude_id        # the same session on later turns
     again = adapter.spawn_headless_session(HeadlessSessionSpec("worker-m1-scaffold", work, {}))
     again.send_prompt_and_await_response("three")
     third = json.loads(fake_claude.read_text().splitlines()[2])["argv"]
-    assert third[third.index("--session-id") + 1] == claude_id      # stable for the same agent id
-    real_uuid = str(uuid.uuid4())
-    adapter.spawn_headless_session(HeadlessSessionSpec(real_uuid, work, {})).send_prompt_and_await_response("x")
-    fourth = json.loads(fake_claude.read_text().splitlines()[3])["argv"]
-    assert fourth[fourth.index("--session-id") + 1] == real_uuid    # a UUID agent id is used as is
+    assert "--resume" not in third
+    assert third[third.index("--session-id") + 1] not in (claude_id, None)   # a new start never reuses the id
+    assert again.session_id != claude_id
+    assert handle.log_path == again.log_path                          # one log per agent, appended per start
+
+
+@posix_only
+def test_task_start_records_the_claude_session_id(fake_claude, tmp_path, server, api, settings, task_node):
+    adapter = ClaudeCodeAdapter(session_logs_directory=tmp_path / "logs")
+    registry_file = tmp_path / "s.json"
+    runner = TaskRunner(TaskSessionLauncher(api, adapter, settings), RunningSessionsRegistry(registry_file))
+    first = runner.start_task(TaskStartRequest(task_node["id"], "worker-again", "worker", "tok-w", tmp_path))
+    second = runner.start_task(TaskStartRequest(task_node["id"], "worker-again", "worker", "tok-w", tmp_path))
+    assert first != second
+    [session] = RunningSessionsRegistry(registry_file).all()
+    assert session.harness_session_id == second
 
 
 @posix_only
