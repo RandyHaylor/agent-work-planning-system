@@ -43,6 +43,14 @@ class ContentLine:
 
 
 @dataclass(frozen=True)
+class KnowledgeBaseLine:
+    """A knowledge base exposed to the project: named in a brief, never its content (roadmap step 12)."""
+    id: int
+    title: str
+    summary: str
+
+
+@dataclass(frozen=True)
 class BriefFacts:
     node: NodeLine
     project: NodeLine                # the node itself when it is a project
@@ -51,3 +59,4 @@ class BriefFacts:
     user_quotes: tuple               # tuple[Quote, ...] user quotes cited anywhere in the project
     level_names: tuple               # tuple[str, ...] the planning levels, from the shipped guidance
     review_history: tuple = ()       # planner only: the node's parts, each with .element and .reviews (#138)
+    knowledge_bases: tuple = ()      # tuple[KnowledgeBaseLine, ...] exposed to the project (roadmap step 12)

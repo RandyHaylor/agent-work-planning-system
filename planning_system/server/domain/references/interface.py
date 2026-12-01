@@ -35,6 +35,12 @@ class ReferenceLibrary(ABC):
         """With replaces: the old reference is superseded by the new one."""
 
     @abstractmethod
+    def store_knowledge_base_text(self, text: str, kb_id: int,
+                                  replaces: Optional[ReferenceId] = None) -> Reference:
+        """A knowledge base page's text (origin knowledge_base, metadata kb_id; roadmap step 12). With replaces: the
+        page's old text is superseded by the new one."""
+
+    @abstractmethod
     def render(self, citation: Citation) -> str:
         """Server-rendered quoted text of the cited lines; raises Invalid for a bad pointer."""
 

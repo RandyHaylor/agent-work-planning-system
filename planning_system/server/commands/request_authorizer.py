@@ -6,8 +6,9 @@ from abc import ABC, abstractmethod
 from typing import Callable, Optional
 
 from planning_system.contract import Forbidden, NotFound, Principal
-from planning_system.server.domain.access import (ADMIN, WORKER, CredentialScope, NodeFacts, ReferenceFacts,
-                                                  TempEntryFacts)
+from planning_system.server.domain.access import (ADMIN, WORKER, CredentialScope, KnowledgeBaseFacts, NodeFacts,
+                                                  ReferenceFacts, TempEntryFacts)
+from planning_system.server.domain.references import ORIGIN_KNOWLEDGE_BASE
 from planning_system.server.domain.content_review import TAKEN
 from planning_system.server.domain.references.citation_syntax import cites, parse_citation
 
@@ -21,6 +22,11 @@ class RequestAuthorizerInterface(ABC):
     def check(self, principal: Optional[Principal], permission: Permission, services: Services) -> None:
         """Returns, or raises Forbidden (NotFound when a named node/reference doesn't exist).
         principal None passes only NoPrincipalNeeded."""
+
+
+def knowledge_base_facts(services: Services, kb_id: int) -> KnowledgeBaseFacts:
+    kb = services.knowledge_bases.get(kb_id)
+    return KnowledgeBaseFacts(kb.id, frozenset(kb.exposed_project_ids))
 
 
 class TreeFacts:
@@ -67,6 +73,10 @@ class RequestAuthorizer(RequestAuthorizerInterface):
             P.CanSupersedeDocument: lambda p, perm, s: s.policy.can_supersede_document(p, perm.project_id),
             P.CanEditArgument: lambda p, perm, s: s.policy.can_edit_argument(
                 p, TreeFacts(s).of(perm.node_id).project_id),
+            P.CanReadKnowledgeBase: lambda p, perm, s: s.policy.can_read_knowledge_base(
+                p, knowledge_base_facts(s, perm.kb_id)),
+            P.CanWriteKnowledgeBase: lambda p, perm, s: s.policy.can_write_knowledge_base(
+                p, knowledge_base_facts(s, perm.kb_id)),
         }
 
     def check(self, principal, permission, services):
@@ -145,6 +155,9 @@ class RequestAuthorizer(RequestAuthorizerInterface):
         ref = s.references.get(reference_id, follow_superseded=False)
         if p.agent_id is not None and ref.owner == p.agent_id:
             return True                           # the agent that cited it into references
+        if ref.origin == ORIGIN_KNOWLEDGE_BASE and ref.metadata.get("kb_id"):   # a KB page's text (roadmap step 12)
+            if s.policy.can_read_knowledge_base(p, knowledge_base_facts(s, int(ref.metadata["kb_id"]))):
+                return True
         facts = TreeFacts(s)
         citing = [facts.of_node(node) for node in s.tree.citing_nodes(ref.id)]
         return s.policy.can_read_reference(p, ReferenceFacts(ref.id, ref.owner, ref.origin), citing) or \

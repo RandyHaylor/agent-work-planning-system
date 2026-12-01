@@ -125,6 +125,15 @@ We model planning on **GSN**: the GSN Community Standard Version 3 of the Safety
 - **Admin override:** `planning review override REVIEW_ID --note "why"` (admin only): a failed review stops blocking; it stays `failed` in the history with the note, status `overridden`.
 - **Switches:** `config/server.json` `content_review.evidence_checks` `{"user_quotes": true, "documents": true}`. Turning one off records the evidence check of Solutions citing only that kind of reference as `skipped` (not gating); captured evidence (commits, files, command runs, agent text) counts as `documents`. The argument check always runs. Restart the server after a change.
 
+## Knowledge bases
+
+Knowledge bases (roadmap step 12) are separate from projects, not a level: notes kept across tasks and projects, written while working. Each is a nested wiki: pages with a title and a one-line summary, their text in the references (origin `knowledge_base`). Agents never get one dumped into their prompt: a brief names only the KBs exposed to its project, and agents read the table of contents and drill down.
+
+- **Admin:** `planning kb create --title T --summary S`, `kb expose KB --project P` / `kb unexpose KB --project P`, `kb list`, and write any page.
+- **Read** (admin, any planner, a worker only a KB exposed to its project): `kb toc KB` (titles and summaries, nested), `kb read KB PAGE`, `kb search KB "terms"` (the reader's search over its pages; each hit names the page's reference id). A page's reference id works with `lines`, `get`, `toc` and `cite` like any reference, so a planner can cite a page in an element.
+- **Write a page** (admin, or the planner of a project the KB is exposed to): `kb write KB --title T --summary "one line" --text ...|--file F [--parent PAGE] [--page PAGE]` (`--page` writes a new version; the old text is superseded).
+- **Proposals (the hand-off rule):** a worker proposes durable information on its own node: `kb propose KB --node TASK --title T --summary "one line" --text ... [--page PAGE]` (an ordinary content item tagged `kb_proposal`). The planner lists them (`kb proposals --project P`), then `kb merge NODE ITEM [--parent PAGE] [--page PAGE] [--title ...] [--summary ...]` writes the page and closes the proposal `resolved`, or `kb reject NODE ITEM --note "why"` closes it `withdrawn`. The admin can merge into any KB.
+
 ## Stopping things
 
 - `planning halt` kills every process this client started (tasks, review loops, reviewer turns) and starts nothing until `planning resume`.

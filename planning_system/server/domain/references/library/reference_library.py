@@ -31,6 +31,12 @@ class ReferenceLibraryService(ReferenceLibrary):
             self._citing.supersede(replaces, new.id)
         return new
 
+    def store_knowledge_base_text(self, text, kb_id, replaces=None):
+        new = self._ingestion.store_knowledge_base_text(text, kb_id)
+        if replaces is not None and replaces != new.id:
+            self._citing.supersede(replaces, new.id)
+        return new
+
     def render(self, citation):
         return self._citing.render(citation)
 

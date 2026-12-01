@@ -13,16 +13,17 @@ from planning_system.server.domain.project_tree import ABANDONED, CONTENT_OPEN
 from planning_system.server.domain.references import (ORIGIN_PROPOSAL_RESPONSE, ORIGIN_USER_EXCHANGE, citations_in,
                                                       format_citation)
 
-from .types import BriefFacts, ContentLine, NodeLine, Quote
+from .types import BriefFacts, ContentLine, KnowledgeBaseLine, NodeLine, Quote
 
 USER_ORIGINS = frozenset({ORIGIN_USER_EXCHANGE, ORIGIN_PROPOSAL_RESPONSE})
 
 
 class BriefFactsReader:
-    def __init__(self, tree, references, reviews):
+    def __init__(self, tree, references, reviews, exposed_knowledge_bases=None):
         self._tree = tree
         self._references = references
         self._reviews = reviews
+        self._exposed_knowledge_bases = exposed_knowledge_bases or (lambda project_id: [])
 
     def read(self, node_id: int, level_names: Sequence[str], with_user_quotes: bool,
              with_review_history: bool = False) -> BriefFacts:
@@ -32,9 +33,11 @@ class BriefFactsReader:
         project = all_ancestors[0] if all_ancestors else node
         user_quotes = self._user_quotes(project.id) if with_user_quotes else ()
         history = tuple(self._reviews.node_histories(node_id)) if with_review_history else ()
+        knowledge_bases = tuple(KnowledgeBaseLine(kb.id, kb.title, kb.summary)
+                                for kb in self._exposed_knowledge_bases(project.id))
         return BriefFacts(_line(node), _line(project), tuple(_line(a) for a in ancestors),
                           tuple(self._content_line(c) for c in self._tree.content(node_id)),
-                          user_quotes, tuple(level_names), history)
+                          user_quotes, tuple(level_names), history, knowledge_bases)
 
     def _content_line(self, content) -> ContentLine:
         text = self._references.get(content.reference_id).text

@@ -16,6 +16,9 @@ class PermissionPolicy(ABC):
     def can_read_temp_entry(self, p: Principal, entry: TempEntryFacts) -> bool: ...
     @abstractmethod
     def can_read_knowledge_base(self, p: Principal, kb: KnowledgeBaseFacts) -> bool: ...
+    @abstractmethod
+    def can_write_knowledge_base(self, p: Principal, kb: KnowledgeBaseFacts) -> bool:
+        """Write a page or merge a proposal into it (roadmap step 12)."""
 
     # tree writes
     @abstractmethod

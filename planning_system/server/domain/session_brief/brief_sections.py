@@ -111,6 +111,24 @@ def level_position(level_label: str, level_names) -> str:
     return ""
 
 
+def knowledge_base_lines(knowledge_bases, node_id: int, planner: bool) -> list[str]:
+    """The knowledge bases exposed to the project, named only (roadmap step 12: a table of contents to drill into,
+    never dumped into context); [] when there are none."""
+    if not knowledge_bases:
+        return []
+    write = ("merge the workers' proposals (`planning kb proposals --project <id>`, then `planning kb merge <node> "
+             "<item>` or `planning kb reject <node> <item> --note ...`) or write a page yourself (`planning kb write "
+             "<kb> --title ... --summary \"<one line>\" --text ...`)" if planner else
+             f"propose it: `planning kb propose <kb> --node {node_id} --title ... --summary \"<one line>\" --text ...` "
+             "(add `--page <page>` to replace a page)")
+    return ["KNOWLEDGE BASES exposed to this project (notes kept across tasks; read only what you need): "
+            "`planning kb toc <kb>` lists its pages (title and one-line summary), `planning kb read <kb> <page>` "
+            "reads one, `planning kb search <kb> \"terms\"` searches them; a page's reference id works with "
+            "`planning lines` and `planning cite`. Durable information worth keeping for later work: " + write + ".",
+            *(f'- KB {kb.id} "{kb.title}": {one_line(kb.summary, SUMMARY_CHARS)}' for kb in knowledge_bases),
+            ""]
+
+
 def quote_lines(quotes) -> list[str]:
     if not quotes:
         return ["- (none cited yet)"]

@@ -9,6 +9,7 @@ from planning_system.server.domain.agent_registry.fakes import InMemoryAgentRegi
 from planning_system.server.domain.authentication.fakes import InMemoryCredentialStorage
 from planning_system.server.domain.case_quotes.fakes import InMemoryElementCitationStore
 from planning_system.server.domain.content_review.fakes import InMemoryReviewStorage
+from planning_system.server.domain.knowledge_base.fakes import InMemoryKnowledgeBaseStore
 from planning_system.server.domain.node_argument.fakes import InMemoryArgumentLinkStore
 from planning_system.server.domain.project_tree.fakes import InMemoryTreeStorage
 from planning_system.server.domain.references.fakes import InMemoryReferenceStorage, InMemoryTempCacheStorage
@@ -55,7 +56,7 @@ def in_memory_stores() -> Stores:
                   temp_cache=InMemoryTempCacheStorage(), credentials=InMemoryCredentialStorage(),
                   agent_registry=InMemoryAgentRegistryStorage(), reviews=InMemoryReviewStorage(),
                   halts=InMemoryHaltStore(), argument_links=InMemoryArgumentLinkStore(),
-                  element_citations=InMemoryElementCitationStore())
+                  element_citations=InMemoryElementCitationStore(), knowledge_bases=InMemoryKnowledgeBaseStore())
 
 
 @dataclass(frozen=True)

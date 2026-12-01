@@ -5,8 +5,8 @@ from .session_brief_writer import SessionBriefWriter
 
 
 class FakeSessionBriefs(SessionBriefs):
-    def __init__(self, tree, references, reviews):
-        self._writer = SessionBriefWriter(tree, references, reviews)
+    def __init__(self, tree, references, reviews, exposed_knowledge_bases=None):
+        self._writer = SessionBriefWriter(tree, references, reviews, exposed_knowledge_bases)
         self.calls = []
 
     def brief(self, node_id, role, level_names=()):

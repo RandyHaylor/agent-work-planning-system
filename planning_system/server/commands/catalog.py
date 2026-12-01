@@ -16,6 +16,11 @@ from .end_admin_session import EndAdminSession
 from .get_current_principal import GetCurrentPrincipal
 from .get_node import GetNode
 from .get_reference import GetReference
+from .knowledge_base_commands import (CreateKnowledgeBase, GetKnowledgeBasePage, GetKnowledgeBaseToc,
+                                      ListKnowledgeBases, SearchKnowledgeBase, SetKnowledgeBaseExposure,
+                                      WriteKnowledgeBasePage)
+from .knowledge_base_proposals import (ListKnowledgeBaseProposals, MergeKnowledgeBaseProposal,
+                                       ProposeKnowledgeBaseEntry, RejectKnowledgeBaseProposal)
 from .list_ancestors import ListAncestors
 from .list_children import ListChildren
 from .list_nodes_by_state import ListNodesByState
@@ -92,6 +97,18 @@ CORE_ROUTES = {
     ("POST", "/reviews/{review_id}/verdict"): SubmitReviewVerdict,
     ("POST", "/reviews/{review_id}/release"): ReleaseReview,
     ("POST", "/reviews/{review_id}/override"): OverrideReview,               # build log #142
+    # knowledge bases (roadmap step 12)
+    ("POST", "/knowledge-bases"): CreateKnowledgeBase,
+    ("GET", "/knowledge-bases"): ListKnowledgeBases,
+    ("POST", "/knowledge-bases/{kb_id}/exposure"): SetKnowledgeBaseExposure,
+    ("GET", "/knowledge-bases/{kb_id}/toc"): GetKnowledgeBaseToc,
+    ("GET", "/knowledge-bases/{kb_id}/pages/{page_id}"): GetKnowledgeBasePage,
+    ("POST", "/knowledge-bases/{kb_id}/pages"): WriteKnowledgeBasePage,
+    ("GET", "/knowledge-bases/{kb_id}/search"): SearchKnowledgeBase,
+    ("POST", "/knowledge-bases/{kb_id}/proposals"): ProposeKnowledgeBaseEntry,
+    ("GET", "/projects/{project_id}/kb-proposals"): ListKnowledgeBaseProposals,
+    ("POST", "/nodes/{node_id}/content/{item}/kb-merge"): MergeKnowledgeBaseProposal,
+    ("POST", "/nodes/{node_id}/content/{item}/kb-reject"): RejectKnowledgeBaseProposal,
 }
 
 REFERENCE_ROUTES = {

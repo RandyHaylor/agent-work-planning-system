@@ -33,6 +33,7 @@ def every_rule(policy, p):
         "read_reference": policy.can_read_reference(p, ReferenceFacts("r1"), (FOREIGN,)),
         "read_temp_entry": policy.can_read_temp_entry(p, TempEntryFacts("c1", "someone")),
         "read_knowledge_base": policy.can_read_knowledge_base(p, KnowledgeBaseFacts(9)),
+        "write_knowledge_base": policy.can_write_knowledge_base(p, KnowledgeBaseFacts(9)),
         "create_node": policy.can_create_node(p, FOREIGN),
         "edit_node": policy.can_edit_node(p, FOREIGN),
         "set_state": policy.can_set_state(p, FOREIGN, "done"),
@@ -163,6 +164,24 @@ def test_can_review_admin_planner_or_worker_on_an_in_progress_review_task(policy
     assert not policy.can_review(WORKER, PROJECT, NodeFacts(SIBLING.node_id, PROJECT, "w2", frozenset({"review"}),
                                                             "in_progress"))              # not its own task
     assert not policy.can_review(QUOTE, PROJECT, None)
+
+
+def test_knowledge_bases_read_by_planners_and_by_workers_of_a_project_it_is_exposed_to(policy):
+    """Roadmap step 12. Access spec: "admin; planner; worker only for KBs assigned to it" (assigned = exposed to its
+    project, which the admin decides)."""
+    exposed, other = KnowledgeBaseFacts(9, frozenset({PROJECT})), KnowledgeBaseFacts(10, frozenset({OTHER_PROJECT}))
+    assert policy.can_read_knowledge_base(PLANNER, other) and policy.can_read_knowledge_base(ADMIN, other)
+    assert policy.can_read_knowledge_base(WORKER, exposed)
+    assert not policy.can_read_knowledge_base(WORKER, other)
+    assert not policy.can_read_knowledge_base(QUOTE, exposed)
+
+
+def test_knowledge_bases_written_by_admin_or_the_planner_of_a_project_it_is_exposed_to(policy):
+    """User: "Planner, admin can too" (the project's planner merges into KBs exposed to its project)."""
+    exposed, other = KnowledgeBaseFacts(9, frozenset({PROJECT})), KnowledgeBaseFacts(10, frozenset({OTHER_PROJECT}))
+    assert policy.can_write_knowledge_base(PLANNER, exposed) and policy.can_write_knowledge_base(ADMIN, other)
+    assert not policy.can_write_knowledge_base(PLANNER, other)
+    assert not policy.can_write_knowledge_base(WORKER, exposed)
 
 
 def test_the_projects_planner_or_admin_marks_a_newer_document_copy(policy):

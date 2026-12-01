@@ -15,7 +15,8 @@ from planning_system.server.domain.case_quotes.fakes import InMemoryElementCitat
 from planning_system.server.domain.case_verification import EvidenceCheckSwitches, verified_argument
 from planning_system.server.domain.node_argument.fakes import InMemoryArgumentLinkStore
 from planning_system.server.domain.access.fakes import TablePermissionPolicy
-from planning_system.server.domain.access import CredentialScope, NodeFacts, ReferenceFacts, TempEntryFacts
+from planning_system.server.domain.access import (CredentialScope, KnowledgeBaseFacts, NodeFacts, ReferenceFacts,
+                                                  TempEntryFacts)
 from planning_system.server.domain.agent_registry.fakes import FakeAgentRegistry
 from planning_system.server.domain.agent_registry.fakes import FakeClock as RegistryClock
 from planning_system.server.domain.authentication.fakes import FakeAuthentication
@@ -23,6 +24,8 @@ from planning_system.server.domain.authentication.fakes import FakeClock as Auth
 from planning_system.server.domain.citation_enforcement.fakes import FakeCitationEnforcement
 from planning_system.server.domain.content_review.fakes import FakeReviewLedger
 from planning_system.server.domain.context_assembly.fakes import FakeContextAssembler
+from planning_system.server.domain.knowledge_base import KnowledgeBaseService
+from planning_system.server.domain.knowledge_base.fakes import InMemoryKnowledgeBaseStore
 from planning_system.server.domain.project_tree.fakes import FakeProjectTree, TickingClock
 from planning_system.server.domain.references.fakes import FakeClock as ReferenceClock
 from planning_system.server.domain.references.fakes import (FakeReferenceLibrary, FakeRelatedReferences,
@@ -54,7 +57,9 @@ def fake_services(stores=None, evidence_checks: EvidenceCheckSwitches = Evidence
     temp_cache = FakeTempCache(stores.temp_cache, stores.references, ReferenceClock())
     reader = ReaderService(temp_cache, references, Ingestion(stores.references, temp_cache=temp_cache),
                            load_config(SCANNER_CONFIG_PATH))
-    worker_briefs = SessionBriefWriter(tree, references, None)
+    knowledge_bases = KnowledgeBaseService(stores.knowledge_bases or InMemoryKnowledgeBaseStore(), references,
+                                           TickingClock())
+    worker_briefs = SessionBriefWriter(tree, references, None, knowledge_bases.exposed_to)
     verified = verified_argument(stores.argument_links or InMemoryArgumentLinkStore(),
                                  stores.element_citations or InMemoryElementCitationStore(), references, tree,
                                  lambda **wiring: FakeReviewLedger(
@@ -69,8 +74,9 @@ def fake_services(stores=None, evidence_checks: EvidenceCheckSwitches = Evidence
                     reader=reader,
                     related=FakeRelatedReferences(stores.references),
                     halt=HaltSwitchService(stores.halts or InMemoryHaltStore(), TickingClock()),
-                    briefs=FakeSessionBriefs(tree, references, verified.verification),
-                    argument=verified.argument, case_verification=verified.verification, quotes=verified.quotes)
+                    briefs=FakeSessionBriefs(tree, references, verified.verification, knowledge_bases.exposed_to),
+                    argument=verified.argument, case_verification=verified.verification, quotes=verified.quotes,
+                    knowledge_bases=knowledge_bases)
 
 
 class FixedServicesFactory(ServicesFactory):
@@ -88,6 +94,11 @@ def node_facts(services: Services, node_id: int) -> NodeFacts:
     ancestors = services.tree.ancestors(node_id)
     project_id = ancestors[0].id if ancestors else node.id
     return NodeFacts(node.id, project_id, node.assignee, frozenset(node.labels), node.state)
+
+
+def _kb_facts(services: Services, kb_id: int) -> KnowledgeBaseFacts:
+    kb = services.knowledge_bases.get(kb_id)
+    return KnowledgeBaseFacts(kb.id, frozenset(kb.exposed_project_ids))
 
 
 class FakeRequestAuthorizer(RequestAuthorizerInterface):
@@ -147,6 +158,10 @@ class FakeRequestAuthorizer(RequestAuthorizerInterface):
             return policy.can_supersede_document(p, perm.project_id)
         if isinstance(perm, P.CanEditArgument):
             return policy.can_edit_argument(p, node_facts(s, perm.node_id).project_id)
+        if isinstance(perm, P.CanReadKnowledgeBase):
+            return policy.can_read_knowledge_base(p, _kb_facts(s, perm.kb_id))
+        if isinstance(perm, P.CanWriteKnowledgeBase):
+            return policy.can_write_knowledge_base(p, _kb_facts(s, perm.kb_id))
         raise TypeError(f"unknown permission {perm!r}")
 
     def _can_read_item(self, p, reader_id, s) -> bool:
@@ -158,6 +173,9 @@ class FakeRequestAuthorizer(RequestAuthorizerInterface):
 
     def _can_read_reference(self, p, reference_id, s) -> bool:
         ref = s.references.get(reference_id, follow_superseded=False)
+        if ref.origin == "knowledge_base" and ref.metadata.get("kb_id") and \
+                s.policy.can_read_knowledge_base(p, _kb_facts(s, int(ref.metadata["kb_id"]))):
+            return True
         # No domain query yet for "nodes citing this reference" (gap); the owner stands in for it.
         if p.agent_id is not None and ref.owner == p.agent_id:
             return True

@@ -13,9 +13,11 @@ LAYOUTS = {WORKER: WorkerBrief(), PLANNER: PlannerBrief()}
 
 
 class SessionBriefWriter(SessionBriefs):
-    def __init__(self, tree, references, reviews):
-        """reviews: a ReviewHistoryPort (the planner brief shows each part's review history, build log #138)."""
-        self._facts = BriefFactsReader(tree, references, reviews)
+    def __init__(self, tree, references, reviews, exposed_knowledge_bases=None):
+        """reviews: a ReviewHistoryPort (the planner brief shows each part's review history, build log #138);
+        exposed_knowledge_bases: project id -> the knowledge bases exposed to it (roadmap step 12; each with .id,
+        .title, .summary). A brief names them only; agents read them by table of contents."""
+        self._facts = BriefFactsReader(tree, references, reviews, exposed_knowledge_bases)
 
     def brief(self, node_id, role, level_names=()):
         layout = LAYOUTS.get(role)

@@ -122,6 +122,18 @@ class CanEditArgument(Permission):
 
 
 @dataclass(frozen=True)
+class CanReadKnowledgeBase(Permission):
+    """Admin, any planner, or a worker whose project the KB is exposed to (roadmap step 12)."""
+    kb_id: int
+
+
+@dataclass(frozen=True)
+class CanWriteKnowledgeBase(Permission):
+    """Admin, or the planner of a project the KB is exposed to (user: "Planner, admin can too")."""
+    kb_id: int
+
+
+@dataclass(frozen=True)
 class CanReviewRecord(Permission):
     """CanReviewProject for the record's project (the ledger then checks the caller holds it)."""
     review_id: str

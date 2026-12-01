@@ -131,6 +131,43 @@ class PlanningApiClient(PlanningApiClientInterface):
     def gap_check(self, node_id):
         return self._call("POST", f"/nodes/{node_id}/gap-check")
 
+    # knowledge bases (roadmap step 12)
+    def create_knowledge_base(self, title, summary):
+        return self._call("POST", "/knowledge-bases", {"title": title, "summary": summary})
+
+    def list_knowledge_bases(self):
+        return self._call("GET", "/knowledge-bases")
+
+    def set_knowledge_base_exposure(self, kb_id, project_id, exposed=True):
+        return self._call("POST", f"/knowledge-bases/{kb_id}/exposure", {"project_id": project_id, "exposed": exposed})
+
+    def knowledge_base_toc(self, kb_id):
+        return self._call("GET", f"/knowledge-bases/{kb_id}/toc")
+
+    def knowledge_base_page(self, kb_id, page_id):
+        return self._call("GET", f"/knowledge-bases/{kb_id}/pages/{page_id}")
+
+    def write_knowledge_base_page(self, kb_id, title, summary, text, parent_id=None, page_id=None):
+        return self._call("POST", f"/knowledge-bases/{kb_id}/pages", {
+            "title": title, "summary": summary, "text": text, "parent_id": parent_id, "page_id": page_id})
+
+    def search_knowledge_base(self, kb_id, terms):
+        return self._call("GET", f"/knowledge-bases/{kb_id}/search", params={"terms": terms})
+
+    def propose_knowledge_base_entry(self, kb_id, node_id, title, summary, text, page_id=None):
+        return self._call("POST", f"/knowledge-bases/{kb_id}/proposals", {
+            "node_id": node_id, "title": title, "summary": summary, "text": text, "page_id": page_id})
+
+    def knowledge_base_proposals(self, project_id):
+        return self._call("GET", f"/projects/{project_id}/kb-proposals")
+
+    def merge_knowledge_base_proposal(self, node_id, item, parent_id=None, page_id=None, title=None, summary=None):
+        return self._call("POST", f"/nodes/{node_id}/content/{item}/kb-merge", {
+            "parent_id": parent_id, "page_id": page_id, "title": title, "summary": summary})
+
+    def reject_knowledge_base_proposal(self, node_id, item, note):
+        return self._call("POST", f"/nodes/{node_id}/content/{item}/kb-reject", {"note": note})
+
     def argument_show(self, project_id):
         return self._call("GET", f"/projects/{project_id}/argument")
 

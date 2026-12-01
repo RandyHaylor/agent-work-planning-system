@@ -17,6 +17,7 @@ from planning_system.server.domain.case_verification import EvidenceCheckSwitche
 from planning_system.server.domain.citation_enforcement import CitationEnforcementService
 from planning_system.server.domain.content_review import DEFAULT_LEASE, ReviewLedgerService
 from planning_system.server.domain.context_assembly import ContextAssemblerService
+from planning_system.server.domain.knowledge_base import KnowledgeBaseService
 from planning_system.server.domain.project_tree import ProjectTreeService
 from planning_system.server.domain.session_brief import WORKER, SessionBriefWriter
 from planning_system.server.domain.system_halt import HaltSwitchService
@@ -62,7 +63,9 @@ class DomainServicesFactory(ServicesFactory):
         tree = ProjectTreeService(stores.tree, references, s.clock)
         agents = AgentRegistryService(stores.agent_registry, s.clock)
         issuer = CredentialIssuerService(stores.credentials, s.policy)
-        worker_briefs = SessionBriefWriter(tree, references, None)    # a worker brief reads no review history
+        knowledge_bases = KnowledgeBaseService(stores.knowledge_bases, references, s.clock)
+        # a worker brief reads no review history
+        worker_briefs = SessionBriefWriter(tree, references, None, knowledge_bases.exposed_to)
         verified = verified_argument(stores.argument_links, stores.element_citations, references, tree,
                                      lambda **wiring: ReviewLedgerService(
                                          stores.reviews, references, tree, s.clock, lease=s.review_lease,
@@ -79,7 +82,8 @@ class DomainServicesFactory(ServicesFactory):
             reader=ReaderService(temp_cache, references, ingestion, s.scanner_config, s.json_reader),
             related=RelatedReferenceFinder(stores.references),
             halt=HaltSwitchService(stores.halts, s.clock) if stores.halts is not None else None,
-            briefs=SessionBriefWriter(tree, references, verified.verification))
+            briefs=SessionBriefWriter(tree, references, verified.verification, knowledge_bases.exposed_to),
+            knowledge_bases=knowledge_bases)
 
 
 __all__ = ["DomainServicesFactory", "DomainSettings", "SystemClock"]

@@ -4,7 +4,8 @@ Round 1 of planning/experiments/task_framing: this layout planned 5/5 where the 
 from __future__ import annotations
 
 from .brief_sections import (DESIGN, ESCALATIONS, EVIDENCE, FAILED_REVIEW, GSN_MODEL, PACING, REVIEWED, TASK_LEVELS,
-                             USER_QUOTES, WORK_DIRECTORY, WORK_EVIDENCE, ancestor_lines, content_lines, level_position, quote_lines,
+                             USER_QUOTES, WORK_DIRECTORY, WORK_EVIDENCE, ancestor_lines, content_lines,
+                             knowledge_base_lines, level_position, quote_lines,
                              review_history_lines)
 from .types import BriefFacts
 
@@ -105,6 +106,7 @@ class PlannerBrief:
             "A failed review's reason is what to fix before you submit again:",
             *review_history_lines(facts.review_history),
             "",
+            *knowledge_base_lines(facts.knowledge_bases, node.id, planner=True),
             *COMMANDS,
             "- " + GSN_MODEL,
             "- " + REVIEWED,

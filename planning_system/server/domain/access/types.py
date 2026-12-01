@@ -48,8 +48,8 @@ class TempEntryFacts:
 
 @dataclass(frozen=True)
 class KnowledgeBaseFacts:
-    kb_id: NodeId
-    assigned_agent_ids: frozenset = frozenset()
+    kb_id: int
+    exposed_project_ids: frozenset = frozenset()    # the projects the admin exposed it to (roadmap step 12)
 
 
 @dataclass(frozen=True)

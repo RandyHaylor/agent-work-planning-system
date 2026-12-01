@@ -12,7 +12,7 @@ from ..ports import ReferenceStoragePort
 from .captured_evidence import check_captured_evidence
 from .source_fetcher_port import SourceFetcher, SourceRequest
 from .user_exchange_layout import user_exchange_text
-from ..types import (ORIGIN_NODE, ORIGIN_PROPOSAL_RESPONSE, ORIGIN_USER_EXCHANGE, AgentId, Reference,
+from ..types import (ORIGIN_KNOWLEDGE_BASE, ORIGIN_NODE,ORIGIN_PROPOSAL_RESPONSE, ORIGIN_USER_EXCHANGE, AgentId, Reference,
                     TempCacheEntry)
 
 
@@ -64,6 +64,9 @@ class Ingestion:
 
     def store_node_text(self, text, node_id):
         return self.store(ORIGIN_NODE, text, {"node_id": str(node_id)})
+
+    def store_knowledge_base_text(self, text, kb_id):
+        return self.store(ORIGIN_KNOWLEDGE_BASE, text, {"kb_id": str(kb_id)})
 
     def fetch_and_extract(self, source: SourceRequest, strategy: Optional[str] = None) -> LoadedSource:
         """Always fetches live. With strategy, only that extraction strategy runs.

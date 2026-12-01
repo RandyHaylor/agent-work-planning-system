@@ -167,6 +167,33 @@ def test_1_supplementary_targets_own_task_from_me(harness):
     assert harness.api.calls[-1][1]["challenges"] == "G1"
 
 
+@pytest.mark.parametrize("argv, method, arguments", [
+    (["kb", "create", "--title", "Maze", "--summary", "s"], "create_knowledge_base", {"title": "Maze", "summary": "s"}),
+    (["kb", "expose", "3", "--project", "1"], "set_knowledge_base_exposure",
+     {"kb_id": 3, "project_id": 1, "exposed": True}),
+    (["kb", "unexpose", "3", "--project", "1"], "set_knowledge_base_exposure",
+     {"kb_id": 3, "project_id": 1, "exposed": False}),
+    (["kb", "toc", "3"], "knowledge_base_toc", {"kb_id": 3}),
+    (["kb", "read", "3", "4"], "knowledge_base_page", {"kb_id": 3, "page_id": 4}),
+    (["kb", "search", "3", "blue walls"], "search_knowledge_base", {"kb_id": 3, "terms": "blue walls"}),
+    (["kb", "write", "3", "--title", "W", "--summary", "s", "--text", "x", "--parent", "2"],
+     "write_knowledge_base_page", {"kb_id": 3, "title": "W", "summary": "s", "text": "x", "parent_id": 2}),
+    (["kb", "propose", "3", "--node", "5", "--title", "W", "--summary", "s", "--text", "x"],
+     "propose_knowledge_base_entry", {"kb_id": 3, "node_id": 5, "title": "W", "summary": "s", "text": "x"}),
+    (["kb", "proposals", "--project", "1"], "knowledge_base_proposals", {"project_id": 1}),
+    (["kb", "merge", "5", "2", "--page", "4"], "merge_knowledge_base_proposal", {"node_id": 5, "item": "2",
+                                                                               "page_id": 4}),
+    (["kb", "reject", "5", "2", "--note", "n"], "reject_knowledge_base_proposal", {"node_id": 5, "item": "2",
+                                                                                 "note": "n"}),
+])
+def test_kb_commands_make_one_call_each(harness, argv, method, arguments):
+    """Roadmap step 12: knowledge bases."""
+    assert harness.run(*argv) == 0
+    name, sent = harness.api.calls[-1]
+    assert name == method
+    assert {k: v for k, v in sent.items() if v is not None} == arguments
+
+
 def test_1_admin_login_prints_token(harness):
     assert harness.run("admin", "login", env={}) == 0
     assert "PLANNING_TOKEN=admin-tok" in harness.out.getvalue()

@@ -16,6 +16,7 @@ from planning_system.server.domain.authentication import AdminSessions, Credenti
 from planning_system.server.domain.citation_enforcement import CitationEnforcement
 from planning_system.server.domain.content_review import ReviewLedger
 from planning_system.server.domain.context_assembly import ContextAssembler
+from planning_system.server.domain.knowledge_base import KnowledgeBases
 from planning_system.server.domain.project_tree import ProjectTree
 from planning_system.server.domain.references import Reader, ReferenceLibrary, RelatedReferences, TempCache
 from planning_system.server.domain.session_brief import SessionBriefs
@@ -44,6 +45,7 @@ class Services:
     argument: Optional[NodeArgument] = None              # the node tree as one GSN argument (build log #124)
     case_verification: Optional[CaseVerification] = None  # the reviewer-backed wrapper around it
     quotes: Optional[ReferenceProvider] = None            # reads an element's references with the quotes loaded
+    knowledge_bases: Optional[KnowledgeBases] = None      # knowledge bases exposed to projects (roadmap step 12)
 
 
 class ServicesFactory(ABC):

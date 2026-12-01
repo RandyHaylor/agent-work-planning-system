@@ -64,7 +64,7 @@
         "planner",
         "worker"
       ],
-      "text": "When tasks are done, if they have info that is relevant to the project or other tasks, it always needs to be added to the planning server, onto the nodes it is relevant to. This is an exit criterion for completing a node.\n- Worker: your report includes a hand-off section listing that information, and you add it as a proposal on your node (`planning content add`).\n- Planner: before setting a node done, check its hand-off. Each piece of information goes onto the nodes that need it, as elements (for example a Context or a Goal with its references) or an updated goal statement."
+      "text": "When tasks are done, if they have info that is relevant to the project or other tasks, it always needs to be added to a kb exposed to the project or the other nodes if transient. This is an exit criterion for completing a node.\n- Worker: your report includes a hand-off section listing that information. Durable information that belongs in the kb also gets a kb proposal on your node (`planning kb propose`).\n- Planner: before setting a node done, check its hand-off. Transient information goes onto the other nodes that need it, as elements or an updated goal statement. Durable information goes to the kb through kb proposals (`planning kb proposals`, then `planning kb merge`)."
     },
     {
       "id": "stacked-prs-and-pr-review",

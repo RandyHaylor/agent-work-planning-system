@@ -10,7 +10,7 @@ from planning_system.errors import Invalid, NotFound
 from .interface import ReferenceLibrary, TempCache
 from .related import RelatedFound, RelatedReferences, content_terms, summary
 from .ports import Clock, ReferenceStoragePort, TempCacheStoragePort
-from .types import (ORIGIN_DOCUMENT, ORIGIN_NODE, ORIGIN_PROPOSAL_RESPONSE, ORIGIN_USER_EXCHANGE,
+from .types import (ORIGIN_DOCUMENT, ORIGIN_KNOWLEDGE_BASE, ORIGIN_NODE, ORIGIN_PROPOSAL_RESPONSE, ORIGIN_USER_EXCHANGE,
                     Citation, Reference, TempCacheEntry)
 
 
@@ -150,6 +150,12 @@ class FakeReferenceLibrary(ReferenceLibrary):
 
     def store_node_text(self, text, node_id, replaces=None):
         new = self._store(ORIGIN_NODE, text, {"node_id": str(node_id)})
+        if replaces is not None and replaces != new.id:
+            self.supersede(replaces, new.id)
+        return new
+
+    def store_knowledge_base_text(self, text, kb_id, replaces=None):
+        new = self._store(ORIGIN_KNOWLEDGE_BASE, text, {"kb_id": str(kb_id)})
         if replaces is not None and replaces != new.id:
             self.supersede(replaces, new.id)
         return new

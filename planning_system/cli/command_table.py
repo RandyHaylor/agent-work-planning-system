@@ -16,6 +16,9 @@ TOKEN_FILE_HELP = "write the token to this file (owner-only) instead of printing
 ITEM = Arg("item", "item", help="the one item: an element id (G1, Sn2), or a proposal's number; "
                                 "`item` in `planning content list`")
 
+KB_ID = Arg("kb", "kb_id", "int", help="the knowledge base id (`planning kb list`)")
+KB_SUMMARY = "one line, shown in the knowledge base's table of contents"
+
 COMMANDS: tuple[CommandSpec, ...] = (
     # Identity and credentials
     CommandSpec(("admin", "login"), TARGET_LOGIN, arguments=(
@@ -211,6 +214,35 @@ COMMANDS: tuple[CommandSpec, ...] = (
     CommandSpec(("references", "supersede"), TARGET_API, "supersede_reference", (
         Arg("old", "old_reference_id"), Arg("new", "new_reference_id"),
         Arg("--project", "project_id", "int", required=True))),
+    # Knowledge bases (roadmap step 12): separate from projects, exposed to them by the admin; a nested wiki read by
+    # table of contents and drill down; workers propose, the project's planner (or the admin) merges
+    CommandSpec(("kb", "create"), TARGET_API, "create_knowledge_base", (
+        Arg("--title", "title", required=True), Arg("--summary", "summary", required=True))),
+    CommandSpec(("kb", "list"), TARGET_API, "list_knowledge_bases"),
+    CommandSpec(("kb", "expose"), TARGET_API, "set_knowledge_base_exposure", (
+        KB_ID, Arg("--project", "project_id", "int", required=True)), fixed={"exposed": True}),
+    CommandSpec(("kb", "unexpose"), TARGET_API, "set_knowledge_base_exposure", (
+        KB_ID, Arg("--project", "project_id", "int", required=True)), fixed={"exposed": False}),
+    CommandSpec(("kb", "toc"), TARGET_API, "knowledge_base_toc", (KB_ID,)),
+    CommandSpec(("kb", "read"), TARGET_API, "knowledge_base_page", (KB_ID, Arg("page", "page_id", "int"))),
+    CommandSpec(("kb", "search"), TARGET_API, "search_knowledge_base", (KB_ID, Arg("terms", "terms"))),
+    CommandSpec(("kb", "write"), TARGET_API, "write_knowledge_base_page", (
+        KB_ID, Arg("--title", "title", required=True), Arg("--summary", "summary", required=True, help=KB_SUMMARY),
+        Arg("--text", "text"), Arg("--file", "file"), Arg("--parent", "parent_id", "int", help="the page it goes under"),
+        Arg("--page", "page_id", "int", help="write a new version of this page")), mapper="text_or_file"),
+    CommandSpec(("kb", "propose"), TARGET_API, "propose_knowledge_base_entry", (
+        KB_ID, Arg("--node", "node_id", "int", required=True, help="your own task node"),
+        Arg("--title", "title", required=True), Arg("--summary", "summary", required=True, help=KB_SUMMARY),
+        Arg("--text", "text"), Arg("--file", "file"), Arg("--page", "page_id", "int", help="the page it replaces")),
+        mapper="text_or_file"),
+    CommandSpec(("kb", "proposals"), TARGET_API, "knowledge_base_proposals", (
+        Arg("--project", "project_id", "int", required=True),)),
+    CommandSpec(("kb", "merge"), TARGET_API, "merge_knowledge_base_proposal", (
+        NODE_ID, ITEM, Arg("--parent", "parent_id", "int", help="the page it goes under"),
+        Arg("--page", "page_id", "int", help="replace this page (default: the page the proposal names, else new)"),
+        Arg("--title", "title"), Arg("--summary", "summary")), mapper="drop_unset"),
+    CommandSpec(("kb", "reject"), TARGET_API, "reject_knowledge_base_proposal", (
+        NODE_ID, ITEM, Arg("--note", "note", required=True, help="why it is not merged"))),
     # Guidance (one subcommand per role, so the cli never branches on a role)
     *(CommandSpec(("guidance", role), TARGET_API, "guidance", fixed={"role": role}) for role in GUIDANCE_ROLES),
     CommandSpec(("guidance", "templates"), TARGET_API, "guidance_templates"),

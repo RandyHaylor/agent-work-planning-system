@@ -149,6 +149,7 @@ Source: `/home/aikenyon/ai_skills_agents_resources/recursive-learning-harness/re
 - **Knowledge bases, restored.**
   - **What happened:** KBs were deferred by an agent's call (#16). The "submit kb proposals after work" hand-off rule was then reworded away in #146 without the user reviewing it.
   - **Decision:** put the rule back and build KBs as the concept's nested wiki: a table of contents with short summaries, read by drilling down or searching, written while working, never dumped into context. User: "Restore the rule + build KBs".
+  - *Status: built (build log #164 KBs, #165 the rule restored; spec section 3). Approval: "Planner, admin can too". Verified live through the CLI: admin creates and exposes; a worker is refused before exposure and after unexpose; the worker's brief names the KB only; worker proposes, planner merges it as a nested page or rejects it; worker reads toc, page, search and the reader's lines; the restored rule is in the worker guidance.*
 
 **To A/B test before deciding.** Run the same task creations with and without each idea, everything else identical, and compare.
 - **2D scope** in planner guidance: avoid tasks that are too wide or too deep. User: "Let's plan to do a test including it or not in prompting for a few test task creations (identical otherwise) and see if it has a positive impact."

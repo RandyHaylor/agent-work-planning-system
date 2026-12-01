@@ -121,6 +121,45 @@ class PlanningApiClientInterface(ABC):
     def submit_node(self, node_id: int) -> dict:
         """POST /nodes/{id}/submit: every draft part of the node goes up for review -> {node_id, review_ids}."""
 
+    # knowledge bases (roadmap step 12): separate from projects, exposed to them; read by toc and drill down
+    @abstractmethod
+    def create_knowledge_base(self, title: str, summary: str) -> dict: ...       # POST /knowledge-bases (admin)
+
+    @abstractmethod
+    def list_knowledge_bases(self) -> list: ...                                 # GET /knowledge-bases
+
+    @abstractmethod
+    def set_knowledge_base_exposure(self, kb_id: int, project_id: int, exposed: bool = True) -> dict:
+        """POST /knowledge-bases/{id}/exposure (admin)."""
+
+    @abstractmethod
+    def knowledge_base_toc(self, kb_id: int) -> dict: ...                       # GET /knowledge-bases/{id}/toc
+
+    @abstractmethod
+    def knowledge_base_page(self, kb_id: int, page_id: int) -> dict: ...
+
+    @abstractmethod
+    def write_knowledge_base_page(self, kb_id: int, title: str, summary: str, text: str,
+                                  parent_id: Optional[int] = None, page_id: Optional[int] = None) -> dict: ...
+
+    @abstractmethod
+    def search_knowledge_base(self, kb_id: int, terms: str) -> dict: ...
+
+    @abstractmethod
+    def propose_knowledge_base_entry(self, kb_id: int, node_id: int, title: str, summary: str, text: str,
+                                     page_id: Optional[int] = None) -> dict: ...
+
+    @abstractmethod
+    def knowledge_base_proposals(self, project_id: int) -> list: ...           # GET /projects/{id}/kb-proposals
+
+    @abstractmethod
+    def merge_knowledge_base_proposal(self, node_id: int, item: str, parent_id: Optional[int] = None,
+                                      page_id: Optional[int] = None, title: Optional[str] = None,
+                                      summary: Optional[str] = None) -> dict: ...
+
+    @abstractmethod
+    def reject_knowledge_base_proposal(self, node_id: int, item: str, note: str) -> dict: ...
+
     @abstractmethod
     def gap_check(self, node_id: int) -> dict:
         """POST /nodes/{id}/gap-check: the gap check of the task's current worker brief (opened when there is none)

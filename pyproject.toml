@@ -176,6 +176,13 @@ forbidden_modules = ["planning_system.server.domain.case_quotes.quote_locator", 
 allow_indirect_imports = true
 
 [[tool.importlinter.contracts]]
+name = "domain.knowledge_base is imported only through its package"
+type = "forbidden"
+source_modules = ["planning_system.server.commands", "planning_system.server.http_api", "planning_system.server.storage", "planning_system.server.composition", "planning_system.server.domain_wiring", "planning_system.server.domain.session_brief", "planning_system.server.domain.references"]
+forbidden_modules = ["planning_system.server.domain.knowledge_base.interface", "planning_system.server.domain.knowledge_base.knowledge_base_service", "planning_system.server.domain.knowledge_base.ports", "planning_system.server.domain.knowledge_base.types"]
+allow_indirect_imports = true
+
+[[tool.importlinter.contracts]]
 name = "domain does not depend on the layers above it"
 type = "forbidden"
 source_modules = ["planning_system.server.domain"]

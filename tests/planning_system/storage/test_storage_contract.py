@@ -27,6 +27,7 @@ from planning_system.server.domain.system_halt import Halt
 from planning_system.server.domain.system_halt.fakes import InMemoryHaltStore
 from planning_system.server.storage.postgres_argument_link_store import PostgresArgumentLinkStore
 from planning_system.server.storage.postgres_element_citation_store import PostgresElementCitationStore
+from planning_system.server.storage.postgres_knowledge_base_store import PostgresKnowledgeBaseStore
 from planning_system.server.storage import (PostgresAgentRegistryStore, PostgresCredentialStore, PostgresHaltStore,
                                             PostgresReferenceStore, PostgresReviewStore, PostgresTempCacheStore,
                                             PostgresTreeStore, Storage, Stores, Transactions)
@@ -90,7 +91,7 @@ def test_stores_for_binds_every_store_to_one_connection():
     assert {type(s) for s in bound} == {
         PostgresTreeStore, PostgresReferenceStore, PostgresTempCacheStore, PostgresCredentialStore,
         PostgresAgentRegistryStore, PostgresReviewStore, PostgresHaltStore, PostgresArgumentLinkStore,
-        PostgresElementCitationStore}
+        PostgresElementCitationStore, PostgresKnowledgeBaseStore}
     assert all(s._conn is marker for s in bound)
 
 

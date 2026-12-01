@@ -93,6 +93,17 @@ Permission check runs inside the transaction, because it needs tree facts read t
 | GET /references/{id}/lines | ReadReferenceLines | READ |
 | POST /references/render | RenderCitation | READ |
 | POST /references/user-exchange | StoreUserExchange (quote key only) | WRITE |
+| POST /knowledge-bases | CreateKnowledgeBase (admin; 05-spec-gap-check-resume-kb.md section 3) | WRITE |
+| GET /knowledge-bases | ListKnowledgeBases | READ |
+| POST /knowledge-bases/{id}/exposure | SetKnowledgeBaseExposure (admin) | WRITE |
+| GET /knowledge-bases/{id}/toc | GetKnowledgeBaseToc | READ |
+| GET /knowledge-bases/{id}/pages/{page} | GetKnowledgeBasePage | READ |
+| POST /knowledge-bases/{id}/pages | WriteKnowledgeBasePage | WRITE |
+| GET /knowledge-bases/{id}/search | SearchKnowledgeBase | READ |
+| POST /knowledge-bases/{id}/proposals | ProposeKnowledgeBaseEntry | WRITE |
+| GET /projects/{id}/kb-proposals | ListKnowledgeBaseProposals | READ |
+| POST /nodes/{id}/content/{item}/kb-merge | MergeKnowledgeBaseProposal | WRITE |
+| POST /nodes/{id}/content/{item}/kb-reject | RejectKnowledgeBaseProposal | WRITE |
 | GET /guidance/{role} | GetRoleGuidance | READ |
 | GET /guidance/templates | ListGuidanceTemplates | READ |
 | GET /guidance/rules | ListGuidanceRules | READ |

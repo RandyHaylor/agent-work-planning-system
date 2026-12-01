@@ -395,3 +395,102 @@ def release_review(review_id: str, principal: Principal = Who, runner=Runner):
 def override_review(review_id: str, body: OverrideBody, principal: Principal = Who, runner=Runner):
     return _run(runner, C.OverrideReview(review_id, body.note), principal)
 
+
+# ---- knowledge bases (roadmap step 12)
+
+class KnowledgeBaseBody(BaseModel):
+    title: str
+    summary: str
+
+
+class ExposureBody(BaseModel):
+    project_id: int
+    exposed: bool = True
+
+
+class PageBody(BaseModel):
+    title: str
+    summary: str                              # one line, shown in the table of contents
+    text: str
+    parent_id: Optional[int] = None
+    page_id: Optional[int] = None             # a new version of this page
+
+
+class ProposalBody(BaseModel):
+    node_id: int                              # the proposer's own node
+    title: str
+    summary: str
+    text: str
+    page_id: Optional[int] = None             # the page it would replace
+
+
+class MergeBody(BaseModel):
+    parent_id: Optional[int] = None
+    page_id: Optional[int] = None
+    title: Optional[str] = None
+    summary: Optional[str] = None
+
+
+class RejectBody(BaseModel):
+    note: str
+
+
+@router.post("/knowledge-bases")
+def create_knowledge_base(body: KnowledgeBaseBody, principal: Principal = Who, runner=Runner):
+    return _run(runner, C.CreateKnowledgeBase(body.title, body.summary), principal)
+
+
+@router.get("/knowledge-bases")
+def list_knowledge_bases(principal: Principal = Who, runner=Runner):
+    return _run(runner, C.ListKnowledgeBases(), principal)
+
+
+@router.post("/knowledge-bases/{kb_id}/exposure")
+def set_knowledge_base_exposure(kb_id: int, body: ExposureBody, principal: Principal = Who, runner=Runner):
+    return _run(runner, C.SetKnowledgeBaseExposure(kb_id, body.project_id, body.exposed), principal)
+
+
+@router.get("/knowledge-bases/{kb_id}/toc")
+def get_knowledge_base_toc(kb_id: int, principal: Principal = Who, runner=Runner):
+    return _run(runner, C.GetKnowledgeBaseToc(kb_id), principal)
+
+
+@router.get("/knowledge-bases/{kb_id}/pages/{page_id}")
+def get_knowledge_base_page(kb_id: int, page_id: int, principal: Principal = Who, runner=Runner):
+    return _run(runner, C.GetKnowledgeBasePage(kb_id, page_id), principal)
+
+
+@router.post("/knowledge-bases/{kb_id}/pages")
+def write_knowledge_base_page(kb_id: int, body: PageBody, principal: Principal = Who, runner=Runner):
+    return _run(runner, C.WriteKnowledgeBasePage(kb_id, body.title, body.summary, body.text, body.parent_id,
+                                                 body.page_id), principal)
+
+
+@router.get("/knowledge-bases/{kb_id}/search")
+def search_knowledge_base(kb_id: int, terms: str, principal: Principal = Who, runner=Runner):
+    return _run(runner, C.SearchKnowledgeBase(kb_id, terms), principal)
+
+
+@router.post("/knowledge-bases/{kb_id}/proposals")
+def propose_knowledge_base_entry(kb_id: int, body: ProposalBody, principal: Principal = Who, runner=Runner):
+    return _run(runner, C.ProposeKnowledgeBaseEntry(kb_id, body.node_id, body.title, body.summary, body.text,
+                                                    body.page_id), principal)
+
+
+@router.get("/projects/{project_id}/kb-proposals")
+def list_knowledge_base_proposals(project_id: int, principal: Principal = Who, runner=Runner):
+    return _run(runner, C.ListKnowledgeBaseProposals(project_id), principal)
+
+
+@router.post("/nodes/{node_id}/content/{item}/kb-merge")
+def merge_knowledge_base_proposal(node_id: int, item: str, body: MergeBody, principal: Principal = Who,
+                                  runner=Runner):
+    return _run(runner, C.MergeKnowledgeBaseProposal(node_id, item, body.parent_id, body.page_id, body.title,
+                                                     body.summary), principal)
+
+
+@router.post("/nodes/{node_id}/content/{item}/kb-reject")
+def reject_knowledge_base_proposal(node_id: int, item: str, body: RejectBody, principal: Principal = Who,
+                                   runner=Runner):
+    return _run(runner, C.RejectKnowledgeBaseProposal(node_id, item, body.note), principal)
+

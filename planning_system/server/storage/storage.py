@@ -10,6 +10,7 @@ from planning_system.server.domain.agent_registry import AgentRegistryStoragePor
 from planning_system.server.domain.authentication import CredentialStoragePort
 from planning_system.server.domain.case_quotes import ElementCitationStoragePort
 from planning_system.server.domain.content_review import ReviewStoragePort
+from planning_system.server.domain.knowledge_base import KnowledgeBaseStoragePort
 from planning_system.server.domain.node_argument import ArgumentLinkStoragePort
 from planning_system.server.domain.project_tree import TreeStoragePort
 from planning_system.server.domain.references import ReferenceStoragePort, TempCacheStoragePort
@@ -24,6 +25,7 @@ from .postgres_argument_link_store import PostgresArgumentLinkStore
 from .postgres_credential_store import PostgresCredentialStore
 from .postgres_element_citation_store import PostgresElementCitationStore
 from .postgres_halt_store import PostgresHaltStore
+from .postgres_knowledge_base_store import PostgresKnowledgeBaseStore
 from .postgres_reference_store import PostgresReferenceStore
 from .postgres_review_store import PostgresReviewStore
 from .postgres_temp_cache_store import PostgresTempCacheStore
@@ -43,6 +45,7 @@ class Stores:
     halts: Optional[HaltStoragePort] = None
     argument_links: Optional[ArgumentLinkStoragePort] = None              # hand-added GSN links (build log #124)
     element_citations: Optional[ElementCitationStoragePort] = None        # which element cites which quote (#120)
+    knowledge_bases: Optional[KnowledgeBaseStoragePort] = None            # knowledge bases (roadmap step 12)
 
 
 @dataclass(frozen=True)
@@ -54,7 +57,8 @@ class Storage:
                       temp_cache=PostgresTempCacheStore(conn), credentials=PostgresCredentialStore(conn),
                       agent_registry=PostgresAgentRegistryStore(conn), reviews=PostgresReviewStore(conn),
                       halts=PostgresHaltStore(conn), argument_links=PostgresArgumentLinkStore(conn),
-                      element_citations=PostgresElementCitationStore(conn))
+                      element_citations=PostgresElementCitationStore(conn),
+                      knowledge_bases=PostgresKnowledgeBaseStore(conn))
 
 
 def create_storage(section: ConfigSection) -> Storage:
