@@ -134,6 +134,8 @@ An agent with only RUNNING.md and the CLI help took a three.js maze project to m
   - The reviewer sees one line built from those fields.
 - **What agent text can back (decided 2026-12-01).** Quoted `agent_text` backs only "agent W said X", never X itself. X needs other captured evidence. User's answer: "Only 'agent said X'".
 - **Designed with the user (all decided above, built in #153):** which evidence the system captures and how; provenance shown on every reference; how quoting an agent's text works; stale evidence when the code changes.
+- **Self-citation (built, #154).** User: "An agent can't quote its own authored node only other except an admin override"; captured evidence the agent triggered: "Yes, captured evidence OK".
+- **Open, not built: the quote/capture key is a file the agents' OS user can read.** So an agent could in principle use it to store a fake user quote or a fake captured record. Options noted: run the client's capture under a separate OS user, or keep the key in a keyring / broker process that agents can't read directly.
 - **Kept out of this step: test-integrity enforcement** (locking tests by hash). User: "If you write code you write tests. We seem to have drifted away from being able to reference work into testing".
 
 ## Rules for every step
