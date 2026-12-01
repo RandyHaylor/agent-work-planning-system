@@ -169,6 +169,17 @@ def test_4d_planner_brief_names_gsn_as_our_model_and_the_element_commands(env):
     assert "right GSN type" in text
 
 
+def test_4e_planner_brief_says_how_design_decisions_get_backed(env):
+    """Build log #141. User 2026-12-01: "Design decisions bottom out in docs or your approval."; the two checks."""
+    briefs, (_, _, task), _ = env
+    text = briefs.brief(task.id, PLANNER, LEVELS).text
+    for expected in ("ARGUMENT check", "EVIDENCE check", "do the elements under it, taken together, support it",
+                     "A high-level Goal is backed by the Goals and Strategy under it",
+                     "a document (`planning load` + `planning cite`", "the user's approval",
+                     "propose the design to the user", "`planning cite-exchange <local-id>`"):
+        assert expected in text
+
+
 def test_5_briefs_are_short_and_not_json(env):
     briefs, (_, _, task), _ = env
     for role in (WORKER, PLANNER):

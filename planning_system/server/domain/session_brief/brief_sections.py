@@ -13,13 +13,21 @@ GSN_MODEL = ("Our model is GSN, Goal Structuring Notation (GSN Community Standar
              "or Strategy with nothing under it yet is undeveloped (a state, never a task); an abandoned node is "
              "Defeated. Any element can carry references (quotes), stored inline on it.")
 REVIEWED = ("A node's parts (its goal statement and its elements) are drafts while you build it. "
-            "`planning nodes submit <node>` puts every draft part up for review once: for each sentence, \"does this "
-            "sentence make a claim not fully supported by an included user or document reference\" (an element's "
-            "included references are its own and those of the Solutions directly under it; the Goals and Strategies "
-            "directly under it are claims it relies on, reviewed separately; nothing further down is included); "
-            "for an "
-            "element the reviewer also judges whether it is the right GSN type. No tag or label changes that. A node "
-            "in draft blocks new nodes just like a failed review.")
+            "`planning nodes submit <node>` puts every draft part up for review once, by one of two checks, chosen "
+            "by the structure: an element with Goals, Strategies or Solutions under it gets the ARGUMENT check (for "
+            "each sentence: do the elements under it, taken together, support it? Their statements are taken as "
+            "given, since each is reviewed on its own; a Strategy is looked through to what is under it; a sentence "
+            "that contradicts one of them fails); an element with nothing under it gets the EVIDENCE check (for "
+            "each sentence: \"does this sentence make a claim not fully supported by an included user or document "
+            "reference\"). The reviewer also judges whether each element is the right GSN type. No tag or label "
+            "changes that. A node in draft blocks new nodes just like a failed review.")
+DESIGN = ("Design decisions: don't restate requirements; argue the design. Put the decision as a Goal and the "
+          "reasons under it (a Strategy and sub-Goals). A high-level Goal is backed by the Goals and Strategy under "
+          "it; every branch bottoms out in evidence: a document (`planning load` + `planning cite`, e.g. the "
+          "library's docs) or the user's approval. To get approval, propose the design to the user in one clear "
+          "question; their answer is captured: `planning cite-exchange <local-id>` gives the citation, and a "
+          "Solution citing it backs a Goal such as \"The user approved X\". A short \"yes\" backs exactly what "
+          "you proposed, nothing more.")
 EVIDENCE = ("Evidence: `planning load <url-or-file>` -> reader id (for source code, test output or any file you "
             "cite line by line, add `--strategy text_passthrough` so every line is kept; the default turns HTML "
             "into its visible text); `planning search`/`planning lines` to find the lines; "

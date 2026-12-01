@@ -88,7 +88,8 @@ def test_unreadable_title_answer_raises():
 def relying(claim, *claims):
     return ReviewPacket.from_json({
         "review_id": "rev-c", "node_title": "lifetime", "node_context_summary": "", "claim_text": claim,
-        "citations": [], "element_id": "N1", "element_type": "Goal", "relies_on": list(claims)})
+        "citations": [], "element_id": "N1", "element_type": "Goal", "check": "argument",
+        "relies_on": list(claims)})
 
 
 def test_each_relied_on_claim_gets_its_own_contradiction_question_after_the_support_question():

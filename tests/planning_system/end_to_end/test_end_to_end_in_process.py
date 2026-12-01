@@ -208,6 +208,9 @@ def test_citation_checks_drafts_submit_and_review(api, http):
     parent_goal = packets[f"N{modules['id']}"]          # relies on the child Goal's statement, not its quotes (#134)
     assert parent_goal["citations"] == []
     assert parent_goal["relies_on"] == [f"N{task['id']} (Goal) Cache entries expire on time."]
+    # two checks, read from the structure (#141): support under it -> argument; none -> evidence
+    assert (parent_goal["check"], goal_packet["check"], packets["Sn1"]["check"]) == ("argument", "argument",
+                                                                                      "evidence")
 
     # fail -> the planner sees it; node state unchanged; new nodes still refused
     [seen] = reviews.list(project["id"], "failed").json()
@@ -225,6 +228,46 @@ def test_citation_checks_drafts_submit_and_review(api, http):
     assert statuses[seen["id"]] == "superseded" and {statuses[r] for r in again} == {"pending"}
     pass_all(reviewer, project["id"])
     assert planner.create_node(modules["id"], "cache sizing", "build", "How big.")["title"] == "cache sizing"
+
+
+def test_a_design_decision_is_backed_by_the_users_approval_of_the_planners_proposal(api, http):
+    """Build log #141. User 2026-12-01: "Design decisions bottom out in docs or your approval." The planner proposes
+    a design; the user's answer is captured (the hooks store it through the quote key, as `planning cite-exchange`
+    does) with the proposal as its pre-text; a Solution cites it and gets the evidence check; the design Goal over a
+    Strategy over the approval Goal gets the argument check, judged on the elements under it."""
+    admin, project, reviewer = start(api, http)
+    modules = chain(admin, reviewer, project)
+    task = admin.create_node(modules["id"], "cache store", "module specs", "Pick the cache store.",
+                             goal_statement="The cache store is chosen.")
+    planner = api.with_token(admin.mint_credential("planner", project["id"], None, "planner-1")["token"])
+    proposal = "I propose Redis as the cache store, because it has built-in key expiry. Approve?"
+    approval = api.with_token(admin.mint_quote_key("laptop")["token"]).store_user_exchange(
+        "s-1", "Yes, go with Redis.", proposal)
+
+    design = planner.add_content(task["id"], "Use Redis as the cache store.", gsn_type="Goal")
+    strategy = planner.add_content(task["id"], "Argue over the user's approval of the proposed design.",
+                                   gsn_type="Strategy", under=design["element_id"])
+    approved = planner.add_content(task["id"], "The user approved Redis as the cache store.", gsn_type="Goal",
+                                   under=strategy["element_id"])
+    solution = planner.add_content(task["id"], "The user's approval of the Redis proposal.", gsn_type="Solution",
+                                   references=[approval["citation"]], under=approved["element_id"])
+    planner.submit_node(task["id"])
+
+    packets = {p["element_id"]: p for p in pass_all(reviewer, project["id"])}
+    evidence = packets[solution["element_id"]]
+    assert evidence["check"] == "evidence"
+    [cited] = evidence["citations"]
+    assert (cited["quoted_text"], cited["pre_text"]) == ("Yes, go with Redis.", proposal)
+    goal = packets[design["element_id"]]
+    assert goal["check"] == "argument" and goal["citations"] == []
+    assert goal["relies_on"] == [f"{strategy['element_id']} (Strategy) Argue over the user's approval of the "
+                                 "proposed design.",
+                                 f"{approved['element_id']} (Goal, under {strategy['element_id']}) The user approved "
+                                 "Redis as the cache store."]
+    assert packets[approved["element_id"]]["check"] == "argument"
+    assert [c["quoted_text"] for c in packets[approved["element_id"]]["citations"]] == ["Yes, go with Redis."]
+    # every part passed: the node is backed and new nodes may follow
+    assert planner.create_node(modules["id"], "cache sizing", "module specs", "How big.")["title"] == "cache sizing"
 
 
 def _brief_world(api, http):

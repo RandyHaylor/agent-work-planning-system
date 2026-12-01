@@ -1,13 +1,15 @@
 """Private: the review turn protocol: what each turn says and how its answer is read.
 Opening turn (rules + claim + references) -> one turn per sentence (user 2026-11-27: "does this sentence make a
 claim not fully supported by an included user or document reference") -> title turn. Replaces the one-shot
-review_prompt (build log #55)."""
+review_prompt (build log #55). Two checks share the protocol (build log #141; user 2026-12-01: "Yes, two checks"):
+the evidence check asks that question; the argument check asks whether the elements under it, taken together,
+support the sentence."""
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Optional
+from typing import Callable, Optional
 
-from .types import ResolvedCitation, ReviewPacket, UnparseableVerdict
+from .types import CHECK_ARGUMENT, ResolvedCitation, ReviewPacket, UnparseableVerdict
 from .verdict_parser import find_json_object
 
 SENTENCE_QUESTION = ("Does this sentence make a claim not fully supported by an included user or document "
@@ -32,21 +34,53 @@ _RULES = (
 )
 
 
+ARGUMENT_QUESTION = ("Does this sentence make a claim that the elements under it, taken together, do not "
+                     "support?")
+
+_ARGUMENT_RULES = (
+    "Rules:\n"
+    " - The elements under it are reviewed separately: take each one's statement as true; do not re-check its "
+    "evidence.\n"
+    " - A sentence is supported when it follows from the elements under it, its context and its included "
+    "references, taken together; it may combine or sum them up.\n"
+    " - Any detail (number, version, product, extra item, extra behaviour, stronger wording) that none of them "
+    "states is not supported.\n"
+    " - A brief confirmation ('yes', 'A', 'ok', 'go') in a reference supports exactly what the PRE-INPUT CONTEXT "
+    "question or proposal offered, nothing more.\n"
+    " - Leaving out something they say is not a failure.\n"
+    " - Citation markers such as [ref-1:2-3] are not claims themselves.\n"
+)
+
+
+@dataclass(frozen=True)
+class _CheckWording:
+    """What one check asks (build log #141): the evidence check (today's question) or the argument check."""
+    task: str
+    question: str
+    rules: str
+    material: Callable[[ReviewPacket, str], str]     # (packet, contradiction line) -> what it is checked against
+
+
+def wording(packet: ReviewPacket) -> _CheckWording:
+    """The check the server chose from the element's structure (element packets only)."""
+    return _ARGUMENT if packet.check == CHECK_ARGUMENT else _EVIDENCE
+
+
 def opening_turn(packet: ReviewPacket) -> str:
+    check = wording(packet)
     return (
         f"NEW REVIEW {packet.review_id}. Ignore every earlier review in this session.\n"
-        "You check a planning item's claim against its included references. I will send the claim's sentences "
-        f"one at a time. For each I ask: {SENTENCE_QUESTION}\n"
-        + _RULES
+        f"{check.task} I will send the claim's sentences one at a time. For each I ask: {check.question}\n"
+        + check.rules
         + 'Answer every sentence with exactly one JSON object, nothing else: '
         '{"answer": "yes"|"no", "reason": "<=15 words: what is unsupported; empty when no"}\n\n'
-        + _claim_and_references(packet, _CONTRADICTION_QUESTIONS_NOTE)
+        + check.material(packet, _CONTRADICTION_QUESTIONS_NOTE)
         + '\nReply now with exactly {"ready": true}.'
     )
 
 
-def sentence_turn(number: int, total: int, sentence: str) -> str:
-    return (f'Sentence {number} of {total}: "{sentence}"\n{SENTENCE_QUESTION}\n'
+def sentence_turn(number: int, total: int, sentence: str, question: str = SENTENCE_QUESTION) -> str:
+    return (f'Sentence {number} of {total}: "{sentence}"\n{question}\n'
             'Reply with exactly {"answer": "yes"|"no", "reason": "..."}.')
 
 
@@ -65,13 +99,13 @@ def title_turn(node_title: str) -> str:
 def bulk_turn(packet: ReviewPacket, sentences: list[str]) -> str:
     """One turn: the same rules and question as the per-sentence turns, asked of every numbered sentence at once,
     plus the title check."""
+    check = wording(packet)
     numbered = "\n".join(f"{number}. {sentence}" for number, sentence in enumerate(sentences, start=1))
     return (
         f"NEW REVIEW {packet.review_id}. Ignore every earlier review in this session.\n"
-        "You check a planning item's claim against its included references. Ask of EVERY numbered sentence "
-        f"below: {SENTENCE_QUESTION}\n"
-        + _RULES + "\n"
-        + _claim_and_references(packet, RELIED_ON_CONTRADICTION_RULE)
+        f"{check.task} Ask of EVERY numbered sentence below: {check.question}\n"
+        + check.rules + "\n"
+        + check.material(packet, RELIED_ON_CONTRADICTION_RULE)
         + f"\nNUMBERED SENTENCES OF THE CLAIM:\n{numbered}\n\n"
         + _title_rules(packet.node_title, "Also: ")
         + 'Reply with exactly one JSON object, nothing else: {"unsupported": [{"sentence": <number>, '
@@ -80,29 +114,19 @@ def bulk_turn(packet: ReviewPacket, sentences: list[str]) -> str:
     )
 
 
-def _claim_and_references(packet: ReviewPacket, contradiction_line: str) -> str:
+def _evidence_material(packet: ReviewPacket, _contradiction_line: str) -> str:
+    """The evidence check: an element with nothing under it, so it relies on no claims (build log #141)."""
     return (_element_lines(packet)
             + f"NODE TITLE: {packet.node_title}\n"
             f"NODE CONTEXT SUMMARY: {packet.node_context_summary}\n"
             f"FULL CLAIM:\n{packet.claim_text}\n\n"
             "INCLUDED REFERENCES:\n"
-            + ("\n".join(reference_block(i, c) for i, c in enumerate(packet.citations)) or "(none)\n")
-            + _relied_on_lines(packet, contradiction_line))
+            + ("\n".join(reference_block(i, c) for i, c in enumerate(packet.citations)) or "(none)\n"))
 
 
-def _relied_on_lines(packet: ReviewPacket, contradiction_line: str) -> str:
-    """The Goals and Strategies directly under the element (build log #134): claims it relies on, each reviewed on its
-    own, so a sentence one of them states counts as supported. They are not references. A sentence that contradicts
-    one is not supported (build log #135; user 2026-11-30: "Yes, contradiction fails"): bulk states the rule here,
-    beside the claims, so the shared rules (and every element without relied-on claims) read as before; per_sentence
-    instead asks a yes/no question per claim (build log #137) and says so here."""
-    if not packet.relies_on:
-        return ""
-    return ("\nCLAIMS THIS RELIES ON (reviewed separately; not references: a sentence that one of these claims "
-            "states counts as supported):\n" + "\n".join(f"- {claim}" for claim in packet.relies_on) + "\n"
-            + contradiction_line + "\n")
-
-
+# A sentence that contradicts a relied-on claim is not supported (build log #135; user 2026-11-30: "Yes,
+# contradiction fails"): bulk states the rule beside the elements under it; per_sentence instead asks a yes/no
+# question per claim (build log #137) and says so there.
 RELIED_ON_CONTRADICTION_RULE = ("Rule: a sentence that contradicts a relied-on claim or a cited reference is not "
                                 "supported, even when a reference supports it.")
 _CONTRADICTION_QUESTIONS_NOTE = "After a sentence I may also ask whether it contradicts one of these claims."
@@ -115,6 +139,30 @@ def _element_lines(packet: ReviewPacket) -> str:
         return ""
     return (f"GSN ELEMENT: {packet.element_id} ({packet.element_type})\n"
             f"ITS PLACE IN THE CASE:\n{packet.structure or '(no links)'}\n")
+
+
+def _argument_material(packet: ReviewPacket, contradiction_line: str) -> str:
+    """The argument check (build log #141): the claim, the elements under it (reached through a Strategy, marked
+    "under S1"), the Context/Assumption/Justification it is stated in, and the references of its own and of the
+    Solutions under it."""
+    under = "\n".join(f"- {claim}" for claim in packet.relies_on) or "(no Goals or Strategies; see references)"
+    context = "\n".join(f"- {line}" for line in packet.context) or "(none)"
+    return (_element_lines(packet)
+            + f"NODE TITLE: {packet.node_title}\n"
+            f"NODE CONTEXT SUMMARY: {packet.node_context_summary}\n"
+            f"FULL CLAIM:\n{packet.claim_text}\n\n"
+            "ELEMENTS UNDER IT (relied-on claims, each reviewed separately: take each statement as given):\n"
+            f"{under}\n"
+            f"ITS CONTEXT:\n{context}\n"
+            "INCLUDED REFERENCES (its own and those of the Solutions under it):\n"
+            + ("\n".join(reference_block(i, c) for i, c in enumerate(packet.citations)) or "(none)\n")
+            + "\n" + contradiction_line + "\n")
+
+
+_EVIDENCE = _CheckWording("You check a planning item's claim against its included references.", SENTENCE_QUESTION,
+                          _RULES, _evidence_material)
+_ARGUMENT = _CheckWording("You check whether the elements directly under a GSN element, taken together, support its "
+                          "claim.", ARGUMENT_QUESTION, _ARGUMENT_RULES, _argument_material)
 
 
 def _title_rules(node_title: str, lead: str) -> str:

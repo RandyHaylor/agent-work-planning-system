@@ -115,7 +115,10 @@ def test_a_solution_directly_under_a_node_goal_is_its_evidence(world):
     assert [c.quoted_text for c in packet.citations] == ["Use 72 hours."] and packet.relies_on == ()
 
 
-def test_a_strategy_relies_on_the_goals_under_it_and_its_goal_relies_on_the_strategy(world):
+def test_a_strategy_relies_on_the_goals_under_it_and_its_goal_reaches_through_the_strategy(world):
+    """Build log #141 (agent interpretation): a Strategy is a step of the argument, so the Goal over it is judged on
+    the Strategy and on what is under it. User 2026-12-01: "a high-level Goal is backed by the Goals/Strategy under
+    it"."""
     services, stores, project, node, ref, _ = world
     child = services.tree.create(node.id, "store", "build", "Store entries.", goal_statement="Entries are stored.")
     write(services, project, child, "Sn1", "Solution", "The user's answer", [ref])
@@ -125,7 +128,51 @@ def test_a_strategy_relies_on_the_goals_under_it_and_its_goal_relies_on_the_stra
     packets = {p.element_id: p for p in (services.reviews.take_next(project.id, "r") for _ in range(2))}
     assert packets["S1"].relies_on == (f"{node_goal_id(child.id)} (Goal) Entries are stored.",)
     assert packets["S1"].citations == ()
-    assert packets[node_goal_id(node.id)].relies_on == ("S1 (Strategy) Argue over each storage step",)
+    assert packets[node_goal_id(node.id)].relies_on == (
+        "S1 (Strategy) Argue over each storage step",
+        f"{node_goal_id(child.id)} (Goal, under S1) Entries are stored.")
+
+
+# Two checks (build log #141). User 2026-12-01: "Yes, two checks" ("Evidence check (Solutions, quote-backed Goals):
+# 'does the quote say this?' ... Argument check (Goals/Strategies with support below): 'do the elements under it
+# together support this claim?'"). Which check is read from the structure, never from a label.
+
+def packets_of(services, project, count):
+    return {p.element_id: p for p in (services.reviews.take_next(project.id, "r") for _ in range(count))}
+
+
+def test_an_element_with_support_under_it_gets_the_argument_check_and_the_rest_the_evidence_check(world):
+    services, stores, project, node, ref, _ = world
+    goal_with_solution(services, project, node, ref)
+    write(services, project, node, "G2", "Goal", "Entries are small", [ref])            # own references only
+    write(services, project, node, "G3", "Goal", "Entries are compressed")              # undeveloped
+    write(services, project, node, "C1", "Context", "The cache runs on one host", [ref], under="G1")
+    services.case_verification.submit(project.id, node.id)
+    packets = packets_of(services, project, 6)
+    assert {k: p.check for k, p in packets.items()} == {
+        node_goal_id(node.id): "argument", "G1": "argument", "Sn1": "evidence", "G2": "evidence",
+        "G3": "evidence", "C1": "evidence"}
+    assert packets["G1"].context == ("C1 (Context) The cache runs on one host",)
+    assert packets["Sn1"].context == ()
+
+
+def test_a_goal_with_its_own_references_and_support_under_it_gets_the_argument_check_with_both(world):
+    services, stores, project, node, ref, _ = world
+    other = services.references.store_user_exchange("s-1", "Keep entries small.", "Size?")
+    own = reference_to_dict(case_reference(parse_citation(f"[{other.id}:2-2]")))
+    write(services, project, node, "G1", "Goal", "Entries live 72 hours and stay small", [own])
+    write(services, project, node, "Sn1", "Solution", "The user's answer", [ref], under="G1")
+    services.case_verification.submit(project.id, node.id)
+    goal = packets_of(services, project, 3)["G1"]
+    assert goal.check == "argument"
+    assert sorted(c.quoted_text for c in goal.citations) == ["Keep entries small.", "Use 72 hours."]
+
+
+def test_a_defeated_child_leaves_its_parent_on_the_evidence_check(world):
+    services, stores, project, node, ref, _ = world
+    services.tree.set_state(node.id, "abandoned")
+    services.case_verification.submit(project.id, project.id)
+    assert services.reviews.take_next(project.id, "r").check == "evidence"
 
 
 def test_a_defeated_node_supports_nothing(world):
@@ -275,14 +322,15 @@ def test_an_element_changed_in_the_same_submit_is_opened_once(world):
     assert ids(opened) == sorted([node_goal_id(node.id), "G1", "Sn1"])
 
 
-def test_a_strategy_of_the_parent_node_over_the_child_is_re_reviewed_not_the_parent_goal(world):
+def test_a_strategy_of_the_parent_node_over_the_child_and_the_goal_over_the_strategy_are_re_reviewed(world):
+    """Build log #141: the parent's Goal reaches through S1 to the child's Goal, so both are re-reviewed."""
     services, stores, project, node, ref, _ = world
     child = services.tree.create(node.id, "store", "build", "Store entries.", goal_statement="Entries are stored.")
     write(services, project, node, "S1", "Strategy", "Argue over each storage step")
     services.argument.link(project.id, "SupportedBy", "S1", node_goal_id(child.id))
     services.case_verification.submit(project.id, node.id)
     opened = services.case_verification.submit(project.id, child.id)
-    assert ids(opened) == sorted([node_goal_id(child.id), "S1"])
+    assert ids(opened) == sorted([node_goal_id(child.id), node_goal_id(node.id), "S1"])
 
 
 def test_a_draft_parent_is_left_to_its_own_submit(world):

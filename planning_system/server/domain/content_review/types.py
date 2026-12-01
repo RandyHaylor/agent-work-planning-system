@@ -106,7 +106,9 @@ class ReviewPacket:
     element_type: str = ""                              # its GSN type
     structure: str = ""                                 # its GSN neighbours, one per line
     judge_type: bool = False                            # the writer chose the type: the reviewer judges it
-    relies_on: tuple[str, ...] = ()                     # claims directly under it, reviewed separately (not quotes)
+    relies_on: tuple[str, ...] = ()                     # claims under it, reviewed separately (not quotes)
+    check: str = "evidence"                             # evidence | argument, read from its structure (#141)
+    context: tuple[str, ...] = ()                       # argument check: Context/Assumption/Justification of it
 
 
 @dataclass(frozen=True)
@@ -122,6 +124,8 @@ class ReviewSubject:
     structure: str = ""
     judge_type: bool = False
     relies_on: tuple[str, ...] = ()
+    check: str = "evidence"
+    context: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)

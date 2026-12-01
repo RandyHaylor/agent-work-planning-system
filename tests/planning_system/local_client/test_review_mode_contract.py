@@ -175,13 +175,13 @@ def test_relied_on_claims_are_shown_as_claims_reviewed_separately_not_as_referen
     Solutions)"."""
     packet = ReviewPacket.from_json({
         "review_id": "rev-2", "node_title": "cache", "node_context_summary": "", "claim_text": "We build a cache.",
-        "citations": [], "element_id": "N1", "element_type": "Goal",
+        "citations": [], "element_id": "N1", "element_type": "Goal", "check": "argument",
         "relies_on": ["N2 (Goal) Entries expire on time."]})
     assert packet.relies_on == ("N2 (Goal) Entries expire on time.",)
     prompt = opening_turn(packet)
-    assert "CLAIMS THIS RELIES ON (reviewed separately" in prompt
+    assert "ELEMENTS UNDER IT (relied-on claims, each reviewed separately" in prompt
     assert "N2 (Goal) Entries expire on time." in prompt
-    assert "CLAIMS THIS RELIES ON" not in opening_turn(PACKET)
+    assert "ELEMENTS UNDER IT" not in opening_turn(PACKET)
 
 
 def test_a_sentence_contradicting_a_relied_on_claim_is_not_supported():
@@ -190,11 +190,11 @@ def test_a_sentence_contradicting_a_relied_on_claim_is_not_supported():
     packet = ReviewPacket.from_json({
         "review_id": "rev-3", "node_title": "lifetime", "node_context_summary": "",
         "claim_text": "Entries live 72 hours.", "citations": [], "element_id": "N1", "element_type": "Goal",
-        "relies_on": ["N2 (Goal) Entries expire after 24 hours."]})
+        "check": "argument", "relies_on": ["N2 (Goal) Entries expire after 24 hours."]})
     prompt = bulk_turn(packet, ["Entries live 72 hours."])
     assert "contradicts a relied-on claim or a cited reference is not supported" in prompt
     assert "Entries expire after 24 hours." in prompt and "Entries live 72 hours." in prompt
-    assert "Does this sentence make a claim not fully supported by an included user or document reference?" in prompt
+    assert "Does this sentence make a claim that the elements under it, taken together, do not support?" in prompt
     # per_sentence asks a yes/no contradiction question per relied-on claim instead of the rule line (build log #137)
     assert "contradicts a relied-on claim" not in opening_turn(packet)
     assert "Entries expire after 24 hours." in opening_turn(packet)

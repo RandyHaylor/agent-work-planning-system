@@ -59,7 +59,7 @@ class ReviewPacketBuilder:
         return ReviewPacket(record.id, about.node_title, about.node_context_summary, about.claim_text,
                             citations, kind, element_id=about.element_id, element_type=about.element_type,
                             structure=about.structure, judge_type=about.judge_type, relies_on=about.relies_on,
-                            **extra)
+                            check=about.check, context=about.context, **extra)
 
     def _newer_statement(self, record: ReviewRecord) -> ResolvedCitation:
         """The newer user quote as cited in the project (its first citation); the whole entry if none cites it."""

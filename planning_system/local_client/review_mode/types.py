@@ -38,6 +38,9 @@ KIND_ELEMENT = "element"      # one GSN element of the argument against its evid
 KIND_SUPERSEDE = "supersede"  # an element's claim against the newer reference that superseded one it cites
 KIND_QUOTE_CHECK = "quote_check"   # a new user quote against every user quote cited in the project
 
+CHECK_EVIDENCE = "evidence"   # an element with nothing under it: "does the quote say this?" (build log #141)
+CHECK_ARGUMENT = "argument"   # an element with support under it: "do the elements under it together support this?"
+
 
 @dataclass(frozen=True)
 class Comparison:
@@ -69,7 +72,9 @@ class ReviewPacket:
     element_type: str = ""                                # its GSN type
     structure: str = ""                                   # its neighbours in the argument
     judge_type: bool = False                              # the writer chose the type: judge it (not a node's Goal)
-    relies_on: tuple[str, ...] = ()                       # claims directly under it, reviewed separately
+    relies_on: tuple[str, ...] = ()                       # claims under it, reviewed separately
+    check: str = CHECK_EVIDENCE                           # evidence | argument, read from its structure (#141)
+    context: tuple[str, ...] = ()                         # argument check: its Context/Assumption/Justification
 
     @classmethod
     def from_json(cls, data: dict) -> "ReviewPacket":
@@ -82,7 +87,8 @@ class ReviewPacket:
                    ResolvedCitation.from_json(data["subject"]) if data.get("subject") else None,
                    str(data.get("element_id") or ""), str(data.get("element_type") or ""),
                    str(data.get("structure") or ""), bool(data.get("judge_type")),
-                   tuple(str(c) for c in data.get("relies_on") or ()))
+                   tuple(str(c) for c in data.get("relies_on") or ()),
+                   str(data.get("check") or CHECK_EVIDENCE), tuple(str(c) for c in data.get("context") or ()))
 
 
 @dataclass(frozen=True)

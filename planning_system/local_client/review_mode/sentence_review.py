@@ -10,7 +10,7 @@ from typing import Optional
 from .review_conversation import ReviewConversation
 from .review_method import ReviewMethod, verdict_from
 from .review_turns import (contradiction_turn, opening_turn, read_sentence_answer, read_title_answer, read_yes_no,
-                           sentence_turn, title_turn)
+                           sentence_turn, title_turn, wording)
 from .sentence_splitter import SentenceSplitter
 from .types import ReviewPacket, Verdict
 
@@ -37,7 +37,8 @@ class SentenceBySentenceReview(ReviewMethod):
     def _problem(packet: ReviewPacket, conversation: ReviewConversation, number: int, total: int,
                  sentence: str) -> Optional[str]:
         """None when the sentence is supported and contradicts no relied-on claim, else the reason."""
-        support = read_sentence_answer(conversation.say(sentence_turn(number, total, sentence)))
+        question = wording(packet).question
+        support = read_sentence_answer(conversation.say(sentence_turn(number, total, sentence, question)))
         if support.unsupported_claim:
             return support.reason
         for claim in packet.relies_on:

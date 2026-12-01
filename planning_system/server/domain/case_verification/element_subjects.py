@@ -8,7 +8,7 @@ from assurance_case import AssuranceCase, Element
 from planning_system.server.domain.content_review import ReviewSubject
 
 from .element_fingerprint import split_key
-from .evidence_scope import evidence_in_scope, relied_on_claims
+from .evidence_scope import CHECK_ARGUMENT, check_for, context_lines, evidence_in_scope, relied_on_claims
 
 
 class ElementSubjects:
@@ -24,11 +24,13 @@ class ElementSubjects:
             return ReviewSubject(node.title, node.context_summary, "", (), element_id,
                                  structure="(element no longer in the argument)")
         element = argument.case.element(element_id)
+        check = check_for(argument.case, element)
         return ReviewSubject(node.title, node.context_summary, element.statement,
                              evidence_in_scope(argument.case, element), element.identifier,
                              element.element_type.value, describe_neighbours(argument.case, element),
                              judge_type=not argument.is_node_goal(element_id),
-                             relies_on=relied_on_claims(argument.case, element))
+                             relies_on=relied_on_claims(argument.case, element), check=check,
+                             context=context_lines(argument.case, element) if check == CHECK_ARGUMENT else ())
 
 
 def describe_neighbours(case: AssuranceCase, element: Element) -> str:
