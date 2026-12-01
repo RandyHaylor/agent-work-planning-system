@@ -121,5 +121,5 @@ Mocks: none needed beyond a temp `preset_folder` and FastAPI's test client with 
 
 ## Open items (not decided; listed, not resolved)
 
-- `agent_instruction_injections.json` was written for the old server: it names workorders, `kb_proposal`, "the reference run", and repeats rules now also in rule categories (do-not-add-or-change-details, batch questions, parallel work). It is copied as-is; its wording needs the user's review.
+- The session injections (`data/session-injections.json`) were written for the old server. Their workorder, `kb_proposal` and stacked-PR wording was reworded to the current system on 2026-12-01 (build log #146); "the reference run" and the rules repeated from rule categories remain for the user's review (BUILD-ISSUES #1).
 - Whether a planner may read `/guidance/dev_manager` to hand it on is assumed yes (any authenticated principal may read any role's guidance; it is not secret).

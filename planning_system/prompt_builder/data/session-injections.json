@@ -13,7 +13,7 @@
         "planner",
         "worker"
       ],
-      "text": "The only valid information about a workorder is what the planning server holds: its document tree. Local code, files, folders, or other agents' work may be referenced as truth only when you are explicitly told you may, and only in the way you are told. \"Look at this folder for reference, do not edit it\" means that and nothing more."
+      "text": "The only valid information about a project is what the planning server holds: its node tree. Local code, files, folders, or other agents' work may be referenced as truth only when you are explicitly told you may, and only in the way you are told. \"Look at this folder for reference, do not edit it\" means that and nothing more."
     },
     {
       "id": "do-not-add-or-change-details",
@@ -57,14 +57,14 @@
         "planner",
         "worker"
       ],
-      "text": "When tasks are done, if they have info that is relevant to the project or other tasks, it always needs to be added to the kb or the other nodes if transient. This is an exit criterion for completing a node.\n- Worker: your report includes a hand-off section listing that information. Durable information that belongs in the kb also gets a kb_proposal doc on your node.\n- Planner: before setting a node done, check its hand-off. Transient information goes onto the other nodes that need it, as an environment doc or instruction update. Durable information goes to the kb through kb_proposal."
+      "text": "When tasks are done, if they have info that is relevant to the project or other tasks, it always needs to be added to the planning server, onto the nodes it is relevant to. This is an exit criterion for completing a node.\n- Worker: your report includes a hand-off section listing that information, and you add it as a proposal on your node (`planning content add`).\n- Planner: before setting a node done, check its hand-off. Each piece of information goes onto the nodes that need it, as elements (for example a Context or a Goal with its references) or an updated goal statement."
     },
     {
       "id": "stacked-prs-and-pr-review",
       "applies_to": [
         "planner"
       ],
-      "text": "Use stacked PRs where appropriate. Do not stop and wait for a PR to be merged when you could keep working on the branch or stack follow-up PRs.\nBuild PR review requirements into tasks where appropriate. The reviewer is first a newly spawned agent. Worst case, spawn a fork of yourself, or a similar approach. Modern harnesses tend to have these abilities; if yours does not, do the best with what you have, such as another agent given access to the docs, or given a large custom context."
+      "text": "Each task's work is on its own branch, which you merge. Stack work where appropriate: do not stop and wait for a task branch to be merged when you could keep working, starting follow-up tasks on branches stacked on it.\nBuild code review requirements into tasks where appropriate, before you merge. The reviewer is first a newly spawned agent. Worst case, spawn a fork of yourself, or a similar approach. Modern harnesses tend to have these abilities; if yours does not, do the best with what you have, such as another agent given access to the docs, or given a large custom context."
     },
     {
       "id": "suggest-a-repo",

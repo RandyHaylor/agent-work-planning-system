@@ -60,6 +60,7 @@ Each step is done when a live maze-style run shows it working, not only when its
 - RUNNING.md is a cold start for a new agent: setup, credentials, capture hooks, the reviewer loop, and the first project.
 - Stale docs are fixed or marked: `planning/HANDOFF.md`, and the old presets' "workorder" and "kb_proposal" wording.
 - One final fresh maze run, run by an agent that has only RUNNING.md and no help from us. It's done when that run reaches built, tested work.
+- *Status: docs done (build log #146): RUNNING.md is a cold start, every command in it run against a throwaway db and server on port 8796; HANDOFF.md is a short pointer; the session injections no longer say workorder / kb_proposal / stacked PRs ("the reference run" is marked for you in BUILD-ISSUES #1). The final cold-start run is not done.*
 
 ## Rules for every step
 - Requirements are the user's words. Inferences are marked as interpretations.
