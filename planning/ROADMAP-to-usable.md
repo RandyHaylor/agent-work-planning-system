@@ -28,6 +28,7 @@ Each step is done when a live maze-style run shows it working, not only when its
   - **Evidence check**, for Solutions and Goals backed by quotes: does the quote say this? This is today's per-sentence question.
   - **Argument check**, for Goals and Strategies with support below them: do the elements under it, together, support this claim?
   - Design decisions bottom out in documents or in the user's approval.
+- *Status: built and benched (build log #141); waiting on a live maze run.* The check is read from the structure; planner brief and guidance say how design decisions get backed; the approval route passes end to end in process. Local gemma bench: every case as wanted (see #141). `live_review_run.py` was not run because it shares port 8788 with the running maze test.
 
 ## 4. Admin override of failed reviews
 - Already agreed: "Always on + admin override".
