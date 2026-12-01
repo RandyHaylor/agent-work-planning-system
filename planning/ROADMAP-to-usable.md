@@ -110,7 +110,21 @@ An agent with only RUNNING.md and the CLI help took a three.js maze project to m
 ## 11. Evidence about our own work (direction decided 2026-12-01, design not yet worked out)
 - **The direction.** User: "We use system captured evidence as a requirement but allow quoting agent text in a node as an optional inclusion that is encouraged over paraphrasing."
 - **Why.** In the cold-start run, claims about our own work failed review. One example: "Reference is an untitled document; nothing states the source is the worker's." The reviewer couldn't see where a piece of evidence came from.
-- **To be designed with the user, one question at a time:**
+- **The evidence set (decided 2026-12-01).** The system captures four kinds of evidence:
+  - commits
+  - files at a commit
+  - command output
+  - an agent's own text, recorded word for word and marked as a statement
+  
+  Each can be cited, and each comes with a one-line note of where it came from, shown to the reviewer. User: "Yes and when something is cited it's added as a citation to the citation system not just trusted that repo or agent comment will always be there". So citing stores a copy of the content in the reference system. It is not a pointer to the repo or to agent logs.
+- **No staleness handling (decided 2026-12-01).** Citations of code carry their timestamp and commit, and nothing updates automatically when the code changes. User: "Code citations have timestamps and commits. It's absolutely standard to understand that when a commit is specified code may have changed. A quote about work in a commit stands as a fact though time. Doesn't require any automatic updates".
+- **Provenance (decided 2026-12-01).** This uses the existing reference system: `origin`, `owner` and the `metadata` map (references/types.py). No new kind system.
+  - Each new kind gets its own origin: `commit`, `repo_file`, `command_run`, `agent_text`. User's answer: "New origin per kind".
+  - Metadata is filled consistently for each origin.
+  - The reviewer sees one line built from those fields.
+- **What agent text can back (decided 2026-12-01).** Quoted `agent_text` backs only "agent W said X", never X itself. X needs other captured evidence. User's answer: "Only 'agent said X'".
+- **Kept out of this step: test-integrity enforcement** (locking tests by hash). User: "If you write code you write tests. We seem to have drifted away from being able to reference work into testing".
+- **Still to be designed with the user, one question at a time:**
   - which evidence the system captures (test runs, commits, files at a commit) and how
   - provenance shown on every reference
   - how quoting an agent's text works
