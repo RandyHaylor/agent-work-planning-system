@@ -10,6 +10,7 @@ from planning_system.model_calls import ModelEndpointFactory, load_model_endpoin
 
 from ...review_worker import ReviewWorkerInterface
 from ..bulk_review import BulkReview
+from ..gap_check import BulkGapCheck, GapQuestionChain
 from ..gsn_type_questions import SingleTypeQuestion, TypeQuestionChain
 from ..kind_dispatch import ReviewByKind
 from ..prompt_version import PROMPT_VERSION
@@ -34,10 +35,12 @@ ReviewWorkerFactory = Callable[[str], ReviewWorkerInterface]   # model name -> r
 
 def review_method_for(granularity: str) -> ReviewMethod:
     """Element reviews at the granularity (statement and GSN type question; per_sentence asks the type as a yes/no
-    chain, build log #137); supersede reviews and quote checks by their one-call checks."""
+    chain, build log #137); supersede reviews and quote checks by their one-call checks; gap checks (roadmap step 12)
+    as one bulk question or a yes/no chain."""
     if granularity == BULK:
-        return ReviewByKind(BulkReview(), type_question=SingleTypeQuestion())
-    return ReviewByKind(SentenceBySentenceReview(), type_question=TypeQuestionChain())
+        return ReviewByKind(BulkReview(), type_question=SingleTypeQuestion(), gap_check_method=BulkGapCheck())
+    return ReviewByKind(SentenceBySentenceReview(), type_question=TypeQuestionChain(),
+                        gap_check_method=GapQuestionChain())
 
 
 def claude_code_review_worker(model: str) -> ReviewWorkerInterface:

@@ -52,10 +52,14 @@ def make_ledger(request, world):
         clock = clock or TickingClock()
         if request.param == "fake":
             return FakeReviewLedger(world["references"], world["tree"], subjects(world), project_citations(world),
-                                    clock)
+                                    clock, task_briefs=task_briefs)
         return ReviewLedgerService(InMemoryReviewStorage(), world["references"], world["tree"], clock,
-                                   subjects(world), project_citations(world))
+                                   subjects(world), project_citations(world), task_briefs=task_briefs)
     return make
+
+
+def task_briefs(node_id):
+    return f"WORKER BRIEF of task {node_id}"
 
 
 def open_one(ledger, world):
@@ -318,3 +322,30 @@ def test_10_packet_inlines_the_quotes(make_ledger, world):
     assert user.pre_text == "How long should entries live?"
     assert user.full_text == "How long should entries live?\nUse 72 hours."
     assert (doc.origin, doc.quoted_text, doc.pre_text, doc.full_text) == ("document", "TTL is 72 hours", "", "")
+
+
+# roadmap step 12: the gap check before a task starts
+def open_gap(ledger, world, version="v1"):
+    node = world["node"]
+    return ledger.open_gap_check(world["project"].id, node.id, f"{world['project'].id}#gap-N{node.id}", version)
+
+
+def test_a_gap_check_is_pending_its_packet_is_the_worker_brief_and_it_never_gates(make_ledger, world):
+    ledger = make_ledger()
+    check = open_gap(ledger, world)
+    assert (check.status, check.target_kind, check.subject_version) == (PENDING, "gap_check", "v1")
+    assert ledger.blocking_in_project(world["project"].id) == []
+    packet = ledger.take_next(world["project"].id, "a")
+    assert (packet.kind, packet.node_title) == ("gap_check", "cache lifetime")
+    assert packet.claim_text == f"WORKER BRIEF of task {world['node'].id}"
+
+
+def test_a_gap_check_that_finds_gaps_fails_with_them_and_the_admin_can_override_it(make_ledger, world):
+    ledger = make_ledger()
+    check = open_gap(ledger, world)
+    ledger.take_next(world["project"].id, "a")
+    decided = ledger.submit(check.id, "a", Verdict(False, "2 gaps", findings=("where: no file path",
+                                                                               "done: no test command")))
+    assert (decided.status, decided.findings) == (FAILED, ("where: no file path", "done: no test command"))
+    assert ledger.blocking_in_project(world["project"].id) == []
+    assert ledger.override(check.id, "the worker can ask").status == OVERRIDDEN

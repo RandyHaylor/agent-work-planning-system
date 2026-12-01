@@ -17,6 +17,7 @@ class TaskStartRequest:
     working_directory: Path = Path(".")
     allowed_tools: tuple[str, ...] = ()
     model: Optional[str] = None       # e.g. "haiku"; None = the harness default
+    gap_check_wait_seconds: float = 600.0   # a worker: how long to wait for its gap check's decision (step 12)
 
 
 SESSION_TASK = "task"               # a headless task session (`planning task start`)

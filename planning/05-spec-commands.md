@@ -78,6 +78,7 @@ Permission check runs inside the transaction, because it needs tree facts read t
 | POST /nodes/{id}/state | SetNodeState | WRITE |
 | POST /nodes/{id}/assign | AssignTask (ProjectTree.assign + CredentialIssuer.mint worker token) | WRITE |
 | POST /nodes/{id}/supplementary | CreateSupplementaryTask | WRITE |
+| POST /nodes/{id}/gap-check | CheckTaskGaps (the gap check before a task starts, 05-spec-gap-check-resume-kb.md) | WRITE |
 | POST /nodes/{id}/content | AddNodeContent | WRITE |
 | PUT /nodes/{id}/content/{item} | ReplaceNodeContent | WRITE |
 | GET /nodes/{id}/context | AssembleNodeContext | READ |

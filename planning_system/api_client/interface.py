@@ -122,6 +122,11 @@ class PlanningApiClientInterface(ABC):
         """POST /nodes/{id}/submit: every draft part of the node goes up for review -> {node_id, review_ids}."""
 
     @abstractmethod
+    def gap_check(self, node_id: int) -> dict:
+        """POST /nodes/{id}/gap-check: the gap check of the task's current worker brief (opened when there is none)
+        -> {review_id, node_id, status, gaps, reason, override_note} (roadmap step 12)."""
+
+    @abstractmethod
     def argument_show(self, project_id: int) -> dict: ...              # GET /projects/{id}/argument
 
     @abstractmethod

@@ -27,6 +27,7 @@ from planning_system.server.domain.project_tree.fakes import FakeProjectTree, Ti
 from planning_system.server.domain.references.fakes import FakeClock as ReferenceClock
 from planning_system.server.domain.references.fakes import (FakeReferenceLibrary, FakeRelatedReferences,
                                                             FakeTempCache)
+from planning_system.server.domain.session_brief import WORKER, SessionBriefWriter
 from planning_system.server.domain.session_brief.fakes import FakeSessionBriefs
 from planning_system.server.domain.system_halt import HaltSwitchService
 from planning_system.server.domain.system_halt.fakes import InMemoryHaltStore
@@ -53,9 +54,13 @@ def fake_services(stores=None, evidence_checks: EvidenceCheckSwitches = Evidence
     temp_cache = FakeTempCache(stores.temp_cache, stores.references, ReferenceClock())
     reader = ReaderService(temp_cache, references, Ingestion(stores.references, temp_cache=temp_cache),
                            load_config(SCANNER_CONFIG_PATH))
+    worker_briefs = SessionBriefWriter(tree, references, None)
     verified = verified_argument(stores.argument_links or InMemoryArgumentLinkStore(),
                                  stores.element_citations or InMemoryElementCitationStore(), references, tree,
-                                 lambda **wiring: FakeReviewLedger(references, tree, **wiring), evidence_checks)
+                                 lambda **wiring: FakeReviewLedger(
+                                     references, tree,
+                                     task_briefs=lambda node_id: worker_briefs.brief(node_id, WORKER).text,
+                                     **wiring), evidence_checks)
     return Services(tree=tree, references=references, temp_cache=temp_cache,
                     context=FakeContextAssembler(tree, references), agents=agents, issuer=auth,
                     admin_sessions=auth, policy=policy,

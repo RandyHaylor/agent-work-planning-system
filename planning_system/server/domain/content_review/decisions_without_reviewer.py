@@ -9,15 +9,16 @@ from datetime import datetime
 
 from planning_system.errors import Conflict, Invalid
 
-from .types import FAILED, GATING_KINDS, OVERRIDDEN, PENDING, SKIPPED, ReviewRecord
+from .types import FAILED, OVERRIDABLE_KINDS, OVERRIDDEN, PENDING, SKIPPED, ReviewRecord
 
 
 def overridden(record: ReviewRecord, note: str, now: datetime) -> ReviewRecord:
-    """The record overridden with the note: status overridden, verdict and reason kept. Only a failed review of a
-    gating kind (agent interpretation); the note must say something."""
-    if record.status != FAILED or record.target_kind not in GATING_KINDS:
-        raise Conflict(f"review {record.id} is {record.status} ({record.target_kind}); only a failed element or "
-                       "supersede review can be overridden")
+    """The record overridden with the note: status overridden, verdict and reason kept. Only a failed element,
+    supersede or gap check review (agent interpretation; the gap check: roadmap step 12); the note must say
+    something."""
+    if record.status != FAILED or record.target_kind not in OVERRIDABLE_KINDS:
+        raise Conflict(f"review {record.id} is {record.status} ({record.target_kind}); only a failed element, "
+                       "supersede or gap check review can be overridden")
     if not note.strip():
         raise Invalid("an override needs a note saying why (--note)")
     return dataclasses.replace(record, status=OVERRIDDEN, override_note=note.strip(), overridden_at=now)

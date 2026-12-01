@@ -6,7 +6,7 @@ from __future__ import annotations
 import dataclasses
 import uuid
 from datetime import timedelta
-from typing import Callable
+from typing import Callable, Optional
 
 from planning_system.errors import Conflict, NotFound
 
@@ -15,16 +15,19 @@ from .decisions_without_reviewer import overridden, skipped
 from .ports import Clock, ReviewStoragePort
 from .review_packet_builder import ReviewPacketBuilder
 from .types import (BLOCKING_STATUSES, DEFAULT_LEASE, PENDING, STATUSES, SUPERSEDED, TAKEN, GATING_KINDS,
-                    TARGET_ELEMENT, TARGET_QUOTE_CHECK, TARGET_SUPERSEDE, ReviewRecord, decided_status)
+                    TARGET_ELEMENT, TARGET_GAP_CHECK, TARGET_QUOTE_CHECK, TARGET_SUPERSEDE, ReviewRecord,
+                    decided_status)
 
 
 class ReviewLedgerService(ReviewLedger):
     def __init__(self, storage: ReviewStoragePort, references, tree, clock: Clock,
-                 subjects: Callable, project_citations: Callable, lease: timedelta = DEFAULT_LEASE):
+                 subjects: Callable, project_citations: Callable, lease: timedelta = DEFAULT_LEASE,
+                 task_briefs: Optional[Callable[[int], str]] = None):
         """subjects: record -> ReviewSubject (what an element / supersede review is about; the verification
-        wrapper's); project_citations: project id -> every citation in the project."""
+        wrapper's); project_citations: project id -> every citation in the project; task_briefs: node id -> the
+        worker brief a gap check judges."""
         self._storage, self._clock, self._lease = storage, clock, lease
-        self._packets = ReviewPacketBuilder(references, tree, subjects, project_citations)
+        self._packets = ReviewPacketBuilder(references, tree, subjects, project_citations, task_briefs)
 
     def open_element(self, project_id, node_id, element_key, subject_version, judged):
         return self._add(project_id, node_id, element_key, target_kind=TARGET_ELEMENT,
@@ -42,6 +45,10 @@ class ReviewLedgerService(ReviewLedger):
     def open_quote_check(self, project_id, node_id, content_reference_id, new_quote_reference_id):
         return self._add(project_id, node_id, content_reference_id, target_kind=TARGET_QUOTE_CHECK,
                          against_reference_id=new_quote_reference_id)
+
+    def open_gap_check(self, project_id, node_id, content_reference_id, subject_version):
+        return self._add(project_id, node_id, content_reference_id, target_kind=TARGET_GAP_CHECK,
+                         subject_version=subject_version)
 
     def _add(self, project_id, node_id, content_reference_id, **kind) -> ReviewRecord:
         record = ReviewRecord(id=f"rev-{uuid.uuid4()}", project_id=project_id, node_id=node_id,

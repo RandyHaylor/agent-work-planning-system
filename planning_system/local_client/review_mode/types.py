@@ -38,6 +38,7 @@ class ResolvedCitation:
 KIND_ELEMENT = "element"      # one GSN element of the argument against its evidence (build log #124)
 KIND_SUPERSEDE = "supersede"  # an element's claim against the newer reference that superseded one it cites
 KIND_QUOTE_CHECK = "quote_check"   # a new user quote against every user quote cited in the project
+KIND_GAP_CHECK = "gap_check"  # a task's worker brief: can the work be done from it alone? (roadmap step 12)
 
 CHECK_EVIDENCE = "evidence"   # an element with nothing under it: "does the quote say this?" (build log #141)
 CHECK_ARGUMENT = "argument"   # an element with support under it: "do the elements under it together support this?"

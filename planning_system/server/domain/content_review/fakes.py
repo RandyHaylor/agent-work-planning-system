@@ -64,8 +64,8 @@ class FakeReviewLedger(ReviewLedger):
     """A compact ledger over a plain dict; packets come from the real packet builder."""
 
     def __init__(self, references, tree, subjects, project_citations, clock: Clock | None = None,
-                 lease: timedelta = DEFAULT_LEASE):
-        self._packets = ReviewPacketBuilder(references, tree, subjects, project_citations)
+                 lease: timedelta = DEFAULT_LEASE, task_briefs=None):
+        self._packets = ReviewPacketBuilder(references, tree, subjects, project_citations, task_briefs)
         self._clock = clock or TickingClock()
         self._lease = lease
         self._records: dict[str, ReviewRecord] = {}
@@ -90,6 +90,10 @@ class FakeReviewLedger(ReviewLedger):
     def open_quote_check(self, project_id, node_id, content_reference_id, new_quote_reference_id):
         return self._new(project_id, node_id, content_reference_id, target_kind="quote_check",
                          against_reference_id=new_quote_reference_id)
+
+    def open_gap_check(self, project_id, node_id, content_reference_id, subject_version):
+        return self._new(project_id, node_id, content_reference_id, target_kind="gap_check",
+                         subject_version=subject_version)
 
     def _new(self, project_id, node_id, content_reference_id, **kind):
         record = ReviewRecord(f"rev-fake-{next(self._ids)}", project_id, node_id, content_reference_id,

@@ -18,7 +18,7 @@ from planning_system.server.domain.citation_enforcement import CitationEnforceme
 from planning_system.server.domain.content_review import DEFAULT_LEASE, ReviewLedgerService
 from planning_system.server.domain.context_assembly import ContextAssemblerService
 from planning_system.server.domain.project_tree import ProjectTreeService
-from planning_system.server.domain.session_brief import SessionBriefWriter
+from planning_system.server.domain.session_brief import WORKER, SessionBriefWriter
 from planning_system.server.domain.system_halt import HaltSwitchService
 from planning_system.server.domain.task_assignment import TaskAssignerService
 from planning_system.server.domain.references import (Clock, Ingestion, ReaderService, ReferenceLibraryService,
@@ -62,9 +62,12 @@ class DomainServicesFactory(ServicesFactory):
         tree = ProjectTreeService(stores.tree, references, s.clock)
         agents = AgentRegistryService(stores.agent_registry, s.clock)
         issuer = CredentialIssuerService(stores.credentials, s.policy)
+        worker_briefs = SessionBriefWriter(tree, references, None)    # a worker brief reads no review history
         verified = verified_argument(stores.argument_links, stores.element_citations, references, tree,
-                                     lambda **wiring: ReviewLedgerService(stores.reviews, references, tree, s.clock,
-                                                                          lease=s.review_lease, **wiring),
+                                     lambda **wiring: ReviewLedgerService(
+                                         stores.reviews, references, tree, s.clock, lease=s.review_lease,
+                                         task_briefs=lambda node_id: worker_briefs.brief(node_id, WORKER).text,
+                                         **wiring),
                                      s.evidence_checks)
         return Services(
             tree=tree, references=references, temp_cache=temp_cache,

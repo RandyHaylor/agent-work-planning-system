@@ -6,6 +6,7 @@ from __future__ import annotations
 from .add_node_content import AddNodeContent
 from .assemble_node_context import AssembleNodeContext
 from .assign_task import AssignTask
+from .check_task_gaps import CheckTaskGaps
 from .argument_commands import GetProjectArgument, LinkArgument, SubmitNode, UnlinkArgument
 from .cite_cache_item import CiteCacheItem
 from .create_node import CreateNode
@@ -72,6 +73,7 @@ CORE_ROUTES = {
     ("POST", "/nodes/{node_id}/state"): SetNodeState,
     ("POST", "/nodes/{node_id}/assign"): AssignTask,
     ("POST", "/nodes/{node_id}/supplementary"): CreateSupplementaryTask,
+    ("POST", "/nodes/{node_id}/gap-check"): CheckTaskGaps,              # roadmap step 12
     ("POST", "/nodes/{node_id}/content"): AddNodeContent,
     ("PUT", "/nodes/{node_id}/content/{item}"): ReplaceNodeContent,                 # build log #139
     ("GET", "/nodes/{node_id}/content"): ListNodeContent,            # build log #88

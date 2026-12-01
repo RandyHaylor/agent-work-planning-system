@@ -11,14 +11,14 @@ references in its evidence scope, the claims it relies on, its GSN type and neig
   anywhere in the project."""
 from __future__ import annotations
 
-from typing import Callable
+from typing import Callable, Optional
 
 from planning_system.errors import DomainError
 from planning_system.server.domain.references.citation_syntax import slice_lines
 from planning_system.server.domain.references import (ORIGIN_PROPOSAL_RESPONSE, ORIGIN_USER_EXCHANGE, Citation,
                                                       map_line_range, provenance_line)
 
-from .types import (TARGET_ELEMENT, TARGET_QUOTE_CHECK, TARGET_SUPERSEDE, Comparison, ResolvedCitation,
+from .types import (TARGET_ELEMENT, TARGET_GAP_CHECK, TARGET_QUOTE_CHECK, TARGET_SUPERSEDE, Comparison, ResolvedCitation,
                     ReviewPacket, ReviewRecord, ReviewSubject)
 
 USER_ORIGINS = (ORIGIN_USER_EXCHANGE, ORIGIN_PROPOSAL_RESPONSE)
@@ -26,12 +26,14 @@ USER_ORIGINS = (ORIGIN_USER_EXCHANGE, ORIGIN_PROPOSAL_RESPONSE)
 
 class ReviewPacketBuilder:
     def __init__(self, references, tree, subjects: Callable[[ReviewRecord], ReviewSubject],
-                 project_citations: Callable):
-        """subjects: record -> what it is about; project_citations: project id -> every citation in the project."""
+                 project_citations: Callable, task_briefs: Optional[Callable[[int], str]] = None):
+        """subjects: record -> what it is about; project_citations: project id -> every citation in the project;
+        task_briefs: node id -> the worker brief (gap checks)."""
         self._references, self._tree = references, tree
         self._subjects, self._project_citations = subjects, project_citations
+        self._task_briefs = task_briefs
         self._builders = {TARGET_ELEMENT: self._element_packet, TARGET_SUPERSEDE: self._supersede_packet,
-                          TARGET_QUOTE_CHECK: self._quote_check_packet}
+                          TARGET_QUOTE_CHECK: self._quote_check_packet, TARGET_GAP_CHECK: self._gap_check_packet}
 
     def build(self, record: ReviewRecord) -> ReviewPacket:
         return self._builders[record.target_kind](record)
@@ -87,6 +89,14 @@ class ReviewPacketBuilder:
                 earlier.append(self._resolve(citation))
         return ReviewPacket(record.id, node.title, node.context_summary, "", tuple(earlier), TARGET_QUOTE_CHECK,
                             against_reference_id=new_id, subject=subject)
+
+    def _gap_check_packet(self, record: ReviewRecord) -> ReviewPacket:
+        """The worker brief as it is now (roadmap step 12): exactly what the worker would be shown of its task."""
+        if self._task_briefs is None:
+            raise DomainError("gap checks need the worker briefs; this ledger was built without them")
+        node = self._tree.get(record.node_id)
+        return ReviewPacket(record.id, node.title, node.context_summary, self._task_briefs(record.node_id), (),
+                            TARGET_GAP_CHECK)
 
     def _text(self, reference_id) -> str:
         return self._references.get(reference_id, follow_superseded=False).text

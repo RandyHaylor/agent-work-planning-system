@@ -44,6 +44,9 @@ COMMANDS = (
     "`planning task start <node> --agent <id> --token-file <work dir>/tokens/<id>.token --dir <work dir>/repo`. Each task gets its own branch, "
     "task/<node id>-<title slug> (the assign reply and `planning nodes get <node>` show it; `--branch <b>` picks "
     "another); its worker commits there and doesn't merge: you merge each finished task's branch into main.",
+    "- Gap check: `task start` runs a worker only after a reviewer has judged that the work can be done from the "
+    "task node alone (what its worker is shown). If it lists gaps, the start is refused with the list: fill each "
+    "one on the task node (elements with references, its summary or goal), then run `task start` again.",
     "- Waiting on a worker or on reviews: run `planning wait --project <id> --node <node>` (it blocks until the "
     "node's worker has exited and its reviews are decided, up to 9 minutes, then reports failed reviews and how far "
     "the reviews got). Big nodes take longer than one wait: when it says not settled, run it again. Nothing "

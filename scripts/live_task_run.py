@@ -120,6 +120,10 @@ def main() -> int:
         assigned = cli(env, "task", "assign", node_id, "--agent", agent_id, "--branch", "none")
         brief = cli({**env, "PLANNING_TOKEN": assigned["worker_token"]}, "brief", node_id)["text"]
         print("--- worker start prompt (the brief, build log #72) ---\n" + brief + "\n---")
+        # roadmap step 12: a worker starts only once its task's gap check passed; passed here over HTTP, no model
+        httpx.post(f"{url}/nodes/{node_id}/gap-check", headers={"Authorization": f"Bearer {token}"},
+                   verify=str(CERT)).raise_for_status()
+        pass_all()
         WORKER_CWD.mkdir(parents=True, exist_ok=True)
         cli(env, "task", "start", node_id, "--agent", agent_id, "--token", assigned["worker_token"],
             "--dir", str(WORKER_CWD), "--model", "haiku", "--allow-tools", f"Bash(uv run --project {REPO} planning:*)")

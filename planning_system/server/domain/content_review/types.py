@@ -19,7 +19,9 @@ DEFAULT_LEASE = timedelta(minutes=10)
 TARGET_ELEMENT = "element"           # one GSN element of the argument (a node's Goal or a content element, #124)
 TARGET_SUPERSEDE = "supersede"       # an element against the newer reference that superseded one in its evidence
 TARGET_QUOTE_CHECK = "quote_check"   # a new user quote against every user quote cited in the project
-TARGET_KINDS = (TARGET_ELEMENT, TARGET_SUPERSEDE, TARGET_QUOTE_CHECK)
+TARGET_GAP_CHECK = "gap_check"       # a task node's worker brief: can the work be done from it alone? (step 12)
+TARGET_KINDS = (TARGET_ELEMENT, TARGET_SUPERSEDE, TARGET_QUOTE_CHECK, TARGET_GAP_CHECK)
+OVERRIDABLE_KINDS = frozenset({TARGET_ELEMENT, TARGET_SUPERSEDE, TARGET_GAP_CHECK})
 # keep a new node from being added (#99, #100, #124)
 GATING_KINDS = frozenset({TARGET_ELEMENT, TARGET_SUPERSEDE})
 
@@ -64,7 +66,8 @@ class ReviewRecord:
     target_kind: str = TARGET_ELEMENT
     against_reference_id: Optional[str] = None   # supersede: the newer reference; quote_check: the new user quote
     replaces_reference_id: Optional[str] = None  # supersede: the older (now superseded) reference the item cites
-    findings: tuple[str, ...] = ()               # quote_check: the earlier quotes (reference ids) it changes
+    findings: tuple[str, ...] = ()               # quote_check: the earlier quotes (reference ids) it changes;
+                                                 # gap_check: the gaps, one line each
     reviewed_with: Optional[ReviewedWith] = None  # the reviewer of the submitted verdict
     subject_version: Optional[str] = None        # element: fingerprint of what was put up for review
     judged_statement: str = ""                   # element / supersede: the statement as it was put up for review

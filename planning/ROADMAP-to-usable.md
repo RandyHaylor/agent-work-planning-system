@@ -143,6 +143,7 @@ Source: `/home/aikenyon/ai_skills_agents_resources/recursive-learning-harness/re
 
 **To build**
 - **Gap check before a task starts.** The concept says tasks get "what they need to know - FILLING IN ALL GAPS AND QUESTIONS THEY MIGHT HAVE - but NOT GIVE THEM ANYTHING THEY DONT NEED". Before a worker starts, a reviewer asks whether the work could be done from that task node alone, and what's missing. Gaps block the start. User: "Yes, add a gap check".
+  - *Status: built (build log #160, spec `05-spec-gap-check-resume-kb.md` section 1). Verified live: a vague task was refused with five gaps from the local gemma; after the summary was filled in, a new check passed and the worker started.*
 - **Resume after an escalation.** When a worker's escalation is answered, its earlier Claude session is resumed with the answer. If that session is unavailable or old, a fresh session starts from the task node, the worktree and the commits. User: "Resume, fallback fresh".
 - **Knowledge bases, restored.**
   - **What happened:** KBs were deferred by an agent's call (#16). The "submit kb proposals after work" hand-off rule was then reworded away in #146 without the user reviewing it.

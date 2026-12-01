@@ -187,6 +187,23 @@ def main() -> int:
             run(planner, "content", "add", str(task["id"]), "--type", "Goal", "--text", text,
                 "--refs", f"[{user_ref}:2-2]")
         run(planner, "nodes", "submit", str(task["id"]))
+        # roadmap step 12: a worker starts only once its task's gap check passed. Passed here over HTTP, no model;
+        # the element reviews taken meanwhile go back to the queue for the Haiku loop.
+        httpx.post(f"{url}/nodes/{task['id']}/gap-check", headers={"Authorization": f"Bearer {planner['PLANNING_TOKEN']}"},
+                   verify=str(CERT)).raise_for_status()
+        held = []
+        while (taken := httpx.post(f"{url}/reviews/take", json={"project_id": int(pid)}, headers=reviewer_headers,
+                                   verify=str(CERT))).status_code != 204:
+            packet = taken.json()
+            if packet.get("kind") == "gap_check":
+                httpx.post(f"{url}/reviews/{packet['review_id']}/verdict", headers=reviewer_headers,
+                           json={"passed": True, "reason": "setup", "findings": []}, verify=str(CERT)
+                           ).raise_for_status()
+            else:
+                held.append(packet["review_id"])
+        for review_id in held:
+            httpx.post(f"{url}/reviews/{review_id}/release", headers=reviewer_headers, verify=str(CERT)
+                       ).raise_for_status()
 
         # 1. a real Haiku task session (detached, own process group) and a real Haiku review loop
         run(planner, "task", "start", str(task["id"]), "--agent", worker_agent, "--token", assigned["worker_token"],

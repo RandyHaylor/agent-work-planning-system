@@ -117,6 +117,7 @@ CASES = [
     ("PUT", "/nodes/5/content/Sn1", {"text": "y", "tags": ["note"], "type": "Context"}, None,
      C.ReplaceNodeContent(5, "Sn1", "y", ("note",), "Context")),
     ("POST", "/nodes/5/submit", None, None, C.SubmitNode(5)),
+    ("POST", "/nodes/5/gap-check", None, None, C.CheckTaskGaps(5)),
     # the project's GSN argument (build log #124)
     ("GET", "/projects/1/argument", None, None, C.GetProjectArgument(1)),
     ("POST", "/projects/1/argument/links", {"relationship": "SupportedBy", "source": "S1", "target": "N5"}, None,
@@ -315,7 +316,7 @@ SAMPLE_ARGS = {
     "rotate_credential": (7,), "register_agent": ("a",), "create_project": ("P", "c"),
     "create_node": (1, "t", "build", "c"), "nodes_by_state": (1, "done"), "get_node": (5,),
     "children": (5,), "ancestors": (5,), "ready_children": (5,), "update_node": (5,), "move_node": (5, 2, 1),
-    "set_state": (5, "done"), "assign": (5, "a", "b"), "create_supplementary_task": (5, "tech_spike", "t", "c"),
+    "set_state": (5, "done"), "assign": (5, "a", "b"), "create_supplementary_task": (5, "tech_spike", "t", "c"), "gap_check": (5,),
     "add_content": (5, "x"), "replace_content": (5, 9, "y"), "context": (5,), "brief": (5, "planner"),
     "content_list": (5,), "resolve_content": (5, "Sn1", "n"), "withdraw_content": (5, "Sn1", "n"),
     "reader_toc": ("r",),

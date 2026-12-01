@@ -36,6 +36,13 @@ class ReviewLedger(ABC):
         project? content_reference_id = the element that first cites it here. Never gates."""
 
     @abstractmethod
+    def open_gap_check(self, project_id: int, node_id: int, content_reference_id: str,
+                       subject_version: str) -> ReviewRecord:
+        """The gap check before a task starts (roadmap step 12): can the work be done from the task's worker brief
+        alone, and what is missing? subject_version: the fingerprint of that brief. Its packet carries the brief as
+        it is when taken. Failed = gaps found (in findings). Never gates new nodes; it gates the task's start."""
+
+    @abstractmethod
     def supersede_for(self, content_reference_id: str) -> None:
         """Every not-yet-superseded record of that element -> superseded (resubmitted or closed); a decided record
         keeps its verdict and reason."""

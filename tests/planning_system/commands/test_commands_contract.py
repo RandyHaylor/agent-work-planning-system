@@ -259,6 +259,27 @@ def test_an_escalation_that_disputes_an_element_records_a_challenge_to_it(world)
               world["worker"])
 
 
+def test_gap_check_one_per_brief_version_reopened_when_the_planner_changes_the_node(authorizer, world):
+    """Roadmap step 12: a reviewer judges the task's worker brief; filling a gap changes the brief, so a new check."""
+    s = world["s"]
+    r, _ = runner(authorizer, s)
+    with pytest.raises(Forbidden):
+        r.run(C.CheckTaskGaps(world["task"].id), world["worker"])
+    first = r.run(C.CheckTaskGaps(world["task"].id), world["planner"])
+    assert (first.status, first.gaps) == ("pending", ())
+    assert r.run(C.CheckTaskGaps(world["task"].id), world["planner"]).review_id == first.review_id
+    packet = s.reviews.take_next(world["project"].id, "r")
+    assert packet.kind == "gap_check" and "YOU ONLY DO THIS ONE JOB" in packet.claim_text
+    s.reviews.submit(packet.review_id, "r", Verdict(False, "1 gap", findings=("where: no file path",)))
+    failed = r.run(C.CheckTaskGaps(world["task"].id), world["planner"])
+    assert (failed.review_id, failed.status, failed.gaps) == (first.review_id, "failed", ("where: no file path",))
+    s.tree.update(world["task"].id, context_summary="Write src/cache.py.")
+    second = r.run(C.CheckTaskGaps(world["task"].id), world["planner"])
+    assert second.review_id != first.review_id and second.status == "pending"
+    assert s.reviews.get(first.review_id).status == "superseded"
+    assert s.reviews.blocking_in_project(world["project"].id) == []
+
+
 @pytest.mark.parametrize("command,principal", [
     (C.GetCurrentPrincipal(), ADMIN),
     (C.StartAdminSession("admin-pw"), None),

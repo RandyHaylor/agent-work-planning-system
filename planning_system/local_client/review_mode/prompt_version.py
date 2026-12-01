@@ -6,7 +6,7 @@ import hashlib
 from pathlib import Path
 
 PROMPT_FILES = ("review_turns.py", "supersede_review.py", "quote_check.py", "verdict_parser.py",
-                "sentence_splitter.py", "gsn_type_questions.py")
+                "sentence_splitter.py", "gsn_type_questions.py", "gap_check.py")
 
 
 def prompt_version(directory: Path = Path(__file__).resolve().parent) -> str:

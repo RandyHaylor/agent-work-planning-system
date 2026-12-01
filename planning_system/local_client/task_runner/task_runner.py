@@ -9,6 +9,7 @@ from typing import Callable, Optional
 from ..harness_adapters import PersistentReviewerSessionHandle
 from ..process_liveness import is_alive
 from .interface import RunningSessionsRegistryInterface, TaskRunnerInterface
+from .task_gap_gate import TaskGapGate
 from .task_session_launcher import TaskSessionLauncher
 from .types import RunningSession, TaskStartRequest
 
@@ -16,15 +17,19 @@ from .types import RunningSession, TaskStartRequest
 class TaskRunner(TaskRunnerInterface):
 
     def __init__(self, launcher: TaskSessionLauncher, registry: RunningSessionsRegistryInterface,
-                 launch_guard: Optional[Callable[[], None]] = None):
-        """launch_guard: raises to refuse a start (a halted client, build log #68)."""
+                 launch_guard: Optional[Callable[[], None]] = None, start_gate: Optional[TaskGapGate] = None):
+        """launch_guard: raises to refuse a start (a halted client, build log #68); start_gate: the task's gap check
+        (roadmap step 12), raises TaskStartRefused while it has gaps."""
         self._launcher = launcher
         self._registry = registry
         self._launch_guard = launch_guard or (lambda: None)
+        self._start_gate = start_gate
         self._handles: dict[str, PersistentReviewerSessionHandle] = {}
 
     def start_task(self, request: TaskStartRequest) -> str:
         self._launch_guard()
+        if self._start_gate is not None:
+            self._start_gate.check(request)
         handle = self._launcher.launch(request)
         self._handles[request.agent_id] = handle
         self._registry.record(RunningSession(request.agent_id, request.node_id, request.role,

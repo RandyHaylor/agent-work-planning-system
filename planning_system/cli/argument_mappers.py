@@ -50,7 +50,8 @@ def task_start_request(arguments: dict, api) -> dict:
                                         arguments["role"] or DEFAULT_ROLE, worker_token(arguments),
                                         Path(arguments["working_directory"]),
                                         allowed_tools=tuple(arguments.get("allowed_tools") or ()),
-                                        model=arguments.get("model"))}
+                                        model=arguments.get("model"),
+                                        gap_check_wait_seconds=arguments.get("gap_check_wait_seconds") or 600.0)}
 
 
 def load_source(arguments: dict, api) -> dict:

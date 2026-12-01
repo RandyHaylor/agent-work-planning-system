@@ -58,6 +58,7 @@ class FakePlanningServer:
         self.review_packets: dict[str, dict] = {}
         self.halt_state: dict = {"system": False, "projects": []}
         self.links: dict[int, list] = {}         # project id -> hand-added argument links
+        self.gap_checks: dict[int, list] = {}    # node id -> the gap check answers still to give (step 12)
         self._fail_next: Optional[tuple[int, Any]] = None
         self._routes = self._build_routes()
 
@@ -96,6 +97,17 @@ class FakePlanningServer:
                 "citation": "[ref-1:1-1]", "origin": "user_exchange", "quoted_text": "I want X.",
                 "pre_text": "Agent: what do you want?", "full_text": "I want X."}]}
         return self.reviews[review_id]
+
+    def seed_gap_check(self, node_id: int, *states: dict) -> None:
+        """The gap check answers for a node, one per call (the last repeats); each {status, gaps?, reason?}.
+        Unseeded nodes answer passed (roadmap step 12)."""
+        self.gap_checks[node_id] = list(states)
+
+    def gap_check_for(self, node_id: int) -> dict:
+        states = self.gap_checks.get(node_id) or [{"status": "passed"}]
+        state = states.pop(0) if len(states) > 1 else states[0]
+        return {"review_id": f"rev-gap-{node_id}", "node_id": node_id, "status": state["status"],
+                "gaps": list(state.get("gaps", ())), "reason": state.get("reason", ""), "override_note": ""}
 
     # ---- request handling
     def handle(self, request: httpx.Request) -> httpx.Response:
@@ -230,6 +242,7 @@ class FakePlanningServer:
             ("POST", "/references/captured", True, self._captured_evidence),
             ("POST", f"/nodes/{n}/submit", True, lambda p, b, q, i: {
                 "node_id": self._node(i)["id"], "review_ids": [], "message": "submitted"}),
+            ("POST", f"/nodes/{n}/gap-check", True, lambda p, b, q, i: self.gap_check_for(int(i))),
             ("GET", f"/projects/{n}/argument", True, self._argument_view),
             ("POST", f"/projects/{n}/argument/links", True, lambda p, b, q, i: self._link(i, b, add=True)),
             ("POST", f"/projects/{n}/argument/links/remove", True, lambda p, b, q, i: self._link(i, b, add=False)),
@@ -573,6 +586,9 @@ class FakePlanningApiClient(PlanningApiClientInterface):
 
     def submit_node(self, node_id):
         return self._call("POST", f"/nodes/{node_id}/submit")
+
+    def gap_check(self, node_id):
+        return self._call("POST", f"/nodes/{node_id}/gap-check")
 
     def argument_show(self, project_id):
         return self._call("GET", f"/projects/{project_id}/argument")

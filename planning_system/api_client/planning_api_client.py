@@ -128,6 +128,9 @@ class PlanningApiClient(PlanningApiClientInterface):
     def submit_node(self, node_id):
         return self._call("POST", f"/nodes/{node_id}/submit")
 
+    def gap_check(self, node_id):
+        return self._call("POST", f"/nodes/{node_id}/gap-check")
+
     def argument_show(self, project_id):
         return self._call("GET", f"/projects/{project_id}/argument")
 

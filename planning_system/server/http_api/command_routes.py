@@ -314,6 +314,11 @@ def set_content_status(node_id: int, item: str, body: ContentStatusBody, princip
                                            body.type, _tuple(body.references)), principal)
 
 
+@router.post("/nodes/{node_id}/gap-check")
+def check_task_gaps(node_id: int, principal: Principal = Who, runner=Runner):
+    return _run(runner, C.CheckTaskGaps(node_id), principal)
+
+
 @router.post("/nodes/{node_id}/submit")
 def submit_node(node_id: int, principal: Principal = Who, runner=Runner):
     return _run(runner, C.SubmitNode(node_id), principal)
