@@ -214,6 +214,36 @@ def test_1_task_start_builds_request(harness):
     assert arguments["request"] == TaskStartRequest(3, "a1", "planner", "wt", Path("/w"))
 
 
+def test_task_start_reads_the_worker_token_from_a_file(harness, tmp_path):
+    """Roadmap step 9: the planner printed a worker token. `--token-file` keeps it off the command line (#148)."""
+    token_file = tmp_path / "tokens" / "w.token"
+    token_file.parent.mkdir()
+    token_file.write_text("wt-secret\n")
+    assert harness.run("task", "start", "3", "--agent", "a1", "--token-file", str(token_file), "--dir", "/w") == 0
+    assert harness.local.calls[0][1]["request"].token == "wt-secret"
+    assert harness.run("task", "start", "3", "--agent", "a1", "--dir", "/w") == 2       # neither --token nor a file
+
+
+def test_task_assign_writes_the_worker_token_to_a_file_and_never_prints_it(tmp_path):
+    """Roadmap step 9: "Where the planner put things. ... the worker token at `~/.config/`"; tokens are never printed
+    and never written outside the work directory: `task assign --token-file` writes it owner-only (#148)."""
+    api = RecordingPlanningApiClient(responses={"assign": {"node_id": 3, "worker_token": "wt-secret",
+                                                           "branch": "task/3-x"}})
+    command_line = PlanningCommandLine(CliDependencies(
+        api_factory=lambda settings: api, local_client_factory=lambda settings: RecordingLocalClient(),
+        admin_login_factory=lambda api: _FakeLogin(),
+        settings_from_environment=lambda env: ClientSettings("https://127.0.0.1:8443", None, env.get("PLANNING_TOKEN")),
+        launch_guidance_editor=lambda: None))
+    out = io.StringIO()
+    token_file = tmp_path / "tokens" / "w3.token"
+    assert command_line.run(["task", "assign", "3", "--agent", "w", "--token-file", str(token_file)], ENV, out,
+                            io.StringIO()) == 0
+    assert "wt-secret" not in out.getvalue()
+    assert json.loads(out.getvalue())["worker_token_file"] == str(token_file)
+    assert token_file.read_text() == "wt-secret" and oct(token_file.stat().st_mode & 0o777) == "0o600"
+    assert api.calls == [("assign", {"node_id": 3, "agent_id": "w", "branch": None})]
+
+
 @pytest.mark.parametrize("error", [NotFound("no node 9"), Forbidden("nope"), Invalid("bad state"),
                                    ApiError(500, {"detail": "boom"})])
 def test_2_contract_errors_exit_1_with_message_on_stderr(command_line_class, error):

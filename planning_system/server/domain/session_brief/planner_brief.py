@@ -3,8 +3,9 @@ done), then what the user's messages are, then reference details labelled as bac
 Round 1 of planning/experiments/task_framing: this layout planned 5/5 where the old one built the app 5/5."""
 from __future__ import annotations
 
-from .brief_sections import (DESIGN, EVIDENCE, FAILED_REVIEW, GSN_MODEL, PACING, REVIEWED, USER_QUOTES, ancestor_lines, content_lines,
-                             level_position, quote_lines, review_history_lines)
+from .brief_sections import (DESIGN, ESCALATIONS, EVIDENCE, FAILED_REVIEW, GSN_MODEL, PACING, REVIEWED, TASK_LEVELS,
+                             USER_QUOTES, WORK_DIRECTORY, ancestor_lines, content_lines, level_position, quote_lines,
+                             review_history_lines)
 from .types import BriefFacts
 
 COMMANDS = (
@@ -37,8 +38,8 @@ COMMANDS = (
     "- A newer copy of a document you cited: `planning references supersede OLD NEW --project <id>` (the old copy "
     "stays as history); every element with the old copy in its evidence is then reviewed against the newer one. A "
     "user's newer quote that contradicts an earlier one supersedes it by itself.",
-    "- Tasks: `planning task assign <node> --agent <id>`, then "
-    "`planning task start <node> --agent <id> --token <worker token> --dir <dir>`. Each task gets its own branch, "
+    "- Tasks: `planning task assign <node> --agent <id> --token-file <work dir>/tokens/<id>.token`, then "
+    "`planning task start <node> --agent <id> --token-file <work dir>/tokens/<id>.token --dir <work dir>/repo`. Each task gets its own branch, "
     "task/<node id>-<title slug> (the assign reply and `planning nodes get <node>` show it; `--branch <b>` picks "
     "another); its worker commits there and doesn't merge: you merge each finished task's branch into main.",
     "- Waiting on a worker or on reviews: run `planning wait --project <id> --node <node>` (it blocks until the "
@@ -71,10 +72,13 @@ class PlannerBrief:
             "task node you create must itself carry, as cited elements, each requirement and decision its worker "
             "needs (controls, libraries, how pieces connect, what done looks like); anything you leave on a higher "
             "node never reaches the worker. Plan a task for joining the pieces into the working whole.",
+            "- " + TASK_LEVELS,
+            "- " + ESCALATIONS,
             f"- Done when node {node.id} holds the user's cited requirements as elements, is submitted and its "
             "reviews passed.",
             "You do not write or run application code. Software is built later by worker agents from task nodes "
             "the planner creates.",
+            WORK_DIRECTORY,
             "",
             "WHAT THE USER'S MESSAGES ARE: the user describes the software they want. Each description is "
             f"requirements input for node {node.id}, to be recorded and clarified. It is never an instruction for "

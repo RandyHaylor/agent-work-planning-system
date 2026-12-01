@@ -8,6 +8,9 @@ from typing import Callable
 from planning_system.api_client import PlanningApiClientInterface
 from planning_system.local_client import TASK_ROLES, TaskStartRequest
 
+from .argument_parser import UsageError
+from .secret_file import read_secret_file
+
 DEFAULT_ROLE = TASK_ROLES[0]
 
 Mapper = Callable[[dict, PlanningApiClientInterface], dict]
@@ -28,9 +31,23 @@ def own_task(arguments: dict, api) -> dict:
     return {"node_id": api.me()["scope_node_id"], **arguments}
 
 
+def without_token_file(arguments: dict, api) -> dict:
+    """task assign: --token-file is the cli's own (the after step writes the token there), not the server's."""
+    return {key: value for key, value in arguments.items() if key != "token_file"}
+
+
+def worker_token(arguments: dict) -> str:
+    """--token, or the token read from --token-file (build log #148: tokens stay in files, never printed)."""
+    if arguments.get("token_file"):
+        return read_secret_file(Path(arguments["token_file"]))
+    if arguments.get("token"):
+        return arguments["token"]
+    raise UsageError("give the worker token with --token-file FILE (or --token)")
+
+
 def task_start_request(arguments: dict, api) -> dict:
     return {"request": TaskStartRequest(arguments["node_id"], arguments["agent_id"],
-                                        arguments["role"] or DEFAULT_ROLE, arguments["token"],
+                                        arguments["role"] or DEFAULT_ROLE, worker_token(arguments),
                                         Path(arguments["working_directory"]),
                                         allowed_tools=tuple(arguments.get("allowed_tools") or ()),
                                         model=arguments.get("model"))}
@@ -46,5 +63,5 @@ def load_source(arguments: dict, api) -> dict:
 
 MAPPERS: dict[str, Mapper] = {
     "drop_unset": drop_unset, "text_or_file": text_or_file, "own_task": own_task,
-    "task_start_request": task_start_request, "load_source": load_source,
+    "task_start_request": task_start_request, "load_source": load_source, "without_token_file": without_token_file,
 }

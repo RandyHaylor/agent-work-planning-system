@@ -2,11 +2,14 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any, Callable, Mapping, Optional
 
 from planning_system.admin_login import AdminLoginInterface
 from planning_system.api_client import ClientSettings, PlanningApiClientInterface
 from planning_system.local_client import LocalClientInterface
+
+from .secret_file import write_secret_file
 
 EXIT_OK = 0
 EXIT_SERVER_ERROR = 1
@@ -56,3 +59,4 @@ class CliDependencies:
     settings_from_environment: Callable[[Mapping[str, str]], ClientSettings]
     launch_guidance_editor: Callable[[], None]
     store_quote_key: Callable[[str], None] = lambda token: None   # client_credentials (spec: "stored by client_credentials")
+    write_secret_file: Callable[[Path, str], None] = write_secret_file   # `task assign --token-file` (build log #148)

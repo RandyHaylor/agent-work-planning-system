@@ -107,9 +107,13 @@ COMMANDS: tuple[CommandSpec, ...] = (
     # Tasks (planner)
     CommandSpec(("task", "assign"), TARGET_API, "assign", (
         NODE_ID, Arg("--agent", "agent_id", required=True),
-        Arg("--branch", "branch", help="default: the task's own branch task/<node id>-<title slug> (build log #91)"))),
+        Arg("--branch", "branch", help="default: the task's own branch task/<node id>-<title slug> (build log #91)"),
+        Arg("--token-file", "token_file", help="write the worker token to this file (owner-only) instead of "
+                                               "printing it; keep it in your work directory (build log #148)")),
+        mapper="without_token_file", after="save_worker_token"),
     CommandSpec(("task", "start"), TARGET_LOCAL, "start_task", (
-        NODE_ID, Arg("--agent", "agent_id", required=True), Arg("--token", "token", required=True),
+        NODE_ID, Arg("--agent", "agent_id", required=True), Arg("--token", "token"),
+        Arg("--token-file", "token_file", help="read the worker token from this file (instead of --token)"),
         Arg("--dir", "working_directory", required=True), Arg("--role", "role"), Arg("--model", "model"),
         Arg("--allow-tools", "allowed_tools", "strs")),
         mapper="task_start_request"),

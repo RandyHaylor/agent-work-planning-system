@@ -49,8 +49,8 @@ Tree
 - `planning supplementary create --kind tech_spike|requirement_request --title --summary` -> `POST /nodes/{own task}/supplementary` (worker; task id from `GET /me`)
 
 Tasks (planner)
-- `planning task assign ID --agent A --branch B` -> `POST /nodes/{id}/assign`; prints node + worker token
-- `planning task start ID --agent A --token T --dir D [--role worker|planner]` (local) -> session runner; reads `GET /guidance/{role}` + `GET /nodes/{id}/context`
+- `planning task assign ID --agent A --branch B [--token-file F]` -> `POST /nodes/{id}/assign`; prints node + worker token, or with `--token-file` writes the token to F (owner-only, 0600) and prints `worker_token_file` instead (build log #148)
+- `planning task start ID --agent A (--token-file F | --token T) --dir D [--role worker|planner]` (local) -> session runner; reads `GET /guidance/{role}` + `GET /nodes/{id}/context`
 - `planning task stop A` (local) -> terminates the session
 - `planning task list` (local) -> sessions this client started and whether alive
 - `planning review ask "question" [--context PATH...]` (local) -> review_worker

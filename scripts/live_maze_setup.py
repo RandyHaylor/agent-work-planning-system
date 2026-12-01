@@ -6,7 +6,9 @@ This script only prepares infrastructure, then exits:
   - project node, planner credential, quote key stored in the run's client home
   - a standing "citation review" task with a worker token, and a Haiku review loop (profile haiku; compare mode is for experiments only, build log #101) started
     detached and registered in the client home, so `planning halt` covers it
-  - work folder OUTSIDE the repo: .claude/settings.json with the two capture hooks + permission to run `planning`,
+  - work folder OUTSIDE the repo, which is the planner's work directory (build log #148): the planner session starts
+    there, the project's repo goes in repo/, every token in tokens/ (0700; files 0600, written by `--token-file`);
+    .claude/settings.json with the two capture hooks + permission to run `planning`,
     bin/planning wrapper, planner system prompt (the server's short planner brief, then planner guidance; build log #72),
     start-planner.sh (launches `claude --model haiku` with that prompt), state.json (ids, pids; no secrets)
 Usage: uv run python -I scripts/live_maze_setup.py
@@ -38,7 +40,8 @@ CERT = REPO / "certs" / "server.crt"
 WORK = Path("/tmp/maze-planner")
 CLIENT_HOME = WORK / "client-home"
 STATE = WORK / "state.json"
-REVIEWER_TOKEN = WORK / "reviewer.token"          # 0600; read by --restart-review-loop, never printed
+TOKENS = WORK / "tokens"                          # 0700; the planner's worker tokens go here too (build log #148)
+REVIEWER_TOKEN = TOKENS / "reviewer-1.token"      # 0600; read by --restart-review-loop, never printed
 PLANNING_BIN = REPO / ".venv" / "bin" / "planning"
 
 
@@ -57,13 +60,6 @@ def cli(env: dict, *args: str) -> dict:
 def write_executable(path: Path, text: str) -> None:
     path.write_text(text)
     path.chmod(path.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP)
-
-
-def write_secret(path: Path, value: str) -> None:
-    """Owner-only file, created 0600 before the secret is written."""
-    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(fd, "w") as f:
-        f.write(value)
 
 
 def start_review_loop(project_id: int, log_mode: str) -> subprocess.Popen:
@@ -85,6 +81,7 @@ def setup() -> None:
     WORK.mkdir(parents=True)
     (WORK / "bin").mkdir(exist_ok=True)
     (WORK / ".claude").mkdir(exist_ok=True)
+    TOKENS.mkdir(mode=0o700)
     base = {**os.environ, "PLANNING_DSN": f"postgresql+psycopg://planner:{pw}@127.0.0.1:5433/{DB}",
             "PLANNING_CLIENT_HOME": str(CLIENT_HOME)}
     drop_db(pw)
@@ -112,10 +109,9 @@ def setup() -> None:
 
     review_node = cli(planner, "nodes", "create", "--parent", str(project["id"]), "--title", "citation review",
                       "--level", "build", "--summary", "Standing task: review cited claims.", "--labels", "review")
-    review_assign = cli(planner, "task", "assign", str(review_node["id"]), "--agent", "reviewer-1",
-                        "--branch", "main")
+    cli(planner, "task", "assign", str(review_node["id"]), "--agent", "reviewer-1", "--branch", "main",
+        "--token-file", str(REVIEWER_TOKEN))
     cli(planner, "nodes", "state", str(review_node["id"]), "in_progress")
-    write_secret(REVIEWER_TOKEN, review_assign["worker_token"])
     loop = start_review_loop(project["id"], "w")
 
     # the planner's ordinary Claude Code session: hooks + permission to use the planning CLI, nothing else special

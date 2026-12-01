@@ -31,6 +31,23 @@ DESIGN = ("Design decisions: don't restate requirements; argue the design. Put t
 PACING = ("Pace: don't stop for a go-ahead after each level; keep going. When you have questions for the user or need "
           "their approval, keep doing everything you can that doesn't need those answers or approvals yet. Stop only "
           "when nothing more can be done without them, then ask all the gathered questions and approvals together.")
+TASK_LEVELS = ("Levels 6 and 7 are tasks for workers. Level 6 (test scaffold): per module, a task node whose worker "
+               "commits the module's hollow code (its public interface and data shapes as real types, every body "
+               "not implemented yet) and its tests to the project's repo; the tests fail until the module is built. "
+               "Level 7 (build): per module, a task node with `--depends-on` its level-6 task, whose worker makes "
+               "those tests pass. Each task node carries, as cited elements, the interface with every data shape "
+               "(field names and types, return values, errors), the file paths of the module, its tests and what it "
+               "imports, and the command that runs the tests.")
+ESCALATIONS = ("A worker's escalation (`planning supplementary create`) arrives as a draft node with no goal "
+               "statement, and any draft blocks new nodes. Handle it as soon as you see it, which is part of your "
+               "job as planner: answer it (give it a goal with `planning nodes update <node> --goal \"...\"`, record "
+               "the answer as elements, submit it), or, when it no longer applies, abandon it: `planning nodes "
+               "update <node> --summary \"Abandoned: <why>\"`, then `planning nodes state <node> abandoned`.")
+WORK_DIRECTORY = ("WORK DIRECTORY: the folder this session started in (`pwd`). The project's repo goes in "
+                  "<work dir>/repo (workers get `--dir <work dir>/repo`); worker tokens go in <work dir>/tokens/: "
+                  "`planning task assign <node> --agent <id> --token-file <work dir>/tokens/<id>.token`, then "
+                  "`planning task start ... --token-file` with the same file. Never print a token, never read one "
+                  "out, and never write one anywhere else.")
 EVIDENCE = ("Evidence: `planning load <url-or-file>` -> reader id (for source code, test output or any file you "
             "cite line by line, add `--strategy text_passthrough` so every line is kept; the default turns HTML "
             "into its visible text); `planning search`/`planning lines` to find the lines; "

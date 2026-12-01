@@ -132,7 +132,7 @@ def test_4_planner_brief_has_project_node_levels_quotes_and_rules_pointer(env):
     assert "planning content withdraw <node> <item> --note" in text
     assert "goal statement so far: (none yet)" in text
     # build log #86 (6): each task has its own branch; workers commit there, the planner merges
-    assert "`planning task assign <node> --agent <id>`" in text and "task/<node id>-<title slug>" in text
+    assert "`planning task assign <node> --agent <id> --token-file" in text and "task/<node id>-<title slug>" in text
     assert "you merge each finished task's branch into main" in text
 
 
@@ -190,6 +190,37 @@ def test_4f_planner_brief_says_keep_going_and_gather_questions(env):
                      "ask all the gathered questions and approvals together"):
         assert expected in text
     assert "go-ahead" not in briefs.brief(task.id, WORKER, LEVELS).text
+
+
+def test_4g_planner_brief_makes_test_scaffolds_tasks_that_reach_the_repo(env):
+    """Roadmap step 9 (build log #148): "Test scaffolds (level 6) never become files. ... The scaffold has to reach
+    the repo or the task node as part of the process." Lead: level 6 = tasks whose workers commit hollow modules +
+    tests; build tasks depend on them and carry interfaces with data shapes and file paths."""
+    briefs, (_, _, task), _ = env
+    text = briefs.brief(task.id, PLANNER, LEVELS).text
+    for expected in ("Level 6 (test scaffold)", "commits the module's hollow code", "and its tests",
+                     "Level 7 (build)", "`--depends-on` its level-6 task", "every data shape", "file paths"):
+        assert expected in text
+
+
+def test_4h_planner_brief_handles_worker_escalation_drafts_at_once(env):
+    """Roadmap step 9: "A worker's escalation node blocks the project. ... Planner guidance must cover handling
+    escalation drafts. Keep "drafts block"" (build log #148)."""
+    briefs, (_, _, task), _ = env
+    text = briefs.brief(task.id, PLANNER, LEVELS).text
+    for expected in ("escalation", "draft node with no goal statement", "`planning nodes state <node> abandoned`",
+                     "--summary \"Abandoned: <why>\"", "part of your job"):
+        assert expected in text
+
+
+def test_4i_planner_brief_gives_a_work_directory_and_keeps_tokens_in_files(env):
+    """Roadmap step 9: "It created the project repo at `/home/aikenyon/maze-game` and the worker token at
+    `~/.config/`. The setup or brief should give a work directory for these." (build log #148)."""
+    briefs, (_, _, task), _ = env
+    text = briefs.brief(task.id, PLANNER, LEVELS).text
+    for expected in ("WORK DIRECTORY", "<work dir>/repo", "<work dir>/tokens/", "--token-file",
+                     "Never print a token"):
+        assert expected in text
 
 
 def test_5_briefs_are_short_and_not_json(env):

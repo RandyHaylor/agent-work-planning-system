@@ -80,6 +80,9 @@ class FakeCommandLine(CommandLineInterface):
             return EXIT_USAGE
         try:
             result = self._dispatch(spec, parsed, settings)
+        except _UsageError as error:
+            print(f"usage error: {error}", file=stderr)
+            return EXIT_USAGE
         except (DomainError, ApiError) as error:
             print(f"error: {type(error).__name__}: {error}", file=stderr)
             return EXIT_SERVER_ERROR
@@ -120,8 +123,15 @@ def _own_task(arguments: dict, api) -> dict:
 
 
 def _task_start_request(arguments: dict, api) -> dict:
+    token = Path(arguments["token_file"]).read_text().strip() if arguments.get("token_file") else arguments["token"]
+    if not token:
+        raise _UsageError("no worker token")
     return {"request": TaskStartRequest(arguments["node_id"], arguments["agent_id"], arguments["role"] or "worker",
-                                        arguments["token"], Path(arguments["working_directory"]))}
+                                        token, Path(arguments["working_directory"]))}
+
+
+def _without_token_file(arguments: dict, api) -> dict:
+    return {key: value for key, value in arguments.items() if key != "token_file"}
 
 
 def _load_source(arguments: dict, api) -> dict:
@@ -132,4 +142,5 @@ def _load_source(arguments: dict, api) -> dict:
 
 
 _MAPPERS = {"drop_unset": _drop_unset, "text_or_file": _text_or_file, "own_task": _own_task,
-            "task_start_request": _task_start_request, "load_source": _load_source}
+            "task_start_request": _task_start_request, "load_source": _load_source,
+            "without_token_file": _without_token_file}

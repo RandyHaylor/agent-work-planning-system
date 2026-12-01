@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import os
 import sys
+from pathlib import Path
 from typing import Any, Mapping, Optional, Sequence, TextIO
 
 from planning_system.api_client import ApiError
@@ -40,6 +41,9 @@ class PlanningCommandLine(CommandLineInterface):
             return EXIT_USAGE
         try:
             result = self._dispatch(spec, parsed, settings)
+        except UsageError as error:
+            print(f"usage error: {error}", file=stderr)
+            return EXIT_USAGE
         except (DomainError, ApiError) as error:
             print(f"error: {type(error).__name__}: {error}", file=stderr)
             return EXIT_SERVER_ERROR
@@ -47,10 +51,9 @@ class PlanningCommandLine(CommandLineInterface):
         return EXIT_OK
 
     def _dispatch(self, spec: CommandSpec, parsed: argparse.Namespace, settings) -> Any:
-        arguments = {**spec.fixed, **{arg.dest: getattr(parsed, arg.dest) for arg in spec.arguments}}
+        given = {**spec.fixed, **{arg.dest: getattr(parsed, arg.dest) for arg in spec.arguments}}
         api = self._dependencies.api_factory(settings)
-        if spec.mapper:
-            arguments = MAPPERS[spec.mapper](arguments, api)
+        arguments = MAPPERS[spec.mapper](dict(given), api) if spec.mapper else given
         targets = {
             TARGET_API: lambda: getattr(api, spec.method)(**arguments),
             TARGET_LOCAL: lambda: getattr(self._dependencies.local_client_factory(settings), spec.method)(**arguments),
@@ -59,13 +62,24 @@ class PlanningCommandLine(CommandLineInterface):
             TARGET_GUIDANCE_EDITOR: lambda: self._dependencies.launch_guidance_editor(),
         }
         result = targets[spec.target]()
-        if spec.after:
-            self._after_steps()[spec.after](result)
-        return result
+        return self._after_steps()[spec.after](result, given) if spec.after else result
 
     def _after_steps(self) -> dict:
-        return {"store_quote_key": lambda result: self._dependencies.store_quote_key(result["token"])
-                if isinstance(result, dict) and "token" in result else None}
+        """Local steps on a command's result (given = the command's own arguments); each returns what is printed."""
+        return {"store_quote_key": self._store_quote_key, "save_worker_token": self._save_worker_token}
+
+    def _store_quote_key(self, result, given):
+        if isinstance(result, dict) and "token" in result:
+            self._dependencies.store_quote_key(result["token"])
+        return result
+
+    def _save_worker_token(self, result, given):
+        """task assign --token-file: the token goes to that file (owner-only) and is not printed (build log #148)."""
+        if not given.get("token_file") or not isinstance(result, dict) or "worker_token" not in result:
+            return result
+        self._dependencies.write_secret_file(Path(given["token_file"]), result["worker_token"])
+        shown = {key: value for key, value in result.items() if key != "worker_token"}
+        return {**shown, "worker_token_file": given["token_file"]}
 
 
 def _launch_guidance_editor() -> None:
