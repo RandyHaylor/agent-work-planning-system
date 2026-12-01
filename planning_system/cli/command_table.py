@@ -137,7 +137,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
     # Content reviews (05-spec-citation-enforcement-and-review.md "CLI"); serve runs under the review task's token
     CommandSpec(("review", "serve"), TARGET_LOCAL, "serve_reviews", (
         Arg("--project", "project_id", "int", required=True),
-        Arg("--profile", "profile", help="reviewer profile from config/reviewer_profiles.json (default: local)"),
+        Arg("--profile", "profile", help="reviewer profile name (default: local)"),
         Arg("--backend", "backend", help="overrides the profile: local_llm | claude_code"), Arg("--model", "model"),
         Arg("--granularity", "granularity", help="overrides the profile: per_sentence | bulk | both (compare mode: "
                                                  "each method in its own conversation; fails if either fails; "

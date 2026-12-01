@@ -29,8 +29,8 @@ class StoredQuoteKey(ClientCredentialsPort):
     def quote_key(self) -> str:
         key = self._credentials.read_quote_key()
         if not key:
-            raise Forbidden("this install has no quote key (admin: `planning credentials quote-key`, "
-                            "then store it with the local client)")
+            # build log #156: agents read this; it names no command, key, path or config
+            raise Forbidden("evidence capture is not set up on this machine; tell the operator")
         return key
 
 
