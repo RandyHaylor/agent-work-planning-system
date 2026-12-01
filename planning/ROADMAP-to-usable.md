@@ -138,6 +138,26 @@ An agent with only RUNNING.md and the CLI help took a three.js maze project to m
 - **The quote/capture key (decided and built 2026-12-01, build log #156-#159).** It was a plain file the agents' OS user could read, so an agent could in principle store a fake user quote or captured record. User: "Can't we make the system they access just an endpoint on the server system, completely hiding any implementation detail from them about the entire system?"; approved three cheap fixes ("Yes"); and "we can have agent prompting suggesting sandboxing as an option and the responsibility of the implementer of this system, not within the scope of features provided but would be compatible if used". Built: agents' prompts and errors name only their own commands (#156); the key is in the OS keyring or a sealed file, never a plain file, and never printed (#157); the capture routes accept only the client's signed, nonce'd request (#158); RUNNING.md and the admin agent's injections say isolating agents is the implementer's responsibility, recommended (#159). Still open by design: a same-user agent that goes out of its way can still reach the key; isolation closes that.
 - **Kept out of this step: test-integrity enforcement** (locking tests by hash). User: "If you write code you write tests. We seem to have drifted away from being able to reference work into testing".
 
+## 12. Ideas from the recursive-harness concept (reviewed with the user 2026-12-01)
+Source: `/home/aikenyon/ai_skills_agents_resources/recursive-learning-harness/recursive-learning-harness.txt`.
+
+**To build**
+- **Gap check before a task starts.** The concept says tasks get "what they need to know - FILLING IN ALL GAPS AND QUESTIONS THEY MIGHT HAVE - but NOT GIVE THEM ANYTHING THEY DONT NEED". Before a worker starts, a reviewer asks whether the work could be done from that task node alone, and what's missing. Gaps block the start. User: "Yes, add a gap check".
+- **Resume after an escalation.** When a worker's escalation is answered, its earlier Claude session is resumed with the answer. If that session is unavailable or old, a fresh session starts from the task node, the worktree and the commits. User: "Resume, fallback fresh".
+- **Knowledge bases, restored.**
+  - **What happened:** KBs were deferred by an agent's call (#16). The "submit kb proposals after work" hand-off rule was then reworded away in #146 without the user reviewing it.
+  - **Decision:** put the rule back and build KBs as the concept's nested wiki: a table of contents with short summaries, read by drilling down or searching, written while working, never dumped into context. User: "Restore the rule + build KBs".
+
+**To A/B test before deciding.** Run the same task creations with and without each idea, everything else identical, and compare.
+- **2D scope** in planner guidance: avoid tasks that are too wide or too deep. User: "Let's plan to do a test including it or not in prompting for a few test task creations (identical otherwise) and see if it has a positive impact."
+- **Requirement checklists per task category,** from the ai-prompt-builder catalog. User: "A/B test it first".
+- **Loading only the rules for the detected task type.** User: "A/B test it first".
+- **A recursive mode,** where nodes split work or do it themselves, as an alternative mode only. User: "Let's a/b to see if a recursive mode makes sense, but we wouldn't replace the primary mode".
+
+**Not taken**
+- **Questions triaged level by level up the tree.** User: "No".
+- **Automated self-improvement loop.** User: "No".
+
 ## Rules for every step
 - Requirements are the user's words. Inferences are marked as interpretations.
 - Nothing is removed unless it was asked for.
