@@ -127,15 +127,19 @@ def changed(*items):
     return json.dumps({"changed": [{"quote": q, "reason": r} for q, r in items]})
 
 
+def confirm(changes, reason="r"):
+    return json.dumps({"changes": changes, "reason": reason})
+
+
 def test_quote_check_lists_every_quote_in_one_call_and_returns_findings():
-    conversation = Scripted(changed(("U2", "replaces 72 with 24")))
+    conversation = Scripted(changed(("U2", "replaces 72 with 24")), confirm(True))
     verdict = QuoteCheck().run(quote_packet(3), conversation)
     assert verdict == Verdict(False, "contradicts or replaces U2 (ref-q2): replaces 72 with 24", None, ("ref-q2",))
-    [turn] = conversation.all_turns
+    turn = conversation.all_turns[0]
     for expected in ('Agent asked: "Is 72 hours still right?"\nUser answered: "Make it 24 hours."',
                      '[U1] agent asked: "Q?" / user answered: "answer 1"', "[U3]", '"changed"'):
         assert expected in turn
-    assert conversation.max_tokens == [600]
+    assert conversation.max_tokens[0] == 600
 
 
 def test_quote_check_flags_only_contradictions_and_replacements():
@@ -146,6 +150,28 @@ def test_quote_check_flags_only_contradictions_and_replacements():
     assert "narrows, widens" not in turn and "adds to" not in turn
 
 
+def test_each_flag_is_confirmed_alone_in_a_fresh_conversation():
+    """Live probe 2026-12-01: about 1 in 10 runs flagged the technology choice as replacing "no constraints". A flag
+    counts only when a second, fresh call shown just the two answers says the newer answer changes the earlier one."""
+    conversation = Scripted(changed(("U2", "replaces 72 with 24")), confirm(True, "24 is not 72"))
+    verdict = QuoteCheck().run(quote_packet(3), conversation)
+    assert verdict.findings == ("ref-q2",)
+    confirmation = conversation.opened[-1]
+    assert confirmation is not conversation.opened[1] and len(confirmation.turns) == 1
+    [turn] = confirmation.turns
+    assert '"answer 2"' in turn and '"Make it 24 hours."' in turn and "[U1]" not in turn and '"changes"' in turn
+
+
+def test_a_flag_the_confirmation_does_not_uphold_is_dropped():
+    verdict = QuoteCheck().run(quote_packet(2), Scripted(changed(("U1", "x")), confirm(False, "different questions")))
+    assert verdict == Verdict(True, "contradicts or replaces none of 2 earlier quotes")
+
+
+def test_an_unreadable_confirmation_raises():
+    with pytest.raises(UnparseableVerdict):
+        QuoteCheck().run(quote_packet(1), Scripted(changed(("U1", "x")), "no idea"))
+
+
 def test_quote_check_no_change_passes():
     assert QuoteCheck().run(quote_packet(2), Scripted(changed())) == \
         Verdict(True, "contradicts or replaces none of 2 earlier quotes")
@@ -153,10 +179,10 @@ def test_quote_check_no_change_passes():
 
 def test_quote_check_batches_in_fresh_conversations_and_keeps_numbering():
     """Roadmap step 6 (build log #144): "A fresh Claude conversation for each quote-check batch", the first included."""
-    first = Scripted(changed(), changed(("U45", "contradicts")))
+    first = Scripted(changed(), changed(("U45", "contradicts")), confirm(True))
     verdict = QuoteCheck(batch_size=40).run(quote_packet(45), first)
-    assert len(first.opened) == 3 and first.opened[1] is not first.opened[2]      # one fresh conversation per batch
-    assert [len(c.turns) for c in first.opened] == [0, 1, 1]                     # nothing on the review's own
+    assert first.opened[1] is not first.opened[2]                                 # one fresh conversation per batch
+    assert [len(c.turns) for c in first.opened] == [0, 1, 1, 1]           # nothing on the review's own; 1 confirm
     assert "[U41]" in first.opened[2].turns[0] and "[U40]" not in first.opened[2].turns[0]
     assert verdict.findings == ("ref-q45",)
 
@@ -164,13 +190,13 @@ def test_quote_check_batches_in_fresh_conversations_and_keeps_numbering():
 @pytest.mark.parametrize("worker_class", [FakeReviewWorker, ReviewWorker])
 def test_each_quote_check_batch_on_claude_gets_a_new_claude_session(worker_class):
     """Roadmap step 6 (build log #144): "A fresh Claude conversation for each quote-check batch." """
-    answers = iter([changed(), changed(("U45", "contradicts"))])
+    answers = iter([changed(), changed(("U45", "contradicts")), confirm(True)])
     adapter = FakeAiCliAdapter(lambda handle, prompt: next(answers))
     conversation = ReviewWorkerConversation(worker_class(adapter))
     verdict = QuoteCheck(batch_size=40).run(quote_packet(45), conversation)
     assert verdict.findings == ("ref-q45",)
-    assert len(adapter.sessions) == 2 and not adapter.sessions[0].alive                # one session per batch
-    assert ["[U41]" in s.prompts[-1] for s in adapter.sessions] == [False, True]
+    assert len(adapter.sessions) == 3 and not adapter.sessions[0].alive    # one session per batch, one per confirm
+    assert ["[U41]" in s.prompts[-1] for s in adapter.sessions] == [False, True, False]
 
 
 def test_quote_check_without_earlier_quotes_asks_nothing():
@@ -180,7 +206,7 @@ def test_quote_check_without_earlier_quotes_asks_nothing():
 
 def test_quote_check_ignores_a_label_it_did_not_list():
     """A label the reviewer names that was not in its batch is ignored; the rest of the answer still counts."""
-    verdict = QuoteCheck().run(quote_packet(2), Scripted(changed(("U9", "x"), ("U2", "replaces"))))
+    verdict = QuoteCheck().run(quote_packet(2), Scripted(changed(("U9", "x"), ("U2", "replaces")), confirm(True)))
     assert verdict.findings == ("ref-q2",)
     assert QuoteCheck().run(quote_packet(2), Scripted(changed(("U9", "x")))).passed
 

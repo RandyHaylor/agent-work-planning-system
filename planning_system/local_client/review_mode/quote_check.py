@@ -26,6 +26,12 @@ ALL_QUOTES = ("NEW REVIEW {review_id}. Ignore every earlier review in this sessi
               '\n\nNEW STATEMENT:\n{new}\n\nEARLIER QUOTES:\n{quotes}\n\nList every earlier quote the new statement '
               'contradicts or replaces. Reply with exactly one JSON object: '
               '{{"changed": [{{"quote": "U1", "reason": "<=15 words"}}]}} (empty list if none).')
+CONFIRM = ("NEW REVIEW {review_id}. Ignore every earlier review in this session.\n"
+           "Two answers from the same user. Does the newer answer change something the earlier answer settled "
+           "(another value, the opposite, or no longer wanting it)? An answer settles only what its question asked "
+           "about: a choice about something the earlier question did not ask about changes nothing.\n\n"
+           "EARLIER ANSWER:\n{earlier}\n\nNEWER ANSWER:\n{new}\n\n"
+           'Reply with exactly one JSON object: {{"changes": true|false, "reason": "<=15 words"}}')
 
 log = logging.getLogger(__name__)
 
@@ -55,6 +61,8 @@ class QuoteCheck(ReviewMethod):
                                        quotes="\n".join(_quote_line(label, quotes[label]) for label in batch))
             talk = conversation.fresh()          # every batch, the first included (build log #144)
             changed.update(self._read(talk.say(prompt, max_tokens=CHECK_MAX_TOKENS), batch))
+        changed = {label: reason for label, reason in changed.items()
+                   if self._confirmed(packet, quotes[label], conversation)}
         if not changed:
             return Verdict(True, f"contradicts or replaces none of {len(labels)} earlier quotes")
         ordered = sorted(changed, key=labels.index)
@@ -62,6 +70,20 @@ class QuoteCheck(ReviewMethod):
                            for label in ordered)
         findings = tuple(dict.fromkeys(quotes[label].reference_id for label in ordered))
         return Verdict(False, reason, None, findings)
+
+    @staticmethod
+    def _confirmed(packet: ReviewPacket, earlier: ResolvedCitation, conversation: ReviewConversation) -> bool:
+        """A flag counts only if a fresh call shown just the two answers says the newer one changes the earlier one
+        (build log #164: the list call alone flagged a non-contradiction in about 1 of 10 runs)."""
+        prompt = CONFIRM.format(review_id=packet.review_id, earlier=_statement(earlier),
+                                new=_statement(packet.subject))
+        answer = conversation.fresh().say(prompt)
+        data = find_json_object(answer, lambda d: isinstance(d.get("changes"), bool))
+        if data is None:
+            raise UnparseableVerdict(f"no changes answer from reviewer: {answer[:300]!r}")
+        if not data["changes"]:
+            log.info("quote check: dropped a flag the confirmation did not uphold: %s", data.get("reason"))
+        return data["changes"]
 
     @staticmethod
     def _read(answer: str, batch: list[str]) -> dict[str, str]:
