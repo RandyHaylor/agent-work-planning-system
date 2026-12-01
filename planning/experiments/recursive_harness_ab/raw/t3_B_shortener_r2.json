@@ -1,0 +1,549 @@
+[
+ {
+  "type": "system",
+  "subtype": "init",
+  "cwd": "/tmp/rh-ab",
+  "session_id": "0c03dcc3-e184-40f1-99d0-3b0d31168976",
+  "tools": [],
+  "mcp_servers": [],
+  "model": "claude-haiku-5-5",
+  "permissionMode": "default",
+  "slash_commands": [
+   "deep-research",
+   "design",
+   "design-sync",
+   "dataviz",
+   "update-config",
+   "verify",
+   "debug",
+   "code-review",
+   "simplify",
+   "batch",
+   "fewer-permission-prompts",
+   "doctor",
+   "claude-approvals",
+   "loop",
+   "schedule",
+   "claude-api",
+   "workflow-authoring",
+   "run",
+   "run-skill-generator",
+   "plugin-authoring",
+   "advisor",
+   "agents",
+   "auto-mode-setup",
+   "autocompact",
+   "clear",
+   "color",
+   "compact",
+   "config",
+   "output-style",
+   "context",
+   "effort",
+   "fast",
+   "focus",
+   "heapdump",
+   "init",
+   "mcp",
+   "import",
+   "model",
+   "__remote-workflow",
+   "workflow-launch-exec",
+   "reload-plugins",
+   "reload-skills",
+   "rename",
+   "ultrareview",
+   "security-review",
+   "usage-credits",
+   "extra-usage",
+   "usage",
+   "insights",
+   "recap",
+   "skill-doctor",
+   "goal",
+   "design-consent",
+   "design-revoke",
+   "list-agents",
+   "team-onboarding"
+  ],
+  "terminal_slash_commands": [
+   "doctor",
+   "color",
+   "focus",
+   "reload-plugins"
+  ],
+  "apiKeySource": "none",
+  "claude_code_version": "2.1.333",
+  "output_style": "default",
+  "agents": [
+   "claude",
+   "Explore",
+   "general-purpose",
+   "Plan",
+   "statusline-setup",
+   "web-fetch"
+  ],
+  "skills": [
+   "deep-research",
+   "design",
+   "design-sync",
+   "dataviz",
+   "update-config",
+   "verify",
+   "debug",
+   "code-review",
+   "simplify",
+   "batch",
+   "fewer-permission-prompts",
+   "doctor",
+   "claude-approvals",
+   "loop",
+   "schedule",
+   "claude-api",
+   "workflow-authoring",
+   "run",
+   "run-skill-generator",
+   "plugin-authoring"
+  ],
+  "plugins": [
+   {
+    "name": "cc-plugin-sec-default",
+    "path": "builtin",
+    "source": "cc-plugin-sec-default@builtin"
+   },
+   {
+    "name": "cc-plugin-agents-md",
+    "path": "builtin",
+    "source": "cc-plugin-agents-md@builtin"
+   },
+   {
+    "name": "cc-plugin-telemetry",
+    "path": "builtin",
+    "source": "cc-plugin-telemetry@builtin"
+   },
+   {
+    "name": "cc-plugin-privacy",
+    "path": "builtin",
+    "source": "cc-plugin-privacy@builtin"
+   },
+   {
+    "name": "cc-plugin-plugin-authoring",
+    "path": "builtin",
+    "source": "cc-plugin-plugin-authoring@builtin"
+   },
+   {
+    "name": "cc-plugin-verbs",
+    "path": "builtin",
+    "source": "cc-plugin-verbs@builtin"
+   },
+   {
+    "name": "cc-plugin-easel",
+    "path": "builtin",
+    "source": "cc-plugin-easel@builtin"
+   }
+  ],
+  "capabilities": [
+   "interrupt_receipt_v1",
+   "interrupt_cancel_queued_v1",
+   "interrupt_send_now_v1",
+   "interrupt_requeue_taken_v1",
+   "msg_lifecycle_v1",
+   "request_marker_lists_v1",
+   "ask_user_question_unanswered_v1",
+   "sdk_mcp_tools_list_changed",
+   "sdk_mcp_manifests",
+   "mcp_read_resource_v1",
+   "mcp_tool_ui_meta_v1",
+   "ui_surface_v1",
+   "mcp_call_result_not_for_model_v1",
+   "mcp_call_soft_error_result_v1",
+   "mcp_call_check_permissions_v1",
+   "voice_call_talk_line_v1",
+   "withdrawn_files_note_v2",
+   "withdrawn_tools_v1",
+   "ui_pane_widget_v1",
+   "reload_plugins_refuse_if_busy_v1",
+   "get_usage_detached_v1",
+   "silent_resend_files_v1"
+  ],
+  "analytics_disabled": false,
+  "product_feedback_disabled": false,
+  "served_by_anthropic": true,
+  "uuid": "5cbf1216-29a7-451d-9d0a-4c0e93939d96",
+  "sandbox_enabled": false,
+  "memory_paths": {
+   "auto": "/home/aikenyon/.claude/projects/-tmp-rh-ab/memory/"
+  },
+  "original_cwd": "/tmp/rh-ab",
+  "additional_directories": [],
+  "messaging_socket_path": "/run/user/1000/cc-socks/3702152.sock",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "per_turn_effort_active": true,
+  "ultrathink_available": false,
+  "ultrathink_typed_raises": false,
+  "view_mode": "default"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 50,
+  "estimated_tokens_delta": 50,
+  "session_id": "0c03dcc3-e184-40f1-99d0-3b0d31168976",
+  "uuid": "54948941-fb84-417c-bcdb-dc25db7904ba"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 250,
+  "estimated_tokens_delta": 200,
+  "session_id": "0c03dcc3-e184-40f1-99d0-3b0d31168976",
+  "uuid": "8b4f0250-6af3-407d-9157-8ba9a0a73da9"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 450,
+  "estimated_tokens_delta": 200,
+  "session_id": "0c03dcc3-e184-40f1-99d0-3b0d31168976",
+  "uuid": "6f828011-f7c0-47d4-85d7-c9355c46e389"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 700,
+  "estimated_tokens_delta": 250,
+  "session_id": "0c03dcc3-e184-40f1-99d0-3b0d31168976",
+  "uuid": "b81bd2a8-e591-4660-be9c-cf2f46a50e3e"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 950,
+  "estimated_tokens_delta": 250,
+  "session_id": "0c03dcc3-e184-40f1-99d0-3b0d31168976",
+  "uuid": "583758d3-2fc2-4964-95cc-be647ca826a6"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 1200,
+  "estimated_tokens_delta": 250,
+  "session_id": "0c03dcc3-e184-40f1-99d0-3b0d31168976",
+  "uuid": "7dc15414-f1b6-4007-b67c-d0420a0ceba2"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 1450,
+  "estimated_tokens_delta": 250,
+  "session_id": "0c03dcc3-e184-40f1-99d0-3b0d31168976",
+  "uuid": "45550746-1541-47ac-a953-a117484ad0f1"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 1650,
+  "estimated_tokens_delta": 200,
+  "session_id": "0c03dcc3-e184-40f1-99d0-3b0d31168976",
+  "uuid": "80bf512e-82d7-456c-9425-2202126d566b"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 1900,
+  "estimated_tokens_delta": 250,
+  "session_id": "0c03dcc3-e184-40f1-99d0-3b0d31168976",
+  "uuid": "d34c9480-44a8-4bcc-85a8-f250dc5a3691"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 2150,
+  "estimated_tokens_delta": 250,
+  "session_id": "0c03dcc3-e184-40f1-99d0-3b0d31168976",
+  "uuid": "4336a04b-9a55-4887-bdfc-cefd33747ff9"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 2400,
+  "estimated_tokens_delta": 250,
+  "session_id": "0c03dcc3-e184-40f1-99d0-3b0d31168976",
+  "uuid": "23842eb5-e926-4278-af80-0fa5ef896f06"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 2600,
+  "estimated_tokens_delta": 200,
+  "session_id": "0c03dcc3-e184-40f1-99d0-3b0d31168976",
+  "uuid": "52299af0-39ee-4fae-91b5-2c40e0e12cd5"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 2800,
+  "estimated_tokens_delta": 200,
+  "session_id": "0c03dcc3-e184-40f1-99d0-3b0d31168976",
+  "uuid": "e89cdc61-5394-41f2-89d2-72cf0c068f9a"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 3050,
+  "estimated_tokens_delta": 250,
+  "session_id": "0c03dcc3-e184-40f1-99d0-3b0d31168976",
+  "uuid": "417aeec2-2c06-46fb-adec-863fb354ee73"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 3350,
+  "estimated_tokens_delta": 300,
+  "session_id": "0c03dcc3-e184-40f1-99d0-3b0d31168976",
+  "uuid": "17470202-0ed1-4ab2-a2a5-4c25d109cca3"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 3650,
+  "estimated_tokens_delta": 300,
+  "session_id": "0c03dcc3-e184-40f1-99d0-3b0d31168976",
+  "uuid": "50e7bfcd-059b-41e0-b7c6-3574676c00bf"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 3900,
+  "estimated_tokens_delta": 250,
+  "session_id": "0c03dcc3-e184-40f1-99d0-3b0d31168976",
+  "uuid": "a7af2598-4223-4dec-b4be-6d6c84521993"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 4200,
+  "estimated_tokens_delta": 300,
+  "session_id": "0c03dcc3-e184-40f1-99d0-3b0d31168976",
+  "uuid": "c5011e05-b5c5-400d-acd9-f2b9a71e614f"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 4500,
+  "estimated_tokens_delta": 300,
+  "session_id": "0c03dcc3-e184-40f1-99d0-3b0d31168976",
+  "uuid": "fe8e35c9-99ee-4d46-9d6a-f29a96c35351"
+ },
+ {
+  "type": "assistant",
+  "message": {
+   "model": "claude-haiku-5-5",
+   "id": "msg_011ChbeYy73G9oNg5XSAW7Ms",
+   "type": "message",
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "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"
+    }
+   ],
+   "container": null,
+   "stop_reason": null,
+   "stop_sequence": null,
+   "stop_details": null,
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5017,
+    "cache_read_input_tokens": 3272,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 5017
+    },
+    "output_tokens": 8,
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "input_transformations": [],
+   "diagnostics": null,
+   "context_management": null
+  },
+  "parent_tool_use_id": null,
+  "session_id": "0c03dcc3-e184-40f1-99d0-3b0d31168976",
+  "uuid": "347b9647-e9d4-42a0-8fe6-d794d0747a87",
+  "timestamp": "2026-12-01T20:37:21.551Z",
+  "request_id": "req_011ChbeYxxrhdMb9zVwFrtSX",
+  "thinking_duration_ms": 22385,
+  "thinking_display": "updates"
+ },
+ {
+  "type": "assistant",
+  "message": {
+   "model": "claude-haiku-5-5",
+   "id": "msg_011ChbeYy73G9oNg5XSAW7Ms",
+   "type": "message",
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "```json\n[\n  {\n    \"id\": \"T1\",\n    \"level\": 6,\n    \"title\": \"Test scaffold: code_generator (shortener/codes.py)\",\n    \"goal\": \"Commit the hollow code_generator module and its tests to tools/shortener; the tests fail until T2 builds the module.\",\n    \"contents\": [\n      \"Repo: tools/shortener (existing team GitHub repo). Deliver via PR to main.\",\n      \"Module file: shortener/codes.py. Test file: tests/test_codes.py. ASSUMPTION (planner's choice, not user-stated): these test paths.\",\n      \"Approved spec: new_code(rng) returns a 6-character string drawn from [A-Za-z0-9].\",\n      \"Type of rng is random.Random. ASSUMPTION (planner's choice): the approved spec names only 'rng'.\",\n      \"Hollow body: the function exists with the signature below and raises NotImplementedError. ASSUMPTION (planner's choice): NotImplementedError.\",\n      \"Tests to write now, expected to fail until built: return type is str; length is exactly 6; every character is in [A-Za-z0-9].\",\n      \"Do not add any other public function or module content.\"\n    ],\n    \"interfaces\": \"def new_code(rng: random.Random) -> str  (returns 6 characters from [A-Za-z0-9]; no errors specified)\",\n    \"test_command\": \"python -m pytest tests/test_codes.py\",\n    \"depends_on\": []\n  },\n  {\n    \"id\": \"T2\",\n    \"level\": 7,\n    \"title\": \"Build: code_generator (shortener/codes.py)\",\n    \"goal\": \"Implement new_code so the tests committed in T1 pass, without changing the interface or the tests.\",\n    \"contents\": [\n      \"Edit only shortener/codes.py. Do not change the signature, the types, or tests/test_codes.py to make tests pass.\",\n      \"Behavior: new_code(rng) returns 6 characters drawn from [A-Za-z0-9], using rng.\",\n      \"Add no behavior beyond the approved spec.\",\n      \"Deliver via PR to main in tools/shortener.\",\n      \"If a requirement cannot be met as specified, leave it incomplete and report it. Do not substitute.\"\n    ],\n    \"interfaces\": \"def new_code(rng: random.Random) -> str  (returns 6 characters from [A-Za-z0-9]; no errors specified)\",\n    \"test_command\": \"python -m pytest tests/test_codes.py\",\n    \"depends_on\": [\"T1\"]\n  },\n  {\n    \"id\": \"T3\",\n    \"level\": 6,\n    \"title\": \"Test scaffold: link_store (shortener/store.py)\",\n    \"goal\": \"Commit the hollow link_store module and its tests to tools/shortener; the tests fail until T4 builds the module.\",\n    \"contents\": [\n      \"Repo: tools/shortener. Deliver via PR to main.\",\n      \"Module file: shortener/store.py. Test file: tests/test_store.py. ASSUMPTION (planner's choice): test path.\",\n      \"Storage is SQLite. Tests use an in-memory SQLite database (db_path ':memory:'), per the approved technical plan.\",\n      \"Link is a TypedDict with keys code: str, url: str, clicks: int, created_at: datetime.\",\n      \"LinkStore(db_path: str) holds the SQLite database. ASSUMPTION (planner's choice): db_path typed as str.\",\n      \"get_or_create(url) returns the existing Link when the same long URL was already stored; otherwise it creates one with a new code. Same URL twice gives the same code.\",\n      \"resolve(code) returns the Link, or None if the code is unknown.\",\n      \"record_click(code) increments clicks for that code.\",\n      \"Retries on a code collision: the store obtains codes from shortener.codes.new_code. ASSUMPTION (planner's choice): the approved spec does not name this call. The retry count is not specified; do not choose one. Tests should force a collision and check that the store retries.\",\n      \"Hollow bodies raise NotImplementedError. ASSUMPTION (planner's choice).\",\n      \"Open, not decided here: timezone of created_at; behavior of record_click for an unknown code; the error raised, if any, when retries are exhausted.\",\n      \"Do not add other public surface.\"\n    ],\n    \"interfaces\": \"class Link(TypedDict): code: str; url: str; clicks: int; created_at: datetime\\nclass LinkStore: def __init__(self, db_path: str); def get_or_create(self, url: str) -> Link; def resolve(self, code: str) -> Link | None; def record_click(self, code: str) -> None\",\n    \"test_command\": \"python -m pytest tests/test_store.py\",\n    \"depends_on\": []\n  },\n  {\n    \"id\": \"T4\",\n    \"level\": 7,\n    \"title\": \"Build: link_store (shortener/store.py)\",\n    \"goal\": \"Implement LinkStore so the tests committed in T3 pass, without changing the interface or the tests.\",\n    \"contents\": [\n      \"Edit only shortener/store.py. Do not change the interface, the types, or tests/test_store.py to make tests pass.\",\n      \"Storage: SQLite, through a repository class. Works with db_path ':memory:' for tests.\",\n      \"Same long URL returns the same code. Retries on code collision, using shortener.codes.new_code.\",\n      \"Add no behavior beyond the approved spec. Items marked open in T3 are not decided here; leave them as the tests show and report them.\",\n      \"Deliver via PR to main in tools/shortener.\",\n      \"If a requirement cannot be met as specified, leave it incomplete and report it. Do not substitute.\"\n    ],\n    \"interfaces\": \"class Link(TypedDict): code: str; url: str; clicks: int; created_at: datetime\\nclass LinkStore: def __init__(self, db_path: str); def get_or_create(self, url: str) -> Link; def resolve(self, code: str) -> Link | None; def record_click(self, code: str) -> None\",\n    \"test_command\": \"python -m pytest tests/test_store.py\",\n    \"depends_on\": [\"T3\", \"T2\"]\n  },\n  {\n    \"id\": \"T5\",\n    \"level\": 6,\n    \"title\": \"Test scaffold: http_api (shortener/app.py)\",\n    \"goal\": \"Commit the hollow http_api module and its tests to tools/shortener; the tests fail until T6 builds the module.\",\n    \"contents\": [\n      \"Repo: tools/shortener. Deliver via PR to main.\",\n      \"Module file: shortener/app.py, exposing a FastAPI object named app (run with uvicorn shortener.app:app). Test file: tests/test_app.py. ASSUMPTION (planner's choice): test path.\",\n      \"Tests use FastAPI's TestClient. Tests use an in-memory SQLite store.\",\n      \"Endpoint POST /links: request JSON {url}. Responds 201 with {code, short_url} for a new link; 200 with the same body if the link already existed. Responds 422 on an invalid URL.\",\n      \"Open, not decided here: what counts as an invalid URL. The approved spec does not define it. Tests for the 422 case must wait for this definition.\",\n      \"Open, not decided here: the format of short_url.\",\n      \"Endpoint GET /{code}: responds 307 redirect to the stored URL, and records a click. Responds 404 if the code is unknown.\",\n      \"Endpoint GET /links/{code}/stats: responds with {code, url, clicks, created_at}.\",\n      \"Open, not decided here: the response for stats on an unknown code; how created_at is serialized.\",\n      \"Open, not decided here: how the app obtains the database path for LinkStore. Do not invent a configuration mechanism.\",\n      \"Imports: shortener.store (LinkStore, Link) from T3.\",\n      \"Hollow bodies raise NotImplementedError. ASSUMPTION (planner's choice).\",\n      \"No authentication. The service sits behind the VPN.\",\n      \"Do not add other endpoints or public surface.\"\n    ],\n    \"interfaces\": \"app: FastAPI\\nPOST /links body {url: str} -> 201 {code: str, short_url: str} | 200 same body if existing | 422 on invalid URL\\nGET /{code} -> 307 redirect to url (records click) | 404 if unknown\\nGET /links/{code}/stats -> {code: str, url: str, clicks: int, created_at: datetime}\",\n    \"test_command\": \"python -m pytest tests/test_app.py\",\n    \"depends_on\": [\"T3\"]\n  },\n  {\n    \"id\": \"T6\",\n    \"level\": 7,\n    \"title\": \"Build: http_api (shortener/app.py) and join pieces\",\n    \"goal\": \"Implement the FastAPI app so the tests committed in T5 pass, using the built codes and store modules, so that uvicorn shortener.app:app serves the working service.\",\n    \"contents\": [\n      \"Edit only shortener/app.py. Do not change the routes, request or response shapes, or tests/test_app.py to make tests pass.\",\n      \"Use shortener.store.LinkStore (built in T4) and shortener.codes.new_code (built in T2) through their interfaces. Do not reimplement them.\",\n      \"POST /links: 201 for a new link; 200 with the same body if the long URL already exists; 422 on invalid URL.\",\n      \"GET /{code}: 307 redirect to the stored URL, record the click. 404 if the code is unknown.\",\n      \"GET /links/{code}/stats: returns {code, url, clicks, created_at}.\",\n      \"No authentication.\",\n      \"Items marked open in T5 (invalid-URL rule, short_url format, unknown-code stats response, created_at serialization, database path source) are not decided here. Leave them incomplete and report them.\",\n      \"Verify the joined service: start with uvicorn shortener.app:app and check the endpoints against the real store.\",\n      \"Deliver via PR to main in tools/shortener.\",\n      \"Add no behavior beyond the approved spec.\"\n    ],\n    \"interfaces\": \"app: FastAPI\\nPOST /links body {url: str} -> 201 {code: str, short_url: str} | 200 same body if existing | 422 on invalid URL\\nGET /{code} -> 307 redirect to url (records click) | 404 if unknown\\nGET /links/{code}/stats -> {code: str, url: str, clicks: int, created_at: datetime}\",\n    \"test_command\": \"python -m pytest tests/test_app.py\",\n    \"depends_on\": [\"T5\", \"T2\", \"T4\"]\n  }\n]\n```"
+    }
+   ],
+   "container": null,
+   "stop_reason": null,
+   "stop_sequence": null,
+   "stop_details": null,
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 5017,
+    "cache_read_input_tokens": 3272,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 5017
+    },
+    "output_tokens": 8,
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "input_transformations": [],
+   "diagnostics": null,
+   "context_management": null
+  },
+  "parent_tool_use_id": null,
+  "session_id": "0c03dcc3-e184-40f1-99d0-3b0d31168976",
+  "uuid": "151c90eb-0a80-4f6f-bba6-bd7726feefe7",
+  "timestamp": "2026-12-01T20:37:33.341Z",
+  "request_id": "req_011ChbeYxxrhdMb9zVwFrtSX"
+ },
+ {
+  "type": "rate_limit_event",
+  "rate_limit_info": {
+   "status": "allowed",
+   "resetsAt": 1796157600,
+   "rateLimitType": "five_hour",
+   "overageStatus": "rejected",
+   "overageDisabledReason": "out_of_credits",
+   "isUsingOverage": false,
+   "unifiedWindows": {
+    "five_hour": {
+     "utilization": 0.3,
+     "resetsAt": 1796157600,
+     "status": "allowed"
+    },
+    "seven_day": {
+     "utilization": 0.61,
+     "resetsAt": 1796259600,
+     "status": "allowed"
+    }
+   }
+  },
+  "uuid": "aee6e16e-9f33-4975-b295-5d77dd002684",
+  "session_id": "0c03dcc3-e184-40f1-99d0-3b0d31168976"
+ },
+ {
+  "duration_api_ms": 34670,
+  "stop_reason": "end_turn",
+  "session_id": "0c03dcc3-e184-40f1-99d0-3b0d31168976",
+  "total_cost_usd": 0.005101819999999999,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 5017,
+   "cache_read_input_tokens": 3272,
+   "output_tokens": 8131,
+   "output_tokens_details": {
+    "thinking_tokens": 4597
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 5017,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 8131,
+     "cache_read_input_tokens": 3272,
+     "cache_creation_input_tokens": 5017,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 5017
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-haiku-5-5": {
+    "inputTokens": 2,
+    "outputTokens": 8131,
+    "cacheReadInputTokens": 3272,
+    "cacheCreationInputTokens": 5017,
+    "webSearchRequests": 0,
+    "costUSD": 0.005101819999999999,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 4597,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 5017,
+    "canonicalModel": "claude-haiku-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "```json\n[\n  {\n    \"id\": \"T1\",\n    \"level\": 6,\n    \"title\": \"Test scaffold: code_generator (shortener/codes.py)\",\n    \"goal\": \"Commit the hollow code_generator module and its tests to tools/shortener; the tests fail until T2 builds the module.\",\n    \"contents\": [\n      \"Repo: tools/shortener (existing team GitHub repo). Deliver via PR to main.\",\n      \"Module file: shortener/codes.py. Test file: tests/test_codes.py. ASSUMPTION (planner's choice, not user-stated): these test paths.\",\n      \"Approved spec: new_code(rng) returns a 6-character string drawn from [A-Za-z0-9].\",\n      \"Type of rng is random.Random. ASSUMPTION (planner's choice): the approved spec names only 'rng'.\",\n      \"Hollow body: the function exists with the signature below and raises NotImplementedError. ASSUMPTION (planner's choice): NotImplementedError.\",\n      \"Tests to write now, expected to fail until built: return type is str; length is exactly 6; every character is in [A-Za-z0-9].\",\n      \"Do not add any other public function or module content.\"\n    ],\n    \"interfaces\": \"def new_code(rng: random.Random) -> str  (returns 6 characters from [A-Za-z0-9]; no errors specified)\",\n    \"test_command\": \"python -m pytest tests/test_codes.py\",\n    \"depends_on\": []\n  },\n  {\n    \"id\": \"T2\",\n    \"level\": 7,\n    \"title\": \"Build: code_generator (shortener/codes.py)\",\n    \"goal\": \"Implement new_code so the tests committed in T1 pass, without changing the interface or the tests.\",\n    \"contents\": [\n      \"Edit only shortener/codes.py. Do not change the signature, the types, or tests/test_codes.py to make tests pass.\",\n      \"Behavior: new_code(rng) returns 6 characters drawn from [A-Za-z0-9], using rng.\",\n      \"Add no behavior beyond the approved spec.\",\n      \"Deliver via PR to main in tools/shortener.\",\n      \"If a requirement cannot be met as specified, leave it incomplete and report it. Do not substitute.\"\n    ],\n    \"interfaces\": \"def new_code(rng: random.Random) -> str  (returns 6 characters from [A-Za-z0-9]; no errors specified)\",\n    \"test_command\": \"python -m pytest tests/test_codes.py\",\n    \"depends_on\": [\"T1\"]\n  },\n  {\n    \"id\": \"T3\",\n    \"level\": 6,\n    \"title\": \"Test scaffold: link_store (shortener/store.py)\",\n    \"goal\": \"Commit the hollow link_store module and its tests to tools/shortener; the tests fail until T4 builds the module.\",\n    \"contents\": [\n      \"Repo: tools/shortener. Deliver via PR to main.\",\n      \"Module file: shortener/store.py. Test file: tests/test_store.py. ASSUMPTION (planner's choice): test path.\",\n      \"Storage is SQLite. Tests use an in-memory SQLite database (db_path ':memory:'), per the approved technical plan.\",\n      \"Link is a TypedDict with keys code: str, url: str, clicks: int, created_at: datetime.\",\n      \"LinkStore(db_path: str) holds the SQLite database. ASSUMPTION (planner's choice): db_path typed as str.\",\n      \"get_or_create(url) returns the existing Link when the same long URL was already stored; otherwise it creates one with a new code. Same URL twice gives the same code.\",\n      \"resolve(code) returns the Link, or None if the code is unknown.\",\n      \"record_click(code) increments clicks for that code.\",\n      \"Retries on a code collision: the store obtains codes from shortener.codes.new_code. ASSUMPTION (planner's choice): the approved spec does not name this call. The retry count is not specified; do not choose one. Tests should force a collision and check that the store retries.\",\n      \"Hollow bodies raise NotImplementedError. ASSUMPTION (planner's choice).\",\n      \"Open, not decided here: timezone of created_at; behavior of record_click for an unknown code; the error raised, if any, when retries are exhausted.\",\n      \"Do not add other public surface.\"\n    ],\n    \"interfaces\": \"class Link(TypedDict): code: str; url: str; clicks: int; created_at: datetime\\nclass LinkStore: def __init__(self, db_path: str); def get_or_create(self, url: str) -> Link; def resolve(self, code: str) -> Link | None; def record_click(self, code: str) -> None\",\n    \"test_command\": \"python -m pytest tests/test_store.py\",\n    \"depends_on\": []\n  },\n  {\n    \"id\": \"T4\",\n    \"level\": 7,\n    \"title\": \"Build: link_store (shortener/store.py)\",\n    \"goal\": \"Implement LinkStore so the tests committed in T3 pass, without changing the interface or the tests.\",\n    \"contents\": [\n      \"Edit only shortener/store.py. Do not change the interface, the types, or tests/test_store.py to make tests pass.\",\n      \"Storage: SQLite, through a repository class. Works with db_path ':memory:' for tests.\",\n      \"Same long URL returns the same code. Retries on code collision, using shortener.codes.new_code.\",\n      \"Add no behavior beyond the approved spec. Items marked open in T3 are not decided here; leave them as the tests show and report them.\",\n      \"Deliver via PR to main in tools/shortener.\",\n      \"If a requirement cannot be met as specified, leave it incomplete and report it. Do not substitute.\"\n    ],\n    \"interfaces\": \"class Link(TypedDict): code: str; url: str; clicks: int; created_at: datetime\\nclass LinkStore: def __init__(self, db_path: str); def get_or_create(self, url: str) -> Link; def resolve(self, code: str) -> Link | None; def record_click(self, code: str) -> None\",\n    \"test_command\": \"python -m pytest tests/test_store.py\",\n    \"depends_on\": [\"T3\", \"T2\"]\n  },\n  {\n    \"id\": \"T5\",\n    \"level\": 6,\n    \"title\": \"Test scaffold: http_api (shortener/app.py)\",\n    \"goal\": \"Commit the hollow http_api module and its tests to tools/shortener; the tests fail until T6 builds the module.\",\n    \"contents\": [\n      \"Repo: tools/shortener. Deliver via PR to main.\",\n      \"Module file: shortener/app.py, exposing a FastAPI object named app (run with uvicorn shortener.app:app). Test file: tests/test_app.py. ASSUMPTION (planner's choice): test path.\",\n      \"Tests use FastAPI's TestClient. Tests use an in-memory SQLite store.\",\n      \"Endpoint POST /links: request JSON {url}. Responds 201 with {code, short_url} for a new link; 200 with the same body if the link already existed. Responds 422 on an invalid URL.\",\n      \"Open, not decided here: what counts as an invalid URL. The approved spec does not define it. Tests for the 422 case must wait for this definition.\",\n      \"Open, not decided here: the format of short_url.\",\n      \"Endpoint GET /{code}: responds 307 redirect to the stored URL, and records a click. Responds 404 if the code is unknown.\",\n      \"Endpoint GET /links/{code}/stats: responds with {code, url, clicks, created_at}.\",\n      \"Open, not decided here: the response for stats on an unknown code; how created_at is serialized.\",\n      \"Open, not decided here: how the app obtains the database path for LinkStore. Do not invent a configuration mechanism.\",\n      \"Imports: shortener.store (LinkStore, Link) from T3.\",\n      \"Hollow bodies raise NotImplementedError. ASSUMPTION (planner's choice).\",\n      \"No authentication. The service sits behind the VPN.\",\n      \"Do not add other endpoints or public surface.\"\n    ],\n    \"interfaces\": \"app: FastAPI\\nPOST /links body {url: str} -> 201 {code: str, short_url: str} | 200 same body if existing | 422 on invalid URL\\nGET /{code} -> 307 redirect to url (records click) | 404 if unknown\\nGET /links/{code}/stats -> {code: str, url: str, clicks: int, created_at: datetime}\",\n    \"test_command\": \"python -m pytest tests/test_app.py\",\n    \"depends_on\": [\"T3\"]\n  },\n  {\n    \"id\": \"T6\",\n    \"level\": 7,\n    \"title\": \"Build: http_api (shortener/app.py) and join pieces\",\n    \"goal\": \"Implement the FastAPI app so the tests committed in T5 pass, using the built codes and store modules, so that uvicorn shortener.app:app serves the working service.\",\n    \"contents\": [\n      \"Edit only shortener/app.py. Do not change the routes, request or response shapes, or tests/test_app.py to make tests pass.\",\n      \"Use shortener.store.LinkStore (built in T4) and shortener.codes.new_code (built in T2) through their interfaces. Do not reimplement them.\",\n      \"POST /links: 201 for a new link; 200 with the same body if the long URL already exists; 422 on invalid URL.\",\n      \"GET /{code}: 307 redirect to the stored URL, record the click. 404 if the code is unknown.\",\n      \"GET /links/{code}/stats: returns {code, url, clicks, created_at}.\",\n      \"No authentication.\",\n      \"Items marked open in T5 (invalid-URL rule, short_url format, unknown-code stats response, created_at serialization, database path source) are not decided here. Leave them incomplete and report them.\",\n      \"Verify the joined service: start with uvicorn shortener.app:app and check the endpoints against the real store.\",\n      \"Deliver via PR to main in tools/shortener.\",\n      \"Add no behavior beyond the approved spec.\"\n    ],\n    \"interfaces\": \"app: FastAPI\\nPOST /links body {url: str} -> 201 {code: str, short_url: str} | 200 same body if existing | 422 on invalid URL\\nGET /{code} -> 307 redirect to url (records click) | 404 if unknown\\nGET /links/{code}/stats -> {code: str, url: str, clicks: int, created_at: datetime}\",\n    \"test_command\": \"python -m pytest tests/test_app.py\",\n    \"depends_on\": [\"T5\", \"T2\", \"T4\"]\n  }\n]\n```",
+  "ttft_ms": 22931,
+  "type": "result",
+  "duration_ms": 34749,
+  "uuid": "100a335c-a667-4c16-9854-6ffa0f66a6ac",
+  "ttft_stream_ms": 542,
+  "time_to_request_ms": 77,
+  "first_content_frame_ms": 542,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2026-12-16T09:34:09.054Z"
+ }
+]
