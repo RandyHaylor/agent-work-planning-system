@@ -98,3 +98,16 @@ def test_bulk_argument_check_asks_the_argument_question_with_the_contradiction_r
 def test_bulk_evidence_check_is_unchanged():
     prompt = bulk_turn(evidence_packet(), ["The user approved Redis."])
     assert SENTENCE_QUESTION in prompt and ARGUMENT_QUESTION not in prompt
+
+
+def test_a_solution_is_told_its_statement_names_its_evidence_item_other_elements_are_not():
+    """Build log #145: local gemma failed "The user's answer on X." Solutions 0/5 ("Reference does not state this is
+    the user's answer"); with this line 5/5."""
+    from planning_system.local_client.review_mode.review_turns import SOLUTION_RULE
+    assert SOLUTION_RULE in opening_turn(evidence_packet())
+    assert SOLUTION_RULE in bulk_turn(evidence_packet(), ["The user approved Redis."])
+    goal = ReviewPacket.from_json({"review_id": "rev-g", "node_title": "cache store", "node_context_summary": "",
+                                   "claim_text": "Use Redis.", "element_id": "G1", "element_type": "Goal",
+                                   "citations": []})
+    assert SOLUTION_RULE not in opening_turn(goal)
+    assert SOLUTION_RULE not in opening_turn(argument_packet())

@@ -55,6 +55,7 @@ Each step is done when a live maze-style run shows it working, not only when its
 - Bench Gemma's per-sentence type chain on more cases, including the Sn1 "user said 72 hours" case.
 - Re-check Haiku in bulk mode.
 - **Question order in the type chain (agent's call, settled by benchmark):** compare asking about the presented type first against asking neutrally, keep the better one, and log it. The user had already decided on yes/no chains for local models: "the yes/no question string is strongly proven for gemma4 and other local models".
+- *Status: benched (build log #145). 15 cases. Gemma (5 runs each) 12/15 cases as wanted after one fix: a Solution rule for "The user's answer on X." Solutions, which failed 0/5 before and 5/5 after. Presented-type-first kept: the neutral order broke the approval Goal (0/5) and tied everywhere else. Haiku bulk (3 runs each): 13/15, no wording change. Open for you: both models sometimes accept a wrong presented type (Assumption, Strategy), and Haiku's type answers drift late in a long reviewer session. Waiting on a live maze run.*
 
 ## 8. Hand-off readiness
 - RUNNING.md is a cold start for a new agent: setup, credentials, capture hooks, the reviewer loop, and the first project.

@@ -114,9 +114,17 @@ def bulk_turn(packet: ReviewPacket, sentences: list[str]) -> str:
     )
 
 
+# Build log #145: local gemma failed Solutions worded "The user's answer on X." 0/5 ("Reference does not state this is
+# the user's answer"); with this line 5/5. Sent on the evidence check of Solutions only.
+SOLUTION_RULE = ("SOLUTION: this element is a GSN Solution: its statement only names its evidence item (for example "
+                 "\"The user's answer on X\"). A sentence that describes an included reference as what it is (who gave "
+                 "it, what it answers or approves) is supported by that reference.")
+
+
 def _evidence_material(packet: ReviewPacket, _contradiction_line: str) -> str:
     """The evidence check: an element with nothing under it, so it relies on no claims (build log #141)."""
     return (_element_lines(packet)
+            + (SOLUTION_RULE + "\n" if packet.element_type == "Solution" else "")
             + f"NODE TITLE: {packet.node_title}\n"
             f"NODE CONTEXT SUMMARY: {packet.node_context_summary}\n"
             f"FULL CLAIM:\n{packet.claim_text}\n\n"
