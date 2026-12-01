@@ -50,6 +50,14 @@ def test_3_role_guidance_names_no_internals(preset):
         assert INTERNALS.findall(texts.get(option_id, "")) == [], option_id
 
 
+def test_2b_sandboxing_is_suggested_to_the_admin_agent_only():
+    """Build log #159: the operator's admin/setup agent is told isolation is the implementer's responsibility."""
+    injections = json.loads((DATA / "session-injections.json").read_text())["injections"]
+    sandboxing = [i for i in injections if i["id"] == "sandboxing-is-the-implementers-responsibility"]
+    assert len(sandboxing) == 1 and sandboxing[0]["applies_to"] == ["admin"]
+    assert "not a feature of this system" in sandboxing[0]["text"]
+
+
 def test_4_capture_not_set_up_tells_the_agent_to_ask_the_operator():
     with pytest.raises(Forbidden) as error:
         StoredQuoteKey(InMemoryClientCredentials()).quote_key()

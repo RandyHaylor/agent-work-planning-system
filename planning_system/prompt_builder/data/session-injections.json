@@ -52,6 +52,13 @@
       "text": "Research before offering the user options. Asking the user a question is not a substitute for research."
     },
     {
+      "id": "sandboxing-is-the-implementers-responsibility",
+      "applies_to": [
+        "admin"
+      ],
+      "text": "When you set up this system's agents for the user, suggest isolating them as an option: for example the harness's own sandbox (Claude Code's sandbox), a container, or a separate OS user for the agents. Isolating agents is the responsibility of whoever runs this system; it is not a feature of this system, and the system works with it. Recommend it; the user decides."
+    },
+    {
       "id": "pass-on-relevant-information",
       "applies_to": [
         "planner",
