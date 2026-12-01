@@ -202,8 +202,9 @@ def main() -> int:
         print("  new node while a review failed ->", "refused" if gate_code != 0 else "ALLOWED", str(out)[:200])
         done_code, _ = run(planner, "nodes", "state", tid, "done", ok=False)
         print("  task 'done' while a review failed ->", "allowed" if done_code == 0 else "REFUSED")
-        run(planner, "content", "replace", tid, wrong["reference_id"], "--text", "Cache entries should live 72 hours.")
-        run(planner, "content", "replace", tid, context["reference_id"], "--type", "Goal",
+        # an item is named by its element id, never a shared reference id (build log #139)
+        run(planner, "content", "replace", tid, wrong["element_id"], "--text", "Cache entries should live 72 hours.")
+        run(planner, "content", "replace", tid, context["element_id"], "--type", "Goal",
             "--text", "Cache entries live 72 hours.", "--refs", lifetime)
         run(planner, "nodes", "submit", tid)
         serve_all()

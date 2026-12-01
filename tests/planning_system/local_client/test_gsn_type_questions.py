@@ -15,6 +15,19 @@ PACKET = ReviewPacket.from_json({
     "judge_type": True, "citations": []})
 
 
+def test_targeted_questions_for_the_type_gaps_and_closing_notes():
+    """Roadmap step 9 (build log #149, benched): a requirement passed as an Assumption, a Justification as a Strategy,
+    and closing notes failed as "Justification should be Goal". The questions and bulk glosses now say what each
+    type is NOT and that a Justification may give the reason for a change such as closing an element."""
+    from planning_system.local_client.review_mode.gsn_type_questions import GSN_TYPES
+    assert "rather than something the user asked for or decided" in TYPE_QUESTIONS["Assumption"]
+    assert "rather than give a reason or make a claim" in TYPE_QUESTIONS["Strategy"]
+    assert "closing an element" in TYPE_QUESTIONS["Justification"]
+    glosses = dict(GSN_TYPES)
+    assert "never something the user asked for" in glosses["Assumption"]
+    assert "not a reason" in glosses["Strategy"] and "closing an element" in glosses["Justification"]
+
+
 class Scripted:
     def __init__(self, *answers):
         self.answers, self.sent = list(answers), []

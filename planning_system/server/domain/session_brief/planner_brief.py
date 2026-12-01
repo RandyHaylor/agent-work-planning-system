@@ -33,7 +33,9 @@ COMMANDS = (
     "<node> <item> --text ... [--type ...] [--refs ...]`). A worker's turn-in is a proposal: you write the real "
     "elements from it.",
     "- Close an element that no longer applies: `planning content withdraw <node> <item> --note ... --type "
-    "Justification` (or `resolve`); it leaves the argument and its reviews no longer hold back new nodes.",
+    "Justification --refs ...` (or `resolve`); it leaves the argument and its reviews no longer hold back new nodes. "
+    "The note is a closing note, reviewed like any element: one sentence that names what is closed (not by its id) and gives the reason as the quote states it, "
+    "with that quote, e.g. --note \"The 15 by 15 size is withdrawn because the user changed the maze to 20 by 20 cells.\" --refs \"[ref:a-b]\".",
     "- Small gaps you resolve at once (ask the user, or research); a big one becomes its own node.",
     "- A newer copy of a document you cited: `planning references supersede OLD NEW --project <id>` (the old copy "
     "stays as history); every element with the old copy in its evidence is then reviewed against the newer one. A "

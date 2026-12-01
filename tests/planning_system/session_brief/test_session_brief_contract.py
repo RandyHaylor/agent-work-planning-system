@@ -223,6 +223,17 @@ def test_4i_planner_brief_gives_a_work_directory_and_keeps_tokens_in_files(env):
         assert expected in text
 
 
+def test_4j_planner_brief_says_how_a_closing_note_passes_review(env):
+    """Roadmap step 9: closing notes are "typed and reviewed" (user: "Keep: typed + reviewed"); gemma failed them every
+    time. The brief says what a correct closing note is: one sentence giving the reason, with its quote (#149)."""
+    briefs, (_, _, task), _ = env
+    text = briefs.brief(task.id, PLANNER, LEVELS).text
+    for expected in ("closing note, reviewed like any element", "names what is closed (not by its id)",
+                     "gives the reason as the quote states it",
+                     "The 15 by 15 size is withdrawn because the user changed the maze to 20 by 20 cells.", "--type Justification --refs"):
+        assert expected in text
+
+
 def test_5_briefs_are_short_and_not_json(env):
     briefs, (_, _, task), _ = env
     for role in (WORKER, PLANNER):

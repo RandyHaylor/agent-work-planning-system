@@ -7,7 +7,7 @@ type, stop. "no" = wrong type; then the other types in SUGGESTION_ORDER until th
 type; no "yes" = no suggestion.
 
 The type definitions and questions below are our plain-English glosses of the GSN element types (GSN Community
-Standard v3, SCSC Assurance Case Working Group, CC BY 4.0, https://scsc.uk/gsn), not the standard's wording."""
+Standard v3, SCSC Assurance Case Working Group, CC BY 4.0, https://scsc.uk/gsn), not the standard's wording. Assumption, Strategy and Justification were reworded by benchmark (build log #149)."""
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
@@ -21,24 +21,29 @@ from .verdict_parser import find_json_object
 
 GSN_TYPES = (
     ("Goal", "a claim: something stated as true about the system, the requirement or the plan"),
-    ("Strategy", "how a goal is broken down into sub-goals (the line of argument), not a claim itself"),
+    ("Strategy", "only names how a goal is argued by splitting it into sub-goals (e.g. \"Argue over each module\"); "
+                 "not a reason, not a claim"),
     ("Solution", "a reference to an evidence item (a user quote, a document, test output), described briefly"),
     ("Context", "the setting a goal or strategy is stated in (scope, definitions, the environment); never a "
                 "decision or requirement"),
-    ("Assumption", "something taken as true without argument for this case"),
-    ("Justification", "why a goal or strategy is acceptable"),
+    ("Assumption", "something taken as true with no evidence or argument behind it; never something the user "
+                   "asked for or decided, or something a reference states"),
+    ("Justification", "a reason why something in the argument is acceptable: a goal, a strategy, or a change to "
+                      "the argument such as closing an element"),
 )
 
 TYPE_QUESTIONS = {
     "Goal": "Is this statement a claim: something stated as true about the system, the requirement or the plan?",
-    "Strategy": "Does this statement describe how a goal is broken down into sub-goals (the line of argument), "
-                "rather than make a claim itself?",
+    "Strategy": "Does this statement only name how a goal is argued by splitting it into sub-goals (for example "
+                "\"Argue over each module\"), rather than give a reason or make a claim?",
     "Solution": "Is this statement a brief description of a reference to an evidence item (a user quote, a "
                 "document, test output)?",
     "Context": "Does this statement only give the setting a goal or strategy is stated in (scope, definitions, the "
                "environment), and state no decision or requirement?",
-    "Assumption": "Is this statement something taken as true without argument for this case?",
-    "Justification": "Does this statement say why a goal or strategy is acceptable?",
+    "Assumption": "Is this statement taken as true with no evidence or argument behind it at all, rather than "
+                  "something the user asked for or decided, or something a reference states?",
+    "Justification": "Does this statement give a reason why something in the argument is acceptable: a goal, a "
+                     "strategy, or a change to the argument such as closing an element?",
 }
 SUGGESTION_ORDER = ("Goal", "Solution", "Context", "Assumption", "Justification", "Strategy")
 

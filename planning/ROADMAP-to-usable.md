@@ -77,6 +77,14 @@ Each step is done when a live maze-style run shows it working, not only when its
 - **Where the planner put things.** It created the project repo at `/home/aikenyon/maze-game` and the worker token at `~/.config/`. The setup or brief should give a work directory for these.
 - **Type check gaps.** Both models accept a requirement presented as an Assumption, and a Justification presented as a Strategy (#145).
 - **Live runs and new code.** Pushing client code during a live run breaks the long-running review loop. Restart it with `scripts/live_maze_setup.py --restart-review-loop`.
+- *Status (build log #147-#149): built; waiting on a live maze run.*
+  - *Test scaffolds:* planner brief and guidance make level 6 a task per module whose worker commits the hollow module and its tests to the repo; level 7 build tasks depend on them; every task node carries the interface with data shapes, file paths and the test command (#148).
+  - *Taken review:* re-queue after a lease already existed (expired at each take); `lease_minutes: 10` is now in `config/server.json`. Run 2's real problem was a broken loop releasing and retaking one review 15,460 times; the loop now backs off after releases (#147).
+  - *Throughput:* `planning wait` stays under the 10-minute tool limit and reports progress and "run it again"; every Haiku review gets a fresh session; review and reviewer-thinking logs are size-capped, whole records kept (#147).
+  - *Escalation drafts:* brief and guidance say to handle them at once, answer or abandon (`nodes update --summary "Abandoned: ..."`, `nodes state NODE abandoned`); drafts still block (#148).
+  - *Closing notes and type gaps:* targeted yes/no wording for Assumption, Strategy and Justification, kept by bench: gemma now 5/5 on requirement-as-Assumption, Justification-as-Strategy and well-formed closing notes (all 0/5 before), every earlier case unchanged; Haiku 3/3 on those. Guidance says how a closing note passes: name what is closed (not by its id) and give the reason as the quote states it. Still reviewed (#149).
+  - *Work directory:* the planner's session folder; repo in `repo/`, tokens in `tokens/` via the new `task assign|start --token-file`; tokens never printed (#148).
+  - *Live runs:* RUNNING.md's live-test section documents `--restart-review-loop` and `--restart-server` (#148).
 
 ## Rules for every step
 - Requirements are the user's words. Inferences are marked as interpretations.
