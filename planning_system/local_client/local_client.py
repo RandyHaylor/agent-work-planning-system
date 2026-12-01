@@ -118,7 +118,9 @@ def build_local_client(settings: ClientSettings) -> LocalClientInterface:
     """Wires the real children (Claude Code adapter, file registry, quote_capture) for this install."""
     from planning_system.api_client import PlanningApiClient
 
-    from .client_credentials import FileClientCredentials
+    import os
+
+    from .client_credentials import client_credentials_for
     from .client_paths import ClientPaths
     from .halt import client_session_control
     from .evidence_capture import (ApiCapturingAgent, ApiEvidenceServer, EvidenceCapture, RegistryAgentSessions,
@@ -142,7 +144,7 @@ def build_local_client(settings: ClientSettings) -> LocalClientInterface:
     cache = JsonlExchangeCache(paths.exchange_cache_file)
     registry = RunningSessionsRegistry(paths.running_sessions_file)
     task_runner = TaskRunner(TaskSessionLauncher(api, adapter, settings), registry, tracker.ensure_not_halted)
-    quote_key = StoredQuoteKey(FileClientCredentials(paths.home))
+    quote_key = StoredQuoteKey(client_credentials_for(paths.home, os.environ))
     return LocalClient(
         task_runner=task_runner,
         node_waiter=NodeWaiter(api, task_runner),

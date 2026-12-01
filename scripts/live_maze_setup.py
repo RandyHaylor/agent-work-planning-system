@@ -107,7 +107,7 @@ def setup() -> None:
                   "--summary", "A browser 3D maze game; requirements come from the user.")
     cli(admin, "credentials", "mint", "--role", "planner", "--project", str(project["id"]), "--agent", "planner-1",
         "--token-file", str(PLANNER_TOKEN))
-    cli(admin, "credentials", "quote-key", "--label", "maze-live", "--token-file", str(TOKENS / "quote-key.token"))
+    cli(admin, "credentials", "quote-key", "--label", "maze-live")     # kept by client_credentials (build log #157)
     planner = {**common, "PLANNING_TOKEN": PLANNER_TOKEN.read_text().strip()}
 
     review_node = cli(planner, "nodes", "create", "--parent", str(project["id"]), "--title", "citation review",

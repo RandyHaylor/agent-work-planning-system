@@ -53,6 +53,16 @@ def port_open() -> bool:
         return s.connect_ex(("127.0.0.1", PORT)) == 0
 
 
+def stored_quote_key_client(env: dict):
+    """An api client holding the quote key `credentials quote-key` stored for this client home (keyring or sealed
+    file, build log #157)."""
+    from planning_system.api_client import ClientSettings, PlanningApiClient
+    from planning_system.local_client.client_credentials import client_credentials_for
+
+    key = client_credentials_for(Path(env["PLANNING_CLIENT_HOME"]), env).read_quote_key()
+    return PlanningApiClient(ClientSettings(env["PLANNING_URL"], env["PLANNING_CA_CERT"], key))
+
+
 def run(env: dict, *args: str, ok=True):
     # the CLI runs outside the repo, so a reviewer `claude -p` it starts never runs in the repo cwd (its Stop hook
     # auto-resumes sessions there)
@@ -96,13 +106,13 @@ def main() -> int:
                                  verify=str(CERT)).json()["token"]
         common = {**base, "PLANNING_URL": url, "PLANNING_CA_CERT": str(CERT)}
         admin = {**common, "PLANNING_TOKEN": admin_token}
-        _, quote_cred = run(admin, "credentials", "quote-key", "--label", "live-review")
+        run(admin, "credentials", "quote-key", "--label", "live-review")
+        quote_api = stored_quote_key_client(common)
 
         def user_says(message, before):
-            """The user's words, via the quote key (what the Claude Code hook + cite-exchange do)."""
-            stored = httpx.post(f"{url}/references/user-exchange", verify=str(CERT),
-                                headers={"Authorization": f"Bearer {quote_cred['token']}"},
-                                json={"session_id": "s-1", "user_message": message, "pre_text": before}).json()
+            """The user's words, via the stored quote key and the client's signed capture request (what the Claude
+            Code hook + cite-exchange do; build log #157, #158)."""
+            stored = quote_api.store_user_exchange("s-1", message, before)
             return stored["citation"], stored["reference_id"]
 
         _, project = run(admin, "projects", "create", "--title", "Cache service",

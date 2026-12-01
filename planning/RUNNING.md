@@ -33,7 +33,7 @@ Every command that returns a token takes `--token-file F`: the token is written 
 
 - **Admin session:** `planning admin login` opens a password popup for the user; it prints the session token. The agent gets the token, never the password. With no display: the user writes the password to a file of their own (owner-only) and runs `planning admin login --password-file <file> --token-file <work dir>/tokens/admin.token` (one attempt; a wrong password fails). `planning admin logout` ends it. `planning me` shows who a token is.
 - **Project and planner:** `planning projects create --title T --summary S` (admin) returns the project node (its id is the project id). `planning credentials mint --role planner --project P --agent planner-1 --token-file <work dir>/tokens/planner-1.token` (admin). `credentials revoke|rotate ID`. Roles: `admin`, `planner`, `worker`; a worker token comes from `task assign` (below).
-- **Quote key (your words as quotes):** `planning credentials quote-key --label <this machine> [--token-file F]` (admin) stores a key in the client home, so captured prompts can be synced to the server as user quotes.
+- **Quote (capture) key (your words as quotes, captured evidence):** `planning credentials quote-key --label <this machine>` (admin) mints the key and keeps it for this client home; it is never printed and never written as a plain file (build log #157). Where it goes: the OS keyring when Python `keyring` finds a usable one (Linux: GNOME Keyring / KWallet over D-Bus; service `planning-system-capture`, account `quote-key:<client home>`); otherwise an encrypted file `capture-key.sealed` in the client home, whose key comes from `PLANNING_CAPTURE_SECRET` (a value you choose and set in the client's environment, for this command and for every session that captures). With neither, the command refuses. Agents never need to know about it; a session that can't reach it gets "evidence capture is not set up on this machine; tell the operator".
 
 ## 3. Capture hooks (the user's words become quotes)
 
@@ -42,7 +42,7 @@ Every command that returns a token takes `--token-file F`: the token is written 
 - `planning client exchanges [--last N]` lists captured exchanges with their local ids.
 - `planning cite-exchange LOCAL_ID` syncs one to the server and prints its citation, e.g. `[ref-<id>:2-2]` (line 1 is the text before it; the user's words start at line 2). Cite that in an element's `--refs`.
 
-The hooks need the client home to hold a quote key (step 2), and the session's environment needs `PLANNING_URL` / `PLANNING_CA_CERT` / `PLANNING_CLIENT_HOME` for `cite-exchange`.
+The hooks need the client home to hold a quote key (step 2), and the session's environment needs `PLANNING_URL` / `PLANNING_CA_CERT` / `PLANNING_CLIENT_HOME` (and `PLANNING_CAPTURE_SECRET` when the key is in the sealed file) for `cite-exchange`.
 
 ### Evidence of our own work (commits, files, command output, an agent's words)
 

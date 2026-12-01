@@ -13,4 +13,4 @@ class ClientCredentialsInterface(ABC):
 
     @abstractmethod
     def write_quote_key(self, token: str) -> None:
-        """Stores the quote key (file mode 0600 under the client's config dir)."""
+        """Stores the quote key (OS keyring or sealed file; never a plain file)."""

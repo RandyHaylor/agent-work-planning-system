@@ -35,9 +35,9 @@ COMMANDS: tuple[CommandSpec, ...] = (
         Arg("--role", "role", required=True), Arg("--project", "project_id", "int", required=True),
         Arg("--scope", "scope_node_id", "int"), Arg("--agent", "agent_id", required=True),
         Arg("--token-file", "token_file", help=TOKEN_FILE_HELP)), mapper="without_token_file", after="save_token"),
+    # build log #157: the key goes only to client_credentials (keyring / sealed file); never printed, never a file
     CommandSpec(("credentials", "quote-key"), TARGET_API, "mint_quote_key",
-                (Arg("--label", "install_label", required=True), Arg("--token-file", "token_file", help=TOKEN_FILE_HELP)),
-                mapper="without_token_file", after="store_quote_key"),
+                (Arg("--label", "install_label", required=True),), after="store_quote_key"),
     CommandSpec(("credentials", "revoke"), TARGET_API, "revoke_credential", (Arg("id", "credential_id"),)),
     CommandSpec(("credentials", "rotate"), TARGET_API, "rotate_credential", (Arg("id", "credential_id"),)),
     CommandSpec(("agents", "register"), TARGET_API, "register_agent", (

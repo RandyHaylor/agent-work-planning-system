@@ -175,11 +175,12 @@ def main() -> int:
         _, assigned = run(planner, "task", "assign", str(task["id"]), "--agent", worker_agent, "--branch", "main")
         worker = {**common, "PLANNING_TOKEN": assigned["worker_token"]}
 
-        _, quote_cred = run(admin, "credentials", "quote-key", "--label", "live-halt")
-        user_ref = httpx.post(f"{url}/references/user-exchange", verify=str(CERT),
-                              headers={"Authorization": f"Bearer {quote_cred['token']}"},
-                              json={"session_id": "s-1", "user_message": "Use 72 hours.",
-                                    "pre_text": "How long should cache entries live?"}).json()["reference_id"]
+        # the api client mints the key and sends the signed capture request (build log #157, #158)
+        from planning_system.api_client import ClientSettings, PlanningApiClient
+        admin_api = PlanningApiClient(ClientSettings(url, CERT, admin["PLANNING_TOKEN"]))
+        quote_api = admin_api.with_token(admin_api.mint_quote_key("live-halt")["token"])
+        user_ref = quote_api.store_user_exchange("s-1", "Use 72 hours.",
+                                                 "How long should cache entries live?")["reference_id"]
         # the planner's typed elements; submitting the node puts each up for review (the Haiku loop's work)
         for text in ("Cache entries live 72 hours", "Cache entries never expire", "Entries last three days",
                      "Entries live 72 hours and are refreshed hourly"):

@@ -78,9 +78,11 @@ class PlanningCommandLine(CommandLineInterface):
                 "save_worker_token": self._save_worker_token}
 
     def _store_quote_key(self, result, given):
-        if isinstance(result, dict) and "token" in result:
-            self._dependencies.store_quote_key(result["token"])
-        return self._save_token(result, given)
+        """Build log #157: the capture key is kept only by client_credentials; it is never printed."""
+        if not (isinstance(result, dict) and "token" in result):
+            return result
+        self._dependencies.store_quote_key(result["token"])
+        return {"stored": "client credentials"}
 
     def _save_token(self, result, given):
         return self._save_secret(result, given, "token")
@@ -120,11 +122,13 @@ def default_dependencies() -> CliDependencies:
     from planning_system.api_client import PlanningApiClient
     from planning_system.api_client.client_settings import settings_from_environment
     from planning_system.local_client import build_local_client
-    from planning_system.local_client.client_credentials import FileClientCredentials
+    import os
+
+    from planning_system.local_client.client_credentials import client_credentials_for
     from planning_system.local_client.client_paths import ClientPaths
 
     def store_quote_key(token: str) -> None:
-        FileClientCredentials(ClientPaths.from_environment().home).write_quote_key(token)
+        client_credentials_for(ClientPaths.from_environment().home, os.environ).write_quote_key(token)
 
     return CliDependencies(
         store_quote_key=store_quote_key,

@@ -14,7 +14,7 @@ import pytest
 from planning_system.api_client.fakes import FakePlanningApiClient
 from planning_system.contract import Forbidden
 from planning_system.local_client import LocalClient, build_local_client
-from planning_system.local_client.client_credentials import FileClientCredentials
+from planning_system.local_client.client_credentials import SealedFileClientCredentials
 from planning_system.local_client.harness_adapters import HeadlessSessionSpec
 from planning_system.local_client.harness_adapters.claude_code import ClaudeCodeAdapter
 from planning_system.local_client.quote_capture.exchange_capture import ExchangeCaptureService
@@ -151,9 +151,9 @@ def test_start_returns_while_session_runs_and_stop_works_from_a_new_runner(fake_
         pytest.fail("session process still running after stop")
 
 
-def test_reference_sync_reads_quote_key_file_and_posts_with_it(tmp_path, server, settings):
+def test_reference_sync_reads_sealed_quote_key_and_posts_with_it(tmp_path, server, settings):
     api = FakePlanningApiClient(settings, transport=server.transport())
-    credentials = FileClientCredentials(tmp_path)
+    credentials = SealedFileClientCredentials(tmp_path, "operator-secret")
     cache = JsonlExchangeCache(tmp_path / "exchanges.jsonl")
     sync = ReferenceSyncService(cache, ApiServerReferences(api), StoredQuoteKey(credentials))
     local_id = ExchangeCaptureService(ScriptedAdapter(), cache, FixedClock()).capture_prompt("s1", "build it")

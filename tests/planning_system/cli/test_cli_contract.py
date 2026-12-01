@@ -331,8 +331,18 @@ def test_quote_key_mint_is_stored_by_client_credentials():
         admin_login_factory=lambda api: _FakeLogin(),
         settings_from_environment=lambda env: ClientSettings("https://127.0.0.1:8443", None, env.get("PLANNING_TOKEN")),
         launch_guidance_editor=lambda: None, store_quote_key=stored.append))
-    assert command_line.run(["credentials", "quote-key", "--label", "laptop"], ENV, io.StringIO(), io.StringIO()) == 0
+    out = io.StringIO()
+    assert command_line.run(["credentials", "quote-key", "--label", "laptop"], ENV, out, io.StringIO()) == 0
     assert stored == ["qk-1"]
+    # build log #157: the key is kept only by client_credentials (keyring / sealed file): never printed, no file
+    assert "qk-1" not in out.getvalue() and json.loads(out.getvalue()) == {"stored": "client credentials"}
+
+
+def test_quote_key_takes_no_token_file(tmp_path):
+    api = RecordingPlanningApiClient(responses={"mint_quote_key": {"token": "qk-1"}})
+    code = _command_line(api, []).run(["credentials", "quote-key", "--label", "l", "--token-file", str(tmp_path / "t")],
+                                      ENV, io.StringIO(), io.StringIO())
+    assert code != 0 and not (tmp_path / "t").exists() and api.calls == []
 
 
 def _command_line(api, stored=None, login=None):
@@ -345,7 +355,6 @@ def _command_line(api, stored=None, login=None):
 
 @pytest.mark.parametrize("argv, method", [
     (["credentials", "mint", "--role", "planner", "--project", "1", "--agent", "p1"], "mint_credential"),
-    (["credentials", "quote-key", "--label", "laptop"], "mint_quote_key"),
 ])
 def test_credentials_token_file_writes_the_token_owner_only_and_never_prints_it(tmp_path, argv, method):
     """Roadmap step 10: "`credentials quote-key` and `credentials mint` print tokens; they need `--token-file`"."""
@@ -358,7 +367,7 @@ def test_credentials_token_file_writes_the_token_owner_only_and_never_prints_it(
     assert json.loads(out.getvalue()) == {"id": "cred-1", "token_file": str(token_file)}
     assert token_file.read_text() == "tok-secret" and oct(token_file.stat().st_mode & 0o777) == "0o600"
     assert "token_file" not in api.calls[0][1]
-    assert stored == (["tok-secret"] if method == "mint_quote_key" else [])
+    assert stored == []
 
 
 def test_admin_login_reads_the_password_from_a_file_and_writes_the_token_to_a_file(tmp_path):
