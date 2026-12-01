@@ -10,7 +10,8 @@ This script only prepares infrastructure, then exits:
     bin/planning wrapper, planner system prompt (the server's short planner brief, then planner guidance; build log #72),
     start-planner.sh (launches `claude --model haiku` with that prompt), state.json (ids, pids; no secrets)
 Usage: uv run python -I scripts/live_maze_setup.py
-Teardown: uv run python -I scripts/live_maze_setup.py --teardown   (halts the client, stops the server, drops the db)
+Restart:  --restart-server | --restart-review-loop   (picks up code changes; the loop reuses work/reviewer.token)
+Teardown:uv run python -I scripts/live_maze_setup.py --teardown   (halts the client, stops the server, drops the db)
 """
 import json
 import os
@@ -37,6 +38,7 @@ CERT = REPO / "certs" / "server.crt"
 WORK = Path("/tmp/maze-planner")
 CLIENT_HOME = WORK / "client-home"
 STATE = WORK / "state.json"
+REVIEWER_TOKEN = WORK / "reviewer.token"          # 0600; read by --restart-review-loop, never printed
 PLANNING_BIN = REPO / ".venv" / "bin" / "planning"
 
 
@@ -55,6 +57,24 @@ def cli(env: dict, *args: str) -> dict:
 def write_executable(path: Path, text: str) -> None:
     path.write_text(text)
     path.chmod(path.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP)
+
+
+def write_secret(path: Path, value: str) -> None:
+    """Owner-only file, created 0600 before the secret is written."""
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        f.write(value)
+
+
+def start_review_loop(project_id: int, log_mode: str) -> subprocess.Popen:
+    """The Haiku review loop, run with the reviewer's worker token from REVIEWER_TOKEN."""
+    env = {**os.environ, "PLANNING_URL": f"https://127.0.0.1:{PORT}", "PLANNING_CA_CERT": str(CERT),
+           "PLANNING_CLIENT_HOME": str(CLIENT_HOME), "PLANNING_TOKEN": REVIEWER_TOKEN.read_text().strip()}
+    env.pop("PLANNING_DSN", None)
+    return subprocess.Popen([str(PLANNING_BIN), "review", "serve", "--project", str(project_id),
+                             "--profile", "haiku", "--poll-seconds", "3"], cwd=WORK, env=env,
+                            start_new_session=True, stdout=open(WORK / "review-loop.log", log_mode),
+                            stderr=subprocess.STDOUT)
 
 
 def setup() -> None:
@@ -95,11 +115,8 @@ def setup() -> None:
     review_assign = cli(planner, "task", "assign", str(review_node["id"]), "--agent", "reviewer-1",
                         "--branch", "main")
     cli(planner, "nodes", "state", str(review_node["id"]), "in_progress")
-    reviewer = {**common, "PLANNING_TOKEN": review_assign["worker_token"]}
-    loop = subprocess.Popen([str(PLANNING_BIN), "review", "serve", "--project", str(project["id"]),
-                             "--profile", "haiku", "--poll-seconds", "3"], cwd=WORK, env=reviewer,
-                            start_new_session=True, stdout=open(WORK / "review-loop.log", "w"),
-                            stderr=subprocess.STDOUT)
+    write_secret(REVIEWER_TOKEN, review_assign["worker_token"])
+    loop = start_review_loop(project["id"], "w")
 
     # the planner's ordinary Claude Code session: hooks + permission to use the planning CLI, nothing else special
     sys.path.insert(0, str(REPO))
@@ -164,10 +181,26 @@ def restart_server() -> None:
     print(json.dumps({"restarted": True, "server_pid": server.pid}))
 
 
+def restart_review_loop() -> None:
+    """Restart only the review loop (picks up code changes) with the stored reviewer token."""
+    state = json.loads(STATE.read_text())
+    try:
+        os.killpg(state["review_loop_pid"], signal.SIGTERM)
+    except ProcessLookupError:
+        pass
+    wait_for(lambda: not Path(f"/proc/{state['review_loop_pid']}").exists(), 20, 0.5)
+    loop = start_review_loop(state["project_id"], "a")
+    state["review_loop_pid"] = loop.pid
+    STATE.write_text(json.dumps(state, indent=2))
+    print(json.dumps({"restarted": True, "review_loop_pid": loop.pid}))
+
+
 if __name__ == "__main__":
     if "--teardown" in sys.argv:
         teardown()
     elif "--restart-server" in sys.argv:
         restart_server()
+    elif "--restart-review-loop" in sys.argv:
+        restart_review_loop()
     else:
         setup()
