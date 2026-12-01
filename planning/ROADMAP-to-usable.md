@@ -24,6 +24,10 @@ Each step is done when a live maze-style run shows it working, not only when its
   - a Justification backed by research documents
   - both
 - Build what you pick, and update the briefs and guidance.
+- **Decided 2026-12-01: two checks.** User: "it feels like the new gsn structure no longer fits with checking every sentence, agree?", then "Yes, two checks".
+  - **Evidence check**, for Solutions and Goals backed by quotes: does the quote say this? This is today's per-sentence question.
+  - **Argument check**, for Goals and Strategies with support below them: do the elements under it, together, support this claim?
+  - Design decisions bottom out in documents or in the user's approval.
 
 ## 4. Admin override of failed reviews
 - Already agreed: "Always on + admin override".
@@ -34,7 +38,7 @@ Each step is done when a live maze-style run shows it working, not only when its
 - `undeveloped` is shown only on Goals and Strategies that really are undeveloped. The standing review task is not part of the argument.
 - An element's id prefix changes when its type changes, or a new id is issued.
 - The review history says why a re-review happened (a child changed, or a supersede).
-- **USER:** planners stopping after each level. Should they continue unless they need an answer?
+- **Planners don't stop after each level (decided 2026-12-01).** User: "yes on continue AND if they have questions or approvals, they keep going if possible to do what they can that doesn't currently require answers or approvals - stopping when they hit a point they need to and gathering all answers/approvals".
 
 ## 6. Earlier queue items (from the 2026-11-29 handoff)
 - A fresh Claude conversation for each quote-check batch.
