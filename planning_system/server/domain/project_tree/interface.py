@@ -68,14 +68,15 @@ class ProjectTree(ABC):
         item is a GSN element."""
 
     @abstractmethod
-    def replace_content(self, node_id: NodeId, old_reference_id: ReferenceId,
+    def replace_content(self, node_id: NodeId, item: str,
                         new_text: str, tags: Optional[Iterable[str]] = None,
                         element: Optional[ElementFields] = None) -> NodeContent:
-        """New reference that supersedes the old one; tags None keeps the old item's tags, element None its GSN
-        fields. Keeps the author."""
+        """Only the item named (NodeContent.item: element id, or a proposal's number) changes: its text becomes a new
+        reference, which supersedes the old one once no item still holds that text (build log #139); tags None keeps
+        the old item's tags, element None its GSN fields. Keeps the author. NotFound when nothing is named."""
 
     @abstractmethod
-    def set_content_status(self, node_id: NodeId, reference_id: ReferenceId, status: str,
+    def set_content_status(self, node_id: NodeId, item: str, status: str,
                            note_reference_id: ReferenceId) -> NodeContent:
-        """open -> resolved / withdrawn, once; note_reference_id = the note item saying why (build log #89).
-        Invalid for another status or an item already closed."""
+        """The named item only: open -> resolved / withdrawn, once; note_reference_id = the note item saying why
+        (build log #89). Invalid for another status or an item already closed."""

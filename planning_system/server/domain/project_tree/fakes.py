@@ -6,6 +6,7 @@ from datetime import datetime, timedelta, timezone
 from planning_system.errors import Invalid, NotFound
 
 from .interface import ProjectTree
+from .node_content import NodeContentStore
 from .ports import Clock, TreeStoragePort
 from .types import (ABANDONED, ASSIGNED, DONE, EDITABLE_FIELDS, LINEAR_LEVELS, STATES,
                     SIDE_TASK_LABELS, Node, NodeContent)
@@ -50,11 +51,15 @@ class InMemoryTreeStorage(TreeStoragePort):
         return out
 
     def add_content(self, node_id, content):
-        self.contents.setdefault(node_id, []).append(content)
+        items = self.contents.setdefault(node_id, [])
+        stored = dataclasses.replace(content, number=len(items))
+        items.append(stored)
+        return stored
 
-    def replace_content(self, node_id, old_reference_id, content):
+    def replace_content(self, node_id, number, content):
         items = self.contents.get(node_id, [])
-        self.contents[node_id] = [content if c.reference_id == old_reference_id else c for c in items]
+        self.contents[node_id] = [dataclasses.replace(content, number=number) if c.number == number else c
+                                  for c in items]
 
     def content(self, node_id):
         return list(self.contents.get(node_id, []))
@@ -211,31 +216,16 @@ class FakeProjectTree(ProjectTree):
         self._s.save(dataclasses.replace(self.get(node_id), last_verified=self._clock.now()))
 
     def add_content(self, node_id, text, tags, author, element=None):
-        self.get(node_id)
-        ref = self._refs.store_node_text(text, node_id)
-        content = NodeContent(ref.id, frozenset(tags), author, element=element)
-        self._s.add_content(node_id, content)
+        content = NodeContentStore(self._s, self._refs).add(node_id, text, tags, author, element)
         self._touch(node_id)
         return content
 
-    def set_content_status(self, node_id, reference_id, status, note_reference_id):
-        from .node_content import check_status_change
-        old = next((c for c in self.content(node_id) if c.reference_id == reference_id), None)
-        if old is None:
-            raise NotFound(f"content {reference_id} on node {node_id}")
-        check_status_change(old, status)
-        content = dataclasses.replace(old, status=status, status_note=note_reference_id)
-        self._s.replace_content(node_id, reference_id, content)
+    def set_content_status(self, node_id, item, status, note_reference_id):
+        content = NodeContentStore(self._s, self._refs).set_status(node_id, item, status, note_reference_id)
         self._touch(node_id)
         return content
 
-    def replace_content(self, node_id, old_reference_id, new_text, tags=None, element=None):
-        old = next((c for c in self.content(node_id) if c.reference_id == old_reference_id), None)
-        if old is None:
-            raise NotFound(f"content {old_reference_id} on node {node_id}")
-        ref = self._refs.store_node_text(new_text, node_id, replaces=old_reference_id)
-        content = dataclasses.replace(old, reference_id=ref.id, tags=old.tags if tags is None else frozenset(tags),
-                                      element=old.element if element is None else element)
-        self._s.replace_content(node_id, old_reference_id, content)
+    def replace_content(self, node_id, item, new_text, tags=None, element=None):
+        content = NodeContentStore(self._s, self._refs).replace(node_id, item, new_text, tags, element)
         self._touch(node_id)
         return content

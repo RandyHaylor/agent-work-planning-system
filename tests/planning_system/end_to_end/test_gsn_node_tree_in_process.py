@@ -115,7 +115,7 @@ def test_a_failed_review_and_its_reason_stay_in_the_history_after_the_fix(api, h
     taken = reviewer.take(pid).json()
     reviewer.verdict(taken["review_id"], False, "no quote says 24 hours")
     pass_all(reviewer, pid)
-    planner.replace_content(module["id"], item["reference_id"], "Entries live until the user clears them")
+    planner.replace_content(module["id"], item["item"], "Entries live until the user clears them")
     planner.submit_node(module["id"])
     pass_all(reviewer, pid)
 

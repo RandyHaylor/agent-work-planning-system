@@ -15,6 +15,7 @@ from .permissions import CanReadNode, Permission
 
 @dataclass(frozen=True)
 class ContentItemView:
+    item: str                          # names the item for replace / resolve / withdraw: element id or number (#139)
     reference_id: str
     text: str
     tags: tuple[str, ...]
@@ -46,7 +47,7 @@ class ListNodeContent(ReadCommand):
         element = item.element
         status = statuses.get(element.element_id) if element is not None else None
         return ContentItemView(
-            item.reference_id, services.references.get(item.reference_id, follow_superseded=False).text,
+            item.item, item.reference_id, services.references.get(item.reference_id, follow_superseded=False).text,
             tuple(sorted(item.tags)), item.author, item.status, item.status_note,
             element.element_id if element else None, element.gsn_type if element else None,
             tuple(element.references) if element else (), element.under if element else None,

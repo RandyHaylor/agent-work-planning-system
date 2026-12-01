@@ -59,9 +59,9 @@ def test_a_contradicting_user_quote_supersedes_the_old_one_at_once_then_citing_e
 
     # fixed like any failed review: the author makes claim and references line up, then submits again
     with pytest.raises(Invalid):
-        planner.replace_content(first["id"], item["reference_id"], "Entries live 72 hours",
+        planner.replace_content(first["id"], item["item"], "Entries live 72 hours",
                                 references=[f"[{old}:2-2]"])
-    planner.replace_content(first["id"], item["reference_id"], "Entries live 24 hours", references=[f"[{new}:2-2]"])
+    planner.replace_content(first["id"], item["item"], "Entries live 24 hours", references=[f"[{new}:2-2]"])
     planner.submit_node(first["id"])
     pass_all(reviewer, project["id"])
     still = [r for r in planner.list_reviews(project["id"], "failed")]
@@ -87,7 +87,7 @@ def test_the_supersede_packet_carries_the_claim_as_cited_and_the_newer_quote(api
     assert [c["quoted_text"] for c in packet["citations"]] == ["Use 72 hours."]       # as it was cited
     # the element can't keep citing the superseded quote: it is fixed to cite the newer one
     with pytest.raises(Invalid) as error:
-        planner.replace_content(first["id"], planner.content_list(first["id"])[0]["reference_id"], "Entries live 72h")
+        planner.replace_content(first["id"], planner.content_list(first["id"])[0]["item"], "Entries live 72h")
     assert f"cite {new}" in str(error.value)
 
 

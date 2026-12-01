@@ -6,12 +6,12 @@ from .interface import ProjectTree
 from .ports import Clock, TreeStoragePort
 from .project_tree import ProjectTreeService
 from .types import (ABANDONED, AgentId, CLOSED_CONTENT_STATUSES, CONTENT_OPEN, CONTENT_RESOLVED, CONTENT_STATUSES,
-    CONTENT_WITHDRAWN, DONE, EDITABLE_FIELDS, ElementFields, LINEAR_LEVELS, Node, NodeContent, NodeId,
+    CONTENT_WITHDRAWN, DONE, EDITABLE_FIELDS, ElementFields, LINEAR_LEVELS, Node, NodeContent, NodeId, find_item,
     ProjectCitation, REQUIREMENT_REQUEST, REVIEW, ReferenceId, SIDE_TASK_LABELS, STATES, SUPPLEMENTARY_LABELS,
     TECH_SPIKE)
 
 __all__ = ["ABANDONED", "AgentId", "CLOSED_CONTENT_STATUSES", "CONTENT_OPEN", "CONTENT_RESOLVED",
            "CONTENT_STATUSES", "CONTENT_WITHDRAWN", "Clock", "DONE", "EDITABLE_FIELDS", "ElementFields",
-           "LINEAR_LEVELS", "Node", "REVIEW", "SIDE_TASK_LABELS",
+           "LINEAR_LEVELS", "Node", "REVIEW", "find_item", "SIDE_TASK_LABELS",
            "NodeContent", "NodeId", "ProjectCitation", "ProjectTree", "ProjectTreeService", "REQUIREMENT_REQUEST",
            "ReferenceId", "STATES", "SUPPLEMENTARY_LABELS", "TECH_SPIKE", "TreeStoragePort"]

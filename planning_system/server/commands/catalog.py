@@ -71,9 +71,9 @@ CORE_ROUTES = {
     ("POST", "/nodes/{node_id}/assign"): AssignTask,
     ("POST", "/nodes/{node_id}/supplementary"): CreateSupplementaryTask,
     ("POST", "/nodes/{node_id}/content"): AddNodeContent,
-    ("PUT", "/nodes/{node_id}/content/{reference_id}"): ReplaceNodeContent,
+    ("PUT", "/nodes/{node_id}/content/{item}"): ReplaceNodeContent,                 # build log #139
     ("GET", "/nodes/{node_id}/content"): ListNodeContent,            # build log #88
-    ("POST", "/nodes/{node_id}/content/{reference_id}/status"): SetContentStatus,   # build log #89
+    ("POST", "/nodes/{node_id}/content/{item}/status"): SetContentStatus,           # build log #89, #139
     ("GET", "/nodes/{node_id}/context"): AssembleNodeContext,
     ("GET", "/nodes/{node_id}/brief"): GetSessionBrief,             # build log #72
     # the node tree as one GSN argument (05-spec-gsn-node-tree.md, build log #124)

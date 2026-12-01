@@ -168,10 +168,21 @@ def test_tree_round_trip_and_children_and_subtree(tree_store):
 def test_tree_content_add_and_replace(tree_store):
     nid = tree_store.new_id()
     tree_store.save(node(nid))
-    tree_store.add_content(nid, NodeContent("r1", frozenset({"a"}), "p"))
-    tree_store.add_content(nid, NodeContent("r2", frozenset(), "p"))
-    tree_store.replace_content(nid, "r1", NodeContent("r3", frozenset({"a"}), "p"))
-    assert [c.reference_id for c in tree_store.content(nid)] == ["r3", "r2"]
+    first = tree_store.add_content(nid, NodeContent("r1", frozenset({"a"}), "p"))
+    assert [first.number, tree_store.add_content(nid, NodeContent("r2", frozenset(), "p")).number] == [0, 1]
+    tree_store.replace_content(nid, first.number, NodeContent("r3", frozenset({"a"}), "p"))
+    assert [(c.number, c.reference_id) for c in tree_store.content(nid)] == [(0, "r3"), (1, "r2")]
+
+
+def test_tree_content_replace_touches_only_the_numbered_item(tree_store):
+    """Build log #139: items with the same text share one reference; a replace names one item by its number."""
+    nid = tree_store.new_id()
+    tree_store.save(node(nid))
+    for _ in range(3):
+        tree_store.add_content(nid, NodeContent("same", frozenset(), "p"))
+    tree_store.replace_content(nid, 1, NodeContent("new", frozenset(), "p", "withdrawn", "r9"))
+    assert [(c.reference_id, c.status) for c in tree_store.content(nid)] == [
+        ("same", "open"), ("new", "withdrawn"), ("same", "open")]
 
 
 def test_tree_content_keeps_its_author(tree_store):
@@ -179,7 +190,7 @@ def test_tree_content_keeps_its_author(tree_store):
     nid = tree_store.new_id()
     tree_store.save(node(nid))
     tree_store.add_content(nid, NodeContent("r1", frozenset({"a"}), author="worker-1"))
-    tree_store.replace_content(nid, "r1", NodeContent("r2", frozenset({"a"}), author="worker-1"))
+    tree_store.replace_content(nid, 0, NodeContent("r2", frozenset({"a"}), author="worker-1"))
     assert [c.author for c in tree_store.content(nid)] == ["worker-1"]
     with pytest.raises(TypeError):                        # build log #104: every item has an author
         NodeContent("r3", frozenset())
@@ -191,8 +202,8 @@ def test_tree_content_status_round_trip(tree_store):
     tree_store.save(node(nid))
     tree_store.add_content(nid, NodeContent("r1", frozenset({"open_items"}), author="p"))
     assert [(c.status, c.status_note) for c in tree_store.content(nid)] == [("open", None)]
-    tree_store.replace_content(nid, "r1", NodeContent("r1", frozenset({"open_items"}), "p", "resolved", "r9"))
-    assert tree_store.content(nid) == [NodeContent("r1", frozenset({"open_items"}), "p", "resolved", "r9")]
+    tree_store.replace_content(nid, 0, NodeContent("r1", frozenset({"open_items"}), "p", "resolved", "r9"))
+    assert tree_store.content(nid) == [NodeContent("r1", frozenset({"open_items"}), "p", "resolved", "r9", number=0)]
 
 
 def test_tree_has_no_delete(tree_store):

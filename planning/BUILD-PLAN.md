@@ -72,7 +72,7 @@ Core server (worktree A):
 - `GET /nodes/{id}`, `GET /nodes/{id}/children`, `GET /nodes/{id}/ancestors`, `GET /nodes/{id}/ready-children`
 - `PATCH /nodes/{id}`, `POST /nodes/{id}/move`, `POST /nodes/{id}/state` {state}, `POST /nodes/{id}/assign` {agent_id, branch} -> {node, worker_token}
 - `POST /nodes/{id}/supplementary` {kind: tech_spike|requirement_request, title, context_summary} (worker on its own task)
-- `POST /nodes/{id}/content` {text, tags}; `PUT /nodes/{id}/content/{reference_id}` {text}
+- `POST /nodes/{id}/content` {text, tags}; `PUT /nodes/{id}/content/{item}` {text}
 - `GET /nodes/{id}/context` -> assembled context
 
 References + reader (worktree B):

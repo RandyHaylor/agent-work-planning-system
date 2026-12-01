@@ -79,7 +79,7 @@ Permission check runs inside the transaction, because it needs tree facts read t
 | POST /nodes/{id}/assign | AssignTask (ProjectTree.assign + CredentialIssuer.mint worker token) | WRITE |
 | POST /nodes/{id}/supplementary | CreateSupplementaryTask | WRITE |
 | POST /nodes/{id}/content | AddNodeContent | WRITE |
-| PUT /nodes/{id}/content/{reference_id} | ReplaceNodeContent | WRITE |
+| PUT /nodes/{id}/content/{item} | ReplaceNodeContent | WRITE |
 | GET /nodes/{id}/context | AssembleNodeContext | READ |
 | POST /reader/load | LoadIntoReader (fetch/upload/search -> document_extraction -> temp cache) | WRITE |
 | GET /reader/{id}/toc | reader_view/ReaderToc | READ |

@@ -146,5 +146,5 @@ def test_a_closed_element_leaves_the_argument(world):
     services, chain, ref = world
     item = add(services, chain[1], "G1", "Goal", "Entries live 72 hours")
     note = services.tree.add_content(chain[1].id, "dropped", (), "planner-1")
-    services.tree.set_content_status(chain[1].id, item.reference_id, "withdrawn", note.reference_id)
+    services.tree.set_content_status(chain[1].id, item.item, "withdrawn", note.reference_id)
     assert not services.argument.argument(chain[0].id).has("G1")

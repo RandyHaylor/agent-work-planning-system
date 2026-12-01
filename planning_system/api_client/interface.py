@@ -98,22 +98,23 @@ class PlanningApiClientInterface(ABC):
         submitted); none for a worker's proposal. references: each the inline reference JSON (dict) or "[id:a-b]"."""
 
     @abstractmethod
-    def replace_content(self, node_id: int, reference_id: str, text: str, gsn_type: Optional[str] = None,
+    def replace_content(self, node_id: int, item: str, text: str, gsn_type: Optional[str] = None,
                         references: Optional[list] = None, under: Optional[str] = None) -> dict:
-        """PUT /nodes/{id}/content/{ref}; None keeps the element's type, references and place."""
+        """PUT /nodes/{id}/content/{item}; item: an element id or a proposal's number (`item` in content_list,
+        build log #139). None keeps the element's type, references and place."""
 
     @abstractmethod
     def content_list(self, node_id: int) -> list: ...                  # GET /nodes/{id}/content (build log #88)
 
     @abstractmethod
-    def resolve_content(self, node_id: int, reference_id: str, note: str, tags: Iterable[str] = ("note",),
+    def resolve_content(self, node_id: int, item: str, note: str, tags: Iterable[str] = ("note",),
                         gsn_type: Optional[str] = None, references: Optional[list] = None) -> dict:
-        """POST /nodes/{id}/content/{ref}/status (#89); the note is the caller's item (typed for a planner)."""
+        """POST /nodes/{id}/content/{item}/status (#89); the note is the caller's item (typed for a planner)."""
 
     @abstractmethod
-    def withdraw_content(self, node_id: int, reference_id: str, note: str, tags: Iterable[str] = ("note",),
+    def withdraw_content(self, node_id: int, item: str, note: str, tags: Iterable[str] = ("note",),
                          gsn_type: Optional[str] = None, references: Optional[list] = None) -> dict:
-        """POST /nodes/{id}/content/{ref}/status (#89)."""
+        """POST /nodes/{id}/content/{item}/status (#89)."""
 
     # the project's GSN argument (build log #124)
     @abstractmethod

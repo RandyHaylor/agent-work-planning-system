@@ -29,6 +29,7 @@ PROPOSAL_MESSAGE = "stored as a proposal; the planner or admin turns it into GSN
 
 @dataclass(frozen=True)
 class StoredContent:
+    item: str                          # names this item for replace / resolve / withdraw (build log #139)
     reference_id: str
     tags: frozenset
     element_id: Optional[str]          # None: a proposal
@@ -77,16 +78,24 @@ def checked_element(services, node_id: int, text: str, gsn_type: str,
     return fields
 
 
+def require_well_formed(services, node_id: int) -> None:
+    """The project's argument as actually stored still keeps every GSN rule (Invalid otherwise, and the request's
+    transaction rolls back, so nothing is kept). checked_element checks a model of the write beforehand; this checks
+    what was written (build log #139: a write that hit more items than the one named broke every read)."""
+    services.argument.argument(project_of(services, node_id))
+
+
 def stored_element(services, node_id: int, content) -> StoredContent:
+    require_well_formed(services, node_id)
     services.case_verification.record_citations(project_of(services, node_id), node_id, content.element)
-    return StoredContent(content.reference_id, content.tags, content.element.element_id, content.element.gsn_type,
-                         DRAFT_MESSAGE)
+    return StoredContent(content.item, content.reference_id, content.tags, content.element.element_id,
+                         content.element.gsn_type, DRAFT_MESSAGE)
 
 
 def stored_proposal(services, node_id: int, content, checked) -> StoredContent:
     """checked: the CheckedCitations of the text."""
     open_quote_checks(services, project_of(services, node_id), node_id, content.reference_id, checked.citations)
-    return StoredContent(content.reference_id, content.tags, None, None, PROPOSAL_MESSAGE)
+    return StoredContent(content.item, content.reference_id, content.tags, None, None, PROPOSAL_MESSAGE)
 
 
 def add_item(services, node_id: int, principal, text: str, tags, gsn_type: Optional[str] = None,

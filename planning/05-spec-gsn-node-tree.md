@@ -57,6 +57,7 @@ We model planning on **GSN, Goal Structuring Notation**: the GSN Community Stand
 - `planning content add NODE --type T --text "..." [--refs REF ...] [--under ID]` (planner or admin). The text holds no citations: quotes are the element's references, `[id:a-b]` or the inline JSON, each checked like any citation (exists, current, in range). A Solution needs one.
 - Planner and admin content must have a type ("Planners must pick a type for each item"); worker content must not (a proposal). A worker's proposal keeps inline `[id:a-b]` citations as before.
 - `content replace` (author or admin) may change text, references, type and `under`; the element keeps its id.
+- `content replace|resolve|withdraw` name exactly one item: an element by its id, a proposal by its number on the node (`item` in `content list`); never a reference id, since items with the same text share one stored reference. Only that item changes; its old text is superseded only once no item holds it. The argument as stored is checked after every content write; an ill-formed one is refused (422) and rolled back.
 - `content resolve|withdraw` close an item; the note is a new item, typed when written by a planner or admin (`--type`). Closing an element supersedes its reviews.
 - `planning argument link|unlink --project P SOURCE TARGET --as SupportedBy|InContextOf|Challenges` (planner or admin): node Goals are `N<id>`.
 - `planning supplementary create ... [--goal "..."] [--challenges ID]`: an escalation that disputes an element records a Challenge from the new node's Goal to it.

@@ -218,7 +218,7 @@ def test_citation_checks_drafts_submit_and_review(api, http):
 
     # replace -> a draft again -> resubmit: G1 is reviewed again, its old review superseded, and the node's Goal
     # that relies on G1 is re-reviewed (#136)
-    planner.replace_content(task["id"], goal["reference_id"], "Use 72 hours for entries")
+    planner.replace_content(task["id"], goal["item"], "Use 72 hours for entries")
     again = planner.submit_node(task["id"])["review_ids"]
     assert len(again) == 2
     statuses = {r["id"]: r["status"] for r in reviews.list(project["id"]).json()}

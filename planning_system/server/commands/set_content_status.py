@@ -1,4 +1,5 @@
-"""POST /nodes/{id}/content/{reference_id}/status: close an open content item as resolved or withdrawn (build log
+"""POST /nodes/{id}/content/{item}/status: close one open content item, named as in replace_node_content (an element
+id or a proposal's number, never a shared reference id: build log #139), as resolved or withdrawn (build log
 #89). The note saying why is required and is stored as the caller's own item through the same steps as any content: a
 GSN element (a draft, with its type) from a planner or admin, a proposal from a worker. The status is a property of
 the item, not a new type. A closed element leaves the argument: its citation rows go and its reviews are superseded,
@@ -10,10 +11,10 @@ from typing import Any, Optional
 
 from planning_system.contract import Forbidden, Invalid, NotFound, Principal
 from planning_system.server.domain.access import ADMIN, PLANNER
-from planning_system.server.domain.project_tree import CLOSED_CONTENT_STATUSES, CONTENT_OPEN
+from planning_system.server.domain.project_tree import CLOSED_CONTENT_STATUSES, CONTENT_OPEN, find_item
 
 from .command import WriteCommand
-from .content_submission import StoredContent, add_item, content_author, project_of
+from .content_submission import StoredContent, add_item, content_author, project_of, require_well_formed
 from .permissions import CanAddContent, Permission
 
 
@@ -26,7 +27,7 @@ class ClosedContent:
 @dataclass(frozen=True)
 class SetContentStatus(WriteCommand):
     node_id: int
-    reference_id: str
+    item: str
     status: str
     note: str
     tags: tuple[str, ...] = ()
@@ -45,18 +46,20 @@ class SetContentStatus(WriteCommand):
     def run(self, services, principal: Optional[Principal]) -> Any:
         item = self._open_item(services)
         if principal.role not in (ADMIN, PLANNER) and item.author != content_author(principal):
-            raise Forbidden(f"content {item.reference_id} was written by {item.author}; only "
+            raise Forbidden(f"content {item.item} was written by {item.author}; only "
                             f"its author or a planner may mark it {self.status}: add your own note instead")
         note = add_item(services, self.node_id, principal, self.note, self.tags, self.type, self.references)
-        closed = services.tree.set_content_status(self.node_id, self.reference_id, self.status, note.reference_id)
+        closed = services.tree.set_content_status(self.node_id, self.item, self.status, note.reference_id)
         if closed.element is not None:
             services.case_verification.forget(project_of(services, self.node_id), closed.element.element_id)
+        require_well_formed(services, self.node_id)
         return ClosedContent(closed, note)
 
     def _open_item(self, services):
-        item = next((c for c in services.tree.content(self.node_id) if c.reference_id == self.reference_id), None)
+        item = find_item(services.tree.content(self.node_id), self.item)
         if item is None:
-            raise NotFound(f"content {self.reference_id} on node {self.node_id}")
+            raise NotFound(f"no item {self.item!r} on node {self.node_id}: name an element by its id (G1, Sn2) or a "
+                           "proposal by its number (`item` in `planning content list`)")
         if item.status != CONTENT_OPEN:
-            raise Invalid(f"content {self.reference_id} is already {item.status}")
+            raise Invalid(f"content {self.item} is already {item.status}")
         return item

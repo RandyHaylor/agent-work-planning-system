@@ -6,7 +6,7 @@ from typing import Optional
 
 from planning_system.server.domain.references import ReferenceLibrary
 
-from .types import Node, NodeContent, NodeId, ReferenceId
+from .types import Node, NodeContent, NodeId
 
 
 class TreeStoragePort(ABC):
@@ -29,11 +29,12 @@ class TreeStoragePort(ABC):
         """The node and everything below it."""
 
     @abstractmethod
-    def add_content(self, node_id: NodeId, content: NodeContent) -> None: ...
+    def add_content(self, node_id: NodeId, content: NodeContent) -> NodeContent:
+        """Appends the item; returns it with its number on the node (0, 1, ...)."""
 
     @abstractmethod
-    def replace_content(self, node_id: NodeId, old_reference_id: ReferenceId,
-                        content: NodeContent) -> None: ...
+    def replace_content(self, node_id: NodeId, number: int, content: NodeContent) -> None:
+        """Overwrites exactly the one item with that number on the node (build log #139)."""
 
     @abstractmethod
     def content(self, node_id: NodeId) -> list[NodeContent]: ...

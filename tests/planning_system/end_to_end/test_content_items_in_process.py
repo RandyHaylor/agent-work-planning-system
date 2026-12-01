@@ -69,18 +69,18 @@ def test_only_the_author_replaces_an_item_admin_may_repair(api, http):
     admin, planner, worker, reviewer, project, modules, task, user_id = _world(api, http)
     report = worker.add_content(task["id"], f"Entries live 72 hours [{user_id}:2-2]", ["requirement"])
     with pytest.raises(Forbidden) as error:
-        planner.replace_content(task["id"], report["reference_id"], f"Use 72 hours [{user_id}:2-2]")
+        planner.replace_content(task["id"], report["item"], f"Use 72 hours [{user_id}:2-2]")
     assert "written by worker-1" in str(error.value) and "add your own note" in str(error.value)
-    mine = worker.replace_content(task["id"], report["reference_id"], f"Entries live 72h [{user_id}:2-2]")
+    mine = worker.replace_content(task["id"], report["item"], f"Entries live 72h [{user_id}:2-2]")
     assert mine["element_id"] is None                                   # a proposal stays a proposal
     with pytest.raises(Invalid):
-        worker.replace_content(task["id"], mine["reference_id"], "Entries live 72h", gsn_type="Goal")
-    repaired = admin.replace_content(task["id"], mine["reference_id"], f"Entries live 72 hours [{user_id}:2-2]")
+        worker.replace_content(task["id"], mine["item"], "Entries live 72h", gsn_type="Goal")
+    repaired = admin.replace_content(task["id"], mine["item"], f"Entries live 72 hours [{user_id}:2-2]")
     assert repaired["element_id"] is None
     # the planner writes the real element from the proposal
     element = planner.add_content(task["id"], "Entries live 72 hours", gsn_type="Goal",
                                   references=[f"[{user_id}:2-2]"])
-    retyped = planner.replace_content(task["id"], element["reference_id"], "Entries live 72 hours",
+    retyped = planner.replace_content(task["id"], element["item"], "Entries live 72 hours",
                                       gsn_type="Context")
     assert (retyped["element_id"], retyped["gsn_type"]) == ("G1", "Context")   # the id stays
 
@@ -113,14 +113,14 @@ def test_item_status_resolve_and_withdraw(api, http):
 
     # the note is required, and a planner's note is an element (with its type)
     with pytest.raises(Invalid):
-        planner.withdraw_content(task["id"], element["reference_id"], "", ["note"], gsn_type="Justification")
+        planner.withdraw_content(task["id"], element["item"], "", ["note"], gsn_type="Justification")
     with pytest.raises(Invalid):
-        planner.withdraw_content(task["id"], element["reference_id"], "Wrong item, dropped", ["note"])
-    closed = planner.withdraw_content(task["id"], element["reference_id"], "Wrong item, dropped", ["note"],
+        planner.withdraw_content(task["id"], element["item"], "Wrong item, dropped", ["note"])
+    closed = planner.withdraw_content(task["id"], element["item"], "Wrong item, dropped", ["note"],
                                       gsn_type="Justification")
     assert closed["item"]["status"] == "withdrawn" and closed["note"]["element_id"] == "J1"
     with pytest.raises(Invalid):                                       # already closed
-        planner.resolve_content(task["id"], element["reference_id"], "again", gsn_type="Justification")
+        planner.resolve_content(task["id"], element["item"], "again", gsn_type="Justification")
     # a closed element leaves the argument and its failed review no longer gates
     assert "G1" not in {e["id"] for e in planner.argument_show(project["id"])["elements"]}
     assert [r["status"] for r in planner.list_reviews(project["id"], "failed")] == []
@@ -129,8 +129,8 @@ def test_item_status_resolve_and_withdraw(api, http):
     proposal = worker.add_content(task["id"], "TTL set in config.yaml")
     other = planner.add_content(task["id"], "Phones are offline", gsn_type="Context")
     with pytest.raises(Forbidden):
-        worker.withdraw_content(task["id"], other["reference_id"], "not needed", ["note"])
-    resolved = worker.resolve_content(task["id"], proposal["reference_id"], "Planner took it over")
+        worker.withdraw_content(task["id"], other["item"], "not needed", ["note"])
+    resolved = worker.resolve_content(task["id"], proposal["item"], "Planner took it over")
     assert resolved["note"]["element_id"] is None                      # a worker's note is a proposal
     statuses = {i["reference_id"]: (i["status"], i["status_note"]) for i in worker.content_list(task["id"])}
     assert statuses[proposal["reference_id"]] == ("resolved", resolved["note"]["reference_id"])

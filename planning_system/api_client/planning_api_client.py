@@ -105,21 +105,21 @@ class PlanningApiClient(PlanningApiClientInterface):
         return self._call("POST", f"/nodes/{node_id}/content", _without_none(
             {"text": text, "tags": list(tags or ()), "type": gsn_type, "references": references, "under": under}))
 
-    def replace_content(self, node_id, reference_id, text, gsn_type=None, references=None, under=None):
-        return self._call("PUT", f"/nodes/{node_id}/content/{reference_id}", _without_none(
+    def replace_content(self, node_id, item, text, gsn_type=None, references=None, under=None):
+        return self._call("PUT", f"/nodes/{node_id}/content/{item}", _without_none(
             {"text": text, "type": gsn_type, "references": references, "under": under}))
 
     def content_list(self, node_id):
         return self._call("GET", f"/nodes/{node_id}/content")
 
-    def resolve_content(self, node_id, reference_id, note, tags=(), gsn_type=None, references=None):
-        return self._content_status(node_id, reference_id, "resolved", note, tags, gsn_type, references)
+    def resolve_content(self, node_id, item, note, tags=(), gsn_type=None, references=None):
+        return self._content_status(node_id, item, "resolved", note, tags, gsn_type, references)
 
-    def withdraw_content(self, node_id, reference_id, note, tags=(), gsn_type=None, references=None):
-        return self._content_status(node_id, reference_id, "withdrawn", note, tags, gsn_type, references)
+    def withdraw_content(self, node_id, item, note, tags=(), gsn_type=None, references=None):
+        return self._content_status(node_id, item, "withdrawn", note, tags, gsn_type, references)
 
-    def _content_status(self, node_id, reference_id, status, note, tags, gsn_type, references):
-        return self._call("POST", f"/nodes/{node_id}/content/{reference_id}/status", _without_none(
+    def _content_status(self, node_id, item, status, note, tags, gsn_type, references):
+        return self._call("POST", f"/nodes/{node_id}/content/{item}/status", _without_none(
             {"status": status, "note": note, "tags": list(tags or ("note",)), "type": gsn_type,
              "references": references}))
 

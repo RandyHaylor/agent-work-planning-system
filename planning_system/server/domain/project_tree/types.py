@@ -61,12 +61,25 @@ class ElementFields:
 
 @dataclass(frozen=True)
 class NodeContent:
-    reference_id: ReferenceId        # text is a fixed reference (origin "node")
+    """One item on a node. Items with the same text share one stored reference, so the reference never names the item
+    (build log #139): `item` does."""
+    reference_id: ReferenceId        # text is a fixed reference (origin "node"); shared by items with the same text
     tags: frozenset                  # descriptive
     author: AgentId                  # who wrote it (agent id, or the role for a plain admin)
     status: str = "open"             # CONTENT_STATUSES; a property of the item, not a new type (build log #89)
     status_note: Optional[ReferenceId] = None   # the note item that resolved / withdrew it
     element: Optional[ElementFields] = None      # a GSN element; None = a plain item (a worker's proposal)
+    number: Optional[int] = None     # the item's number on its node, given by storage when it is added
+
+    @property
+    def item(self) -> str:
+        """What names this one item on its node: its element id, or for a proposal its number."""
+        return self.element.element_id if self.element is not None else str(self.number)
+
+
+def find_item(items, item: str) -> Optional[NodeContent]:
+    """The one item `item` names among a node's items (an element id, or a proposal's number); None if none does."""
+    return next((c for c in items if c.item == item), None)
 
 
 CONTENT_OPEN, CONTENT_RESOLVED, CONTENT_WITHDRAWN = "open", "resolved", "withdrawn"

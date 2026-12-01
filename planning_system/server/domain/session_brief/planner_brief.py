@@ -25,7 +25,9 @@ COMMANDS = (
     "`planning argument link --project <id> S1 N<child> --as SupportedBy` for each child. A spike's findings "
     "support something only when you link them the same way. `planning argument show --project <id>` shows the "
     "whole argument (quotes loaded, reviews, drafts, undeveloped, defeated).",
-    "- Read a node's items back (id, type, text, author, review): `planning content list <node>`",
+    "- Read a node's items back (item, type, text, author, review): `planning content list <node>`. <item> names "
+    "one item: an element's id (G1, Sn2) or a proposal's number; never a reference id (items with the same text "
+    "share one).",
     "- An item is never overwritten by someone else: only its author may replace it (`planning content replace "
     "<node> <item> --text ... [--type ...] [--refs ...]`). A worker's turn-in is a proposal: you write the real "
     "elements from it.",

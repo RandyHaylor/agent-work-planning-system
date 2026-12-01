@@ -61,7 +61,7 @@ def test_a_changed_part_is_a_draft_again_and_only_it_and_what_relies_on_it_are_r
     services, stores, project, node, ref, _ = world
     item = goal_with_solution(services, project, node, ref)
     first = services.case_verification.submit(project.id, node.id)
-    write(services, project, node, "Sn1", "Solution", "The user said 72 hours", [ref], "G1", item.reference_id)
+    write(services, project, node, "Sn1", "Solution", "The user said 72 hours", [ref], "G1", item.item)
     assert services.case_verification.draft_nodes(project.id) == [project.id, node.id]
     opened = services.case_verification.submit(project.id, node.id)
     assert ids(opened) == ["G1", "Sn1"]                  # G1 relies on Sn1 directly (build log #136)
@@ -247,7 +247,7 @@ def test_a_change_deeper_in_the_child_does_not_re_review_the_parent(world):
     item = goal_with_solution(services, project, node, ref)
     services.case_verification.submit(project.id, project.id)
     services.case_verification.submit(project.id, node.id)
-    write(services, project, node, "Sn1", "Solution", "The user said 72 hours", [ref], "G1", item.reference_id)
+    write(services, project, node, "Sn1", "Solution", "The user said 72 hours", [ref], "G1", item.item)
     assert ids(services.case_verification.submit(project.id, node.id)) == ["G1", "Sn1"]
 
 
@@ -259,7 +259,7 @@ def test_a_changed_part_re_reviews_the_same_node_goal_that_relies_on_it(world):
     item = write(services, project, node, "G1", "Goal", "Entries live 72 hours")
     write(services, project, node, "Sn1", "Solution", "The user's answer", [ref], under="G1")
     services.case_verification.submit(project.id, node.id)
-    write(services, project, node, "G1", "Goal", "Entries expire after 24 hours", replaces=item.reference_id)
+    write(services, project, node, "G1", "Goal", "Entries expire after 24 hours", replaces=item.item)
     opened = services.case_verification.submit(project.id, node.id)
     assert ids(opened) == sorted([node_goal_id(node.id), "G1"])
     assert len(opened) == len({r.content_reference_id for r in opened})       # each opened once
@@ -270,7 +270,7 @@ def test_an_element_changed_in_the_same_submit_is_opened_once(world):
     item = goal_with_solution(services, project, node, ref)
     services.case_verification.submit(project.id, node.id)
     services.tree.update(node.id, goal_statement="Entries expire after 72 hours.")
-    write(services, project, node, "Sn1", "Solution", "The user said 72 hours", [ref], "G1", item.reference_id)
+    write(services, project, node, "Sn1", "Solution", "The user said 72 hours", [ref], "G1", item.item)
     opened = services.case_verification.submit(project.id, node.id)
     assert ids(opened) == sorted([node_goal_id(node.id), "G1", "Sn1"])
 
@@ -332,7 +332,7 @@ def test_history_keeps_each_review_with_the_statement_it_judged_and_its_reason(w
     item = write(services, project, node, "G1", "Goal", "Entries live 24 hours", [ref])
     services.case_verification.submit(project.id, node.id)
     decide(services, project, "G1", False, "quote says 72 hours, not 24")
-    write(services, project, node, "G1", "Goal", "Entries live 72 hours", [ref], replaces=item.reference_id)
+    write(services, project, node, "G1", "Goal", "Entries live 72 hours", [ref], replaces=item.item)
     services.case_verification.submit(project.id, node.id)
     decide(services, project, "G1", True, "matches the quote")
     history = services.case_verification.history(project.id, "G1")
@@ -347,7 +347,7 @@ def test_history_shows_pending_and_undecided_superseded_reviews_and_no_quote_che
     services, stores, project, node, ref, _ = world
     item = write(services, project, node, "G1", "Goal", "Entries live 24 hours")
     services.case_verification.submit(project.id, node.id)
-    write(services, project, node, "G1", "Goal", "Entries live 72 hours", replaces=item.reference_id)
+    write(services, project, node, "G1", "Goal", "Entries live 72 hours", replaces=item.item)
     services.case_verification.submit(project.id, node.id)
     services.reviews.open_quote_check(project.id, node.id, element_key(project.id, "G1"), "ref-x")
     history = services.case_verification.history(project.id, "G1")

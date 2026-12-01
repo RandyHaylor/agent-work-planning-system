@@ -11,6 +11,9 @@ GSN_TYPE_HELP = ("planner / admin: the item's GSN element type: Goal | Strategy 
                  "Justification (workers write proposals: no type)")
 REFS_HELP = "the element's quotes: each [ref:start-end] or the inline reference JSON (a Solution needs one)"
 UNDER_HELP = "the element of the same node it hangs under (default: the node's Goal)"
+# build log #139: one item, never a reference id (items with the same text share one)
+ITEM = Arg("item", "item", help="the one item: an element id (G1, Sn2), or a proposal's number; "
+                                "`item` in `planning content list`")
 
 COMMANDS: tuple[CommandSpec, ...] = (
     # Identity and credentials
@@ -69,7 +72,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         Arg("--type", "gsn_type", help=GSN_TYPE_HELP), Arg("--refs", "references", "strs", help=REFS_HELP),
         Arg("--under", "under", help=UNDER_HELP)), mapper="text_or_file"),
     CommandSpec(("content", "replace"), TARGET_API, "replace_content", (
-        NODE_ID, Arg("reference_id", "reference_id"), Arg("--text", "text"), Arg("--file", "file"),
+        NODE_ID, ITEM, Arg("--text", "text"), Arg("--file", "file"),
         Arg("--type", "gsn_type", help="a new GSN type for the element"),
         Arg("--refs", "references", "strs", help="replaces the element's quotes"),
         Arg("--under", "under", help=UNDER_HELP)), mapper="text_or_file"),
@@ -77,12 +80,12 @@ COMMANDS: tuple[CommandSpec, ...] = (
     CommandSpec(("content", "list"), TARGET_API, "content_list", (NODE_ID,)),
     # close an open item; the note is your own item (an element for a planner: give --type) (build log #89)
     CommandSpec(("content", "resolve"), TARGET_API, "resolve_content", (
-        NODE_ID, Arg("reference_id", "reference_id"), Arg("--note", "note", required=True),
+        NODE_ID, ITEM, Arg("--note", "note", required=True),
         Arg("--tags", "tags", "strs", default=[], help="free labels (the code never reads them)"),
         Arg("--type", "gsn_type", help="the note's GSN type (planner / admin)"),
         Arg("--refs", "references", "strs", help=REFS_HELP))),
     CommandSpec(("content", "withdraw"), TARGET_API, "withdraw_content", (
-        NODE_ID, Arg("reference_id", "reference_id"), Arg("--note", "note", required=True),
+        NODE_ID, ITEM, Arg("--note", "note", required=True),
         Arg("--tags", "tags", "strs", default=[]),
         Arg("--type", "gsn_type", help="the note's GSN type (planner / admin)"),
         Arg("--refs", "references", "strs", help=REFS_HELP))),

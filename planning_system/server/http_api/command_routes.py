@@ -287,10 +287,10 @@ def add_node_content(node_id: int, body: ContentBody, principal: Principal = Who
                                          body.under), principal, shapes.node_content(node_id, body.text))
 
 
-@router.put("/nodes/{node_id}/content/{reference_id}")
-def replace_node_content(node_id: int, reference_id: str, body: ReplaceContentBody,
+@router.put("/nodes/{node_id}/content/{item}")
+def replace_node_content(node_id: int, item: str, body: ReplaceContentBody,
                          principal: Principal = Who, runner=Runner):
-    return _run(runner, C.ReplaceNodeContent(node_id, reference_id, body.text, _tuple(body.tags), body.type,
+    return _run(runner, C.ReplaceNodeContent(node_id, item, body.text, _tuple(body.tags), body.type,
                                              _tuple(body.references), body.under), principal,
                 shapes.node_content(node_id, body.text))
 
@@ -303,10 +303,10 @@ class ContentStatusBody(BaseModel):
     references: Optional[list[Union[dict, str]]] = None
 
 
-@router.post("/nodes/{node_id}/content/{reference_id}/status")
-def set_content_status(node_id: int, reference_id: str, body: ContentStatusBody, principal: Principal = Who,
+@router.post("/nodes/{node_id}/content/{item}/status")
+def set_content_status(node_id: int, item: str, body: ContentStatusBody, principal: Principal = Who,
                        runner=Runner):
-    return _run(runner, C.SetContentStatus(node_id, reference_id, body.status, body.note, tuple(body.tags),
+    return _run(runner, C.SetContentStatus(node_id, item, body.status, body.note, tuple(body.tags),
                                            body.type, _tuple(body.references)), principal)
 
 

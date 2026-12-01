@@ -54,7 +54,7 @@ def test_a_draft_node_blocks_new_nodes_until_it_is_submitted_and_passes(api, htt
     assert "line up" in message
 
     # fixed (the author replaces it: a draft again), resubmitted and passed: nodes can be added again
-    planner.replace_content(task["id"], item["reference_id"], "Use 72 hours")
+    planner.replace_content(task["id"], item["item"], "Use 72 hours")
     with pytest.raises(Conflict):
         planner.create_node(parent["id"], "cache sizing", "build", "How big.")
     planner.submit_node(task["id"])
@@ -77,7 +77,7 @@ def test_a_withdrawn_elements_failed_review_no_longer_gates(api, http):
     item = planner.add_content(task["id"], "Entries live 72 hours", gsn_type="Goal", references=[f"[{user_id}:2-2]"])
     planner.submit_node(task["id"])
     decide_all(reviewer, project["id"], lambda p: (p["element_id"] != "G1", "quote does not say entries", []))
-    planner.withdraw_content(task["id"], item["reference_id"], "Wrong item, dropped", ["note"],
+    planner.withdraw_content(task["id"], item["item"], "Wrong item, dropped", ["note"],
                              gsn_type="Justification")
     planner.submit_node(task["id"])                    # the note is a new element: submit it too
     pass_all(reviewer, project["id"])

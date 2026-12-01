@@ -45,7 +45,7 @@ Tree
 - `planning nodes state ID STATE` -> `POST /nodes/{id}/state`
 - `planning nodes context ID` -> `GET /nodes/{id}/context`
 - `planning content add ID --text|--file [--tags]` -> `POST /nodes/{id}/content`
-- `planning content replace ID REF --text|--file` -> `PUT /nodes/{id}/content/{reference_id}`
+- `planning content replace ID ITEM --text|--file` -> `PUT /nodes/{id}/content/{item}` (ITEM: element id or a proposal's number)
 - `planning supplementary create --kind tech_spike|requirement_request --title --summary` -> `POST /nodes/{own task}/supplementary` (worker; task id from `GET /me`)
 
 Tasks (planner)

@@ -154,7 +154,7 @@ def test_10_replace_content_supersedes_old_stays_readable(env):
     tree, refs = env
     parent, (t1,) = siblings(tree, 1)
     old = tree.add_content(t1.id, "version 1", ("spec",), "planner-1")
-    new = tree.replace_content(t1.id, old.reference_id, "version 2")
+    new = tree.replace_content(t1.id, old.item, "version 2")
     assert new.reference_id != old.reference_id
     assert tree.content(t1.id) == [new]
     assert refs.get(old.reference_id, follow_superseded=False).text == "version 1"
@@ -167,7 +167,7 @@ def test_10b_content_records_its_author_and_replace_keeps_it(env):
     parent, (t1,) = siblings(tree, 1)
     old = tree.add_content(t1.id, "version 1", ("spec",), author="worker-1")
     assert old.author == "worker-1"
-    new = tree.replace_content(t1.id, old.reference_id, "version 2")
+    new = tree.replace_content(t1.id, old.item, "version 2")
     assert tree.content(t1.id) == [new] and new.author == "worker-1"
 
 
@@ -178,13 +178,39 @@ def test_10c_content_status_open_then_resolved_or_withdrawn_once(env):
     parent, (t1,) = siblings(tree, 1)
     item = tree.add_content(t1.id, "ASK USER: walls?", ("open_items",), author="planner-1")
     assert item.status == "open" and item.status_note is None
-    closed = tree.set_content_status(t1.id, item.reference_id, "resolved", "ref-note")
+    closed = tree.set_content_status(t1.id, item.item, "resolved", "ref-note")
     assert (closed.status, closed.status_note, closed.author) == ("resolved", "ref-note", "planner-1")
     assert tree.content(t1.id) == [closed]
     with pytest.raises(Invalid):
-        tree.set_content_status(t1.id, item.reference_id, "withdrawn", "ref-other")
+        tree.set_content_status(t1.id, item.item, "withdrawn", "ref-other")
     with pytest.raises(Invalid):
-        tree.set_content_status(t1.id, tree.add_content(t1.id, "x", ("note",), "planner-1").reference_id, "bogus", "r")
+        tree.set_content_status(t1.id, tree.add_content(t1.id, "x", ("note",), "planner-1").item, "bogus", "r")
+
+
+def test_10d_items_sharing_a_text_are_named_one_at_a_time(env):
+    """Build log #139: items with the same text share one reference, so a write names the item (element id, or a
+    proposal's number); only that item changes and the shared text is not superseded while another item holds it."""
+    from planning_system.errors import NotFound
+    from planning_system.server.domain.project_tree import ElementFields
+    tree, refs = env
+    parent, (t1, t2) = siblings(tree, 2)
+    same = "the user asked for it"
+    sn1 = tree.add_content(t1.id, same, (), "planner-1", ElementFields("Sn1", "Solution"))
+    sn2 = tree.add_content(t1.id, same, (), "planner-1", ElementFields("Sn2", "Solution"))
+    elsewhere = tree.add_content(t2.id, same, (), "planner-1", ElementFields("Sn3", "Solution"))
+    one, two = tree.add_content(t1.id, "a proposal", (), "worker-1"), tree.add_content(t1.id, "a proposal", (), "w")
+    assert sn1.reference_id == sn2.reference_id == elsewhere.reference_id and (sn1.item, two.item) == ("Sn1", "3")
+
+    changed = tree.replace_content(t1.id, "Sn2", "the r160 build exists")
+    tree.set_content_status(t1.id, two.item, "withdrawn", "ref-note")
+    assert [(c.item, refs.get(c.reference_id, follow_superseded=False).text, c.status) for c in tree.content(t1.id)] \
+        == [("Sn1", same, "open"), ("Sn2", "the r160 build exists", "open"), ("2", "a proposal", "open"),
+            ("3", "a proposal", "withdrawn")]
+    assert changed.element.element_id == "Sn2" and tree.content(t2.id) == [elsewhere]
+    assert refs.get(sn1.reference_id).text == same                     # still held: not superseded
+    with pytest.raises(NotFound):
+        tree.replace_content(t1.id, sn1.reference_id, "x")             # a reference id names no item
+    assert one.item == "2"
 
 
 def test_11_ancestors_root_first_with_summaries(tree):
@@ -212,7 +238,7 @@ def test_project_citations_lists_every_citation_of_current_items(env):
     project, l2, l3, l4 = chain_to_level_4(tree)
     a = tree.add_content(l2.id, "x [ref-a:1-2] and [ref-b:3-3]", ("requirement",), "planner-1")
     tree.add_content(l4.id, "y [ref-a:4-4]", ("plan",), "planner-1")
-    tree.replace_content(l2.id, a.reference_id, "x [ref-c:1-1]")
+    tree.replace_content(l2.id, a.item, "x [ref-c:1-1]")
     other = tree.create(None, "other project", "what we're doing", "s")
     tree.add_content(other.id, "z [ref-a:1-1]", ("note",), "planner-1")
     found = [(c.node_id, c.citation.reference_id, c.citation.start_line, sorted(c.tags))

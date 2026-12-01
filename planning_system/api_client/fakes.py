@@ -202,8 +202,8 @@ class FakePlanningServer:
             ("POST", f"/nodes/{n}/assign", True, self._assign),
             ("POST", f"/nodes/{n}/supplementary", True, self._supplementary),
             ("POST", f"/nodes/{n}/content", True, self._add_content),
-            ("PUT", f"/nodes/{n}/content/{n}", True,
-             lambda p, b, q, i, r: {"node_id": int(i), "reference_id": int(r), "text": b["text"]}),
+            ("PUT", f"/nodes/{n}/content/{rid}", True,
+             lambda p, b, q, i, r: {"node_id": int(i), "item": r, "text": b["text"]}),
             ("GET", f"/nodes/{n}/content", True, lambda p, b, q, i: [
                 {"status": "open", "status_note": None, **item, "review": None}
                 for item in self.content.get(self._node(i)["id"], [])]),
@@ -294,18 +294,20 @@ class FakePlanningServer:
         return new
 
     def _add_content(self, principal, body, query, node_id):
-        item = {"node_id": self._node(node_id)["id"], "reference_id": next(self._ids),
+        items = self.content.setdefault(int(node_id), [])
+        item = {"node_id": self._node(node_id)["id"], "item": str(len(items)), "reference_id": next(self._ids),
                 "text": body["text"], "tags": body.get("tags", []),
                 "author": principal.get("agent_id") or principal.get("role")}
-        self.content.setdefault(int(node_id), []).append(item)
+        items.append(item)
         return item
 
-    def _set_content_status(self, principal, body, query, node_id, reference_id):
-        """Build log #89, simplified: the note becomes the caller's own item; the target item is closed."""
+    def _set_content_status(self, principal, body, query, node_id, name):
+        """Build log #89, simplified: the note becomes the caller's own item; the target item (#139: named by its
+        `item`) is closed."""
         items = self.content.get(self._node(node_id)["id"], [])
-        item = next((i for i in items if str(i["reference_id"]) == reference_id), None)
+        item = next((i for i in items if i["item"] == name), None)
         if item is None:
-            raise KeyError(reference_id)
+            raise KeyError(name)
         if item.get("status", "open") != "open" or not body.get("note", "").strip():
             raise _Status(422, "already closed or no note")
         note = self._add_content(principal, {"text": body["note"], "tags": body.get("tags", [])}, query,
@@ -519,21 +521,21 @@ class FakePlanningApiClient(PlanningApiClientInterface):
         return self._call("POST", f"/nodes/{node_id}/content", _without_none(
             {"text": text, "tags": list(tags or ()), "type": gsn_type, "references": references, "under": under}))
 
-    def replace_content(self, node_id, reference_id, text, gsn_type=None, references=None, under=None):
-        return self._call("PUT", f"/nodes/{node_id}/content/{reference_id}", _without_none(
+    def replace_content(self, node_id, item, text, gsn_type=None, references=None, under=None):
+        return self._call("PUT", f"/nodes/{node_id}/content/{item}", _without_none(
             {"text": text, "type": gsn_type, "references": references, "under": under}))
 
     def content_list(self, node_id):
         return self._call("GET", f"/nodes/{node_id}/content")
 
-    def resolve_content(self, node_id, reference_id, note, tags=(), gsn_type=None, references=None):
-        return self._content_status(node_id, reference_id, "resolved", note, tags, gsn_type, references)
+    def resolve_content(self, node_id, item, note, tags=(), gsn_type=None, references=None):
+        return self._content_status(node_id, item, "resolved", note, tags, gsn_type, references)
 
-    def withdraw_content(self, node_id, reference_id, note, tags=(), gsn_type=None, references=None):
-        return self._content_status(node_id, reference_id, "withdrawn", note, tags, gsn_type, references)
+    def withdraw_content(self, node_id, item, note, tags=(), gsn_type=None, references=None):
+        return self._content_status(node_id, item, "withdrawn", note, tags, gsn_type, references)
 
-    def _content_status(self, node_id, reference_id, status, note, tags, gsn_type, references):
-        return self._call("POST", f"/nodes/{node_id}/content/{reference_id}/status", _without_none(
+    def _content_status(self, node_id, item, status, note, tags, gsn_type, references):
+        return self._call("POST", f"/nodes/{node_id}/content/{item}/status", _without_none(
             {"status": status, "note": note, "tags": list(tags or ("note",)), "type": gsn_type,
              "references": references}))
 

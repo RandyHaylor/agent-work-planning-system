@@ -2,6 +2,8 @@
 and node_content. Never opens or commits a transaction; there is no delete."""
 from __future__ import annotations
 
+import dataclasses
+
 from sqlalchemy import (JSON, BigInteger, Boolean, Column, DateTime, ForeignKey, Integer, Table, Text)
 from sqlalchemy import func, select, text
 from sqlalchemy.dialects.postgresql import insert
@@ -67,7 +69,8 @@ def _content_values(content: NodeContent) -> dict:
 def _content(row) -> NodeContent:
     element = (ElementFields(row.element_id, row.gsn_type, tuple(row.element_references), row.under)
                if row.element_id else None)
-    return NodeContent(row.reference_id, frozenset(row.tags), row.author, row.status, row.status_note, element)
+    return NodeContent(row.reference_id, frozenset(row.tags), row.author, row.status, row.status_note, element,
+                       row.ordinal)
 
 
 class PostgresTreeStore(TreeStoragePort):
@@ -107,13 +110,14 @@ class PostgresTreeStore(TreeStoragePort):
     def add_content(self, node_id, content):
         next_ordinal = select(func.coalesce(func.max(NODE_CONTENT.c.ordinal) + 1, 0)).where(
             NODE_CONTENT.c.node_id == node_id).scalar_subquery()
-        self._conn.execute(NODE_CONTENT.insert().values(
+        number = self._conn.execute(NODE_CONTENT.insert().values(
             node_id=node_id, ordinal=next_ordinal, reference_id=content.reference_id,
-            **_content_values(content)))
+            **_content_values(content)).returning(NODE_CONTENT.c.ordinal)).scalar_one()
+        return dataclasses.replace(content, number=number)
 
-    def replace_content(self, node_id, old_reference_id, content):
+    def replace_content(self, node_id, number, content):
         self._conn.execute(NODE_CONTENT.update().where(
-            NODE_CONTENT.c.node_id == node_id, NODE_CONTENT.c.reference_id == old_reference_id).values(
+            NODE_CONTENT.c.node_id == node_id, NODE_CONTENT.c.ordinal == number).values(
             reference_id=content.reference_id, **_content_values(content)))
 
     def content(self, node_id):
