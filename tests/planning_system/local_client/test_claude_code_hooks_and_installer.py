@@ -33,6 +33,27 @@ def test_user_prompt_submit_writes_verbatim_prompt_and_pre_text_to_local_cache(t
     assert exchange.local_id in output["hookSpecificOutput"]["additionalContext"]
 
 
+def test_a_background_task_notification_is_not_captured_as_the_users_words(tmp_path):
+    """Found in the cold-start run (/tmp/mazeu1 exchanges.jsonl): Claude Code delivers a finished background command
+    as a prompt starting <task-notification>; it was saved as a user exchange (and announced in the context)."""
+    cache = JsonlExchangeCache(tmp_path / "exchanges.jsonl")
+    payload = {"session_id": "s1", "prompt": "<task-notification>\n<task-id>b1</task-id>\n</task-notification>",
+               "transcript_path": str(_transcript(tmp_path))}
+    assert user_prompt_submit_hook.handle_user_prompt_submit(payload, lambda: cache) == {}
+    assert cache.recent(5) == []
+
+
+def test_askuserquestion_context_names_the_exchanges_without_repeating_the_question(tmp_path):
+    """Roadmap step 10 (planner context): the question is already in the session; the hook adds only the ids."""
+    cache = JsonlExchangeCache(tmp_path / "exchanges.jsonl")
+    question = "PROPOSAL: " + "detail; " * 100 + "Do you approve?"
+    payload = {"tool_name": "AskUserQuestion", "session_id": "s1",
+               "tool_input": {"questions": [{"question": question, "header": "Plan"}], "answers": {question: "Yes"}}}
+    context = ask_hook.handle_post_tool_use(payload, cache)["hookSpecificOutput"]["additionalContext"]
+    [exchange] = cache.recent(5)
+    assert exchange.local_id in context and "Plan" in context and question not in context and len(context) < 400
+
+
 def test_user_prompt_submit_never_fails_the_session(tmp_path):
     out = io.StringIO()
     def broken_cache():

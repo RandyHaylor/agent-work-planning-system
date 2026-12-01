@@ -34,6 +34,15 @@ class _NoPreText(HarnessAdapterPort):
         return ""
 
 
+HARNESS_NOTICE_PREFIXES = ("<task-notification>",)
+
+
+def _is_harness_notice(text: str) -> bool:
+    """Claude Code delivers a finished background command as a prompt (seen in the 2026-12-01 cold-start run); it is
+    not the user's words and is never captured."""
+    return text.lstrip().startswith(HARNESS_NOTICE_PREFIXES)
+
+
 def _default_cache() -> LocalExchangeCachePort:
     return JsonlExchangeCache(ClientPaths.from_environment().exchange_cache_file)
 
@@ -46,11 +55,14 @@ def handle_user_prompt_submit(hook_payload: dict,
                        or hook_payload.get("userPrompt") or "")
     transcript_path = hook_payload.get("transcript_path") or hook_payload.get("transcriptPath")
 
+    if _is_harness_notice(submission_text):
+        return {}
     transcript = ClaudeCodeTranscriptPreText(session_id, transcript_path, submission_text)
     cache = cache_factory()
     backfill = ExchangeCaptureService(_NoPreText(session_id), cache, SystemClock())
     for missed_message in transcript.user_messages_sent_while_agent_was_working():
-        backfill.capture_prompt(session_id, missed_message)
+        if not _is_harness_notice(missed_message):
+            backfill.capture_prompt(session_id, missed_message)
     local_id = ExchangeCaptureService(transcript, cache, SystemClock()).capture_prompt(session_id, submission_text)
     return {"hookSpecificOutput": {
         "hookEventName": "UserPromptSubmit",

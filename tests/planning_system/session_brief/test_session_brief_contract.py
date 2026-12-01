@@ -136,6 +136,14 @@ def test_4_planner_brief_has_project_node_levels_quotes_and_rules_pointer(env):
     assert "you merge each finished task's branch into main" in text
 
 
+def test_4k_planner_brief_says_the_guidance_is_already_in_the_session(env):
+    """Roadmap step 10: "The planner's context reached about 380k tokens." The cold-start planner fetched
+    `planning guidance planner` (about 26k characters) although it was already appended to its prompt."""
+    briefs, (project, l2, task), quote = env
+    text = briefs.brief(task.id, PLANNER, LEVELS).text
+    assert "already follows this brief" in text and "don't fetch it again" in text
+
+
 def test_4b_planner_brief_states_draft_then_submit_the_gate_and_supersede(env):
     """Build log #124: drafts, then `planning nodes submit`; no new node while a node is in draft or a review is open;
     a newer document copy is marked with `planning references supersede`."""

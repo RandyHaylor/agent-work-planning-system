@@ -103,18 +103,20 @@ def handle_post_tool_use(hook_input: dict, cache: LocalExchangeCachePort) -> dic
         return {}
 
     capture = ExchangeCaptureService(None, cache, SystemClock())
+    headers = {q.get("question"): q.get("header") or "" for q in questions if isinstance(q, dict)}
     logged_entries = []
     for question_text in _ordered_question_texts(answers, questions):
         answer_text = _answer_with_descriptions(question_text, answers.get(question_text, ""), questions)
         local_id = capture.capture_question_answer(session_id, question_text, answer_text)
-        logged_entries.append((local_id, question_text, answer_text))
+        logged_entries.append((local_id, headers.get(question_text) or question_text[:40]))
 
+    # ids and headers only: the question and answer are already in the session (roadmap step 10, planner context)
     context_lines = [
-        f"planning: saved {len(logged_entries)} AskUserQuestion answer(s) locally. Each is an explicit user "
-        f"decision; to quote one, run `planning cite-exchange <id>` and cite the returned reference:"
+        f"planning: saved {len(logged_entries)} AskUserQuestion answer(s) locally (question and chosen option with "
+        f"its description); to quote one, run `planning cite-exchange <id>` and cite the returned reference:"
     ]
-    for local_id, question_text, answer_text in logged_entries:
-        context_lines.append(f"  exchange {local_id}: Q={question_text!r} A={answer_text!r}")
+    for local_id, header in logged_entries:
+        context_lines.append(f"  exchange {local_id}: {header}")
     return {"hookSpecificOutput": {
         "hookEventName": "PostToolUse",
         "additionalContext": "\n".join(context_lines),

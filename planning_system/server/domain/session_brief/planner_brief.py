@@ -108,5 +108,6 @@ class PlannerBrief:
             "- " + FAILED_REVIEW,
             "- " + EVIDENCE,
             "- " + USER_QUOTES,
-            "Rules for planning: `planning guidance planner`",
+            "Rules for planning: `planning guidance planner` (a session started from this brief already follows this "
+            "brief with them; don't fetch it again)",
         ])
