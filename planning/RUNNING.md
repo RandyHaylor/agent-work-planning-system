@@ -53,6 +53,7 @@ The local client captures these itself and stores each as a copy in the referenc
 - `planning evidence file PATH [--rev SHA] [--lines A-B] [--repo REPO]` stores the file's lines as committed at that commit (never the working copy; commit first), with the blob hash.
 - `planning evidence messages AGENT [--last N]` lists the numbered text messages of a worker this client started (from its session log); `planning evidence agent-text AGENT NUMBER` stores one word for word. It backs only "agent W said X", never X itself: the reviewer is told so.
 - An agent can't cite text it wrote itself: node content it authored, or agent text it said (422 naming the reference). What it captured itself (run, commit, file) is fine; the admin's writes are exempt (build log #154).
+- Word it the GSN way: the Solution names the evidence item, the result is the Goal above it. Goal "Maze logic passes its 18 tests at 56207c2." <- Solution "Captured run of `node --test maze.test.js` at 56207c2." (build log #155).
 
 The reviewer sees one `PROVENANCE:` line under every reference, built from its origin, owner and metadata (for user quotes and documents too). Nothing is updated when code changes later: a citation names its commit and time.
 

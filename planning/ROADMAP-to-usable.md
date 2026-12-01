@@ -117,7 +117,7 @@ An agent with only RUNNING.md and the CLI help took a three.js maze project to m
 - **Claude Code's "Teach auto mode" dialog blocked the planner pane.**
 
 ## 11. Evidence about our own work (direction decided 2026-12-01)
-*Status (build log #153): built as decided below; benched (gemma 5 runs, Haiku 3) and live-run checked. `planning evidence run|commit|file|messages|agent-text`; every reference shows a provenance line to the reviewer; agent text backs only "agent said X" (gemma 0/5 -> 5/5 on that case with the rule). Open: the type check fails Solutions worded as results (Haiku most cases, gemma the file case); agent text only from workers this client started.*
+*Status (build log #153): built as decided below; benched (gemma 5 runs, Haiku 3) and live-run checked. `planning evidence run|commit|file|messages|agent-text`; every reference shows a provenance line to the reviewer; agent text backs only "agent said X" (gemma 0/5 -> 5/5 on that case with the rule). Solutions worded as results failed the type check; fixed by guidance on GSN wording (#155: all cases right, gemma 5/5, Haiku 3/3). Open: agent text only from workers this client started.*
 - **The direction.** User: "We use system captured evidence as a requirement but allow quoting agent text in a node as an optional inclusion that is encouraged over paraphrasing."
 - **Why.** In the cold-start run, claims about our own work failed review. One example: "Reference is an untitled document; nothing states the source is the worker's." The reviewer couldn't see where a piece of evidence came from.
 - **The evidence set (decided 2026-12-01).** The system captures four kinds of evidence:

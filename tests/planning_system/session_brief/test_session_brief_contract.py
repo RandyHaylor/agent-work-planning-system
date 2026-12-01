@@ -252,7 +252,10 @@ def test_4l_both_briefs_say_how_to_capture_and_cite_evidence_of_our_own_work(env
         for expected in ("`planning evidence run", "-- <command>", "`planning evidence commit", "`planning evidence file",
                          "`planning evidence messages <agent>`", "`planning evidence agent-text <agent> <number>`",
                          "rather than paraphrase", "only that the agent said it",
-                         "never typed or pasted"):
+                         "never typed or pasted",
+                         "can't cite text you wrote yourself",                             # build log #154
+                         "a Solution names the evidence item and the result is the Goal above it",   # #155
+                         "Solution \"Captured run of `node --test maze.test.js` at 56207c2.\""):
             assert expected in text, (role, expected)
 
 

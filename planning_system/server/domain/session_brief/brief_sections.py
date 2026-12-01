@@ -64,7 +64,11 @@ WORK_EVIDENCE = ("Evidence of our own work is captured by the system, never type
                  "paraphrase (`planning evidence messages <agent>`, then `planning evidence agent-text <agent> "
                  "<number>`), but they back only that the agent said it (\"Worker W said the tests pass\"); the "
                  "thing itself needs a command run, commit or file. You can't cite text you wrote yourself (your own "
-                 "node content or agent text; the write is refused): cite another agent's, or what you captured.")
+                 "node content or agent text; the write is refused): cite another agent's, or what you captured. "
+                 "In GSN a Solution names the evidence item and the result is the Goal above it: Goal \"Maze logic "
+                 "passes its 18 tests at 56207c2.\" <- Solution \"Captured run of `node --test maze.test.js` at "
+                 "56207c2.\" (citing the run); never a Solution worded as the result (\"The run shows 18 of 18 "
+                 "passing.\"), which fails the type check.")
 FAILED_REVIEW = ("A failed review means the claim and its references don't line up. Neither side is assumed right: the "
                  "references may be wrong or not enough, the wording may be wrong, or both. Work out which, then make "
                  "them match: add, swap or remove references, ask the user for a quote, and/or update the wording.")

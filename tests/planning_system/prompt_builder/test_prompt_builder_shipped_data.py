@@ -88,7 +88,9 @@ def test_guidance_says_how_to_capture_and_cite_evidence_of_our_own_work(catalog,
     for term in ("planning evidence run [--dir REPO] -- COMMAND", "planning evidence commit",
                  "planning evidence file PATH", "planning evidence agent-text AGENT NUMBER",
                  "quote them rather than paraphrase", "Only 'agent said X'",
-                 "nothing updates when the code changes later"):
+                 "nothing updates when the code changes later",
+                 "Never cite text you wrote yourself", "Yes, captured evidence OK",            # build log #154
+                 "a Solution names the evidence item; the result is the Goal above it"):       # build log #155
         assert term in text, term
 
 
