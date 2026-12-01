@@ -680,9 +680,10 @@ class FakePlanningApiClient(PlanningApiClientInterface):
     def render_citation(self, citation):
         return self._call("POST", "/references/render", {"citation": citation})
 
-    def store_user_exchange(self, session_id, user_message, pre_text):
+    def store_user_exchange(self, session_id, user_message, pre_text, captured_at):
         return self._call("POST", "/references/user-exchange",
-                          {"session_id": session_id, "user_message": user_message, "pre_text": pre_text})
+                          {"session_id": session_id, "user_message": user_message, "pre_text": pre_text,
+                           "captured_at": captured_at})
 
     def store_captured_evidence(self, origin, text, metadata, owner):
         return self._call("POST", "/references/captured",

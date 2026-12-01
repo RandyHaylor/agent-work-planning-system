@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any, Optional
 
 
@@ -23,12 +24,18 @@ class ResolvedCitation:
     pre_text: str = ""         # user_exchange only: what the agent said before (SoT PRE-INPUT CONTEXT)
     full_text: str = ""        # user_exchange/proposal_response: whole entry; documents: ""
     provenance: str = ""       # one line: where the reference came from (build log #153)
+    said_at: str = ""          # user quotes: when the user said it (ISO 8601); documents: ""
 
     @classmethod
     def from_json(cls, data: dict) -> "ResolvedCitation":
         return cls(_citation_text(data.get("citation")), str(data.get("origin") or ""),
                    str(data.get("quoted_text") or ""), str(data.get("pre_text") or ""),
-                   str(data.get("full_text") or ""), str(data.get("provenance") or ""))
+                   str(data.get("full_text") or ""), str(data.get("provenance") or ""),
+                   str(data.get("said_at") or ""))
+
+    def said_before(self, other: "ResolvedCitation") -> bool:
+        """User quotes: this one was said strictly before the other."""
+        return datetime.fromisoformat(self.said_at) < datetime.fromisoformat(other.said_at)
 
     @property
     def reference_id(self) -> str:

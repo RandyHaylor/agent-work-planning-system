@@ -2,8 +2,8 @@
 (like content_submission for content writes). Model checks run on review-mode clients, never here.
 
 - User quotes: every user quote cited for the first time in a project gets the all-quotes check (one review listing
-  every earlier cited user quote). Each earlier quote the reviewer finds it contradicts or replaces is superseded by
-  the new one at once, before any review. The old quote stays as history; reads follow
+  every other cited user quote). For each quote the reviewer finds it contradicts or replaces, the one the user said
+  earlier is superseded by the one said later (each quote's `captured_at`), at once, before any review. The old quote stays as history; reads follow
   it to the newer one.
 - Documents: the planner marks a newer copy as superseding (SupersedeReference), applied at once.
 - Then every submitted GSN element with the old reference in its evidence scope gets a supersede review against the
@@ -60,20 +60,27 @@ def open_quote_checks(services, project_id: int, node_id: int, item_id: str, cit
 
 
 def after_verdict(services, record: ReviewRecord) -> None:
-    """A quote check's findings: each earlier user quote of the project the new one contradicts or replaces is
-    superseded by it at once. A finding that names no such quote (unknown, the new quote itself, a document,
-    already superseded) is ignored and logged."""
+    """A quote check's findings: for each other user quote of the project the newly cited one contradicts or
+    replaces, the one the user said earlier is superseded at once by the one said later, whichever was cited first
+    (build log #100: a newer statement of the user supersedes an older one; #168). A finding that names no such
+    quote (unknown, the new quote itself, a document, already superseded) is ignored and logged."""
     if record.target_kind != TARGET_QUOTE_CHECK:
         return
-    new_id = record.against_reference_id
-    earlier = _project_user_quotes(services, record.project_id) - {new_id}
-    for old_id in dict.fromkeys(record.findings):
-        old = _reference_or_none(services, old_id)
-        if old_id not in earlier or old is None or old.superseded_by:
-            log.warning("quote check %s: ignoring finding %r (not a current earlier user quote of project %s)",
-                        record.id, old_id, record.project_id)
+    cited_id = record.against_reference_id
+    others = _project_user_quotes(services, record.project_id) - {cited_id}
+    for other_id in dict.fromkeys(record.findings):
+        other = _reference_or_none(services, other_id)
+        if other_id not in others or other is None or other.superseded_by:
+            log.warning("quote check %s: ignoring finding %r (not a current other user quote of project %s)",
+                        record.id, other_id, record.project_id)
             continue
-        supersede(services, record.project_id, old_id, new_id)
+        cited = services.references.get(cited_id, follow_superseded=False)
+        older, newer = (cited, other) if cited.said_at() < other.said_at() else (other, cited)
+        if older.superseded_by:             # the cited quote was said earlier and an earlier finding superseded it
+            log.warning("quote check %s: %s is already superseded by %s; not also by %s", record.id, older.id,
+                        older.superseded_by, newer.id)
+            continue
+        supersede(services, record.project_id, older.id, newer.id)
 
 
 def _reference_or_none(services, reference_id):

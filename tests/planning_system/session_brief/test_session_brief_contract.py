@@ -48,7 +48,7 @@ def env(request):
     l2 = tree.create(project.id, "Done", "definition of done", "DOD-SUMMARY")
     tree.add_content(l2.id, "ANCESTOR-REQUIREMENT", ("requirement",), "planner-1")
     task = tree.create(l2.id, "Pick the grid size", "definition of done", "TASK-SUMMARY")
-    quote = refs.store_user_exchange("s-1", "Make it a 10 by 10 grid.", "How big?")
+    quote = refs.store_user_exchange("s-1", "Make it a 10 by 10 grid.", "How big?", "2026-11-30T17:00:01+00:00")
     cited = reference_to_dict(case_reference(parse_citation(f"[{quote.id}:1-2]")))
     tree.add_content(task.id, "Grid is 10x10", (), "planner-1", ElementFields("G1", "Goal", (cited,)))
     tree.add_content(task.id, "Mazes are for kids", (), "planner-1", ElementFields("C1", "Context"))

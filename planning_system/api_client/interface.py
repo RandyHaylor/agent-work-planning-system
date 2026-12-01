@@ -219,8 +219,9 @@ class PlanningApiClientInterface(ABC):
     def render_citation(self, citation: str) -> dict: ...              # POST /references/render
 
     @abstractmethod
-    def store_user_exchange(self, session_id: str, user_message: str, pre_text: str) -> dict:
-        """POST /references/user-exchange (quote key only)."""
+    def store_user_exchange(self, session_id: str, user_message: str, pre_text: str, captured_at: str) -> dict:
+        """POST /references/user-exchange (quote key only). captured_at: when the user said it (ISO 8601 with a
+        time zone)."""
 
     @abstractmethod
     def store_captured_evidence(self, origin: str, text: str, metadata: dict, owner: str) -> dict:

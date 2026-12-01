@@ -54,6 +54,7 @@ class UserExchangeBody(BaseModel):
     session_id: str
     user_message: str
     pre_text: str
+    captured_at: str
 
 
 class CapturedEvidenceBody(BaseModel):
@@ -120,7 +121,8 @@ def render_citation(body: RenderBody, principal: Principal = Who, runner=Runner)
 @router.post("/references/user-exchange")
 def store_user_exchange(body: UserExchangeBody, principal: Principal = Who, runner=Runner,
                         _: None = CapturedRequest):
-    return _run(runner, C.StoreUserExchange(body.session_id, body.user_message, body.pre_text), principal,
+    return _run(runner, C.StoreUserExchange(body.session_id, body.user_message, body.pre_text,
+                                                    body.captured_at), principal,
                 shapes.user_exchange(body.pre_text, body.user_message))
 
 

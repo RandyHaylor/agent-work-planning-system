@@ -174,8 +174,9 @@ CASES = [
     ("GET", "/references/ref-1", None, None, C.GetReference("ref-1")),
     ("GET", "/references/ref-1/lines", None, {"start": 2, "end": 4}, C.ReadReferenceLines("ref-1", 2, 4)),
     ("POST", "/references/render", {"citation": "[ref-1:1-2]"}, None, C.RenderCitation("[ref-1:1-2]")),
-    ("POST", "/references/user-exchange", {"session_id": "s", "user_message": "m", "pre_text": "p"}, None,
-     C.StoreUserExchange("s", "m", "p")),
+    ("POST", "/references/user-exchange", {"session_id": "s", "user_message": "m", "pre_text": "p",
+                                           "captured_at": "2026-11-30T17:00:00+00:00"}, None,
+     C.StoreUserExchange("s", "m", "p", "2026-11-30T17:00:00+00:00")),
     ("POST", "/references/captured", {"origin": "command_run", "text": "ok", "metadata": {"exit_code": "0"},
                                       "owner": "w-1"}, None,
      C.StoreCapturedEvidence("command_run", "ok", {"exit_code": "0"}, "w-1")),          # build log #153
@@ -207,7 +208,8 @@ def _signed_capture(client, token, path, body, headers=None):
 
 
 @pytest.mark.parametrize("path, body", [
-    ("/references/user-exchange", {"session_id": "s", "user_message": "m", "pre_text": "p"}),
+    ("/references/user-exchange", {"session_id": "s", "user_message": "m", "pre_text": "p",
+                                   "captured_at": "2026-11-30T17:00:00+00:00"}),
     ("/references/captured", {"origin": "command_run", "text": "ok", "metadata": {}, "owner": "w-1"}),
 ])
 def test_1f_capture_routes_refuse_requests_not_in_the_capture_format(server, path, body):
@@ -340,7 +342,7 @@ SAMPLE_ARGS = {
     "reader_toc": ("r",),
     "reader_get": ("r",), "reader_search": ("q",), "reader_json": ("r", ["--keys"]), "reader_lines": ("r", 1, 2),
     "reader_cite": ("r", 1, 2), "get_reference": (9,), "reference_lines": (9,), "render_citation": ("c",),
-    "store_user_exchange": ("s", "m", "p"), "store_captured_evidence": ("command_run", "ok", {}, "w"), "guidance": ("worker",), "guidance_templates": (),
+    "store_user_exchange": ("s", "m", "p", "2026-11-30T17:00:00+00:00"), "store_captured_evidence": ("command_run", "ok", {}, "w"), "guidance": ("worker",), "guidance_templates": (),
     "guidance_rules": (), "search_references": ("cache",),
     "submit_node": (5,), "argument_show": (1,), "argument_link": (1, "S1", "N5", "SupportedBy"),
     "argument_unlink": (1, "S1", "N5", "SupportedBy"),

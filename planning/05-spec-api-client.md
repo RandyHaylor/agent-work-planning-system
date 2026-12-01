@@ -66,7 +66,7 @@ class PlanningApiClient:
     def reader_toc(self, id) / reader_get(self, id, **params) / reader_search(self, terms, ids, **opts)
     def reader_json(self, id, flags) / reader_lines(self, id, start, end) / reader_cite(self, id, start_line, end_line)
     def get_reference(self, id, follow_superseded=False) / reference_lines(self, id, ...) / render_citation(self, citation)
-    def store_user_exchange(self, session_id, user_message, pre_text) -> dict   # quote key only
+    def store_user_exchange(self, session_id, user_message, pre_text, captured_at) -> dict   # quote key only; captured_at: when the user said it (ISO 8601 + zone)
     # guidance
     def guidance(self, role) / guidance_templates() / guidance_rules()
 ```

@@ -21,6 +21,7 @@ import socket
 import subprocess
 import sys
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 import httpx
@@ -112,7 +113,8 @@ def main() -> int:
         def user_says(message, before):
             """The user's words, via the stored quote key and the client's signed capture request (what the Claude
             Code hook + cite-exchange do; build log #157, #158)."""
-            stored = quote_api.store_user_exchange("s-1", message, before)
+            stored = quote_api.store_user_exchange("s-1", message, before,
+                                                   datetime.now(timezone.utc).isoformat())
             return stored["citation"], stored["reference_id"]
 
         _, project = run(admin, "projects", "create", "--title", "Cache service",

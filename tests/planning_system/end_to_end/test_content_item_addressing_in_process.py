@@ -18,7 +18,7 @@ def _setup(api, http):
     module = chain(admin, reviewer, project)
     pid = project["id"]
     user = api.with_token(admin.mint_quote_key("laptop")["token"]).store_user_exchange(
-        "s-1", "Entries live 24 hours.", "How long do entries live?")
+        "s-1", "Entries live 24 hours.", "How long do entries live?", "2026-11-30T17:00:01+00:00")
     planner = api.with_token(admin.mint_credential("planner", pid, None, "planner-1")["token"])
     for text in ("Entries live 24 hours.", "Entries are purged at start."):
         planner.add_content(module["id"], text, gsn_type="Goal")

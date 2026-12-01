@@ -3,16 +3,18 @@ loads (URL, uploaded file, web search) -> document_extraction -> temp cache."""
 import hashlib
 import uuid
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Mapping, Optional
 
 from planning_system.document_extraction.extraction_interface import DocumentExtractor
+from planning_system.errors import Invalid
 
 from ..interface import TempCache
 from ..ports import ReferenceStoragePort
 from .captured_evidence import check_captured_evidence
 from .source_fetcher_port import SourceFetcher, SourceRequest
 from .user_exchange_layout import user_exchange_text
-from ..types import (ORIGIN_KNOWLEDGE_BASE, ORIGIN_NODE,ORIGIN_PROPOSAL_RESPONSE, ORIGIN_USER_EXCHANGE, AgentId, Reference,
+from ..types import (META_CAPTURED_AT, ORIGIN_KNOWLEDGE_BASE, ORIGIN_NODE, ORIGIN_PROPOSAL_RESPONSE, ORIGIN_USER_EXCHANGE, AgentId, Reference,
                     TempCacheEntry)
 
 
@@ -26,6 +28,18 @@ class LoadedSource:
     def metadata(self) -> dict:
         """extraction_info as string metadata (lists joined with commas)."""
         return {k: (v if isinstance(v, str) else ",".join(v)) for k, v in self.extraction_info.items()}
+
+
+def said_time(captured_at: str) -> str:
+    """The client's capture time of a user quote, checked: ISO 8601 with a time zone (said-time order compares
+    quotes from different machines)."""
+    try:
+        when = datetime.fromisoformat(captured_at)
+    except (TypeError, ValueError):
+        raise Invalid(f"captured_at must be an ISO 8601 time, got {captured_at!r}") from None
+    if when.tzinfo is None:
+        raise Invalid(f"captured_at must carry a time zone, got {captured_at!r}")
+    return when.isoformat()
 
 
 class Ingestion:
@@ -55,12 +69,13 @@ class Ingestion:
         self._storage.save(ref)
         return ref
 
-    def store_user_exchange(self, session_id, user_message, pre_text):
+    def store_user_exchange(self, session_id, user_message, pre_text, captured_at):
         return self.store(ORIGIN_USER_EXCHANGE, user_exchange_text(pre_text, user_message),
-                          {"session_id": session_id})
+                          {"session_id": session_id, META_CAPTURED_AT: said_time(captured_at)})
 
-    def store_proposal_response(self, node_id, text):
-        return self.store(ORIGIN_PROPOSAL_RESPONSE, text, {"node_id": str(node_id)})
+    def store_proposal_response(self, node_id, text, captured_at):
+        return self.store(ORIGIN_PROPOSAL_RESPONSE, text,
+                          {"node_id": str(node_id), META_CAPTURED_AT: said_time(captured_at)})
 
     def store_node_text(self, text, node_id):
         return self.store(ORIGIN_NODE, text, {"node_id": str(node_id)})

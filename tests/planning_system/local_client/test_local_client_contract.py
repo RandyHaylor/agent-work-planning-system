@@ -32,8 +32,10 @@ def parts(server, api, settings):
     quote_key = server.issue_token("quote_client")
     return {
         "credentials": InMemoryClientCredentials(quote_key=quote_key),
-        "cache": FakeExchangeCache({"x1": {"session_id": "s1", "user_message": "build it", "pre_text": "ok?"},
-                                    "x2": {"session_id": "s1", "user_message": "yes", "pre_text": "sure?"}}),
+        "cache": FakeExchangeCache({"x1": {"session_id": "s1", "user_message": "build it", "pre_text": "ok?",
+                                           "captured_at": "2026-11-30T17:00:00+00:00"},
+                                    "x2": {"session_id": "s1", "user_message": "yes", "pre_text": "sure?",
+                                           "captured_at": "2026-11-30T17:00:00+00:00"}}),
         "installer": FakeHookInstaller(),
         "quote_key": quote_key,
     }

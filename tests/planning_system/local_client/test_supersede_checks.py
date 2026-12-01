@@ -111,7 +111,7 @@ def test_supersede_unreadable_answer_raises():
 
 def quote(i, text, pre="Q?"):
     return {"citation": {"reference_id": f"ref-q{i}", "start_line": 2, "end_line": 2}, "origin": "user_exchange",
-            "quoted_text": text, "pre_text": pre}
+            "quoted_text": text, "pre_text": pre, "said_at": f"2026-12-01T17:00:{i:02d}+00:00"}
 
 
 def quote_packet(count):
@@ -119,7 +119,8 @@ def quote_packet(count):
         "review_id": "rev-q", "kind": "quote_check", "node_title": "", "node_context_summary": "", "claim_tag": "",
         "claim_text": "", "against_reference_id": "ref-new",
         "subject": quote(0, "Make it 24 hours.", "Is 72 hours still right?") | {
-            "citation": {"reference_id": "ref-new", "start_line": 2, "end_line": 2}},
+            "citation": {"reference_id": "ref-new", "start_line": 2, "end_line": 2},
+            "said_at": "2026-12-01T18:00:00+00:00"},
         "citations": [quote(i, f"answer {i}") for i in range(1, count + 1)]})
 
 
@@ -160,6 +161,18 @@ def test_each_flag_is_confirmed_alone_in_a_fresh_conversation():
     assert confirmation is not conversation.opened[1] and len(confirmation.turns) == 1
     [turn] = confirmation.turns
     assert '"answer 2"' in turn and '"Make it 24 hours."' in turn and "[U1]" not in turn and '"changes"' in turn
+
+
+def test_the_confirmation_shows_the_two_answers_in_the_order_the_user_said_them():
+    """Build log #167: the newly cited quote may have been said before the quote it is checked against."""
+    packet = quote_packet(1)
+    subject = packet.subject.__class__(**{**packet.subject.__dict__, "said_at": "2026-12-01T17:02:00+00:00"})
+    later = packet.citations[0].__class__(**{**packet.citations[0].__dict__, "said_at": "2026-12-01T17:04:00+00:00"})
+    packet = packet.__class__(**{**packet.__dict__, "subject": subject, "citations": (later,)})
+    conversation = Scripted(changed(("U1", "x")), confirm(True))
+    assert QuoteCheck().run(packet, conversation).findings == ("ref-q1",)
+    turn = conversation.opened[-1].turns[0]
+    assert turn.index('"Make it 24 hours."') < turn.index("NEWER ANSWER") < turn.index('"answer 1"')
 
 
 def test_a_flag_the_confirmation_does_not_uphold_is_dropped():

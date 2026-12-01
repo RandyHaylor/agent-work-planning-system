@@ -179,15 +179,15 @@ def test_7_reader_ids_temp_for_owner_or_admin_reference_for_readers(authorizer, 
 def test_8_only_start_admin_session_runs_without_a_principal(authorizer, world):
     check(authorizer, world, None, C.StartAdminSession("pw"))
     for command in (C.GetCurrentPrincipal(), C.GetNode(world["task"].id), C.LoadIntoReader(url="u"),
-                    C.StoreUserExchange("s", "m", "p"), C.RegisterAgent("a")):
+                    C.StoreUserExchange("s", "m", "p", "2026-11-30T17:00:00+00:00"), C.RegisterAgent("a")):
         with pytest.raises(Forbidden):
             check(authorizer, world, None, command)
 
 
 def test_9_user_exchange_needs_the_quote_key_and_quote_key_minting_needs_admin(authorizer, world):
-    check(authorizer, world, world["quote"], C.StoreUserExchange("s", "m", "p"))
+    check(authorizer, world, world["quote"], C.StoreUserExchange("s", "m", "p", "2026-11-30T17:00:00+00:00"))
     with pytest.raises(Forbidden):
-        check(authorizer, world, world["planner"], C.StoreUserExchange("s", "m", "p"))
+        check(authorizer, world, world["planner"], C.StoreUserExchange("s", "m", "p", "2026-11-30T17:00:00+00:00"))
     check(authorizer, world, ADMIN, C.MintQuoteKey("laptop"))
     with pytest.raises(Forbidden):
         check(authorizer, world, world["planner"], C.MintQuoteKey("laptop"))

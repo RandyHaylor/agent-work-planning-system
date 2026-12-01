@@ -19,7 +19,7 @@ def world():
     chain = [project]
     for title, level in (("Done", "definition of done"), ("Plan", "high-level plan"), ("Walk", "walkthroughs")):
         chain.append(tree.create(chain[-1].id, title, level, f"{title}."))
-    quote = services.references.store_user_exchange("s-1", "Use 72 hours.", "How long?")
+    quote = services.references.store_user_exchange("s-1", "Use 72 hours.", "How long?", "2026-11-30T17:00:01+00:00")
     ref = reference_to_dict(case_reference(parse_citation(f"[{quote.id}:2-2]")))
     return services, chain, ref
 

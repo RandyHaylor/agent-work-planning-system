@@ -143,14 +143,14 @@ def test_walkthrough(api, http):
 
     # user exchange via the quote key; identical content reuses the stored copy
     quote = api.with_token(admin.mint_quote_key("laptop")["token"])
-    first = quote.store_user_exchange("session-1", "Use 72 hours.", "How long should entries live?")
-    again = quote.store_user_exchange("session-1", "Use 72 hours.", "How long should entries live?")
+    first = quote.store_user_exchange("session-1", "Use 72 hours.", "How long should entries live?", "2026-11-30T17:00:01+00:00")
+    again = quote.store_user_exchange("session-1", "Use 72 hours.", "How long should entries live?", "2026-11-30T17:00:02+00:00")
     assert first["reference_id"] == again["reference_id"]
     # build log #78: the returned citation covers exactly the user's line, not the agent's pre-text
     assert first["citation"] == f"[{first['reference_id']}:2-2]"
     assert planner.render_citation(first["citation"])["text"] == "Use 72 hours."
     with pytest.raises(Forbidden):
-        worker.store_user_exchange("s", "m", "p")
+        worker.store_user_exchange("s", "m", "p", "2026-11-30T17:00:03+00:00")
 
     # context for the worker's task: ancestors' summaries root first, then its own content
     context = worker.context(task["id"])
@@ -193,7 +193,7 @@ def test_citation_checks_drafts_submit_and_review(api, http):
 
     # the user's words, via the quote key
     quote = api.with_token(admin.mint_quote_key("laptop")["token"])
-    user_id = quote.store_user_exchange("s-1", "Use 72 hours.", "How long should entries live?")["reference_id"]
+    user_id = quote.store_user_exchange("s-1", "Use 72 hours.", "How long should entries live?", "2026-11-30T17:00:04+00:00")["reference_id"]
 
     # a bad citation -> 422 naming it; nothing stored. Whether a claim is backed is the reviewer's call (#106)
     with pytest.raises(Invalid) as error:
@@ -265,7 +265,7 @@ def test_a_design_decision_is_backed_by_the_users_approval_of_the_planners_propo
     planner = api.with_token(admin.mint_credential("planner", project["id"], None, "planner-1")["token"])
     proposal = "I propose Redis as the cache store, because it has built-in key expiry. Approve?"
     approval = api.with_token(admin.mint_quote_key("laptop")["token"]).store_user_exchange(
-        "s-1", "Yes, go with Redis.", proposal)
+        "s-1", "Yes, go with Redis.", proposal, "2026-11-30T17:00:05+00:00")
 
     design = planner.add_content(task["id"], "Use Redis as the cache store.", gsn_type="Goal")
     strategy = planner.add_content(task["id"], "Argue over the user's approval of the proposed design.",
@@ -350,7 +350,7 @@ def _brief_world(api, http):
     other = passed_node(admin, reviewer, walk["id"], "Scoring", "module specs", "Decide scoring.", project["id"])
     planner = api.with_token(admin.mint_credential("planner", project["id"], None, "planner-1")["token"])
     quote = api.with_token(admin.mint_quote_key("laptop")["token"]).store_user_exchange(
-        "s-1", "Make it a ten by ten grid.", "How big should the maze be?")
+        "s-1", "Make it a ten by ten grid.", "How big should the maze be?", "2026-11-30T17:00:06+00:00")
     planner.add_content(task["id"], "The grid is 10x10", gsn_type="Goal", references=[quote["citation"]])
     worker_token = planner.assign(task["id"], "4b0c6a43-2f6e-4a39-9d36-9b1b8f3f6f10", "feat/grid")["worker_token"]
     return project, task, other, planner, api.with_token(worker_token), quote

@@ -65,8 +65,9 @@ def test_4_citing_syncs_exactly_that_exchange_with_quote_key(env):
     ref_id = env.sync.sync(target)
     assert ref_id
     assert len(env.server.calls) == 1
-    credential, session_id, user_message, _ = env.server.calls[0]
+    credential, session_id, user_message, _, captured_at = env.server.calls[0]
     assert (credential, session_id, user_message) == ("quote-key-1", "s1", "this one")
+    assert captured_at == env.capture.read(target).captured_at       # when the user said it (build log #167)
 
 
 def test_5_syncing_twice_gives_the_same_reference(env):

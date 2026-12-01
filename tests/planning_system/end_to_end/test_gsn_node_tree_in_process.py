@@ -20,7 +20,7 @@ def test_the_whole_project_is_one_argument(api, http):
                                             ("Walk", "walkthroughs")))
     pid = project["id"]
     user = api.with_token(admin.mint_quote_key("laptop")["token"]).store_user_exchange(
-        "s-1", "One module per screen.", "How do we split it?")
+        "s-1", "One module per screen.", "How do we split it?", "2026-11-30T17:00:01+00:00")
 
     # level 5 branching through a Strategy on the level-4 node
     admin.add_content(walk["id"], "Argue over each module", gsn_type="Strategy")

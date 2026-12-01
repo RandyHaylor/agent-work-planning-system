@@ -35,7 +35,7 @@ def test_anything_else_is_refused(item):
 
 def test_the_provider_loads_the_quote_and_knows_when_it_was_superseded():
     services = fake_services()
-    old = services.references.store_user_exchange("s-1", "Use 72 hours.", "How long?")
+    old = services.references.store_user_exchange("s-1", "Use 72 hours.", "How long?", "2026-11-30T17:00:01+00:00")
     provider = QuoteReferenceProvider(services.references)
     reference = case_reference(Citation(old.id, 2, 2))
     assert (provider.resolve(reference), provider.describe(reference), provider.is_current(reference)) == (

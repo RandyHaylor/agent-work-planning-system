@@ -21,7 +21,7 @@ def world():
     project = services.tree.create(None, "Cache", "what we're doing", "A cache.", goal_statement="We build a cache.")
     node = services.tree.create(project.id, "lifetime", "definition of done", "How long entries live.",
                                 goal_statement="Entries expire on time.")
-    quote = services.references.store_user_exchange("s-1", "Use 72 hours.", "How long?")
+    quote = services.references.store_user_exchange("s-1", "Use 72 hours.", "How long?", "2026-11-30T17:00:01+00:00")
     ref = reference_to_dict(case_reference(parse_citation(f"[{quote.id}:2-2]")))
     return services, stores, project, node, ref, quote.id
 
@@ -159,7 +159,7 @@ def test_an_element_with_support_under_it_gets_the_argument_check_and_the_rest_t
 
 def test_a_goal_with_its_own_references_and_support_under_it_gets_the_argument_check_with_both(world):
     services, stores, project, node, ref, _ = world
-    other = services.references.store_user_exchange("s-1", "Keep entries small.", "Size?")
+    other = services.references.store_user_exchange("s-1", "Keep entries small.", "Size?", "2026-11-30T17:00:02+00:00")
     own = reference_to_dict(case_reference(parse_citation(f"[{other.id}:2-2]")))
     write(services, project, node, "G1", "Goal", "Entries live 72 hours and stay small", [own])
     write(services, project, node, "Sn1", "Solution", "The user's answer", [ref], under="G1")
@@ -202,7 +202,7 @@ def test_verdicts_show_in_statuses(world):
 def test_a_superseded_reference_gets_a_supersede_review_of_every_submitted_element_with_it_in_scope(world):
     services, stores, project, node, ref, quote_id = world
     goal_with_solution(services, project, node, ref)
-    newer = services.references.store_user_exchange("s-1", "Use 24 hours.", "Sure?")
+    newer = services.references.store_user_exchange("s-1", "Use 24 hours.", "Sure?", "2026-11-30T17:00:03+00:00")
     assert services.case_verification.reverify_citing(project.id, quote_id, newer.id) == []   # nothing submitted
     services.case_verification.submit(project.id, node.id)
     opened = services.case_verification.reverify_citing(project.id, quote_id, newer.id)
@@ -218,7 +218,7 @@ def test_after_a_supersede_a_fixed_child_goal_re_reviews_the_parent_through_the_
     write(services, project, node, "Sn1", "Solution", "The user's answer", [ref])
     services.case_verification.submit(project.id, project.id)
     services.case_verification.submit(project.id, node.id)
-    newer = services.references.store_user_exchange("s-1", "Use 24 hours.", "Sure?")
+    newer = services.references.store_user_exchange("s-1", "Use 24 hours.", "Sure?", "2026-11-30T17:00:04+00:00")
     opened = services.case_verification.reverify_citing(project.id, quote_id, newer.id)
     assert ids(opened) == sorted([node_goal_id(node.id), "Sn1"])
     services.tree.update(node.id, goal_statement="Entries expire after 24 hours.")
@@ -386,7 +386,7 @@ def test_history_says_why_each_review_was_opened(world):
     services.case_verification.submit(project.id, node.id)
     write(services, project, node, "G1", "Goal", "Entries live three days", replaces=item.item)
     services.case_verification.submit(project.id, node.id)
-    newer = services.references.store_user_exchange("s-1", "Use 24 hours.", "Sure?")
+    newer = services.references.store_user_exchange("s-1", "Use 24 hours.", "Sure?", "2026-11-30T17:00:05+00:00")
     services.case_verification.reverify_citing(project.id, quote_id, newer.id)
     assert [h.because for h in services.case_verification.history(project.id, "G1")] == [
         "submitted", "re-review: Sn1 (under it) and C1 (its context) changed", "changed since its last review",

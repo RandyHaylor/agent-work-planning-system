@@ -14,4 +14,4 @@ class ReferenceSyncService(ReferenceSync):
     def sync(self, local_exchange_id):
         exchange = self._reader.read(local_exchange_id)
         return self._server.store_user_exchange(self._credentials.quote_key(), exchange.session_id,
-                                                exchange.user_message, exchange.pre_text)
+                                                exchange.user_message, exchange.pre_text, exchange.captured_at)

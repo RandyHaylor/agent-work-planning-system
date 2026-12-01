@@ -23,7 +23,8 @@ class ServerReferencesPort(ABC):
 
     @abstractmethod
     def store_user_exchange(self, credential: str, session_id: str, user_message: str,
-                            pre_text: str) -> ReferenceId: ...
+                            pre_text: str, captured_at: datetime) -> ReferenceId:
+        """captured_at: when the user said it (the exchange's capture time)."""
 
 
 class HarnessAdapterPort(ABC):

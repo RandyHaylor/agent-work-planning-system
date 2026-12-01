@@ -150,7 +150,7 @@ def test_1_admin_session_and_quote_exchange(client_class, server):
     token = anonymous.start_admin_session("correct horse")["token"]
     assert server.requests[-1].body == {"password": "correct horse"}
     quote_client = anonymous.with_token(server.issue_token("quote_client"))
-    first = quote_client.store_user_exchange("s1", "hello", "pre")
+    first = quote_client.store_user_exchange("s1", "hello", "pre", "2026-11-30T17:00:01+00:00")
     assert (server.requests[-1].method, server.requests[-1].path) == ("POST", "/references/user-exchange")
     assert quote_client.get_reference(first["reference_id"])["user_message"] == "hello"
     assert token
@@ -172,7 +172,7 @@ def test_captured_evidence_goes_up_with_the_quote_key_only(client_class, server)
 
 
 @pytest.mark.parametrize("call, path", [
-    (lambda c: c.store_user_exchange("s1", "hello", "pre"), "/references/user-exchange"),
+    (lambda c: c.store_user_exchange("s1", "hello", "pre", "2026-11-30T17:00:02+00:00"), "/references/user-exchange"),
     (lambda c: c.store_captured_evidence("command_run", "ok", {"exit_code": "0"}, "w-7"), "/references/captured"),
 ])
 def test_capture_calls_are_signed_in_the_capture_format(server, call, path):

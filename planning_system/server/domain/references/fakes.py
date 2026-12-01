@@ -133,10 +133,10 @@ class FakeReferenceLibrary(ReferenceLibrary):
     def read_lines(self, ref_id, start, end):
         return _lines(self.get(ref_id, follow_superseded=False).text, start, end)
 
-    def store_user_exchange(self, session_id, user_message, pre_text):
-        from .ingestion import user_exchange_text
+    def store_user_exchange(self, session_id, user_message, pre_text, captured_at):
+        from .ingestion import said_time, user_exchange_text
         return self._store(ORIGIN_USER_EXCHANGE, user_exchange_text(pre_text, user_message),
-                           {"session_id": session_id})
+                           {"session_id": session_id, "captured_at": said_time(captured_at)})
 
     def store_captured_evidence(self, origin, text, metadata, owner):
         from .ingestion import check_captured_evidence
@@ -145,8 +145,10 @@ class FakeReferenceLibrary(ReferenceLibrary):
         self.storage.save(ref)
         return ref
 
-    def store_proposal_response(self, node_id, text):
-        return self._store(ORIGIN_PROPOSAL_RESPONSE, text, {"node_id": str(node_id)})
+    def store_proposal_response(self, node_id, text, captured_at):
+        from .ingestion import said_time
+        return self._store(ORIGIN_PROPOSAL_RESPONSE, text,
+                           {"node_id": str(node_id), "captured_at": said_time(captured_at)})
 
     def store_node_text(self, text, node_id, replaces=None):
         new = self._store(ORIGIN_NODE, text, {"node_id": str(node_id)})

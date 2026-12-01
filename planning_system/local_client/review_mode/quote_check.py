@@ -2,7 +2,8 @@
 earlier user quote cited in the project and asks which ones it contradicts or replaces (not added detail); batched
 when the quotes don't fit one prompt, each batch (the first too) in a FRESH conversation so one batch's labels can't
 leak into the next and earlier reviews can't leak in (for claude_code a new `claude -p` session; build log #144). A label the reviewer names that was not in its batch is ignored. The flagged quotes are returned as findings (reference ids); the server
-supersedes them at once. Prompt: experiment Q2 in planning/experiments/supersede/run.py, narrowed to
+supersedes at once, the one said earlier by the one said later (build log #168: "new" here means newly cited, not
+said later). Prompt: experiment Q2 in planning/experiments/supersede/run.py, narrowed to
 contradictions."""
 from __future__ import annotations
 
@@ -72,11 +73,12 @@ class QuoteCheck(ReviewMethod):
         return Verdict(False, reason, None, findings)
 
     @staticmethod
-    def _confirmed(packet: ReviewPacket, earlier: ResolvedCitation, conversation: ReviewConversation) -> bool:
+    def _confirmed(packet: ReviewPacket, other: ResolvedCitation, conversation: ReviewConversation) -> bool:
         """A flag counts only if a fresh call shown just the two answers says the newer one changes the earlier one
-        (build log #164: the list call alone flagged a non-contradiction in about 1 of 10 runs)."""
-        prompt = CONFIRM.format(review_id=packet.review_id, earlier=_statement(earlier),
-                                new=_statement(packet.subject))
+        (build log #164: the list call alone flagged a non-contradiction in about 1 of 10 runs). The two are shown
+        in the order the user said them, not the order they were cited (build log #168)."""
+        first, then = (packet.subject, other) if packet.subject.said_before(other) else (other, packet.subject)
+        prompt = CONFIRM.format(review_id=packet.review_id, earlier=_statement(first), new=_statement(then))
         answer = conversation.fresh().say(prompt)
         data = find_json_object(answer, lambda d: isinstance(d.get("changes"), bool))
         if data is None:

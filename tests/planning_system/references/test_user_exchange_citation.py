@@ -27,13 +27,13 @@ def test_route_returns_a_citation_that_renders_to_the_users_words():
     server = FakePlanningServer()
     quote = FakePlanningApiClient(ClientSettings("https://x", None, server.issue_token("quote_client", None, None,
                                                                                        "q")), transport=server.transport())
-    result = quote.store_user_exchange("s-1", "approve both", "...the agent's long reply ends with\nt.")
+    result = quote.store_user_exchange("s-1", "approve both", "...the agent's long reply ends with\nt.", "2026-11-30T17:00:01+00:00")
     assert result["citation"] == f"[{result['reference_id']}:3-3]"
 
 
 def test_real_library_layout_matches_the_citation():
     refs = FakeReferenceLibrary()
     pre, message = "agent text\nmore agent text\nt.", "approve both"
-    ref = refs.store_user_exchange("s-1", message, pre)
+    ref = refs.store_user_exchange("s-1", message, pre, "2026-11-30T17:00:02+00:00")
     start, end = user_message_lines(pre, message)
     assert refs.read_lines(ref.id, start, end) == message

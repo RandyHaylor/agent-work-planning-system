@@ -25,7 +25,7 @@ def world():
     tree = FakeProjectTree(InMemoryTreeStorage(), references, TreeClock())
     project = tree.create(None, "P", "what we're doing", "p")
     node = tree.create(project.id, "cache lifetime", "high-level plan", "How long entries live.")
-    user = references.store_user_exchange("s-1", "Use 72 hours.", "How long should entries live?")
+    user = references.store_user_exchange("s-1", "Use 72 hours.", "How long should entries live?", "2026-11-30T17:00:01+00:00")
     storage.save(Reference("ref-doc", "document", "a\nTTL is 72 hours\nc", "sha-doc"))
     content = tree.add_content(node.id, f"TTL is 72 hours [{user.id}:2-2] [ref-doc:2-2]", ("requirement",), "planner-1")
     return dict(references=references, tree=tree, project=project, node=node, user=user, content=content)
@@ -276,7 +276,7 @@ def test_document_supersede_packet_compares_old_cited_lines_with_the_newer_copy(
 
 def test_quote_supersede_packet_carries_the_newer_statement(make_ledger, world):
     references, tree = world["references"], world["tree"]
-    newer = references.store_user_exchange("s-2", "Make it 24 hours.", "Still 72 hours?")
+    newer = references.store_user_exchange("s-2", "Make it 24 hours.", "Still 72 hours?", "2026-11-30T17:00:02+00:00")
     other = tree.create(world["node"].id, "other", "walkthroughs", "o")
     tree.add_content(other.id, f"Entries live 24 hours [{newer.id}:2-2]", ("requirement",), "planner-1")
     references.supersede(world["user"].id, newer.id)
@@ -291,7 +291,7 @@ def test_quote_supersede_packet_carries_the_newer_statement(make_ledger, world):
 
 def test_quote_check_packet_lists_every_other_user_quote_cited_in_the_project(make_ledger, world):
     references, tree = world["references"], world["tree"]
-    newer = references.store_user_exchange("s-2", "Make it 24 hours.", "Still 72 hours?")
+    newer = references.store_user_exchange("s-2", "Make it 24 hours.", "Still 72 hours?", "2026-11-30T17:00:03+00:00")
     other = tree.create(world["node"].id, "other", "walkthroughs", "o")
     item = tree.add_content(other.id, f"Entries live 24 hours [{newer.id}:2-2]", ("requirement",), "planner-1")
     ledger = make_ledger()

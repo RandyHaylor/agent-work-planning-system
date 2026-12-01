@@ -39,6 +39,15 @@ class Reference:
     owner: Optional[AgentId] = None
     superseded_by: Optional[ReferenceId] = None
 
+    def said_at(self) -> datetime:
+        """A user quote (user_exchange / proposal_response): when the user said it, from its `captured_at`
+        metadata (ISO 8601). Said-time order decides which of two contradicting quotes supersedes the other
+        (build log #100, #168)."""
+        return datetime.fromisoformat(self.metadata[META_CAPTURED_AT])
+
+
+META_CAPTURED_AT = "captured_at"     # user quotes: when the user said it (ISO 8601, from the client's capture time)
+
 
 @dataclass(frozen=True)
 class Citation:

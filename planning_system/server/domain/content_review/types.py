@@ -95,6 +95,7 @@ class ResolvedCitation:
     pre_text: str                    # user_exchange only: what came before the quoted lines
     full_text: str                   # user_exchange/proposal_response: whole entry; documents: ""
     provenance: str = ""             # one line: where the reference came from (build log #153)
+    said_at: str = ""                # user quotes: when the user said it (ISO 8601); documents: ""
 
 
 @dataclass(frozen=True)

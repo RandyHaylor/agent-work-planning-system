@@ -18,7 +18,7 @@ def _world(api, http):
     planner = api.with_token(admin.mint_credential("planner", project["id"], None, "planner-1")["token"])
     worker = api.with_token(planner.assign(task["id"], "worker-1")["worker_token"])
     user = api.with_token(admin.mint_quote_key("laptop")["token"]).store_user_exchange(
-        "s-1", "Use 72 hours.", "How long should entries live?")
+        "s-1", "Use 72 hours.", "How long should entries live?", "2026-11-30T17:00:01+00:00")
     return admin, planner, worker, reviewer, project, parent, task, user["reference_id"]
 
 

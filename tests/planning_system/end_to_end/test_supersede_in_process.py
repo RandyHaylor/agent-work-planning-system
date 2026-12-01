@@ -27,12 +27,12 @@ def _world(api, http):
 
 def test_a_contradicting_user_quote_supersedes_the_old_one_at_once_then_citing_elements_are_reviewed(api, http):
     admin, planner, worker, reviewer, quote, project, parent, first, second = _world(api, http)
-    old = quote.store_user_exchange("s-1", "Use 72 hours.", "How long should entries live?")["reference_id"]
+    old = quote.store_user_exchange("s-1", "Use 72 hours.", "How long should entries live?", "2026-11-30T17:00:01+00:00")["reference_id"]
     item = planner.add_content(first["id"], "Entries live 72 hours", gsn_type="Goal", references=[f"[{old}:2-2]"])
     worker.add_content(first["id"], f"Report: set the TTL to 72 hours [{old}:2-2]", ["requirement"])   # proposal
     planner.submit_node(first["id"])
     pass_all(reviewer, project["id"])
-    new = quote.store_user_exchange("s-1", "Make it 24 hours.", "Is 72 hours still right?")["reference_id"]
+    new = quote.store_user_exchange("s-1", "Make it 24 hours.", "Is 72 hours still right?", "2026-11-30T17:00:02+00:00")["reference_id"]
     planner.add_content(second["id"], "Cache size is 24 hours of entries", gsn_type="Goal",
                         references=[f"[{new}:2-2]"])
     assert planner.list_reviews(project["id"], "pending") == []        # a draft: no check yet
@@ -70,11 +70,11 @@ def test_a_contradicting_user_quote_supersedes_the_old_one_at_once_then_citing_e
 
 def test_the_supersede_packet_carries_the_claim_as_cited_and_the_newer_quote(api, http):
     admin, planner, worker, reviewer, quote, project, parent, first, second = _world(api, http)
-    old = quote.store_user_exchange("s-1", "Use 72 hours.", "How long should entries live?")["reference_id"]
+    old = quote.store_user_exchange("s-1", "Use 72 hours.", "How long should entries live?", "2026-11-30T17:00:03+00:00")["reference_id"]
     planner.add_content(first["id"], "Entries live 72 hours", gsn_type="Goal", references=[f"[{old}:2-2]"])
     planner.submit_node(first["id"])
     pass_all(reviewer, project["id"])
-    new = quote.store_user_exchange("s-1", "Make it 24 hours.", "Is 72 hours still right?")["reference_id"]
+    new = quote.store_user_exchange("s-1", "Make it 24 hours.", "Is 72 hours still right?", "2026-11-30T17:00:04+00:00")["reference_id"]
     planner.add_content(second["id"], "Cache size is 24 hours of entries", gsn_type="Goal",
                         references=[f"[{new}:2-2]"])
     planner.submit_node(second["id"])
@@ -93,11 +93,11 @@ def test_the_supersede_packet_carries_the_claim_as_cited_and_the_newer_quote(api
 
 def test_added_detail_is_not_a_contradiction_and_unknown_quotes_are_ignored(api, http):
     admin, planner, worker, reviewer, quote, project, parent, first, second = _world(api, http)
-    old = quote.store_user_exchange("s-1", "Use 72 hours.", "How long should entries live?")["reference_id"]
+    old = quote.store_user_exchange("s-1", "Use 72 hours.", "How long should entries live?", "2026-11-30T17:00:05+00:00")["reference_id"]
     planner.add_content(first["id"], "Entries live 72 hours", gsn_type="Goal", references=[f"[{old}:2-2]"])
     planner.submit_node(first["id"])
     pass_all(reviewer, project["id"])
-    new = quote.store_user_exchange("s-1", "Also show a progress bar.", "Anything else?")["reference_id"]
+    new = quote.store_user_exchange("s-1", "Also show a progress bar.", "Anything else?", "2026-11-30T17:00:06+00:00")["reference_id"]
     planner.add_content(second["id"], "Show a progress bar", gsn_type="Goal", references=[f"[{new}:2-2]"])
     planner.submit_node(second["id"])
     # the reviewer named a reference that is not an earlier user quote of the project: ignored, nothing superseded
@@ -105,6 +105,36 @@ def test_added_detail_is_not_a_contradiction_and_unknown_quotes_are_ignored(api,
     assert planner.get_reference(old).get("superseded_note") is None
     assert planner.get_reference(new).get("superseded_note") is None
     assert planner.list_reviews(project["id"], "pending") == []
+
+
+def test_the_quote_said_later_supersedes_the_one_said_earlier_whatever_order_they_were_cited_in(api, http):
+    """Live probe 2026-12-01 (build log #167): the answer said at 17:02 was checked as "new" against one said at
+    17:04 because it was cited later. Build log #100: a newer statement of the user supersedes an older one."""
+    admin, planner, worker, reviewer, quote, project, parent, first, second = _world(api, http)
+    later = quote.store_user_exchange("s-1", "Make it 24 hours.", "Is 72 hours still right?",
+                                      "2026-12-01T17:04:00+00:00")["reference_id"]
+    earlier = quote.store_user_exchange("s-1", "Use 72 hours.", "How long should entries live?",
+                                        "2026-12-01T17:02:00+00:00")["reference_id"]
+    assert planner.get_reference(later)["metadata"]["captured_at"] == "2026-12-01T17:04:00+00:00"
+    planner.add_content(first["id"], "Entries live 24 hours", gsn_type="Goal", references=[f"[{later}:2-2]"])
+    planner.submit_node(first["id"])
+    pass_all(reviewer, project["id"])
+    planner.add_content(second["id"], "Cache size is 72 hours of entries", gsn_type="Goal",
+                        references=[f"[{earlier}:2-2]"])                     # the earlier-said quote, cited last
+    planner.submit_node(second["id"])
+
+    checked = decide_all(reviewer, project["id"], lambda p: (
+        p["kind"] == "element", "72 vs 24" if p["kind"] == "quote_check" else "ok",
+        [later] if p["kind"] == "quote_check" else []))
+    [check] = [p for p in checked if p["kind"] == "quote_check"]
+    assert check["subject"]["said_at"] == "2026-12-01T17:02:00+00:00"
+    assert [c["said_at"] for c in check["citations"]] == ["2026-12-01T17:04:00+00:00"]
+
+    assert planner.get_reference(later).get("superseded_note") is None          # the later answer stands
+    assert planner.get_reference(earlier)["superseded_note"]
+    records = [r for r in planner.list_reviews(project["id"], "failed") if r["target_kind"] == "supersede"]
+    assert [(r["content_reference_id"], r["replaces_reference_id"], r["against_reference_id"]) for r in records] \
+        == [(f"{project['id']}#G2", earlier, later)]                         # the element citing the earlier one
 
 
 def test_the_planner_marks_a_newer_document_copy_as_superseding(api, http, tmp_path):
@@ -141,8 +171,8 @@ def test_the_planner_marks_a_newer_document_copy_as_superseding(api, http, tmp_p
 
 def test_document_supersede_is_for_documents_only(api, http):
     admin, planner, worker, reviewer, quote, project, parent, first, second = _world(api, http)
-    old = quote.store_user_exchange("s-1", "Use 72 hours.", "How long?")["reference_id"]
-    new = quote.store_user_exchange("s-1", "Use 24 hours.", "Sure?")["reference_id"]
+    old = quote.store_user_exchange("s-1", "Use 72 hours.", "How long?", "2026-11-30T17:00:07+00:00")["reference_id"]
+    new = quote.store_user_exchange("s-1", "Use 24 hours.", "Sure?", "2026-11-30T17:00:08+00:00")["reference_id"]
     planner.add_content(first["id"], "Entries live 72 hours", gsn_type="Goal", references=[f"[{old}:2-2]"])
     with pytest.raises(Invalid):
         planner.supersede_reference(project["id"], old, new)

@@ -14,10 +14,10 @@ class ApiServerReferences(ServerReferencesPort):
     def __init__(self, api: PlanningApiClientInterface):
         self._api = api
 
-    def store_user_exchange(self, credential, session_id, user_message, pre_text):
+    def store_user_exchange(self, credential, session_id, user_message, pre_text, captured_at):
         """The citation of the user's own lines, ready to paste (build log #78)."""
-        return self._api.with_token(credential).store_user_exchange(session_id, user_message,
-                                                                    pre_text)["citation"]
+        return self._api.with_token(credential).store_user_exchange(session_id, user_message, pre_text,
+                                                                    captured_at.isoformat())["citation"]
 
 
 class StoredQuoteKey(ClientCredentialsPort):

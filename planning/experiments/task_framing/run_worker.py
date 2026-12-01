@@ -41,7 +41,7 @@ def world():
                        "Write the maze generator module: a function that returns a grid maze with a path from the "
                        "start cell to the exit cell.")
     quote = refs.store_user_exchange("s-1", "a 10 by 10 grid is fine, and every maze must be solvable",
-                                     "How big should the maze be?")
+                                     "How big should the maze be?", "2026-11-30T17:00:00+00:00")
     tree.add_content(task.id, f"The maze is a 10 by 10 grid and always solvable [{quote.id}:2-2]", ("requirement",))
     return tree, refs, task
 

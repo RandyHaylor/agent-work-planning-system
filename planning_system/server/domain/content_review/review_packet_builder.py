@@ -136,4 +136,5 @@ def resolve_citation(references, citation: Citation, follow_superseded: bool = T
         pre_text, full_text = "\n".join(lines[:start - 1]), "\n".join(lines[start - 1:])
     else:
         pre_text, full_text = "", ref.text if ref.origin in USER_ORIGINS else ""
-    return ResolvedCitation(citation, ref.origin, quoted, pre_text, full_text, provenance_line(ref))
+    said_at = ref.said_at().isoformat() if ref.origin in USER_ORIGINS else ""
+    return ResolvedCitation(citation, ref.origin, quoted, pre_text, full_text, provenance_line(ref), said_at)

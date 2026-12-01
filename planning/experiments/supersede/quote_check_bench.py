@@ -99,8 +99,10 @@ class Conversation(ReviewConversation):
 
 
 def quote(i, pre, text):
+    """The new statement is said last (build log #168: the confirmation shows the two in said order)."""
+    said = "2026-12-01T18:00:00+00:00" if i == "new" else f"2026-12-01T17:00:{i:02d}+00:00"
     return {"citation": {"reference_id": f"ref-{i}", "start_line": 2, "end_line": 2}, "origin": "user_exchange",
-            "quoted_text": text, "pre_text": pre}
+            "quoted_text": text, "pre_text": pre, "said_at": said}
 
 
 def packet(case):

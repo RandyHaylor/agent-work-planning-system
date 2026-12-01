@@ -17,6 +17,7 @@ import sys
 import tempfile
 import time
 import uuid
+from datetime import datetime, timezone
 from pathlib import Path
 
 import httpx
@@ -180,7 +181,8 @@ def main() -> int:
         admin_api = PlanningApiClient(ClientSettings(url, CERT, admin["PLANNING_TOKEN"]))
         quote_api = admin_api.with_token(admin_api.mint_quote_key("live-halt")["token"])
         user_ref = quote_api.store_user_exchange("s-1", "Use 72 hours.",
-                                                 "How long should cache entries live?")["reference_id"]
+                                                 "How long should cache entries live?",
+                                                 datetime.now(timezone.utc).isoformat())["reference_id"]
         # the planner's typed elements; submitting the node puts each up for review (the Haiku loop's work)
         for text in ("Cache entries live 72 hours", "Cache entries never expire", "Entries last three days",
                      "Entries live 72 hours and are refreshed hourly"):

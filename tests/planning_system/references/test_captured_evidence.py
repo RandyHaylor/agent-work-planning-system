@@ -106,6 +106,6 @@ def test_every_resolved_citation_carries_its_provenance_line():
     from planning_system.server.domain.content_review import resolve_citation
     refs = FakeReferenceLibrary()
     run = refs.store_captured_evidence(ORIGIN_COMMAND_RUN, "18 passing", COMMAND_RUN, "worker-7")
-    exchange = refs.store_user_exchange("s-9", "yes", "Ship it?")
+    exchange = refs.store_user_exchange("s-9", "yes", "Ship it?", "2026-11-30T17:00:01+00:00")
     assert resolve_citation(refs, Citation(run.id, 1, 1)).provenance == provenance_line(refs.get(run.id))
     assert "s-9" in resolve_citation(refs, Citation(exchange.id, 2, 2)).provenance

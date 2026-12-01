@@ -17,8 +17,10 @@ class ReferenceLibrary(ABC):
         """Lines start..end (1-based, inclusive) of that fixed item."""
 
     @abstractmethod
-    def store_user_exchange(self, session_id: str, user_message: str, pre_text: str) -> Reference:
-        """Same content returns the same reference."""
+    def store_user_exchange(self, session_id: str, user_message: str, pre_text: str,
+                            captured_at: str) -> Reference:
+        """Same content returns the same reference. captured_at: when the user said it (ISO 8601 with a time zone),
+        kept in the metadata; said-time order decides supersede direction. Raises Invalid on a bad time."""
 
     @abstractmethod
     def store_captured_evidence(self, origin: str, text: str, metadata: Mapping[str, str],
@@ -27,7 +29,7 @@ class ReferenceLibrary(ABC):
         origin's metadata keys exactly; always a new reference. Raises Invalid otherwise."""
 
     @abstractmethod
-    def store_proposal_response(self, node_id: NodeId, text: str) -> Reference: ...
+    def store_proposal_response(self, node_id: NodeId, text: str, captured_at: str) -> Reference: ...
 
     @abstractmethod
     def store_node_text(self, text: str, node_id: NodeId,

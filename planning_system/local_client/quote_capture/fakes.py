@@ -34,8 +34,8 @@ class RecordingServer(ServerReferencesPort):
         self.calls: list[tuple] = []
         self._by_hash: dict[str, str] = {}
 
-    def store_user_exchange(self, credential, session_id, user_message, pre_text):
-        self.calls.append((credential, session_id, user_message, pre_text))
+    def store_user_exchange(self, credential, session_id, user_message, pre_text, captured_at):
+        self.calls.append((credential, session_id, user_message, pre_text, captured_at))
         digest = hashlib.sha256(f"{pre_text}\n{user_message}".encode()).hexdigest()
         return self._by_hash.setdefault(digest, f"ref-{len(self._by_hash) + 1}")
 
@@ -97,4 +97,4 @@ class FakeReferenceSync(ReferenceSync):
         if exchange is None:
             raise NotFound(local_exchange_id)
         return self._server.store_user_exchange(self._credentials.quote_key(), exchange.session_id,
-                                                exchange.user_message, exchange.pre_text)
+                                                exchange.user_message, exchange.pre_text, exchange.captured_at)

@@ -68,9 +68,19 @@ def test_identical_content_reuses_the_stored_copy(env):
     first = env.cache.cite(env.cache.put("agent-1", DOC, {}).cache_id, 1, 1)
     second = env.cache.cite(env.cache.put("agent-2", DOC, {}).cache_id, 1, 2)
     assert first.reference_id == second.reference_id
-    a = env.library.store_user_exchange("s1", "do it like this", "agent said")
-    b = env.library.store_user_exchange("s1", "do it like this", "agent said")
+    a = env.library.store_user_exchange("s1", "do it like this", "agent said", "2026-11-30T17:00:01+00:00")
+    b = env.library.store_user_exchange("s1", "do it like this", "agent said", "2026-11-30T17:00:02+00:00")
     assert a.id == b.id and a.origin == "user_exchange"
+
+
+def test_a_user_quote_keeps_when_it_was_said(env):
+    """Build log #168: said-time order decides which of two contradicting user quotes supersedes the other."""
+    ref = env.library.store_user_exchange("s1", "use 24 hours", "how long?", "2026-12-01T17:04:00+00:00")
+    assert ref.metadata["captured_at"] == "2026-12-01T17:04:00+00:00"
+    assert ref.said_at().isoformat() == "2026-12-01T17:04:00+00:00"
+    for bad in ("yesterday", "2026-12-01T17:04:00"):          # not a time; no time zone
+        with pytest.raises(Invalid):
+            env.library.store_user_exchange("s1", f"other {bad}", "how long?", bad)
 
 
 def test_read_lines_and_render(env):
@@ -90,9 +100,9 @@ def test_store_node_text_with_replaces_supersedes(env):
 
 
 def test_supersede_follows_a_chain(env):
-    a = env.library.store_proposal_response(7, "a")
-    b = env.library.store_proposal_response(7, "b")
-    c = env.library.store_proposal_response(7, "c")
+    a = env.library.store_proposal_response(7, "a", "2026-11-30T17:00:03+00:00")
+    b = env.library.store_proposal_response(7, "b", "2026-11-30T17:00:04+00:00")
+    c = env.library.store_proposal_response(7, "c", "2026-11-30T17:00:05+00:00")
     env.library.supersede(a.id, b.id)
     env.library.supersede(b.id, c.id)
     assert env.library.get(a.id).text == "c"
