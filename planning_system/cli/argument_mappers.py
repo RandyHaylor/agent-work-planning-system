@@ -62,7 +62,7 @@ def load_source(arguments: dict, api) -> dict:
 
 
 def command_argv(arguments: dict, api) -> dict:
-    """evidence run: the command after `--` (build log #150)."""
+    """evidence run: the command after `--` (build log #153)."""
     argv = list(arguments.get("argv") or ())
     if argv and argv[0] == "--":
         argv = argv[1:]

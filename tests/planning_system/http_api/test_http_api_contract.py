@@ -162,7 +162,7 @@ CASES = [
      C.StoreUserExchange("s", "m", "p")),
     ("POST", "/references/captured", {"origin": "command_run", "text": "ok", "metadata": {"exit_code": "0"},
                                       "owner": "w-1"}, None,
-     C.StoreCapturedEvidence("command_run", "ok", {"exit_code": "0"}, "w-1")),          # build log #150
+     C.StoreCapturedEvidence("command_run", "ok", {"exit_code": "0"}, "w-1")),          # build log #153
 ]
 
 

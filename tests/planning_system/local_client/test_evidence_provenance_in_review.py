@@ -1,4 +1,4 @@
-"""The reviewer sees one provenance line per reference, and the agent-text rule (roadmap step 11, build log #150).
+"""The reviewer sees one provenance line per reference, and the agent-text rule (roadmap step 11, build log #153).
 User: "The reviewer sees one line built from those fields"; agent text backs "Only 'agent said X'"."""
 from planning_system.local_client.review_mode import ReviewPacket
 from planning_system.local_client.review_mode.review_turns import (AGENT_TEXT_RULE, bulk_turn, opening_turn,

@@ -53,7 +53,7 @@ EVIDENCE = ("Evidence: `planning load <url-or-file>` -> reader id (for source co
             "into its visible text); `planning search`/`planning lines` to find the lines; "
             "`planning cite <reader-id> <start> <end>` -> a [ref:start-end] citation (an element's --refs; inline in a "
             "worker's --text).")
-# Roadmap step 11 (build log #150). User: "We use system captured evidence as a requirement but allow quoting agent
+# Roadmap step 11 (build log #153). User: "We use system captured evidence as a requirement but allow quoting agent
 # text in a node as an optional inclusion that is encouraged over paraphrasing"; agent text: "Only 'agent said X'".
 WORK_EVIDENCE = ("Evidence of our own work is captured by the system, never typed or pasted: `planning evidence run "
                  "[--dir <repo>] -- <command>` runs any command (tests, build) and stores its output with the exit "

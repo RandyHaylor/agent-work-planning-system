@@ -1,4 +1,4 @@
-"""The local client captures evidence about our own work (roadmap step 11, build log #150). User: "We use system
+"""The local client captures evidence about our own work (roadmap step 11, build log #153). User: "We use system
 captured evidence as a requirement"; "when something is cited it's added as a citation to the citation system not
 just trusted that repo or agent comment will always be there". The client runs git / runs the command / reads the
 agent's session log itself and sends a copy with the quote key; the agent never supplies the stored text."""

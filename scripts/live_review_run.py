@@ -252,6 +252,41 @@ def main() -> int:
         print("  task Goal (72h) relying on the expiry Goal (24h) fails as a contradiction:", contradiction_ok,
               relied.get("status"), str(relied.get("reason", ""))[:160])
 
+        # build log #153: system-captured evidence. The worker runs its tests through the local client (a copy of the
+        # output is stored with the quote key, owned by the worker); the planner captures the commit and a file at it;
+        # a Solution citing the run passes, and the reviewer was shown the run's provenance line.
+        repo = CLI_CWD / "evidence-repo"
+        subprocess.run(["rm", "-rf", str(repo)], check=True)
+        repo.mkdir(parents=True)
+        for args in (["init", "-q", "-b", "main"], ["config", "user.name", "worker-1"],
+                     ["config", "user.email", "worker-1@agents"]):
+            subprocess.run(["git", "-C", str(repo), *args], check=True)
+        (repo / "ttl.py").write_text("TTL_HOURS = 24\n")
+        subprocess.run(["git", "-C", str(repo), "add", "."], check=True)
+        subprocess.run(["git", "-C", str(repo), "commit", "-q", "-m", "Set the cache TTL to 24 hours"], check=True)
+        _, test_run = run(worker, "evidence", "run", "--dir", str(repo), "--", sys.executable, "-c",
+                          "print('ttl tests'); print('18 of 18 passing')")
+        _, commit = run(planner, "evidence", "commit", "--repo", str(repo))
+        _, file_copy = run(planner, "evidence", "file", "ttl.py", "--lines", "1-1", "--repo", str(repo))
+        _, run_ref = run(planner, "references", "get", test_run["reference_id"])
+        captured_ok = (test_run["exit_code"] == 0 and run_ref.get("origin") == "command_run"
+                       and run_ref.get("owner") == "worker-1" and "18 of 18 passing" in run_ref.get("text", "")
+                       and commit["citation"].startswith(f"[{commit['reference_id']}:1-")
+                       and file_copy["citation"] == f"[{file_copy['reference_id']}:1-1]"
+                       and "Output of the command" in test_run["provenance"])
+        print("  evidence captured (run owned by the worker, commit, file):", captured_ok, test_run["provenance"][:160])
+        _, run_sn = run(planner, "content", "add", str(expiry["id"]), "--type", "Solution",
+                        "--text", "The worker's test run shows 18 of 18 passing.",
+                        "--refs", f"[{test_run['reference_id']}:2-2]")
+        run(planner, "nodes", "submit", str(expiry["id"]))
+        serve_all()
+        run_review = statuses(expiry["id"]).get(run_sn["element_id"], {})
+        _, log = run(reviewer, "review", "log", "--last", "200")
+        provenance_shown = "PROVENANCE: Output of the command" in json.dumps(log)
+        evidence_ok = captured_ok and run_review.get("status") == "passed" and provenance_shown
+        print("  Solution citing the captured run passed, provenance line shown to the reviewer:", evidence_ok,
+              run_review.get("status"), str(run_review.get("reason", ""))[:120], provenance_shown)
+
         haiku_ok = True
         if not skip_claude:
             # one paid Haiku review: an element the quote contradicts, on the expiry node
@@ -263,7 +298,7 @@ def main() -> int:
             haiku_ok = decided.get("status") in ("passed", "failed")
             print("  Haiku decided the element:", haiku_ok, decided)
         good = (project_ok and turn_in_ok and reviews_ok and gate_ok and tree_ok and quotes_loaded
-                and bool(supersede_ok) and contradiction_ok and haiku_ok)
+                and bool(supersede_ok) and contradiction_ok and evidence_ok and haiku_ok)
         print("LIVE REVIEW RUN", "PASSED" if good else "CHECK RESULTS")
         return 0 if good else 1
     finally:

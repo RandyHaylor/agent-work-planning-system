@@ -62,7 +62,7 @@ render(citation)                         supersede(old_id, new_id)
 
 Reading the cache (load, toc, get, search, json) belongs to the copied-in reader (fastReader), not here. You can also load a stored reference into the reader to browse it with toc/search.
 
-## 5. System-captured evidence and provenance (roadmap step 11, build log #150)
+## 5. System-captured evidence and provenance (roadmap step 11, build log #153)
 
 Requirements, in the user's words (2026-12-01, `ROADMAP-to-usable.md` step 11):
 - "We use system captured evidence as a requirement but allow quoting agent text in a node as an optional inclusion that is encouraged over paraphrasing."

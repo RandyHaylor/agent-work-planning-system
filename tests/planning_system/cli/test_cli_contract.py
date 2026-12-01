@@ -204,7 +204,7 @@ def test_1_local_commands_call_local_client_only(harness, argv, method):
     (["evidence", "agent-text", "worker-7", "2"], "evidence_agent_text", {"agent_id": "worker-7", "number": 2}),
 ])
 def test_evidence_commands_call_the_local_client_only(harness, argv, method, arguments):
-    """Build log #150: the local client captures; nothing goes to the server from the cli itself."""
+    """Build log #153: the local client captures; nothing goes to the server from the cli itself."""
     assert harness.run(*argv) == 0, harness.err.getvalue()
     assert harness.local.calls == [(method, arguments)]
     assert harness.api.calls == []

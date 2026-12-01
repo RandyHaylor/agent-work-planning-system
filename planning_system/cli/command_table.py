@@ -174,7 +174,7 @@ COMMANDS: tuple[CommandSpec, ...] = (
         Arg("id", "reader_id"), Arg("start", "start_line", "int"), Arg("end", "end_line", "int"))),
     CommandSpec(("cite-exchange",), TARGET_LOCAL, "cite_exchange", (Arg("local_id", "local_exchange_id"),),
                 authenticated=False),
-    # System-captured evidence (build log #150): the local client runs git / the command / reads the agent's session
+    # System-captured evidence (build log #153): the local client runs git / the command / reads the agent's session
     # log and stores a copy with the quote key; prints {reference_id, citation, provenance}. Cite the lines that back
     # the claim: `[ref:a-b]` within the printed citation's range.
     CommandSpec(("evidence", "commit"), TARGET_LOCAL, "evidence_commit", (

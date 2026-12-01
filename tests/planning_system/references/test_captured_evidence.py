@@ -1,4 +1,4 @@
-"""System-captured evidence and provenance (roadmap step 11, build log #150; spec 05-spec-references-and-reader.md
+"""System-captured evidence and provenance (roadmap step 11, build log #153; spec 05-spec-references-and-reader.md
 section 5). User: "when something is cited it's added as a citation to the citation system not just trusted that
 repo or agent comment will always be there"; provenance from origin + owner + metadata; "New origin per kind"."""
 import pytest

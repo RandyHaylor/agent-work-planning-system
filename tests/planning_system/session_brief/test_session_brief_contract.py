@@ -243,7 +243,7 @@ def test_4j_planner_brief_says_how_a_closing_note_passes_review(env):
 
 
 def test_4l_both_briefs_say_how_to_capture_and_cite_evidence_of_our_own_work(env):
-    """Roadmap step 11 (build log #150). User: "We use system captured evidence as a requirement but allow quoting agent
+    """Roadmap step 11 (build log #153). User: "We use system captured evidence as a requirement but allow quoting agent
     text in a node as an optional inclusion that is encouraged over paraphrasing"; agent text backs "Only 'agent said
     X'"."""
     briefs, (_, _, task), _ = env

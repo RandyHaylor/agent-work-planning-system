@@ -14,7 +14,7 @@ ORIGIN_NODE = "node"
 ORIGIN_DOCUMENT = "document"            # anything the reader loaded and an agent cited
 ORIGIN_KNOWLEDGE_BASE = "knowledge_base"
 
-# System-captured evidence (roadmap step 11, build log #150; user: "New origin per kind"). Only the local client
+# System-captured evidence (roadmap step 11, build log #153; user: "New origin per kind"). Only the local client
 # stores these, as copies; every key below is always present in the reference's metadata (string values).
 ORIGIN_COMMIT = "commit"
 ORIGIN_REPO_FILE = "repo_file"

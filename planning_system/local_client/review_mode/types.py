@@ -22,7 +22,7 @@ class ResolvedCitation:
     quoted_text: str           # the exact cited lines
     pre_text: str = ""         # user_exchange only: what the agent said before (SoT PRE-INPUT CONTEXT)
     full_text: str = ""        # user_exchange/proposal_response: whole entry; documents: ""
-    provenance: str = ""       # one line: where the reference came from (build log #150)
+    provenance: str = ""       # one line: where the reference came from (build log #153)
 
     @classmethod
     def from_json(cls, data: dict) -> "ResolvedCitation":

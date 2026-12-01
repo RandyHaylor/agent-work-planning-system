@@ -46,7 +46,7 @@ The hooks need the client home to hold a quote key (step 2), and the session's e
 
 ### Evidence of our own work (commits, files, command output, an agent's words)
 
-The local client captures these itself and stores each as a copy in the references, with the same quote key (build log #150). The command needs the agent's own `PLANNING_TOKEN` too (it names who captured it). Each prints `{reference_id, citation, provenance}`; the citation covers every line (`[ref-<id>:1-N]`), so cite the lines that back the claim.
+The local client captures these itself and stores each as a copy in the references, with the same quote key (build log #153). The command needs the agent's own `PLANNING_TOKEN` too (it names who captured it). Each prints `{reference_id, citation, provenance}`; the citation covers every line (`[ref-<id>:1-N]`), so cite the lines that back the claim.
 
 - `planning evidence run [--dir REPO] -- COMMAND ARGS...` runs any command (no shell; a pipeline is `-- sh -c '...'`), prints its output and exit code, and stores the output with the command, folder, commit, whether there were uncommitted changes, exit code, output hash, who ran it and start/end time. A failing run is stored too.
 - `planning evidence commit [--rev SHA] [--repo REPO]` stores `git show --stat --patch` with the sha, branch, subject, changed files, git author and time.

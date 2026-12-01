@@ -194,7 +194,7 @@ def test_9_user_exchange_needs_the_quote_key_and_quote_key_minting_needs_admin(a
 
 
 def test_captured_evidence_needs_the_quote_key_so_agents_cannot_author_it(authorizer, world):
-    """Build log #150: only the local client (quote key) stores commit / file / command / agent-text copies."""
+    """Build log #153: only the local client (quote key) stores commit / file / command / agent-text copies."""
     command = C.StoreCapturedEvidence("command_run", "ok", {}, "w")
     check(authorizer, world, world["quote"], command)
     for who in ("planner", "worker"):

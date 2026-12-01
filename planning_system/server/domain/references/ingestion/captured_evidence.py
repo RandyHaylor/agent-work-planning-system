@@ -1,4 +1,4 @@
-"""captured_evidence: the rule a system-captured evidence item must meet before it is stored (build log #150): one of
+"""captured_evidence: the rule a system-captured evidence item must meet before it is stored (build log #153): one of
 the four captured origins, every metadata key of that origin and no other, and some text."""
 from typing import Mapping
 

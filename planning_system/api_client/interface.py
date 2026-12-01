@@ -180,7 +180,7 @@ class PlanningApiClientInterface(ABC):
 
     @abstractmethod
     def store_captured_evidence(self, origin: str, text: str, metadata: dict, owner: str) -> dict:
-        """POST /references/captured (quote key only, build log #150): a commit / repo_file / command_run /
+        """POST /references/captured (quote key only, build log #153): a commit / repo_file / command_run /
         agent_text copy the local client captured -> {reference_id, citation (every line), provenance, ...}."""
 
     # references search + document supersede (build log #100)

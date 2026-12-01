@@ -1,6 +1,6 @@
 """Test support: a simple table-driven policy that follows the spec's rules."""
 from .interface import PermissionPolicy
-from .types import ADMIN, PLANNER, QUOTE_CLIENT, USER_QUOTE_ORIGINS, WORKER
+from .types import ADMIN, PLANNER, QUOTE_CLIENT, USER_QUOTE_ORIGINS, WORKER, CAPTURED_EVIDENCE_ORIGINS
 
 
 def _in_project(p, project_id):
@@ -16,7 +16,9 @@ class TablePermissionPolicy(PermissionPolicy):
         return p.role == ADMIN or _in_project(p, node.project_id) or _own_task(p, node)
 
     def can_read_reference(self, p, ref, nodes_citing_it):
-        if p.role == ADMIN or (p.role == PLANNER and ref.origin in USER_QUOTE_ORIGINS):
+        if p.role == ADMIN or (p.role == PLANNER and ref.origin in USER_QUOTE_ORIGINS + CAPTURED_EVIDENCE_ORIGINS):
+            return True
+        if ref.origin in CAPTURED_EVIDENCE_ORIGINS and p.agent_id is not None and p.agent_id == ref.owner:
             return True
         return any(self.can_read_node(p, n, ()) for n in nodes_citing_it)
 

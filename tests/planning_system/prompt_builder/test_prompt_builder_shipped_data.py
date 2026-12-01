@@ -83,7 +83,7 @@ def test_planner_dev_manager_and_worker_get_the_gsn_and_citation_rule(catalog, n
 
 @pytest.mark.parametrize("name", ["Planner", "Dev manager", "Worker"])
 def test_guidance_says_how_to_capture_and_cite_evidence_of_our_own_work(catalog, name):
-    """Roadmap step 11 (build log #150): system-captured evidence, agent text backs only "agent said X"."""
+    """Roadmap step 11 (build log #153): system-captured evidence, agent text backs only "agent said X"."""
     text = ruleset.compose_prompt_text(catalog, ruleset.new_ruleset(catalog, catalog.find_preset(name)))
     for term in ("planning evidence run [--dir REPO] -- COMMAND", "planning evidence commit",
                  "planning evidence file PATH", "planning evidence agent-text AGENT NUMBER",

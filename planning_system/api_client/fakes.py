@@ -343,7 +343,7 @@ class FakePlanningServer:
         return {"reference_id": reference_id, "citation": f"[{reference_id}:{lines}]"}
 
     def _captured_evidence(self, principal, body, query):
-        """Build log #150, simplified: quote key only; a new reference each time; every line cited."""
+        """Build log #153, simplified: quote key only; a new reference each time; every line cited."""
         if principal["role"] != "quote_client":
             raise _Status(403, "quote key only")
         reference_id = next(self._ids)

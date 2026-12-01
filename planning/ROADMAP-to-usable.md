@@ -116,7 +116,8 @@ An agent with only RUNNING.md and the CLI help took a three.js maze project to m
 - **The planner's context reached about 380k tokens.**
 - **Claude Code's "Teach auto mode" dialog blocked the planner pane.**
 
-## 11. Evidence about our own work (direction decided 2026-12-01, design not yet worked out)
+## 11. Evidence about our own work (direction decided 2026-12-01)
+*Status (build log #153): built as decided below; benched (gemma 5 runs, Haiku 3) and live-run checked. `planning evidence run|commit|file|messages|agent-text`; every reference shows a provenance line to the reviewer; agent text backs only "agent said X" (gemma 0/5 -> 5/5 on that case with the rule). Open: the type check fails Solutions worded as results (Haiku most cases, gemma the file case); agent text only from workers this client started.*
 - **The direction.** User: "We use system captured evidence as a requirement but allow quoting agent text in a node as an optional inclusion that is encouraged over paraphrasing."
 - **Why.** In the cold-start run, claims about our own work failed review. One example: "Reference is an untitled document; nothing states the source is the worker's." The reviewer couldn't see where a piece of evidence came from.
 - **The evidence set (decided 2026-12-01).** The system captures four kinds of evidence:
@@ -132,12 +133,8 @@ An agent with only RUNNING.md and the CLI help took a three.js maze project to m
   - Metadata is filled consistently for each origin.
   - The reviewer sees one line built from those fields.
 - **What agent text can back (decided 2026-12-01).** Quoted `agent_text` backs only "agent W said X", never X itself. X needs other captured evidence. User's answer: "Only 'agent said X'".
+- **Designed with the user (all decided above, built in #153):** which evidence the system captures and how; provenance shown on every reference; how quoting an agent's text works; stale evidence when the code changes.
 - **Kept out of this step: test-integrity enforcement** (locking tests by hash). User: "If you write code you write tests. We seem to have drifted away from being able to reference work into testing".
-- **Still to be designed with the user, one question at a time:**
-  - which evidence the system captures (test runs, commits, files at a commit) and how
-  - provenance shown on every reference
-  - how quoting an agent's text works
-  - stale evidence when the code changes
 
 ## Rules for every step
 - Requirements are the user's words. Inferences are marked as interpretations.

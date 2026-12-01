@@ -1,4 +1,4 @@
-"""Public interface of evidence_capture (build log #150): the local client captures evidence about our own work and
+"""Public interface of evidence_capture (build log #153): the local client captures evidence about our own work and
 stores each item as a reference copy. Agents never supply the stored text: the client runs git, runs the command or
 reads the agent's session log itself."""
 from __future__ import annotations

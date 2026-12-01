@@ -23,7 +23,7 @@ class ReferenceLibrary(ABC):
     @abstractmethod
     def store_captured_evidence(self, origin: str, text: str, metadata: Mapping[str, str],
                                 owner: AgentId) -> Reference:
-        """A commit / repo_file / command_run / agent_text copy the local client captured (build log #150): the
+        """A commit / repo_file / command_run / agent_text copy the local client captured (build log #153): the
         origin's metadata keys exactly; always a new reference. Raises Invalid otherwise."""
 
     @abstractmethod

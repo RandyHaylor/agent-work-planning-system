@@ -29,6 +29,8 @@ class NodeFacts:
 
 REVIEW_TASK_LABEL = "review"         # a worker on an in-progress task with this label may review its project
 USER_QUOTE_ORIGINS = ("user_exchange", "proposal_response")   # the user's own words (references origins)
+# build log #153: evidence the local client captured; a planner cites a worker's copy before anything cites it
+CAPTURED_EVIDENCE_ORIGINS = ("commit", "repo_file", "command_run", "agent_text")
 
 
 @dataclass(frozen=True)

@@ -47,7 +47,7 @@ class Ingestion:
         return ref
 
     def store_captured_evidence(self, origin, text, metadata, owner) -> Reference:
-        """A commit, file at a commit, command run or agent's text the local client captured (build log #150).
+        """A commit, file at a commit, command run or agent's text the local client captured (build log #153).
         Always a new reference: the same text captured again is other evidence (another commit, time or agent)."""
         check_captured_evidence(origin, text, metadata)
         ref = Reference(f"ref-{uuid.uuid4().hex}", origin, text, hashlib.sha256(text.encode()).hexdigest(),

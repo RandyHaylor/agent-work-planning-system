@@ -1,4 +1,4 @@
-"""POST /references/captured: ReferenceLibrary.store_captured_evidence (quote key only, build log #150). The local
+"""POST /references/captured: ReferenceLibrary.store_captured_evidence (quote key only, build log #153). The local
 client captured the item (ran git, ran the command, read the agent's session log); an agent token can't store one."""
 from __future__ import annotations
 

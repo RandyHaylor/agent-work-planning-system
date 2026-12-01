@@ -44,7 +44,7 @@ def user_exchange(pre_text: str, user_message: str):
 
 
 def captured_evidence(reference) -> dict:
-    """{reference_id, citation of every line, provenance, ...} (build log #150): cite the lines that back the claim."""
+    """{reference_id, citation of every line, provenance, ...} (build log #153): cite the lines that back the claim."""
     return {**reference_id(reference), "provenance": provenance_line(reference),
             "citation": format_citation(Citation(reference.id, 1, max(1, len(reference.text.splitlines()))))}
 

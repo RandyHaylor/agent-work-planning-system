@@ -157,7 +157,7 @@ def test_1_admin_session_and_quote_exchange(client_class, server):
 
 
 def test_captured_evidence_goes_up_with_the_quote_key_only(client_class, server):
-    """Build log #150: POST /references/captured; an agent token is refused."""
+    """Build log #153: POST /references/captured; an agent token is refused."""
     quote_client = client_class(ClientSettings(BASE_URL, None, server.issue_token("quote_client")),
                                 transport=server.transport())
     stored = quote_client.store_captured_evidence("command_run", "ok\ndone", {"exit_code": "0"}, "worker-7")

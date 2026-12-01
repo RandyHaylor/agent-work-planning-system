@@ -124,7 +124,7 @@ def store_user_exchange(body: UserExchangeBody, principal: Principal = Who, runn
 
 @router.post("/references/captured")
 def store_captured_evidence(body: CapturedEvidenceBody, principal: Principal = Who, runner=Runner):
-    """Build log #150: the local client's captured commit / file / command run / agent text, as a copy."""
+    """Build log #153: the local client's captured commit / file / command run / agent text, as a copy."""
     return _run(runner, C.StoreCapturedEvidence(body.origin, body.text, body.metadata, body.owner), principal,
                 shapes.captured_evidence)
 

@@ -94,6 +94,14 @@ def test_6b_planner_reads_uncited_user_quotes_but_not_other_uncited_references(p
     assert not policy.can_read_reference(WORKER, ReferenceFacts("r2", None, "user_exchange"), ())
 
 
+@pytest.mark.parametrize("origin", ["commit", "repo_file", "command_run", "agent_text"])
+def test_6c_planner_reads_uncited_captured_evidence_and_its_owner_does_too(policy, origin):
+    """Build log #153 (live run): the planner cites a worker's captured test run before anything cites it."""
+    assert policy.can_read_reference(PLANNER, ReferenceFacts("r5", "w1", origin), ())
+    assert policy.can_read_reference(WORKER, ReferenceFacts("r5", "w1", origin), ())
+    assert not policy.can_read_reference(Principal("w2", "worker", PROJECT, 6), ReferenceFacts("r5", "w1", origin), ())
+
+
 def test_7_quote_key_submits_user_quotes_and_nothing_else(policy):
     assert policy.can_submit_user_quote(QUOTE)
     for p in (ADMIN, PLANNER, WORKER):

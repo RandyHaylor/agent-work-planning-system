@@ -49,7 +49,7 @@ class LocalClientInterface(ABC):
     def cite_exchange(self, local_exchange_id: str) -> ReferenceId:
         """quote_capture.ReferenceSync: syncs exactly that exchange to the server."""
 
-    # System-captured evidence (build log #150): each stores a reference copy with the quote key and returns the
+    # System-captured evidence (build log #153): each stores a reference copy with the quote key and returns the
     # server's {reference_id, citation, provenance}.
     @abstractmethod
     def evidence_commit(self, rev: str = "HEAD", repo: str = ".") -> dict: ...

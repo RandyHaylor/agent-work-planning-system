@@ -121,7 +121,7 @@ SOLUTION_RULE = ("SOLUTION: this element is a GSN Solution: its statement only n
                  "it, what it answers or approves) is supported by that reference.")
 
 
-# Build log #150 (roadmap step 11; user: "Only 'agent said X'"): an agent's recorded words back only that it said them.
+# Build log #153 (roadmap step 11; user: "Only 'agent said X'"): an agent's recorded words back only that it said them.
 # Sent on both checks, only when the packet cites agent_text.
 AGENT_TEXT_RULE = ("AGENT TEXT: a reference with origin=agent_text is an agent's own words. It supports only a sentence "
                    "saying that this agent said it (\"agent W said X\"), never X itself: X needs other evidence.")
