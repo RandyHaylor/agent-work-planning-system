@@ -108,12 +108,14 @@ class ClaudeCodeHookInstaller(HookInstallerPort):
     def command_for(self, module: str) -> str:
         return f'"{self._python}" -m {module}'
 
-    def install(self) -> None:
-        self.ensure_hook_entries()
+    def install(self, settings_path: Optional[Path] = None) -> dict:
+        target = Path(settings_path) if settings_path else self._settings_path
+        return {"settings": str(target), "changed": self.ensure_hook_entries(target)}
 
-    def ensure_hook_entries(self) -> bool:
-        """Returns True if settings.json was changed (backed up first)."""
-        settings_data = load_or_init_settings_json(self._settings_path)
+    def ensure_hook_entries(self, settings_path: Optional[Path] = None) -> bool:
+        """Returns True if the settings file was changed (backed up first)."""
+        settings_path = Path(settings_path) if settings_path else self._settings_path
+        settings_data = load_or_init_settings_json(settings_path)
         modified = False
         for event, matcher, module in HOOKS:
             command = self.command_for(module)
@@ -123,8 +125,8 @@ class ClaudeCodeHookInstaller(HookInstallerPort):
                 append_hook_entry(settings_data, event, matcher, command)
                 modified = True
         if modified:
-            backup_file(self._settings_path)
-            write_settings_json(self._settings_path, settings_data)
+            backup_file(settings_path)
+            write_settings_json(settings_path, settings_data)
         return modified
 
 

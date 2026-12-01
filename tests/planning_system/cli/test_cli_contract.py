@@ -307,3 +307,66 @@ def test_quote_key_mint_is_stored_by_client_credentials():
         launch_guidance_editor=lambda: None, store_quote_key=stored.append))
     assert command_line.run(["credentials", "quote-key", "--label", "laptop"], ENV, io.StringIO(), io.StringIO()) == 0
     assert stored == ["qk-1"]
+
+
+def _command_line(api, stored=None, login=None):
+    return PlanningCommandLine(CliDependencies(
+        api_factory=lambda settings: api, local_client_factory=lambda settings: RecordingLocalClient(),
+        admin_login_factory=lambda api: login or _FakeLogin(),
+        settings_from_environment=lambda env: ClientSettings("https://127.0.0.1:8443", None, env.get("PLANNING_TOKEN")),
+        launch_guidance_editor=lambda: None, store_quote_key=(stored.append if stored is not None else lambda t: None)))
+
+
+@pytest.mark.parametrize("argv, method", [
+    (["credentials", "mint", "--role", "planner", "--project", "1", "--agent", "p1"], "mint_credential"),
+    (["credentials", "quote-key", "--label", "laptop"], "mint_quote_key"),
+])
+def test_credentials_token_file_writes_the_token_owner_only_and_never_prints_it(tmp_path, argv, method):
+    """Roadmap step 10: "`credentials quote-key` and `credentials mint` print tokens; they need `--token-file`"."""
+    stored = []
+    api = RecordingPlanningApiClient(responses={method: {"id": "cred-1", "token": "tok-secret"}})
+    out = io.StringIO()
+    token_file = tmp_path / "tokens" / "t.token"
+    assert _command_line(api, stored).run([*argv, "--token-file", str(token_file)], ENV, out, io.StringIO()) == 0
+    assert "tok-secret" not in out.getvalue()
+    assert json.loads(out.getvalue()) == {"id": "cred-1", "token_file": str(token_file)}
+    assert token_file.read_text() == "tok-secret" and oct(token_file.stat().st_mode & 0o777) == "0o600"
+    assert "token_file" not in api.calls[0][1]
+    assert stored == (["tok-secret"] if method == "mint_quote_key" else [])
+
+
+def test_admin_login_reads_the_password_from_a_file_and_writes_the_token_to_a_file(tmp_path):
+    """Roadmap step 10: "There is no admin login without a display." The password comes from a file the user wrote;
+    the session token goes to a file and is not printed."""
+    password_file = tmp_path / "admin.pw"
+    password_file.write_text("pw-1\n")
+    api = RecordingPlanningApiClient(responses={"start_admin_session": {"token": "admin-secret"}})
+    out = io.StringIO()
+    token_file = tmp_path / "tokens" / "admin.token"
+    command_line = PlanningCommandLine(CliDependencies(
+        api_factory=lambda settings: api, local_client_factory=lambda settings: RecordingLocalClient(),
+        admin_login_factory=lambda api: (_ for _ in ()).throw(AssertionError("no popup")),
+        settings_from_environment=lambda env: ClientSettings("https://127.0.0.1:8443", None, env.get("PLANNING_TOKEN")),
+        launch_guidance_editor=lambda: None))
+    assert command_line.run(["admin", "login", "--password-file", str(password_file), "--token-file",
+                             str(token_file)], {}, out, io.StringIO()) == 0
+    assert api.calls == [("start_admin_session", {"password": "pw-1"})]
+    assert "admin-secret" not in out.getvalue() and "pw-1" not in out.getvalue()
+    assert token_file.read_text() == "admin-secret" and oct(token_file.stat().st_mode & 0o777) == "0o600"
+
+
+def test_admin_login_with_a_wrong_password_file_fails_without_retrying(tmp_path):
+    password_file = tmp_path / "admin.pw"
+    password_file.write_text("pw-bad-7")
+    api = RecordingPlanningApiClient(raise_error=Forbidden("bad password"))
+    err = io.StringIO()
+    assert _command_line(api).run(["admin", "login", "--password-file", str(password_file)], {}, io.StringIO(),
+                                  err) == 1
+    assert len(api.calls) == 1 and "pw-bad-7" not in err.getvalue()
+
+
+def test_install_hooks_can_target_a_project_settings_file(harness, tmp_path):
+    """Roadmap step 10: "`install-hooks` can't write to a project's own `.claude/settings.json`"."""
+    target = tmp_path / ".claude" / "settings.json"
+    assert harness.run("client", "install-hooks", "--settings", str(target)) == 0
+    assert harness.local.calls == [("install_hooks", {"settings_path": str(target)})]

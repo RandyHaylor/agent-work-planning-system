@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 from typing import Any, Mapping, Optional, Sequence, TextIO
 
+from planning_system.admin_login import LoginError
 from planning_system.api_client import ApiError
 from planning_system.errors import DomainError
 
@@ -44,7 +45,7 @@ class PlanningCommandLine(CommandLineInterface):
         except UsageError as error:
             print(f"usage error: {error}", file=stderr)
             return EXIT_USAGE
-        except (DomainError, ApiError) as error:
+        except (DomainError, ApiError, LoginError) as error:
             print(f"error: {type(error).__name__}: {error}", file=stderr)
             return EXIT_SERVER_ERROR
         print_result(result, stdout, as_text=parsed.text_output)
@@ -57,29 +58,43 @@ class PlanningCommandLine(CommandLineInterface):
         targets = {
             TARGET_API: lambda: getattr(api, spec.method)(**arguments),
             TARGET_LOCAL: lambda: getattr(self._dependencies.local_client_factory(settings), spec.method)(**arguments),
-            TARGET_LOGIN: lambda: f"PLANNING_TOKEN={self._dependencies.admin_login_factory(api).login()}",
+            TARGET_LOGIN: lambda: self._admin_login(api, given),
             TARGET_HELP: lambda: self._parser.format_help(),
             TARGET_GUIDANCE_EDITOR: lambda: self._dependencies.launch_guidance_editor(),
         }
         result = targets[spec.target]()
         return self._after_steps()[spec.after](result, given) if spec.after else result
 
+    def _admin_login(self, api, given):
+        """The popup, or (no display) the password from a file the user wrote; the token printed or put in a file."""
+        login = (self._dependencies.file_login_factory(api, Path(given["password_file"]))
+                 if given.get("password_file") else self._dependencies.admin_login_factory(api))
+        return self._save_secret({"token": login.login()}, given, "token") if given.get("token_file") \
+            else f"PLANNING_TOKEN={login.login()}"
+
     def _after_steps(self) -> dict:
         """Local steps on a command's result (given = the command's own arguments); each returns what is printed."""
-        return {"store_quote_key": self._store_quote_key, "save_worker_token": self._save_worker_token}
+        return {"store_quote_key": self._store_quote_key, "save_token": self._save_token,
+                "save_worker_token": self._save_worker_token}
 
     def _store_quote_key(self, result, given):
         if isinstance(result, dict) and "token" in result:
             self._dependencies.store_quote_key(result["token"])
-        return result
+        return self._save_token(result, given)
+
+    def _save_token(self, result, given):
+        return self._save_secret(result, given, "token")
 
     def _save_worker_token(self, result, given):
-        """task assign --token-file: the token goes to that file (owner-only) and is not printed (build log #148)."""
-        if not given.get("token_file") or not isinstance(result, dict) or "worker_token" not in result:
+        return self._save_secret(result, given, "worker_token")
+
+    def _save_secret(self, result, given, field: str):
+        """--token-file: the secret goes to that file (owner-only) and is not printed (build log #148)."""
+        if not given.get("token_file") or not isinstance(result, dict) or field not in result:
             return result
-        self._dependencies.write_secret_file(Path(given["token_file"]), result["worker_token"])
-        shown = {key: value for key, value in result.items() if key != "worker_token"}
-        return {**shown, "worker_token_file": given["token_file"]}
+        self._dependencies.write_secret_file(Path(given["token_file"]), result[field])
+        shown = {key: value for key, value in result.items() if key != field}
+        return {**shown, f"{field}_file": given["token_file"]}
 
 
 def _launch_guidance_editor() -> None:

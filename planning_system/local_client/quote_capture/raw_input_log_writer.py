@@ -1,7 +1,8 @@
 """raw_input_log_writer: appends each exchange to the local client cache (as in SoT).
 
-Carried from SoT raw_input_log_writer.py: pre-text is kept to its last PRE_TEXT_CAPTURE_CHAR_LIMIT characters
-(SoT's default capture window). Local ids are short random hex (SoT counted entries in one JSON file; the
+Carried from SoT raw_input_log_writer.py: a prompt's pre-text (the agent output before it) is kept to its last
+PRE_TEXT_CAPTURE_CHAR_LIMIT characters (SoT's default capture window; the caller trims it). A question is kept
+whole (roadmap step 10: "long questions get cut short"). Local ids are short random hex (SoT counted entries in one JSON file; the
 cache port here is append/get only).
 """
 import uuid
@@ -27,7 +28,7 @@ class RawInputLogWriter:
     def append(self, session_id, kind, user_message, pre_text):
         """Returns the new local exchange id."""
         exchange = Exchange(local_id=self._new_local_id(), session_id=session_id, kind=kind,
-                            user_message=user_message, pre_text=truncate_pre_text_to_capture_limit(pre_text),
+                            user_message=user_message, pre_text=pre_text,
                             captured_at=self._clock.now())
         self._cache.append(exchange)
         return exchange.local_id

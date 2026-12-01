@@ -45,9 +45,12 @@ class FakeHookInstaller(HookInstallerPort):
 
     def __init__(self):
         self.installs = 0
+        self.targets: list = []
 
-    def install(self) -> None:
+    def install(self, settings_path=None) -> dict:
         self.installs += 1
+        self.targets.append(settings_path)
+        return {"settings": str(settings_path), "changed": True}
 
 
 class FakeLocalClient(LocalClientInterface):
@@ -62,8 +65,8 @@ class FakeLocalClient(LocalClientInterface):
         self._hook_installer = hook_installer
         self._review_mode_factory = review_mode_factory
 
-    def install_hooks(self) -> None:
-        self._hook_installer.install()
+    def install_hooks(self, settings_path=None) -> dict:
+        return self._hook_installer.install(Path(settings_path) if settings_path else None)
 
     def list_exchanges(self, last: int) -> list[dict]:
         return self._exchange_reader.recent_exchanges(last)
@@ -119,8 +122,8 @@ class RecordingLocalClient(LocalClientInterface):
         self.calls.append((name, arguments))
         return {"called": name}
 
-    def install_hooks(self):
-        return self._record("install_hooks")
+    def install_hooks(self, settings_path=None):
+        return self._record("install_hooks", settings_path=settings_path)
 
     def list_exchanges(self, last):
         return self._record("list_exchanges", last=last)

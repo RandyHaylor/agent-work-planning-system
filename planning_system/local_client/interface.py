@@ -31,13 +31,16 @@ class HookInstallerPort(ABC):
     """The harness's hook installer (Claude Code: harness_adapters/claude_code/install.py)."""
 
     @abstractmethod
-    def install(self) -> None: ...
+    def install(self, settings_path: Optional[Path] = None) -> dict:
+        """Adds the capture hooks to settings_path (default: the harness's user settings).
+        Returns {"settings": path, "changed": bool}."""
 
 
 class LocalClientInterface(ABC):
 
     @abstractmethod
-    def install_hooks(self) -> None: ...
+    def install_hooks(self, settings_path: Optional[str] = None) -> dict:
+        """`client install-hooks [--settings FILE]`: e.g. a project's <folder>/.claude/settings.json."""
 
     @abstractmethod
     def list_exchanges(self, last: int) -> list[dict]: ...

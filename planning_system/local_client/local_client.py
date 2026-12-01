@@ -42,8 +42,8 @@ class LocalClient(LocalClientInterface):
             raise RuntimeError("this local client was built without a node waiter")
         return self._node_waiter.wait(project_id, node_id, timeout_seconds)
 
-    def install_hooks(self) -> None:
-        self._hook_installer.install()
+    def install_hooks(self, settings_path: Optional[str] = None) -> dict:
+        return self._hook_installer.install(Path(settings_path) if settings_path else None)
 
     def list_exchanges(self, last: int) -> list[dict]:
         return self._exchange_reader.recent_exchanges(last)

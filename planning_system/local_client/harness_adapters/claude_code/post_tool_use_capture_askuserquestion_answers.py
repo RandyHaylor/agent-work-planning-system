@@ -17,7 +17,10 @@ Verified payload shape (PostToolUse, tool_name == "AskUserQuestion"):
                                   single-select -> chosen label
                                   multiSelect   -> labels joined with ", "
                                   "Other"       -> raw free-text verbatim
-  (tool_response echoes the same questions + answers.)
+  (tool_response echoes the same questions + answers, plus an undocumented `annotations` map, empty in every
+  answer of the 2026-12-01 cold-start run; Claude Code 2.1.333.)
+  options[] -> {label, description}; the stored answer is "label: description" per chosen option, and the
+  question is stored whole (roadmap step 10).
 
 Self-gating: emits {} for a non-AskUserQuestion tool, a payload without a session id,
 or when there are no answers (dismissed/rejected prompt). Planning system: entries go to
@@ -70,6 +73,22 @@ def _ordered_question_texts(answers: dict, questions: list) -> list:
     return ordered
 
 
+def _answer_with_descriptions(question_text: str, answer: str, questions: list) -> str:
+    """The chosen option(s) as the user saw them: one line "label: description" per chosen option (roadmap step
+    10: the option description is kept). A multi-select answer is the labels joined with ", " (Claude Code hooks
+    doc); an answer that matches no option is the user's own "Other" text and is kept verbatim."""
+    options = next((q.get("options") or [] for q in questions
+                    if isinstance(q, dict) and q.get("question") == question_text), [])
+    descriptions = {o.get("label"): o.get("description", "") for o in options if isinstance(o, dict)}
+    if answer in descriptions:
+        chosen = [answer]
+    else:
+        chosen = [part.strip() for part in answer.split(", ")]
+        if not chosen or any(label not in descriptions for label in chosen):
+            return answer
+    return "\n".join(f"{label}: {descriptions[label]}" if descriptions[label] else label for label in chosen)
+
+
 def handle_post_tool_use(hook_input: dict, cache: LocalExchangeCachePort) -> dict:
     """Planning system port: each answered question becomes one exchange in the LOCAL cache (question as
     pre-text, answer as the user message). SoT's project gating is dropped; nothing is sent to the server."""
@@ -86,7 +105,7 @@ def handle_post_tool_use(hook_input: dict, cache: LocalExchangeCachePort) -> dic
     capture = ExchangeCaptureService(None, cache, SystemClock())
     logged_entries = []
     for question_text in _ordered_question_texts(answers, questions):
-        answer_text = answers.get(question_text, "")
+        answer_text = _answer_with_descriptions(question_text, answers.get(question_text, ""), questions)
         local_id = capture.capture_question_answer(session_id, question_text, answer_text)
         logged_entries.append((local_id, question_text, answer_text))
 

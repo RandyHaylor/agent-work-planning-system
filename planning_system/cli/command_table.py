@@ -11,13 +11,17 @@ GSN_TYPE_HELP = ("planner / admin: the item's GSN element type: Goal | Strategy 
                  "Justification (workers write proposals: no type)")
 REFS_HELP = "the element's quotes: each [ref:start-end] or the inline reference JSON (a Solution needs one)"
 UNDER_HELP = "the element of the same node it hangs under (default: the node's Goal)"
+TOKEN_FILE_HELP = "write the token to this file (owner-only) instead of printing it; keep it in your work directory"
 # build log #139: one item, never a reference id (items with the same text share one)
 ITEM = Arg("item", "item", help="the one item: an element id (G1, Sn2), or a proposal's number; "
                                 "`item` in `planning content list`")
 
 COMMANDS: tuple[CommandSpec, ...] = (
     # Identity and credentials
-    CommandSpec(("admin", "login"), TARGET_LOGIN, authenticated=False),
+    CommandSpec(("admin", "login"), TARGET_LOGIN, arguments=(
+        Arg("--password-file", "password_file", help="read the admin password from this file (written by the user) "
+                                                     "instead of the popup; for a machine with no display"),
+        Arg("--token-file", "token_file", help=TOKEN_FILE_HELP)), authenticated=False),
     CommandSpec(("admin", "logout"), TARGET_API, "end_admin_session"),
     # Server halt (build log #68): writes and review hand-outs refused until un-halted; reads still work
     CommandSpec(("admin", "halt"), TARGET_API, "halt_server", (
@@ -29,9 +33,11 @@ COMMANDS: tuple[CommandSpec, ...] = (
     CommandSpec(("me",), TARGET_API, "me"),
     CommandSpec(("credentials", "mint"), TARGET_API, "mint_credential", (
         Arg("--role", "role", required=True), Arg("--project", "project_id", "int", required=True),
-        Arg("--scope", "scope_node_id", "int"), Arg("--agent", "agent_id", required=True))),
+        Arg("--scope", "scope_node_id", "int"), Arg("--agent", "agent_id", required=True),
+        Arg("--token-file", "token_file", help=TOKEN_FILE_HELP)), mapper="without_token_file", after="save_token"),
     CommandSpec(("credentials", "quote-key"), TARGET_API, "mint_quote_key",
-                (Arg("--label", "install_label", required=True),), after="store_quote_key"),
+                (Arg("--label", "install_label", required=True), Arg("--token-file", "token_file", help=TOKEN_FILE_HELP)),
+                mapper="without_token_file", after="store_quote_key"),
     CommandSpec(("credentials", "revoke"), TARGET_API, "revoke_credential", (Arg("id", "credential_id"),)),
     CommandSpec(("credentials", "rotate"), TARGET_API, "rotate_credential", (Arg("id", "credential_id"),)),
     CommandSpec(("agents", "register"), TARGET_API, "register_agent", (
@@ -186,7 +192,10 @@ COMMANDS: tuple[CommandSpec, ...] = (
     CommandSpec(("guidance", "rules"), TARGET_API, "guidance_rules"),
     CommandSpec(("guidance-editor",), TARGET_GUIDANCE_EDITOR, authenticated=False),
     # Local client setup
-    CommandSpec(("client", "install-hooks"), TARGET_LOCAL, "install_hooks", authenticated=False),
+    CommandSpec(("client", "install-hooks"), TARGET_LOCAL, "install_hooks", (
+        Arg("--settings", "settings_path", help="the Claude Code settings file to add the hooks to, e.g. a project's "
+                                                "<folder>/.claude/settings.json (default: ~/.claude/settings.json)"),),
+                authenticated=False),
     CommandSpec(("client", "exchanges"), TARGET_LOCAL, "list_exchanges", (Arg("--last", "last", "int", default=20),),
                 authenticated=False),
 )

@@ -51,6 +51,34 @@ def test_askuserquestion_answers_become_local_exchanges(tmp_path):
         ("question_answer", "Which database?", "Postgres"), ("question_answer", "Which host?", "Local")]
 
 
+def test_askuserquestion_keeps_option_descriptions_and_the_full_question(tmp_path):
+    """Roadmap step 10: "Only the option label is stored, not its description, and long questions get cut short."
+    Payload shape as recorded in the cold-start run's transcript (/tmp/mazeu1, Claude Code 2.1.333): options are
+    {label, description}; answers map the question to the chosen label, multi-select labels joined with ", "."""
+    cache = JsonlExchangeCache(tmp_path / "exchanges.jsonl")
+    long_question = "PROPOSAL: " + "a detail of the plan; " * 150 + "Do you approve?"
+    questions = [
+        {"question": long_question, "header": "Plan", "multiSelect": False, "options": [
+            {"label": "Yes, approve (Recommended)", "description": "Build it as described"},
+            {"label": "No", "description": "Change it first"}]},
+        {"question": "Which browsers?", "header": "Browsers", "multiSelect": True, "options": [
+            {"label": "Chrome", "description": "Current Chrome"}, {"label": "Firefox", "description": "Current Firefox"},
+            {"label": "Safari", "description": "Current Safari"}]},
+        {"question": "Anything else?", "header": "Else", "multiSelect": False, "options": [
+            {"label": "No", "description": "Nothing"}]},
+    ]
+    payload = {"tool_name": "AskUserQuestion", "session_id": "s1", "tool_input": {"questions": questions},
+               "tool_response": {"questions": questions, "annotations": {}, "answers": {
+                   long_question: "Yes, approve (Recommended)", "Which browsers?": "Chrome, Firefox",
+                   "Anything else?": "Use a dark theme"}}}
+    ask_hook.handle_post_tool_use(payload, cache)
+    first, second, third = cache.recent(5)
+    assert first.pre_text == long_question
+    assert first.user_message == "Yes, approve (Recommended): Build it as described"
+    assert second.user_message == "Chrome: Current Chrome\nFirefox: Current Firefox"
+    assert third.user_message == "Use a dark theme"                 # "Other": the user's own text, verbatim
+
+
 def test_askuserquestion_ignores_other_tools_and_dismissed_dialogs(tmp_path):
     cache = JsonlExchangeCache(tmp_path / "exchanges.jsonl")
     assert ask_hook.handle_post_tool_use({"tool_name": "Bash", "session_id": "s1"}, cache) == {}
@@ -72,6 +100,15 @@ def test_installer_registers_both_hooks_once_and_keeps_existing_entries(tmp_path
     assert commands.count(installer.command_for(USER_PROMPT_SUBMIT_MODULE)) == 1
     assert commands.count(installer.command_for(ASKUSERQUESTION_MODULE)) == 1
     assert list(tmp_path.glob("settings.json.bak.*"))
+
+
+def test_installer_writes_to_a_given_project_settings_file(tmp_path):
+    """Roadmap step 10: install-hooks targets a project's own .claude/settings.json; the default file is untouched."""
+    default = tmp_path / "home" / "settings.json"
+    project = tmp_path / "proj" / ".claude" / "settings.json"
+    result = ClaudeCodeHookInstaller(default, python_executable="/usr/bin/python3").install(project)
+    assert result == {"settings": str(project), "changed": True}
+    assert ASKUSERQUESTION_MODULE in project.read_text() and not default.exists()
 
 
 def test_installer_replaces_entries_from_another_interpreter(tmp_path):

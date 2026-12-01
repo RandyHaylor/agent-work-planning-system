@@ -119,6 +119,20 @@ def test_gsn_rules_are_checked_before_anything_is_stored(world):
     assert [e.identifier for e in services.argument.argument(chain[0].id).parts(node.id)][1:] == ["C1"]
 
 
+def test_under_an_element_of_another_node_names_that_node_and_the_way_to_link_across(world):
+    """Roadmap step 10: "The `--under` error is unclear when it points at another node." """
+    services, chain, ref = world
+    add(services, chain[1], "G1", "Goal", "Entries live 72 hours")
+    with pytest.raises(Invalid) as error:
+        services.argument.check_element(chain[0].id, chain[2].id, ElementFields("G2", "Goal", (), "G1"), "x")
+    message = str(error.value)
+    assert f"G1 is in node {chain[1].id}, not node {chain[2].id}" in message
+    assert "planning argument link" in message and f"content add {chain[1].id}" in message
+    with pytest.raises(Invalid) as error:
+        services.argument.check_element(chain[0].id, chain[2].id, ElementFields("G2", "Goal", (), "G9"), "x")
+    assert "no open element G9" in str(error.value)
+
+
 def test_level_5_branching_may_go_through_a_strategy_linked_by_hand(world):
     services, chain, ref = world
     walk = chain[3]

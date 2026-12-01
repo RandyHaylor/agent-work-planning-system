@@ -28,11 +28,26 @@ class NodeArgumentService(NodeArgument):
         with core_errors():
             argument = self._builder.build(project_id, self._links.for_project(project_id),
                                            PendingElement(node_id, fields, statement, replaces))
-        if fields.under is not None and (not argument.has(fields.under) or argument.node_of(fields.under) != node_id
-                                         or fields.under == fields.element_id):
-            raise Invalid(f"--under {fields.under}: not another open element or the Goal of node {node_id} "
-                          f"(an element hangs under its own node's Goal or one of its elements)")
+        if fields.under is not None:
+            self._check_under(argument, project_id, node_id, fields)
         return argument
+
+    @staticmethod
+    def _check_under(argument, project_id, node_id, fields):
+        """Roadmap step 10: each refusal says what is wrong and what to do instead."""
+        under = fields.under
+        if under == fields.element_id:
+            raise Invalid(f"--under {under}: an element cannot hang under itself")
+        if not argument.has(under):
+            raise Invalid(f"--under {under}: no open element {under} in project {project_id} "
+                          f"(a node's Goal is N<node id>; see `planning content list {node_id}`)")
+        other = argument.node_of(under)
+        if other != node_id:
+            raise Invalid(f"--under {under}: {under} is in node {other}, not node {node_id}; --under only reaches "
+                          f"elements of the same node. Either write this element on node {other} "
+                          f"(`planning content add {other} ... --under {under}`), or keep it on node {node_id} and "
+                          f"link across nodes: `planning argument link --project {project_id} {under} <new element id> "
+                          f"--as SupportedBy`")
 
     def next_element_id(self, project_id, gsn_type):
         kind = element_type(gsn_type)
