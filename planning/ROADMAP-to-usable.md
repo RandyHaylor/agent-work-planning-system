@@ -1,0 +1,59 @@
+# Roadmap: to usable
+
+Written 2026-12-01 at the user's request: "ok so make a roadmap doc to get to usable and follow".
+
+"Usable" means an unrelated agent (a separate instance, not part of our testing) can take a real project from level 1 through built, tested work. This must not need hand repair, the review gate must not trap it, and every claim must stay backed.
+
+Each step is done when a live maze-style run shows it working, not only when its unit tests pass. Steps marked **USER** need your decision before they're built. They're asked one at a time, as the step is reached.
+
+## 1. Fix the content-replace bug
+- One edit hits exactly one element.
+- A write that would leave the argument ill-formed is refused, never stored.
+- Repair maze run 2 so it can continue.
+- *Status: in progress (build agent).*
+
+## 2. Finish maze run 2 through workers
+- Continue run 2 from level 3 through the levels below it, the task nodes, worker proposals, the planner turning proposals into Solutions, and merging.
+- This is the first live test of the worker half under GSN.
+- Record what breaks, then fix it.
+
+## 3. A path for design claims (USER)
+- Run 1 showed that design claims can't pass review, because every sentence needs a user or document quote behind it.
+- Design decisions need a legitimate way to become backed. The options to put to you:
+  - the planner proposes and you approve, and your approval becomes the quote
+  - a Justification backed by research documents
+  - both
+- Build what you pick, and update the briefs and guidance.
+
+## 4. Admin override of failed reviews
+- Already agreed: "Always on + admin override".
+- `planning review override <review> --note ...` is for the admin only. The review is marked overridden, the note is kept in its history, and it stops blocking.
+
+## 5. Smaller fixes found in runs 1-2
+- Planners and admins can't write content onto a standing review task node.
+- `undeveloped` is shown only on Goals and Strategies that really are undeveloped. The standing review task is not part of the argument.
+- An element's id prefix changes when its type changes, or a new id is issued.
+- The review history says why a re-review happened (a child changed, or a supersede).
+- **USER:** planners stopping after each level. Should they continue unless they need an answer?
+
+## 6. Earlier queue items (from the 2026-11-29 handoff)
+- A fresh Claude conversation for each quote-check batch.
+- Quote-check status reads "changes found", not "failed".
+- `text_passthrough` is always listed among a load's strategies.
+- **USER:** the config switches for user-quote review and document review, if they still make sense under GSN.
+
+## 7. Reviewer reliability
+- Bench Gemma's per-sentence type chain on more cases, including the Sn1 "user said 72 hours" case.
+- Re-check Haiku in bulk mode.
+- **USER:** whether to ask about types without naming the one the writer presented (this removes the lean towards accepting it).
+
+## 8. Hand-off readiness
+- RUNNING.md is a cold start for a new agent: setup, credentials, capture hooks, the reviewer loop, and the first project.
+- Stale docs are fixed or marked: `planning/HANDOFF.md`, and the old presets' "workorder" and "kb_proposal" wording.
+- One final fresh maze run, run by an agent that has only RUNNING.md and no help from us. It's done when that run reaches built, tested work.
+
+## Rules for every step
+- Requirements are the user's words. Inferences are marked as interpretations.
+- Nothing is removed unless it was asked for.
+- Prototype: no backward compatibility, and databases are recreated.
+- Every agent report is verified before it's reported.
