@@ -4,7 +4,7 @@ Round 1 of planning/experiments/task_framing: this layout planned 5/5 where the 
 from __future__ import annotations
 
 from .brief_sections import (DESIGN, ESCALATIONS, EVIDENCE, FAILED_REVIEW, GSN_MODEL, PACING, REVIEWED, TASK_LEVELS,
-                             USER_QUOTES, WORK_DIRECTORY, ancestor_lines, content_lines, level_position, quote_lines,
+                             USER_QUOTES, WORK_DIRECTORY, WORK_EVIDENCE, ancestor_lines, content_lines, level_position, quote_lines,
                              review_history_lines)
 from .types import BriefFacts
 
@@ -107,6 +107,7 @@ class PlannerBrief:
             "- " + REVIEWED,
             "- " + FAILED_REVIEW,
             "- " + EVIDENCE,
+            "- " + WORK_EVIDENCE,
             "- " + USER_QUOTES,
             "Rules for planning: `planning guidance planner` (a session started from this brief already follows this "
             "brief with them; don't fetch it again)",

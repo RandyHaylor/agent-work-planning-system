@@ -81,6 +81,17 @@ def test_planner_dev_manager_and_worker_get_the_gsn_and_citation_rule(catalog, n
     assert "the claim and its references don't line up. Neither side is assumed right" in text
 
 
+@pytest.mark.parametrize("name", ["Planner", "Dev manager", "Worker"])
+def test_guidance_says_how_to_capture_and_cite_evidence_of_our_own_work(catalog, name):
+    """Roadmap step 11 (build log #150): system-captured evidence, agent text backs only "agent said X"."""
+    text = ruleset.compose_prompt_text(catalog, ruleset.new_ruleset(catalog, catalog.find_preset(name)))
+    for term in ("planning evidence run [--dir REPO] -- COMMAND", "planning evidence commit",
+                 "planning evidence file PATH", "planning evidence agent-text AGENT NUMBER",
+                 "quote them rather than paraphrase", "Only 'agent said X'",
+                 "nothing updates when the code changes later"):
+        assert term in text, term
+
+
 def test_session_injections_are_the_repo_file_as_is():
     assert (SHIPPED_DATA_FOLDER / "session-injections.json").read_bytes() == \
         (REPO_ROOT / "agent_instruction_injections.json").read_bytes()

@@ -6,7 +6,7 @@ rules); a turn-in that can't be claimed without doing it; then the rest of the p
 planning/experiments/task_framing: this layout built only its task 5/5 and turned in 5/5 (Haiku)."""
 from __future__ import annotations
 
-from .brief_sections import EVIDENCE, FAILED_REVIEW, ancestor_lines, content_lines
+from .brief_sections import EVIDENCE, FAILED_REVIEW, WORK_EVIDENCE, ancestor_lines, content_lines
 from .types import BriefFacts
 
 
@@ -54,5 +54,6 @@ class WorkerBrief:
             f"- Read your task's items back (id, text, author, latest review): `planning content list {task.id}`",
             "- " + FAILED_REVIEW,
             "- " + EVIDENCE,
+            "- " + WORK_EVIDENCE,
             "Rules for writing content: `planning guidance worker`",
         ])

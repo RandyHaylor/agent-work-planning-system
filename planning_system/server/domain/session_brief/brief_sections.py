@@ -53,6 +53,17 @@ EVIDENCE = ("Evidence: `planning load <url-or-file>` -> reader id (for source co
             "into its visible text); `planning search`/`planning lines` to find the lines; "
             "`planning cite <reader-id> <start> <end>` -> a [ref:start-end] citation (an element's --refs; inline in a "
             "worker's --text).")
+# Roadmap step 11 (build log #150). User: "We use system captured evidence as a requirement but allow quoting agent
+# text in a node as an optional inclusion that is encouraged over paraphrasing"; agent text: "Only 'agent said X'".
+WORK_EVIDENCE = ("Evidence of our own work is captured by the system, never typed or pasted: `planning evidence run "
+                 "[--dir <repo>] -- <command>` runs any command (tests, build) and stores its output with the exit "
+                 "code and commit; `planning evidence commit [--rev <sha>] [--repo <repo>]` stores a commit; "
+                 "`planning evidence file <path> [--rev <sha>] [--lines A-B] [--repo <repo>]` stores a file's lines "
+                 "as committed (commit first). Each prints a citation [ref:1-N]: cite the lines that back the claim. "
+                 "The reviewer sees where each reference came from. An agent's own words: quote them rather than "
+                 "paraphrase (`planning evidence messages <agent>`, then `planning evidence agent-text <agent> "
+                 "<number>`), but they back only that the agent said it (\"Worker W said the tests pass\"); the "
+                 "thing itself needs a command run, commit or file.")
 FAILED_REVIEW = ("A failed review means the claim and its references don't line up. Neither side is assumed right: the "
                  "references may be wrong or not enough, the wording may be wrong, or both. Work out which, then make "
                  "them match: add, swap or remove references, ask the user for a quote, and/or update the wording.")

@@ -242,6 +242,20 @@ def test_4j_planner_brief_says_how_a_closing_note_passes_review(env):
         assert expected in text
 
 
+def test_4l_both_briefs_say_how_to_capture_and_cite_evidence_of_our_own_work(env):
+    """Roadmap step 11 (build log #150). User: "We use system captured evidence as a requirement but allow quoting agent
+    text in a node as an optional inclusion that is encouraged over paraphrasing"; agent text backs "Only 'agent said
+    X'"."""
+    briefs, (_, _, task), _ = env
+    for role in (WORKER, PLANNER):
+        text = briefs.brief(task.id, role, LEVELS).text
+        for expected in ("`planning evidence run", "-- <command>", "`planning evidence commit", "`planning evidence file",
+                         "`planning evidence messages <agent>`", "`planning evidence agent-text <agent> <number>`",
+                         "rather than paraphrase", "only that the agent said it",
+                         "never typed or pasted"):
+            assert expected in text, (role, expected)
+
+
 def test_5_briefs_are_short_and_not_json(env):
     briefs, (_, _, task), _ = env
     for role in (WORKER, PLANNER):
