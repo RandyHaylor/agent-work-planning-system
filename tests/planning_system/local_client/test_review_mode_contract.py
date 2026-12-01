@@ -110,6 +110,30 @@ def test_18_serve_handles_one_at_a_time_and_stops_gracefully(loop_class, server,
     assert server.reviews[second["id"]]["status"] == "passed"
 
 
+def test_two_loops_on_one_review_task_review_in_parallel_without_sharing_a_review(server, reviewer_api, review_task):
+    """Roadmap step 10: "Reviews run one at a time (one submit queued 48 items)". Several `review serve` loops may
+    serve one review task with the same token: each take hands out a different pending review (SKIP LOCKED on
+    Postgres, tests/planning_system/storage), and each loop decides only the review it holds."""
+    project_id, node_id, _ = review_task
+    records = [server.seed_review(project_id, node_id) for _ in range(2)]
+    both_in_hand = threading.Barrier(2, timeout=5)
+
+    class HoldUntilBothTaken(FakeReviewerBackend):
+        def _ask(self, prompt):
+            both_in_hand.wait()                       # both loops hold a review at the same time
+            return super()._ask(prompt)
+
+    results = []
+    loops = [ReviewModeLoop(reviewer_api, HoldUntilBothTaken([verdict_json(True)]), project_id) for _ in range(2)]
+    threads = [threading.Thread(target=lambda loop=loop: results.append(loop.run_once())) for loop in loops]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(10)
+    assert sorted(results) == sorted(r["id"] for r in records)
+    assert all(server.reviews[r["id"]]["status"] == "passed" for r in records)
+
+
 def test_serve_backs_off_while_the_reviewer_keeps_failing(loop_class, server, reviewer_api, review_task):
     """Maze run 2 (build log #147): a reviewer broken by new code failed one review, released it and took it straight
     back, 15,460 times, which grew the review log by 68 MB. After a release the loop waits, twice as long after each

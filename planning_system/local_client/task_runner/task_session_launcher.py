@@ -3,12 +3,16 @@ from __future__ import annotations
 
 import threading
 import time
+from typing import Optional
 
 from planning_system.api_client import ClientSettings, PlanningApiClientInterface
 from planning_system.api_client.types import ENV_CA_CERT, ENV_TOKEN, ENV_URL
 
 from ..harness_adapters import AiCliAdapterInterface, HeadlessSessionSpec, PersistentReviewerSessionHandle
-from .types import TaskStartRequest
+from .task_workspace import GitTaskWorkspaces, TaskWorkspace, workspace_instructions
+from .types import TASK_ROLES, TaskStartRequest
+
+WORKER_ROLE = TASK_ROLES[0]
 
 PROMPT_HANDOFF_WAIT_SECONDS = 10.0
 
@@ -16,32 +20,44 @@ PROMPT_HANDOFF_WAIT_SECONDS = 10.0
 class TaskSessionLauncher:
 
     def __init__(self, api: PlanningApiClientInterface, adapter: AiCliAdapterInterface,
-                 settings: ClientSettings):
+                 settings: ClientSettings, workspaces: Optional[GitTaskWorkspaces] = None):
         self._api = api
         self._adapter = adapter
         self._settings = settings
+        self._workspaces = workspaces or GitTaskWorkspaces()
 
     def launch(self, request: TaskStartRequest) -> PersistentReviewerSessionHandle:
         """Registers the agent, spawns the session and sends the start prompt in the background; returns once
-        the prompt has been handed over (not when the session finishes)."""
-        self._api.register_agent(request.agent_id, path=str(request.working_directory))
-        prompt = self._start_prompt(request)
+        the prompt has been handed over (not when the session finishes). A worker runs in its own worktree of
+        the repo given as its folder (roadmap step 10)."""
+        workspace = self._workspace(request)
+        self._api.register_agent(request.agent_id, path=str(workspace.directory))
+        prompt = self._start_prompt(request, workspace)
         handle = self._adapter.spawn_headless_session(HeadlessSessionSpec(
-            request.agent_id, request.working_directory, self._session_environment(request),
+            request.agent_id, workspace.directory, self._session_environment(request, workspace),
             request.allowed_tools, model=request.model))
         threading.Thread(target=handle.send_prompt_and_await_response, args=(prompt,), daemon=True).start()
         self._wait_for_prompt_handoff(handle)
         return handle
 
-    def _start_prompt(self, request: TaskStartRequest) -> str:
-        """The server's short brief first, then the role's preset-composed guidance (build log #72); no JSON."""
-        brief = self._api.brief(request.node_id, request.role)["text"]
-        return f"{brief}\n\n{self._api.guidance(request.role)['text']}"
+    def _workspace(self, request: TaskStartRequest) -> TaskWorkspace:
+        if request.role != WORKER_ROLE:
+            return TaskWorkspace(request.working_directory)
+        branch = self._api.get_node(request.node_id).get("branch")
+        return self._workspaces.prepare(request.working_directory, request.node_id, branch)
 
-    def _session_environment(self, request: TaskStartRequest) -> dict[str, str]:
+    def _start_prompt(self, request: TaskStartRequest, workspace: TaskWorkspace) -> str:
+        """The server's short brief first, then (a worker in its worktree) where it may write, then the role's
+        preset-composed guidance (build log #72); no JSON."""
+        brief = self._api.brief(request.node_id, request.role)["text"]
+        middle = f"{workspace_instructions(workspace)}\n\n" if workspace.scratch else ""
+        return f"{brief}\n\n{middle}{self._api.guidance(request.role)['text']}"
+
+    def _session_environment(self, request: TaskStartRequest, workspace: TaskWorkspace) -> dict[str, str]:
         """The task token goes only here, never into the prompt."""
+        scratch = {"TMPDIR": str(workspace.scratch)} if workspace.scratch else {}
         return {ENV_URL: self._settings.base_url, ENV_TOKEN: request.token,
-                ENV_CA_CERT: str(self._settings.ca_cert_path or "")}
+                ENV_CA_CERT: str(self._settings.ca_cert_path or ""), **scratch}
 
     @staticmethod
     def _wait_for_prompt_handoff(handle: PersistentReviewerSessionHandle) -> None:
