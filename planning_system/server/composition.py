@@ -1,6 +1,6 @@
 """The server's own composition root (not main): from its config section it builds storage, domain
-services, CommandRunner, FastAPI app and bootstrap, and offers the commands `run`, `bootstrap` and
-`set-admin-password`. Named in config/server.json as the server component's factory.
+services, CommandRunner, FastAPI app and bootstrap, and offers the commands `run`, `bootstrap`,
+`set-admin-password` and `teardown` (http_api.pid_dir, default run/, holds server-<port>.pid). Named in config/server.json as the server component's factory.
 
 Config keys read here (each child section goes to the module that owns it): storage, http_api,
 authentication.admin_session_hours, references.temp_cache_ttl_hours,
@@ -36,6 +36,8 @@ from planning_system.server.domain.references import (SourceFetcher, UploadReque
 from planning_system.server.domain.references import TempCacheLifecycle
 from planning_system.server.http_api import create_app, serve
 from planning_system.server.http_api import dependencies as http_dependencies
+from planning_system.server.http_api.serving import DEFAULT_PORT
+from planning_system.server.server_pid_file import DEFAULT_PID_DIR, ServerPidFile
 
 
 class SourceFetcherByRequest(SourceFetcher):
@@ -118,18 +120,37 @@ class ServerComponent:
 
     def commands(self) -> dict[str, Callable[[list[str]], int]]:
         return {"run": self.run, "bootstrap": self.bootstrap,
-                "set-admin-password": self.set_admin_password}
+                "set-admin-password": self.set_admin_password, "teardown": self.teardown}
 
     def run(self, args: list[str]) -> int:
         """purge expired temp cache (log #17) -> create_storage -> DomainServicesFactory ->
-        CommandRunner -> create_app (with guidance_service override) -> serve."""
+        CommandRunner -> create_app (with guidance_service override) -> serve. The pid is recorded for teardown."""
         from planning_system.server.storage import create_storage
         storage = create_storage(self._section.child("storage"))
         settings = domain_settings(self._section)
         purged = purge_expired_temp_cache(storage, settings)
         print(f"temp cache: purged {purged} expired item(s)", file=sys.stderr)
-        serve(build_app(self._section, storage, settings), _child(self._section, "http_api"))
+        pid_file = self._pid_file()
+        pid_file.write()
+        try:
+            serve(build_app(self._section, storage, settings), _child(self._section, "http_api"))
+        finally:
+            pid_file.remove()
         return 0
+
+    def teardown(self, args: list[str]) -> int:
+        """Roadmap step 10: stops the server this config started (its pid file), then drops its database.
+        Client processes (review loops, tasks) are stopped with `planning halt`."""
+        from planning_system.server.bootstrap import PostgresDatabaseSetup
+        stopped = self._pid_file().stop()
+        print(f"server: {'stopped pid ' + str(stopped) if stopped else 'none running for this config'}")
+        dropped = PostgresDatabaseSetup(self._section.child("storage")).drop_database()
+        print(f"database: {'dropped' if dropped else 'did not exist'}")
+        return 0
+
+    def _pid_file(self) -> ServerPidFile:
+        http_api = _child(self._section, "http_api")
+        return ServerPidFile(Path(http_api.get("pid_dir", DEFAULT_PID_DIR)), int(http_api.get("port", DEFAULT_PORT)))
 
     def bootstrap(self, args: list[str]) -> int:
         """Bootstrapper(storage, PostgresDatabaseSetup, PasswordHashSetup, TerminalPasswordPrompt)."""

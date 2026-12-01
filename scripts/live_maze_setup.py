@@ -42,6 +42,9 @@ CLIENT_HOME = WORK / "client-home"
 STATE = WORK / "state.json"
 TOKENS = WORK / "tokens"                          # 0700; the planner's worker tokens go here too (build log #148)
 REVIEWER_TOKEN = TOKENS / "reviewer-1.token"      # 0600; read by --restart-review-loop, never printed
+PLANNER_TOKEN = TOKENS / "planner-1.token"        # 0600; planner.env reads it, never printed
+# what the planner session may run without asking (RUNNING.md "The planner's Claude Code session")
+PLANNER_ALLOW = ["Bash(planning:*)", "Bash(git:*)", "Bash(ls:*)", "Bash(cat:*)", "Read", "Edit", "Write"]
 PLANNING_BIN = REPO / ".venv" / "bin" / "planning"
 
 
@@ -102,10 +105,10 @@ def setup() -> None:
 
     project = cli(admin, "projects", "create", "--title", "3D maze app",
                   "--summary", "A browser 3D maze game; requirements come from the user.")
-    planner_cred = cli(admin, "credentials", "mint", "--role", "planner", "--project", str(project["id"]),
-                       "--agent", "planner-1")
-    cli(admin, "credentials", "quote-key", "--label", "maze-live")
-    planner = {**common, "PLANNING_TOKEN": planner_cred["token"]}
+    cli(admin, "credentials", "mint", "--role", "planner", "--project", str(project["id"]), "--agent", "planner-1",
+        "--token-file", str(PLANNER_TOKEN))
+    cli(admin, "credentials", "quote-key", "--label", "maze-live", "--token-file", str(TOKENS / "quote-key.token"))
+    planner = {**common, "PLANNING_TOKEN": PLANNER_TOKEN.read_text().strip()}
 
     review_node = cli(planner, "nodes", "create", "--parent", str(project["id"]), "--title", "citation review",
                       "--level", "build", "--summary", "Standing task: review cited claims.", "--labels", "review")
@@ -121,7 +124,7 @@ def setup() -> None:
     ClaudeCodeHookInstaller(settings_path=settings_path, python_executable=str(REPO / ".venv" / "bin" / "python3")
                             ).ensure_hook_entries()
     settings = json.loads(settings_path.read_text())
-    settings["permissions"] = {"allow": ["Bash(planning:*)"]}
+    settings["permissions"] = {"allow": PLANNER_ALLOW}
     settings_path.write_text(json.dumps(settings, indent=2))
     write_executable(WORK / "bin" / "planning", f'#!/bin/sh\nexec "{PLANNING_BIN}" "$@"\n')
 
@@ -129,13 +132,16 @@ def setup() -> None:
     brief = cli(planner, "brief", str(project["id"]), "--role", "planner")["text"]
     guidance = cli(planner, "guidance", "planner")["text"]
     (WORK / "planner-system-prompt.md").write_text(f"{brief}\n\n{guidance}\n")
-    env_lines = {"PLANNING_URL": url, "PLANNING_CA_CERT": str(CERT), "PLANNING_TOKEN": planner_cred["token"],
+    env_lines = {"PLANNING_URL": url, "PLANNING_CA_CERT": str(CERT),
                  "PLANNING_CLIENT_HOME": str(CLIENT_HOME), "PATH": f"{WORK / 'bin'}:{os.environ['PATH']}"}
-    (WORK / "planner.env").write_text("".join(f"export {k}='{v}'\n" for k, v in env_lines.items()))
+    (WORK / "planner.env").write_text("".join(f"export {k}='{v}'\n" for k, v in env_lines.items())
+                                      + f'export PLANNING_TOKEN="$(cat {PLANNER_TOKEN})"\n')
     (WORK / "planner.env").chmod(0o600)
+    # roadmap step 10: not in auto mode, so Claude Code's auto-mode dialogs ("Teach auto mode") never block the pane;
+    # the allow list above covers what the planner runs
     write_executable(WORK / "start-planner.sh",
                      "#!/bin/bash\ncd /tmp/maze-planner\n. ./planner.env\n"
-                     'exec claude --model haiku --setting-sources project '
+                     'exec claude --model haiku --setting-sources project --permission-mode acceptEdits '
                      '--append-system-prompt "$(cat planner-system-prompt.md)"\n')
     STATE.write_text(json.dumps({"project_id": project["id"], "review_node": review_node["id"],
                                  "server_pid": server.pid, "review_loop_pid": loop.pid, "url": url}, indent=2))
