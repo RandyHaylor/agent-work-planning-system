@@ -86,6 +86,27 @@ Each step is done when a live maze-style run shows it working, not only when its
   - *Work directory:* the planner's session folder; repo in `repo/`, tokens in `tokens/` via the new `task assign|start --token-file`; tokens never printed (#148).
   - *Live runs:* RUNNING.md's live-test section documents `--restart-review-loop` and `--restart-server` (#148).
 
+## 10. Fixes from the cold-start run (2026-12-01)
+An agent with only RUNNING.md and the CLI help took a three.js maze project to merged, tested code (18 of 18 node tests passing on main) in about 3 hours. Work folder: /tmp/mazeu1.
+
+**RUNNING.md and CLI gaps**
+- `install-hooks` can't write to a project's own `.claude/settings.json`.
+- `credentials quote-key` and `credentials mint` print tokens; they need `--token-file`.
+- There is no admin login without a display.
+- Nothing explains how a planner session gets `planning` on its PATH, or which permissions it needs.
+- Nothing explains pointing a second server at its own database.
+- There is no teardown command, and stopping a second server isn't covered.
+- The standing review task is listed as a setup step before any planner exists.
+
+**System issues**
+- **Answers captured from `AskUserQuestion` lose detail.** Only the option label is stored, not its description, and long questions get cut short.
+- **Reviews are too strict on wording and on attribution.**
+- **The `--under` error is unclear** when it points at another node.
+- **Workers share one checkout and write outside the repo.** They should get a worktree each.
+- **Reviews run one at a time** (one submit queued 48 items), so the gate dominates run time.
+- **The planner's context reached about 380k tokens.**
+- **Claude Code's "Teach auto mode" dialog blocked the planner pane.**
+
 ## Rules for every step
 - Requirements are the user's words. Inferences are marked as interpretations.
 - Nothing is removed unless it was asked for.
