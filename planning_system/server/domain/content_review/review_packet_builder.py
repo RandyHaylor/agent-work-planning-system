@@ -16,7 +16,7 @@ from typing import Callable
 from planning_system.errors import DomainError
 from planning_system.server.domain.references.citation_syntax import slice_lines
 from planning_system.server.domain.references import (ORIGIN_PROPOSAL_RESPONSE, ORIGIN_USER_EXCHANGE, Citation,
-                                                      map_line_range)
+                                                      map_line_range, provenance_line)
 
 from .types import (TARGET_ELEMENT, TARGET_QUOTE_CHECK, TARGET_SUPERSEDE, Comparison, ResolvedCitation,
                     ReviewPacket, ReviewRecord, ReviewSubject)
@@ -112,7 +112,8 @@ def resolve_citation(references, citation: Citation, follow_superseded: bool = T
             mapped = map_line_range(ref.text, current.text, start, end)
             if mapped.start is None:
                 return ResolvedCitation(citation, current.origin,
-                                        f"(superseded by {current.id}: the cited lines are gone from it)", "", "")
+                                        f"(superseded by {current.id}: the cited lines are gone from it)", "", "",
+                                        provenance_line(current))
             ref, start, end = current, mapped.start, mapped.end
             note = f"(superseded by {current.id}; lines {start}-{end} of it) "
         quoted = note + slice_lines(ref.text, start, end)
@@ -122,4 +123,4 @@ def resolve_citation(references, citation: Citation, follow_superseded: bool = T
     # a stored user exchange is "<pre_text>\n<user message>": what precedes the quote is the context
     pre_text = "\n".join(lines[:start - 1]) if ref.origin == ORIGIN_USER_EXCHANGE else ""
     full_text = ref.text if ref.origin in USER_ORIGINS else ""
-    return ResolvedCitation(citation, ref.origin, quoted, pre_text, full_text)
+    return ResolvedCitation(citation, ref.origin, quoted, pre_text, full_text, provenance_line(ref))

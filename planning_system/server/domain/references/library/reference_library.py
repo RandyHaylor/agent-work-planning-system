@@ -19,6 +19,9 @@ class ReferenceLibraryService(ReferenceLibrary):
     def store_user_exchange(self, session_id, user_message, pre_text):
         return self._ingestion.store_user_exchange(session_id, user_message, pre_text)
 
+    def store_captured_evidence(self, origin, text, metadata, owner):
+        return self._ingestion.store_captured_evidence(origin, text, metadata, owner)
+
     def store_proposal_response(self, node_id, text):
         return self._ingestion.store_proposal_response(node_id, text)
 

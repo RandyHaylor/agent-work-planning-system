@@ -43,6 +43,7 @@ from .rotate_credential import RotateCredential
 from .set_content_status import SetContentStatus
 from .set_node_state import SetNodeState
 from .start_admin_session import StartAdminSession
+from .store_captured_evidence import StoreCapturedEvidence
 from .store_user_exchange import StoreUserExchange
 from .system_halt import GetHaltState, HaltSystem, UnhaltSystem
 from .update_node import UpdateNode
@@ -105,6 +106,7 @@ REFERENCE_ROUTES = {
     ("POST", "/references/{reference_id}/supersede"): SupersedeReference,      # build log #100
     ("POST", "/references/render"): RenderCitation,
     ("POST", "/references/user-exchange"): StoreUserExchange,
+    ("POST", "/references/captured"): StoreCapturedEvidence,        # build log #150
 }
 
 ROUTES = {**CORE_ROUTES, **REFERENCE_ROUTES}

@@ -91,6 +91,7 @@ class ResolvedCitation:
     quoted_text: str                 # exact lines
     pre_text: str                    # user_exchange only: what came before the quoted lines
     full_text: str                   # user_exchange/proposal_response: whole entry; documents: ""
+    provenance: str = ""             # one line: where the reference came from (build log #150)
 
 
 @dataclass(frozen=True)

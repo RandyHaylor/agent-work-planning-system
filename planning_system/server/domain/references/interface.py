@@ -21,6 +21,12 @@ class ReferenceLibrary(ABC):
         """Same content returns the same reference."""
 
     @abstractmethod
+    def store_captured_evidence(self, origin: str, text: str, metadata: Mapping[str, str],
+                                owner: AgentId) -> Reference:
+        """A commit / repo_file / command_run / agent_text copy the local client captured (build log #150): the
+        origin's metadata keys exactly; always a new reference. Raises Invalid otherwise."""
+
+    @abstractmethod
     def store_proposal_response(self, node_id: NodeId, text: str) -> Reference: ...
 
     @abstractmethod

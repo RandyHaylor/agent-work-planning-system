@@ -14,11 +14,15 @@ from .line_range_mapping import map_line_range
 from .ports import Clock, ReferenceStoragePort, TempCacheStoragePort
 from .reader import ReaderService, numbered
 from .related import ReferenceSummary, RelatedFound, RelatedReferenceFinder, RelatedReferences
+from .provenance import provenance_line
 from .temp_cache import TempCacheLifecycle
-from .types import (AgentId, CacheId, Citation, NodeId, ORIGIN_DOCUMENT, ORIGIN_KNOWLEDGE_BASE, ORIGIN_NODE,
-    ORIGIN_PROPOSAL_RESPONSE, ORIGIN_USER_EXCHANGE, Reference, ReferenceId, TempCacheEntry)
+from .types import (CAPTURED_EVIDENCE_FIELDS, AgentId, CacheId, Citation, NodeId, ORIGIN_AGENT_TEXT,
+    ORIGIN_COMMAND_RUN, ORIGIN_COMMIT, ORIGIN_DOCUMENT, ORIGIN_KNOWLEDGE_BASE, ORIGIN_NODE, ORIGIN_PROPOSAL_RESPONSE,
+    ORIGIN_REPO_FILE, ORIGIN_USER_EXCHANGE, Reference, ReferenceId, TempCacheEntry)
 
-__all__ = ["AgentId", "CacheId","Citation", "Clock", "FetchFailed", "Ingestion", "NodeId",
+__all__ = ["CAPTURED_EVIDENCE_FIELDS", "ORIGIN_AGENT_TEXT", "ORIGIN_COMMAND_RUN", "ORIGIN_COMMIT", "ORIGIN_REPO_FILE",
+           "provenance_line",
+           "AgentId", "CacheId","Citation", "Clock", "FetchFailed", "Ingestion", "NodeId",
            "ORIGIN_DOCUMENT", "ORIGIN_KNOWLEDGE_BASE", "ORIGIN_NODE", "ORIGIN_PROPOSAL_RESPONSE",
            "ORIGIN_USER_EXCHANGE", "Reader", "ReaderService", "Reference", "ReferenceId", "ReferenceLibrary",
            "ReferenceLibraryService", "ReferenceStoragePort", "ReferenceSummary", "RelatedFound",

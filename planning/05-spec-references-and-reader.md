@@ -62,6 +62,30 @@ render(citation)                         supersede(old_id, new_id)
 
 Reading the cache (load, toc, get, search, json) belongs to the copied-in reader (fastReader), not here. You can also load a stored reference into the reader to browse it with toc/search.
 
+## 5. System-captured evidence and provenance (roadmap step 11, build log #150)
+
+Requirements, in the user's words (2026-12-01, `ROADMAP-to-usable.md` step 11):
+- "We use system captured evidence as a requirement but allow quoting agent text in a node as an optional inclusion that is encouraged over paraphrasing."
+- The evidence set: commits, files at a commit, command output, an agent's own text recorded word for word and marked as a statement. "when something is cited it's added as a citation to the citation system not just trusted that repo or agent comment will always be there": citing stores a copy, not a pointer.
+- "Code citations have timestamps and commits. ... A quote about work in a commit stands as a fact though time. Doesn't require any automatic updates": no staleness handling.
+- Provenance uses `origin`, `owner`, `metadata`; "New origin per kind"; metadata filled consistently per origin; the reviewer sees one line built from those fields.
+- Agent text: "Only 'agent said X'".
+
+Origins and their metadata (every key always present, values are strings; AGENT INTERPRETATION: the key names and values):
+
+| origin | text (the stored copy) | metadata | owner |
+|---|---|---|---|
+| `commit` | `git show --stat --patch` of the commit | sha, branch, message (subject line), changed_files (comma list), author_agent (git author name), time (commit time, ISO) | the capturing agent |
+| `repo_file` | the file's lines as committed (`git show REV:PATH`) | repo (top-level folder name), commit, path, lines ("a-b" or "all"), blob_hash | the capturing agent |
+| `command_run` | combined stdout+stderr ("(no output)" when empty) | command, cwd, commit ("" outside a repo), dirty ("true"/"false"), exit_code, output_sha256, run_by, started_at, ended_at | run_by |
+| `agent_text` | one message of the agent, word for word | agent_id, role, node_id, time (capture time), verbatim ("true") | the agent who said it |
+
+- Only the local client stores these: `POST /references/captured` takes the quote key (as `user-exchange`), so an agent token can't write one, and the client fills text and metadata itself (runs git, runs the command, reads the session log). Each capture is a new reference: identical text is NOT deduplicated, since the same output at another commit is other evidence. The response is `{reference_id, citation (all lines), provenance}`.
+- `provenance_line(reference)` (`references/provenance`) builds the one line for every origin, including the older ones (`user_exchange`, `proposal_response`, `node`, `document`, `knowledge_base`). Every citation in a review packet carries it; the reviewer sees it under the reference header.
+- Reviewer rule, sent when a packet cites `agent_text`: such a reference backs only a sentence that the agent said it, never what it says.
+
+CLI (local client): `planning evidence commit [REV] [--repo DIR]`, `planning evidence file PATH [--rev REV] [--lines A-B] [--repo DIR]`, `planning evidence run [--dir DIR] -- COMMAND ...`, `planning evidence messages AGENT [--last N]`, `planning evidence agent-text AGENT NUMBER`.
+
 ## Answered (user)
 
 1. quick-json-reader stays JavaScript; Node is a server requirement.

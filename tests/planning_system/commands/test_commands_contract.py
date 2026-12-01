@@ -193,6 +193,15 @@ def test_9_user_exchange_needs_the_quote_key_and_quote_key_minting_needs_admin(a
         check(authorizer, world, world["planner"], C.MintQuoteKey("laptop"))
 
 
+def test_captured_evidence_needs_the_quote_key_so_agents_cannot_author_it(authorizer, world):
+    """Build log #150: only the local client (quote key) stores commit / file / command / agent-text copies."""
+    command = C.StoreCapturedEvidence("command_run", "ok", {}, "w")
+    check(authorizer, world, world["quote"], command)
+    for who in ("planner", "worker"):
+        with pytest.raises(Forbidden):
+            check(authorizer, world, world[who], command)
+
+
 def test_planner_bounded_to_its_project(authorizer, world):
     check(authorizer, world, world["planner"], C.AssignTask(world["task"].id, "a", "b"))
     check(authorizer, world, world["planner"], C.CreateNode(world["task"].id, "x", "build", "c"))

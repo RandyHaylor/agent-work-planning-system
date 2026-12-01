@@ -121,10 +121,21 @@ SOLUTION_RULE = ("SOLUTION: this element is a GSN Solution: its statement only n
                  "it, what it answers or approves) is supported by that reference.")
 
 
+# Build log #150 (roadmap step 11; user: "Only 'agent said X'"): an agent's recorded words back only that it said them.
+# Sent on both checks, only when the packet cites agent_text.
+AGENT_TEXT_RULE = ("AGENT TEXT: a reference with origin=agent_text is an agent's own words. It supports only a sentence "
+                   "saying that this agent said it (\"agent W said X\"), never X itself: X needs other evidence.")
+
+
+def _agent_text_rule(packet: ReviewPacket) -> str:
+    return AGENT_TEXT_RULE + "\n" if any(c.origin == "agent_text" for c in packet.citations) else ""
+
+
 def _evidence_material(packet: ReviewPacket, _contradiction_line: str) -> str:
     """The evidence check: an element with nothing under it, so it relies on no claims (build log #141)."""
     return (_element_lines(packet)
             + (SOLUTION_RULE + "\n" if packet.element_type == "Solution" else "")
+            + _agent_text_rule(packet)
             + f"NODE TITLE: {packet.node_title}\n"
             f"NODE CONTEXT SUMMARY: {packet.node_context_summary}\n"
             f"FULL CLAIM:\n{packet.claim_text}\n\n"
@@ -156,6 +167,7 @@ def _argument_material(packet: ReviewPacket, contradiction_line: str) -> str:
     under = "\n".join(f"- {claim}" for claim in packet.relies_on) or "(no Goals or Strategies; see references)"
     context = "\n".join(f"- {line}" for line in packet.context) or "(none)"
     return (_element_lines(packet)
+            + _agent_text_rule(packet)
             + f"NODE TITLE: {packet.node_title}\n"
             f"NODE CONTEXT SUMMARY: {packet.node_context_summary}\n"
             f"FULL CLAIM:\n{packet.claim_text}\n\n"
@@ -235,6 +247,8 @@ def read_title_answer(answer: str) -> Optional[str]:
 
 def reference_block(index: int, citation: ResolvedCitation) -> str:
     lines = [f"--- reference[{index}] {citation.citation} origin={citation.origin} ---"]
+    if citation.provenance:
+        lines.append(f"PROVENANCE: {citation.provenance}")
     if citation.pre_text:
         lines.append(f"PRE-INPUT CONTEXT (what the agent had said before this user input):\n{citation.pre_text}")
     if citation.full_text:

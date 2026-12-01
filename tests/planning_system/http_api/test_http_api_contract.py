@@ -58,6 +58,7 @@ SAMPLE_RESULTS = {
     C.CiteCacheItem: Citation("tmp-1", 1, 2),
     C.RenderCitation: "line",
     C.StoreUserExchange: Reference("ref-1", "user_exchange", "m", "sha"),
+    C.StoreCapturedEvidence: Reference("ref-2", "command_run", "ok", "sha", {"exit_code": "0"}, "w-1"),
 }
 
 
@@ -159,6 +160,9 @@ CASES = [
     ("POST", "/references/render", {"citation": "[ref-1:1-2]"}, None, C.RenderCitation("[ref-1:1-2]")),
     ("POST", "/references/user-exchange", {"session_id": "s", "user_message": "m", "pre_text": "p"}, None,
      C.StoreUserExchange("s", "m", "p")),
+    ("POST", "/references/captured", {"origin": "command_run", "text": "ok", "metadata": {"exit_code": "0"},
+                                      "owner": "w-1"}, None,
+     C.StoreCapturedEvidence("command_run", "ok", {"exit_code": "0"}, "w-1")),          # build log #150
 ]
 
 

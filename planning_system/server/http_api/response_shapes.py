@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from planning_system.server.domain.references import Citation, user_message_lines
+from planning_system.server.domain.references import Citation, provenance_line, user_message_lines
 from planning_system.server.domain.references.citation_syntax import format_citation
 
 from .json_encoding import to_json
@@ -41,6 +41,12 @@ def user_exchange(pre_text: str, user_message: str):
         return {**reference_id(reference),
                 "citation": format_citation(Citation(reference.id, start, end))}
     return shape
+
+
+def captured_evidence(reference) -> dict:
+    """{reference_id, citation of every line, provenance, ...} (build log #150): cite the lines that back the claim."""
+    return {**reference_id(reference), "provenance": provenance_line(reference),
+            "citation": format_citation(Citation(reference.id, 1, max(1, len(reference.text.splitlines()))))}
 
 
 def rendered(citation_text: str):

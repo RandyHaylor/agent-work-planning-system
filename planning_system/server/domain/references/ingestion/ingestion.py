@@ -9,6 +9,7 @@ from planning_system.document_extraction.extraction_interface import DocumentExt
 
 from ..interface import TempCache
 from ..ports import ReferenceStoragePort
+from .captured_evidence import check_captured_evidence
 from .source_fetcher_port import SourceFetcher, SourceRequest
 from .user_exchange_layout import user_exchange_text
 from ..types import (ORIGIN_NODE, ORIGIN_PROPOSAL_RESPONSE, ORIGIN_USER_EXCHANGE, AgentId, Reference,
@@ -42,6 +43,15 @@ class Ingestion:
         if existing is not None:
             return existing
         ref = Reference(f"ref-{uuid.uuid4().hex}", origin, text, sha, dict(metadata), owner)
+        self._storage.save(ref)
+        return ref
+
+    def store_captured_evidence(self, origin, text, metadata, owner) -> Reference:
+        """A commit, file at a commit, command run or agent's text the local client captured (build log #150).
+        Always a new reference: the same text captured again is other evidence (another commit, time or agent)."""
+        check_captured_evidence(origin, text, metadata)
+        ref = Reference(f"ref-{uuid.uuid4().hex}", origin, text, hashlib.sha256(text.encode()).hexdigest(),
+                        {key: str(value) for key, value in metadata.items()}, owner)
         self._storage.save(ref)
         return ref
 

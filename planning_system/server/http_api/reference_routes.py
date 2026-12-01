@@ -55,6 +55,13 @@ class UserExchangeBody(BaseModel):
     pre_text: str
 
 
+class CapturedEvidenceBody(BaseModel):
+    origin: str
+    text: str
+    metadata: dict[str, str] = Field(default_factory=dict)
+    owner: str
+
+
 class SupersedeBody(BaseModel):
     project_id: int
     new_reference_id: str
@@ -113,6 +120,13 @@ def render_citation(body: RenderBody, principal: Principal = Who, runner=Runner)
 def store_user_exchange(body: UserExchangeBody, principal: Principal = Who, runner=Runner):
     return _run(runner, C.StoreUserExchange(body.session_id, body.user_message, body.pre_text), principal,
                 shapes.user_exchange(body.pre_text, body.user_message))
+
+
+@router.post("/references/captured")
+def store_captured_evidence(body: CapturedEvidenceBody, principal: Principal = Who, runner=Runner):
+    """Build log #150: the local client's captured commit / file / command run / agent text, as a copy."""
+    return _run(runner, C.StoreCapturedEvidence(body.origin, body.text, body.metadata, body.owner), principal,
+                shapes.captured_evidence)
 
 
 @router.get("/references/search")

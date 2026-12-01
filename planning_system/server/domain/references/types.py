@@ -14,6 +14,20 @@ ORIGIN_NODE = "node"
 ORIGIN_DOCUMENT = "document"            # anything the reader loaded and an agent cited
 ORIGIN_KNOWLEDGE_BASE = "knowledge_base"
 
+# System-captured evidence (roadmap step 11, build log #150; user: "New origin per kind"). Only the local client
+# stores these, as copies; every key below is always present in the reference's metadata (string values).
+ORIGIN_COMMIT = "commit"
+ORIGIN_REPO_FILE = "repo_file"
+ORIGIN_COMMAND_RUN = "command_run"
+ORIGIN_AGENT_TEXT = "agent_text"     # an agent's own words: backs only "agent W said X" (user: "Only 'agent said X'")
+CAPTURED_EVIDENCE_FIELDS: Mapping[str, tuple[str, ...]] = {
+    ORIGIN_COMMIT: ("sha", "branch", "message", "changed_files", "author_agent", "time"),
+    ORIGIN_REPO_FILE: ("repo", "commit", "path", "lines", "blob_hash"),
+    ORIGIN_COMMAND_RUN: ("command", "cwd", "commit", "dirty", "exit_code", "output_sha256", "run_by", "started_at",
+                         "ended_at"),
+    ORIGIN_AGENT_TEXT: ("agent_id", "role", "node_id", "time", "verbatim"),
+}
+
 
 @dataclass(frozen=True)
 class Reference:

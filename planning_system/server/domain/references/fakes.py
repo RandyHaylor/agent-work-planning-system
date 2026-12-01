@@ -138,6 +138,13 @@ class FakeReferenceLibrary(ReferenceLibrary):
         return self._store(ORIGIN_USER_EXCHANGE, user_exchange_text(pre_text, user_message),
                            {"session_id": session_id})
 
+    def store_captured_evidence(self, origin, text, metadata, owner):
+        from .ingestion import check_captured_evidence
+        check_captured_evidence(origin, text, metadata)
+        ref = Reference(f"ref-{next(_ids)}", origin, text, _sha(text), dict(metadata), owner)
+        self.storage.save(ref)
+        return ref
+
     def store_proposal_response(self, node_id, text):
         return self._store(ORIGIN_PROPOSAL_RESPONSE, text, {"node_id": str(node_id)})
 
