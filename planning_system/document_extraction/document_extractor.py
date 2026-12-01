@@ -17,7 +17,7 @@ from planning_system.document_extraction.fallback_runner import (
     AllStrategiesFailed, FallbackRunner, FallbackRunnerInterface,
 )
 from planning_system.document_extraction.strategies import (
-    DEFAULT_ORDERS, ExtractionStrategy, StrategyRegistry, default_strategies,
+    DEFAULT_ORDERS, ExtractionStrategy, StrategyRegistry, default_strategies, listed_strategies,
 )
 from planning_system.document_extraction.text_decoding import ChainedTextDecoder
 from planning_system.document_extraction.text_normalization import KindTextNormalizer
@@ -64,7 +64,7 @@ class StrategyDocumentExtractor(DocumentExtractor):
             text=text, strategy_used=outcome.used_name, content_type=content_type,
             text_sha256=sha256_hex(text.encode("utf-8")), raw_sha256=sha256_hex(document.raw_bytes),
             attempts=tuple(AttemptRecord(a.strategy, a.error) for a in outcome.attempts),
-            available_strategies=self.catalog.default_order(content_type))
+            available_strategies=listed_strategies(self.catalog.default_order(content_type)))
 
     def strategy_names(self, content_type: str | None = None) -> tuple[str, ...]:
         return self.catalog.default_order(content_type) if content_type else self.catalog.names()

@@ -12,6 +12,7 @@ from planning_system.server.domain.references import format_citation
 
 from .element_fingerprint import element_key, fingerprint, split_key
 from .evidence_scope import context_ids, directly_supported_ids, evidence_in_scope
+from .evidence_switches import EvidenceCheckSwitches
 from .interface import CaseVerification
 from .types import UNREVIEWED, ElementStatus, PartHistory, ReviewHistoryEntry
 
@@ -20,21 +21,30 @@ CHANGED = "changed since its last review"
 
 
 class CaseVerificationService(CaseVerification):
-    def __init__(self, arguments, citations, reviews, tree):
-        """arguments: node_argument.NodeArgument; citations: case_quotes.ElementCitationStoragePort."""
+    def __init__(self, arguments, citations, reviews, tree, switches: EvidenceCheckSwitches = EvidenceCheckSwitches(),
+                 origin_of=lambda reference: None):
+        """arguments: node_argument.NodeArgument; citations: case_quotes.ElementCitationStoragePort; switches: which
+        evidence checks are on (config, build log #144); origin_of: a case reference -> its stored origin."""
         self._arguments, self._citations, self._reviews, self._tree = arguments, citations, reviews, tree
+        self._switches, self._origin_of = switches, origin_of
 
     def submit(self, project_id, node_id):
         argument = self._arguments.argument(project_id)
         opened = []
         for part in argument.parts(node_id):
             if self._latest(project_id, part.identifier, fingerprint(part)) is None:
-                key = element_key(project_id, part.identifier)
                 because = CHANGED if self._gating(project_id, part.identifier) else SUBMITTED
-                self._reviews.supersede_for(key)
-                opened.append(self._reviews.open_element(project_id, node_id, key, fingerprint(part),
-                                                         judged(part, because)))
+                opened.append(self._open(argument, node_id, part, because))
         return opened + self._re_review_reliant(project_id, node_id, argument, opened)
+
+    def _open(self, argument, node_id, element, because):
+        """Supersedes the element's older reviews and opens one; skipped at once when its check is off in config."""
+        key = element_key(argument.project_id, element.identifier)
+        self._reviews.supersede_for(key)
+        record = self._reviews.open_element(argument.project_id, node_id, key, fingerprint(element),
+                                            judged(element, because))
+        off = self._switches.switched_off(argument.case, element, self._origin_of)
+        return record if off is None else self._reviews.skip(record.id, off)
 
     def _re_review_reliant(self, project_id, node_id, argument, opened):
         """Re-review on submit (build log #131, #134, #136, #143): each submitted, non-draft element of this node or of
@@ -52,10 +62,7 @@ class CaseVerificationService(CaseVerification):
                 if (element.identifier in opened_ids or not (under or context)
                         or self._latest(project_id, element.identifier, fingerprint(element)) is None):
                     continue
-                key = element_key(project_id, element.identifier)
-                self._reviews.supersede_for(key)
-                reopened.append(self._reviews.open_element(project_id, owner, key, fingerprint(element),
-                                                           judged(element, re_review_because(under, context))))
+                reopened.append(self._open(argument, owner, element, re_review_because(under, context)))
         return reopened
 
     def rename(self, project_id, old_id, new_id):

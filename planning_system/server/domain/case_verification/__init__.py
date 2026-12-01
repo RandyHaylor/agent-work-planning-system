@@ -7,10 +7,12 @@ pending reviews gate new nodes. Public: CaseVerification (ABC), CaseVerification
 PartHistory, ReviewHistoryEntry, VerifiedArgument, verified_argument, element_key."""
 from .case_verification import CaseVerificationService
 from .element_fingerprint import element_key
+from .evidence_switches import EvidenceCheckSwitches
 from .interface import CaseVerification
 from .types import UNREVIEWED, ElementStatus, PartHistory, ReviewHistoryEntry
 from .wiring import VerifiedArgument, verified_argument
 
-__all__ = ["CaseVerification", "CaseVerificationService", "ElementStatus", "PartHistory", "ReviewHistoryEntry",
+__all__ = ["CaseVerification", "CaseVerificationService", "ElementStatus", "EvidenceCheckSwitches", "PartHistory",
+           "ReviewHistoryEntry",
            "UNREVIEWED", "VerifiedArgument",
            "element_key", "verified_argument"]

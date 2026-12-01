@@ -13,7 +13,7 @@ from planning_system.server.commands import Services, ServicesFactory
 from planning_system.server.domain.access import PermissionPolicy, RulePermissionPolicy
 from planning_system.server.domain.agent_registry import AgentRegistryService
 from planning_system.server.domain.authentication import AdminSessionService, CredentialIssuerService
-from planning_system.server.domain.case_verification import verified_argument
+from planning_system.server.domain.case_verification import EvidenceCheckSwitches, verified_argument
 from planning_system.server.domain.citation_enforcement import CitationEnforcementService
 from planning_system.server.domain.content_review import DEFAULT_LEASE, ReviewLedgerService
 from planning_system.server.domain.context_assembly import ContextAssemblerService
@@ -45,6 +45,7 @@ class DomainSettings:
     clock: Clock = field(default_factory=SystemClock)
     policy: PermissionPolicy = field(default_factory=RulePermissionPolicy)
     review_lease: timedelta = DEFAULT_LEASE
+    evidence_checks: EvidenceCheckSwitches = EvidenceCheckSwitches()      # config switches (build log #144)
 
 
 class DomainServicesFactory(ServicesFactory):
@@ -63,7 +64,8 @@ class DomainServicesFactory(ServicesFactory):
         issuer = CredentialIssuerService(stores.credentials, s.policy)
         verified = verified_argument(stores.argument_links, stores.element_citations, references, tree,
                                      lambda **wiring: ReviewLedgerService(stores.reviews, references, tree, s.clock,
-                                                                          lease=s.review_lease, **wiring))
+                                                                          lease=s.review_lease, **wiring),
+                                     s.evidence_checks)
         return Services(
             tree=tree, references=references, temp_cache=temp_cache,
             context=ContextAssemblerService(tree, references), agents=agents, issuer=issuer,

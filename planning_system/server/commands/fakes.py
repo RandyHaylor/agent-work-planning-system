@@ -12,7 +12,7 @@ from typing import Any, Callable, Optional
 
 from planning_system.contract import Forbidden, NotFound, Principal
 from planning_system.server.domain.case_quotes.fakes import InMemoryElementCitationStore
-from planning_system.server.domain.case_verification import verified_argument
+from planning_system.server.domain.case_verification import EvidenceCheckSwitches, verified_argument
 from planning_system.server.domain.node_argument.fakes import InMemoryArgumentLinkStore
 from planning_system.server.domain.access.fakes import TablePermissionPolicy
 from planning_system.server.domain.access import CredentialScope, NodeFacts, ReferenceFacts, TempEntryFacts
@@ -43,7 +43,7 @@ from .request_authorizer import RequestAuthorizerInterface
 from .services import Services, ServicesFactory
 
 
-def fake_services(stores=None) -> Services:
+def fake_services(stores=None, evidence_checks: EvidenceCheckSwitches = EvidenceCheckSwitches()) -> Services:
     stores = stores or in_memory_stores()
     policy = TablePermissionPolicy()
     references = FakeReferenceLibrary(stores.references)
@@ -55,7 +55,7 @@ def fake_services(stores=None) -> Services:
                            load_config(SCANNER_CONFIG_PATH))
     verified = verified_argument(stores.argument_links or InMemoryArgumentLinkStore(),
                                  stores.element_citations or InMemoryElementCitationStore(), references, tree,
-                                 lambda **wiring: FakeReviewLedger(references, tree, **wiring))
+                                 lambda **wiring: FakeReviewLedger(references, tree, **wiring), evidence_checks)
     return Services(tree=tree, references=references, temp_cache=temp_cache,
                     context=FakeContextAssembler(tree, references), agents=agents, issuer=auth,
                     admin_sessions=auth, policy=policy,

@@ -54,6 +54,16 @@ def api(http):
     return PlanningApiClient(ClientSettings("http://testserver"), http._transport)
 
 
+def test_evidence_check_switches_come_from_config_and_default_on():
+    """Roadmap step 6 (build log #144). User: "Keep both switches"; "default is both enabled"."""
+    fetcher = SourceFetcherByRequest({UploadRequest: FakeUploadedFileSource()})
+    default = domain_settings(ConfigSection("server", {}), fetcher).evidence_checks
+    assert (default.user_quotes, default.documents) == (True, True)
+    section = ConfigSection("server", {"content_review": {"evidence_checks": {"user_quotes": False}}})
+    switched = domain_settings(section, fetcher).evidence_checks
+    assert (switched.user_quotes, switched.documents) == (False, True)
+
+
 def test_walkthrough(api, http):
     with pytest.raises(Forbidden):
         api.start_admin_session("wrong")

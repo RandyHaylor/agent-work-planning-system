@@ -9,7 +9,9 @@ from planning_system.server.domain.references import Citation
 
 PENDING, TAKEN, PASSED, FAILED, SUPERSEDED = "pending", "taken", "passed", "failed", "superseded"
 OVERRIDDEN = "overridden"            # a failed review the admin overrode, with a note (roadmap step 4, #142)
-STATUSES = (PENDING, TAKEN, PASSED, FAILED, OVERRIDDEN, SUPERSEDED)
+CHANGES_FOUND = "changes_found"      # a quote check that found earlier quotes the new one changes (#144)
+SKIPPED = "skipped"                  # its evidence check is switched off in config (#144)
+STATUSES = (PENDING, TAKEN, PASSED, FAILED, CHANGES_FOUND, OVERRIDDEN, SKIPPED, SUPERSEDED)
 BLOCKING_STATUSES = frozenset({PENDING, TAKEN, FAILED})   # no new node in the project with these (log #99)
 DEFAULT_LEASE = timedelta(minutes=10)
 
@@ -20,6 +22,13 @@ TARGET_QUOTE_CHECK = "quote_check"   # a new user quote against every user quote
 TARGET_KINDS = (TARGET_ELEMENT, TARGET_SUPERSEDE, TARGET_QUOTE_CHECK)
 # keep a new node from being added (#99, #100, #124)
 GATING_KINDS = frozenset({TARGET_ELEMENT, TARGET_SUPERSEDE})
+
+
+def decided_status(target_kind: str, passed: bool) -> str:
+    """passed | failed; a quote check that did not pass found changes (build log #144)."""
+    if passed:
+        return PASSED
+    return CHANGES_FOUND if target_kind == TARGET_QUOTE_CHECK else FAILED
 
 
 @dataclass(frozen=True)

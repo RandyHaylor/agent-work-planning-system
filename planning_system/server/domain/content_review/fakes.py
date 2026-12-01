@@ -9,11 +9,11 @@ from datetime import datetime, timedelta, timezone
 from planning_system.errors import Conflict, NotFound
 
 from .interface import ReviewLedger
-from .override_rule import overridden
+from .decisions_without_reviewer import overridden, skipped
 from .ports import Clock, ReviewStoragePort
 from .review_packet_builder import ReviewPacketBuilder
-from .types import (BLOCKING_STATUSES, DEFAULT_LEASE, FAILED, GATING_KINDS, PASSED, PENDING,
-                    SUPERSEDED, TAKEN, ReviewRecord)
+from .types import (BLOCKING_STATUSES, DEFAULT_LEASE, GATING_KINDS, PENDING, SUPERSEDED, TAKEN, ReviewRecord,
+                    decided_status)
 
 
 class TickingClock(Clock):
@@ -102,6 +102,11 @@ class FakeReviewLedger(ReviewLedger):
             if r.content_reference_id == content_reference_id and r.status != SUPERSEDED:
                 self._records[r.id] = dataclasses.replace(r, status=SUPERSEDED)
 
+    def skip(self, review_id, reason):
+        record = skipped(self.get(review_id), reason, self._clock.now())
+        self._records[record.id] = record
+        return record
+
     def rekey(self, old_key, new_key):
         for r in list(self._records.values()):
             if r.content_reference_id == old_key:
@@ -137,7 +142,7 @@ class FakeReviewLedger(ReviewLedger):
 
     def submit(self, review_id, reviewer, verdict):
         record = self._held(review_id, reviewer)
-        outcome = PASSED if verdict.passed else FAILED
+        outcome = decided_status(record.target_kind, verdict.passed)
         record = dataclasses.replace(record, status=outcome, verdict=outcome, reason=verdict.reason,
                                      suggested_title=verdict.suggested_title, findings=tuple(verdict.findings),
                                      reviewed_with=verdict.reviewed_with, decided_at=self._clock.now())

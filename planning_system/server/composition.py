@@ -4,7 +4,7 @@ services, CommandRunner, FastAPI app and bootstrap, and offers the commands `run
 
 Config keys read here (each child section goes to the module that owns it): storage, http_api,
 authentication.admin_session_hours, references.temp_cache_ttl_hours,
-content_review.lease_minutes, source_fetching,
+content_review.lease_minutes, content_review.evidence_checks.{user_quotes,documents} (default true), source_fetching,
 document_extraction, quick_json_reader, prompt_builder.store_folder (all optional except storage)."""
 from __future__ import annotations
 
@@ -28,6 +28,7 @@ from planning_system.server.adapters.uploaded_file_source import UploadedFileSou
 from planning_system.server.adapters.web_search_source import WebSearchSource
 from planning_system.server.commands import CommandRunner, RequestAuthorizer
 from planning_system.server.domain_wiring import DomainServicesFactory, DomainSettings
+from planning_system.server.domain.case_verification import EvidenceCheckSwitches
 from planning_system.server.domain.authentication import CredentialAuthenticatorService
 from planning_system.server.domain.authentication import CredentialAuthenticator
 from planning_system.server.domain.references import (SourceFetcher, UploadRequest, UrlRequest,
@@ -75,8 +76,11 @@ def domain_settings(section: ConfigSection, source_fetcher: Optional[SourceFetch
     references = _child(section, "references")
     authentication = _child(section, "authentication")
     content_review = _child(section, "content_review")
+    evidence_checks = _child(content_review, "evidence_checks")
     return DomainSettings(
         review_lease=timedelta(minutes=float(content_review.get("lease_minutes", 10))),
+        evidence_checks=EvidenceCheckSwitches(user_quotes=bool(evidence_checks.get("user_quotes", True)),
+                                              documents=bool(evidence_checks.get("documents", True))),
         scanner_config=load_config(SCANNER_CONFIG_PATH),
         source_fetcher=source_fetcher or default_source_fetcher(_child(section, "source_fetching")),
         document_extractor=build_document_extractor(_child(section, "document_extraction").as_dict()),

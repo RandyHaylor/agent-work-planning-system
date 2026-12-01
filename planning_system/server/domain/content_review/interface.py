@@ -41,6 +41,11 @@ class ReviewLedger(ABC):
         keeps its verdict and reason."""
 
     @abstractmethod
+    def skip(self, review_id: str, reason: str) -> ReviewRecord:
+        """A pending record decided without a reviewer because its check is switched off in config (build log #144):
+        status and verdict skipped, which does not gate. Conflict unless pending."""
+
+    @abstractmethod
     def rekey(self, old_key: str, new_key: str) -> None:
         """Every record of the old element key now belongs to the new key (the element got a new id when its type
         changed, build log #143), so its history follows it."""

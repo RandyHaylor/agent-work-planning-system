@@ -11,11 +11,12 @@ from planning_system.document_extraction.strategies.text_passthrough import Text
 from planning_system.document_extraction.strategies.json_pretty_print import JsonPrettyPrint
 from planning_system.document_extraction.strategies.jsonl_passthrough import JsonlPassthrough
 from planning_system.document_extraction.strategies.strategy_interface import ExtractionStrategy
-from planning_system.document_extraction.strategies.strategy_registry import DEFAULT_ORDERS, StrategyRegistry
+from planning_system.document_extraction.strategies.strategy_registry import (DEFAULT_ORDERS, StrategyRegistry,
+                                                                              listed_strategies)
 
 
 def default_strategies() -> tuple[ExtractionStrategy, ...]:
     return (TrafilaturaMarkdown(), ReadabilipyMarkdownify(), WholePageMarkdownify(), PypdfText(), PdfminerText(), DocxText(), TextPassthrough(), JsonPrettyPrint(), JsonlPassthrough())
 
 
-__all__ = ["ExtractionStrategy", "StrategyRegistry", "DEFAULT_ORDERS", "default_strategies"]
+__all__ = ["ExtractionStrategy", "StrategyRegistry", "DEFAULT_ORDERS", "default_strategies", "listed_strategies"]

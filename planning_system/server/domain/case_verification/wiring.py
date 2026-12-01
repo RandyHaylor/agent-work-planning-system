@@ -8,8 +8,11 @@ from typing import Callable
 from planning_system.server.domain.case_quotes import ElementCitationStoragePort, QuoteReferenceProvider
 from planning_system.server.domain.node_argument import ArgumentLinkStoragePort, NodeArgumentService
 
+from planning_system.errors import DomainError
+
 from .case_verification import CaseVerificationService
 from .element_subjects import ElementSubjects
+from .evidence_switches import EvidenceCheckSwitches
 
 
 @dataclass(frozen=True)
@@ -30,11 +33,22 @@ class _ProjectCitationIndex:
 
 
 def verified_argument(links: ArgumentLinkStoragePort, citations: ElementCitationStoragePort, references, tree,
-                      make_ledger: Callable) -> VerifiedArgument:
-    """make_ledger(subjects=..., project_citations=...) -> a ReviewLedger."""
+                      make_ledger: Callable,
+                      evidence_checks: EvidenceCheckSwitches = EvidenceCheckSwitches()) -> VerifiedArgument:
+    """make_ledger(subjects=..., project_citations=...) -> a ReviewLedger; evidence_checks: the config switches."""
     argument = NodeArgumentService(tree, references, links)
     handle = _ProjectCitationIndex()
     ledger = make_ledger(subjects=ElementSubjects(argument, tree),
                          project_citations=lambda project_id: handle.project_citations(tree, project_id))
-    handle.verification = CaseVerificationService(argument, citations, ledger, tree)
-    return VerifiedArgument(argument, ledger, handle.verification, QuoteReferenceProvider(references))
+    quotes = QuoteReferenceProvider(references)
+    handle.verification = CaseVerificationService(argument, citations, ledger, tree, evidence_checks,
+                                                  lambda reference: _origin(quotes, reference))
+    return VerifiedArgument(argument, ledger, handle.verification, quotes)
+
+
+def _origin(quotes: QuoteReferenceProvider, reference):
+    """The stored origin of a case reference; None when it can't be read (then it counts as a document)."""
+    try:
+        return quotes.resolved_citation(reference).origin
+    except DomainError:
+        return None

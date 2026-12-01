@@ -11,12 +11,11 @@ from typing import Callable
 from planning_system.errors import Conflict, NotFound
 
 from .interface import ReviewLedger
-from .override_rule import overridden
+from .decisions_without_reviewer import overridden, skipped
 from .ports import Clock, ReviewStoragePort
 from .review_packet_builder import ReviewPacketBuilder
-from .types import (BLOCKING_STATUSES, DEFAULT_LEASE, PENDING, PASSED, FAILED, STATUSES,
-                    SUPERSEDED, TAKEN, GATING_KINDS, TARGET_ELEMENT, TARGET_QUOTE_CHECK, TARGET_SUPERSEDE,
-                    ReviewRecord)
+from .types import (BLOCKING_STATUSES, DEFAULT_LEASE, PENDING, STATUSES, SUPERSEDED, TAKEN, GATING_KINDS,
+                    TARGET_ELEMENT, TARGET_QUOTE_CHECK, TARGET_SUPERSEDE, ReviewRecord, decided_status)
 
 
 class ReviewLedgerService(ReviewLedger):
@@ -57,6 +56,11 @@ class ReviewLedgerService(ReviewLedger):
         for record in self._storage.find(statuses=live, content_reference_id=content_reference_id):
             self._storage.save(dataclasses.replace(record, status=SUPERSEDED))
 
+    def skip(self, review_id, reason):
+        record = skipped(self.get(review_id), reason, self._clock.now())
+        self._storage.save(record)
+        return record
+
     def rekey(self, old_key, new_key):
         for record in self._storage.find(content_reference_id=old_key):
             self._storage.save(dataclasses.replace(record, content_reference_id=new_key))
@@ -90,8 +94,9 @@ class ReviewLedgerService(ReviewLedger):
         return self._packets.build(record)
 
     def submit(self, review_id, reviewer, verdict):
-        outcome = PASSED if verdict.passed else FAILED
-        record = dataclasses.replace(self._held(review_id, reviewer), status=outcome, verdict=outcome,
+        held = self._held(review_id, reviewer)
+        outcome = decided_status(held.target_kind, verdict.passed)
+        record = dataclasses.replace(held, status=outcome, verdict=outcome,
                                      reason=verdict.reason, suggested_title=verdict.suggested_title,
                                      findings=tuple(verdict.findings), reviewed_with=verdict.reviewed_with,
                                      decided_at=self._clock.now())

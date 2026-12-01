@@ -49,6 +49,7 @@ Each step is done when a live maze-style run shows it working, not only when its
 - Quote-check status reads "changes found", not "failed".
 - `text_passthrough` is always listed among a load's strategies.
 - **Config switches: keep both (decided 2026-12-01).** One switch turns off the evidence check for Solutions citing user quotes, the other for Solutions citing documents. Both checks are on by default, and the argument check always runs. User: "Keep both switches". The earlier wording (2026-11-28): "The citation reviews for web or user - either can be disabled in config too but default is both enabled."
+- *Status: built (build log #144); waiting on a live maze run.*
 
 ## 7. Reviewer reliability
 - Bench Gemma's per-sentence type chain on more cases, including the Sn1 "user said 72 hours" case.

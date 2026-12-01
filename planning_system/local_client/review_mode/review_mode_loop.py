@@ -49,7 +49,8 @@ class ReviewModeLoop(ReviewModeInterface):
             identity = getattr(self._backend, "identity", None)
             self._api.submit_review_verdict(packet.review_id, verdict.passed, verdict.reason, verdict.suggested_title,
                                             verdict.findings, identity.as_dict() if identity is not None else None)
-            log.info("review %s: %s (%s)", packet.review_id, "passed" if verdict.passed else "failed", verdict.reason)
+            failed = "changes found" if packet.kind == "quote_check" else "failed"     # build log #144
+            log.info("review %s: %s (%s)", packet.review_id, "passed" if verdict.passed else failed, verdict.reason)
         return packet.review_id
 
     def serve(self, stop: Event) -> None:

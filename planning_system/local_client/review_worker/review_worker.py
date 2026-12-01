@@ -34,6 +34,11 @@ class ReviewWorker(ReviewWorkerInterface):
             answer = self._send(self._get_or_spawn_current_reviewer(), prompt)
         return answer
 
+    def start_fresh_session(self) -> None:
+        if self._current_handle is not None:
+            self._log("ROTATE", self._current_handle.session_id, "fresh session requested")
+        self._rotate()
+
     def _get_or_spawn_current_reviewer(self) -> PersistentReviewerSessionHandle:
         if self._current_handle is not None and self._current_handle.is_alive():
             return self._current_handle

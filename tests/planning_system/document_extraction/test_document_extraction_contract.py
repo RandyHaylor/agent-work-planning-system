@@ -224,8 +224,9 @@ def test_10_strategy_names_and_available_strategies(make):
     extractor = make(fake_strategies())
     assert extractor.strategy_names("application/pdf") == ("pypdf_text", "pdfminer_text")
     result = extractor.extract(html_document())
-    assert result.available_strategies == (
-        "trafilatura_markdown", "readabilipy_markdownify", "whole_page_markdownify")
+    assert result.available_strategies == (                       # text_passthrough always listed (#144)
+        "trafilatura_markdown", "readabilipy_markdownify", "whole_page_markdownify", "text_passthrough")
+    assert result.strategy_used == "trafilatura_markdown"              # the fallback order is unchanged
 
 
 # --- 11: FallbackRunner alone -------------------------------------------------------------------

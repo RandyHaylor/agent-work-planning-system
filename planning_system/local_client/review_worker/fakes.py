@@ -28,6 +28,11 @@ class FakeReviewWorker(ReviewWorkerInterface):
             answer = self._session().send_prompt_and_await_response(prompt)
         return answer
 
+    def start_fresh_session(self) -> None:
+        if self._handle is not None:
+            self._handle.terminate()
+        self._handle = None
+
     def _session(self) -> PersistentReviewerSessionHandle:
         if self._handle is None or not self._handle.is_alive():
             self._handle = self._adapter.spawn_persistent_reviewer_session(

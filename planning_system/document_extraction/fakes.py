@@ -18,7 +18,7 @@ from planning_system.document_extraction.extraction_types import (
 from planning_system.document_extraction.fallback_runner import (
     AllStrategiesFailed, Attempt, FallbackOutcome, FallbackRunnerInterface, strategy_name,
 )
-from planning_system.document_extraction.strategies import DEFAULT_ORDERS, ExtractionStrategy
+from planning_system.document_extraction.strategies import DEFAULT_ORDERS, ExtractionStrategy, listed_strategies
 
 DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 _EXTENSIONS = {".pdf": "application/pdf", ".docx": DOCX, ".json": "application/json",
@@ -168,7 +168,7 @@ class FakeDocumentExtractor(DocumentExtractor):
             text_sha256=hashlib.sha256(text.encode("utf-8")).hexdigest(),
             raw_sha256=hashlib.sha256(document.raw_bytes).hexdigest(),
             attempts=tuple(AttemptRecord(a.strategy, a.error) for a in outcome.attempts),
-            available_strategies=self._order(content_type))
+            available_strategies=listed_strategies(self._order(content_type)))
 
     def strategy_names(self, content_type: str | None = None) -> tuple[str, ...]:
         return self._order(content_type) if content_type else tuple(self.strategies)

@@ -6,7 +6,7 @@ from datetime import timedelta
 import pytest
 
 from planning_system.contract import Conflict, Invalid, NotFound
-from planning_system.server.domain.content_review import (FAILED, OVERRIDDEN, PASSED, PENDING, SUPERSEDED, TAKEN,
+from planning_system.server.domain.content_review import (CHANGES_FOUND, FAILED, OVERRIDDEN, PASSED, PENDING, SUPERSEDED, TAKEN,
                                                           JudgedSubject, ReviewLedgerService, ReviewSubject,
                                                           Verdict)
 from planning_system.server.domain.references import citations_in
@@ -199,6 +199,31 @@ def test_override_only_of_a_failed_review_and_with_a_note(make_ledger, world):
         ledger.override(failed.id, "again")                           # already overridden
     with pytest.raises(NotFound):
         ledger.override("rev-missing", "note")
+
+
+def test_a_quote_check_that_finds_changes_reads_changes_found_not_failed(make_ledger, world):
+    """Roadmap step 6 (build log #144): "Quote-check status reads "changes found", not "failed"." """
+    ledger = make_ledger()
+    check = ledger.open_quote_check(world["project"].id, world["node"].id, world["content"].reference_id, "ref-new")
+    ledger.take_next(world["project"].id, "a")
+    decided = ledger.submit(check.id, "a", Verdict(False, "contradicts U1", findings=("ref-old",)))
+    assert (decided.status, decided.verdict) == (CHANGES_FOUND, CHANGES_FOUND) == ("changes_found", "changes_found")
+    clean = ledger.open_quote_check(world["project"].id, world["node"].id, world["content"].reference_id, "ref-2")
+    ledger.take_next(world["project"].id, "a")
+    assert ledger.submit(clean.id, "a", Verdict(True, "none")).status == PASSED
+
+
+def test_skip_decides_a_pending_review_without_a_reviewer_and_it_does_not_gate(make_ledger, world):
+    """Build log #144: an evidence check switched off in config."""
+    ledger = make_ledger()
+    record = open_one(ledger, world)
+    skipped = ledger.skip(record.id, "evidence check of Solutions citing user quotes is off in config")
+    assert (skipped.status, skipped.verdict, skipped.reason) == (
+        "skipped", "skipped", "evidence check of Solutions citing user quotes is off in config")
+    assert skipped.decided_at is not None and ledger.blocking_in_project(world["project"].id) == []
+    assert ledger.take_next(world["project"].id, "a") is None
+    with pytest.raises(Conflict):
+        ledger.skip(record.id, "again")
 
 
 def test_rekey_moves_every_record_of_an_element_to_its_new_key_and_keeps_why_it_was_opened(make_ledger, world):

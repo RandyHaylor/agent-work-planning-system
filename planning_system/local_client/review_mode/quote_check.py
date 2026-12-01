@@ -1,7 +1,7 @@
 """QuoteCheck: the all-quotes check (build log #100, inventory row K). ONE call lists the new user statement and every
 earlier user quote cited in the project and asks which ones it contradicts or replaces (not added detail); batched
-when the quotes don't fit one prompt, each batch in a FRESH conversation so one batch's labels can't leak into the
-next. A label the reviewer names that was not in its batch is ignored. The flagged quotes are returned as findings (reference ids); the server
+when the quotes don't fit one prompt, each batch (the first too) in a FRESH conversation so one batch's labels can't
+leak into the next and earlier reviews can't leak in (for claude_code a new `claude -p` session; build log #144). A label the reviewer names that was not in its batch is ignored. The flagged quotes are returned as findings (reference ids); the server
 supersedes them at once. Prompt: experiment Q2 in planning/experiments/supersede/run.py, narrowed to
 contradictions."""
 from __future__ import annotations
@@ -49,11 +49,11 @@ class QuoteCheck(ReviewMethod):
             return Verdict(True, "no earlier user quotes to compare")
         labels = list(quotes)
         changed: dict[str, str] = {}
-        for number, start in enumerate(range(0, len(labels), self._batch_size)):
+        for start in range(0, len(labels), self._batch_size):
             batch = labels[start:start + self._batch_size]
             prompt = ALL_QUOTES.format(review_id=packet.review_id, new=_statement(packet.subject),
                                        quotes="\n".join(_quote_line(label, quotes[label]) for label in batch))
-            talk = conversation if number == 0 else conversation.fresh()
+            talk = conversation.fresh()          # every batch, the first included (build log #144)
             changed.update(self._read(talk.say(prompt, max_tokens=CHECK_MAX_TOKENS), batch))
         if not changed:
             return Verdict(True, f"contradicts or replaces none of {len(labels)} earlier quotes")

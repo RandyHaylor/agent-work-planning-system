@@ -49,6 +49,11 @@ class ReviewWorkerConversation(ReviewConversation):
         except Exception as error:           # any harness failure (timeout, dead process) = backend unavailable
             raise ReviewerUnavailable(f"claude reviewer failed: {error}") from error
 
+    def fresh(self) -> "ReviewWorkerConversation":
+        """A new `claude -p` session: none of the earlier reviews' turns (build log #144)."""
+        self._review_worker.start_fresh_session()
+        return ReviewWorkerConversation(self._review_worker)
+
 
 class TranscriptReplayConversation(ReviewConversation):
 

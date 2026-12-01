@@ -21,6 +21,16 @@ DEFAULT_ORDERS: Mapping[str, tuple[str, ...]] = {
 }
 
 
+ALWAYS_LISTED = "text_passthrough"     # keeps every line; for source files and anything cited line by line
+
+
+def listed_strategies(order: Sequence[str]) -> tuple[str, ...]:
+    """The strategies a load lists: its default order, then text_passthrough when the order lacks it (roadmap step
+    6, build log #144: "`text_passthrough` is always listed among a load's strategies"). The fallback order itself is
+    unchanged."""
+    return tuple(order) if ALWAYS_LISTED in order else tuple(order) + (ALWAYS_LISTED,)
+
+
 class StrategyRegistry(StrategyCatalog):
     def __init__(self, strategies: Sequence[ExtractionStrategy],
                  default_orders: Mapping[str, Sequence[str]] = DEFAULT_ORDERS) -> None:

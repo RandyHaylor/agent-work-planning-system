@@ -5,7 +5,8 @@ import pytest
 from assurance_case import reference_to_dict
 from planning_system.server.commands.fakes import fake_services
 from planning_system.server.domain.case_quotes import case_reference
-from planning_system.server.domain.case_verification import UNREVIEWED, element_key
+from planning_system.server.domain.case_verification import UNREVIEWED, EvidenceCheckSwitches, element_key
+from planning_system.server.domain.references import Reference
 from planning_system.server.domain.content_review import Verdict
 from planning_system.server.domain.node_argument import node_goal_id
 from planning_system.server.domain.project_tree import ElementFields
@@ -407,6 +408,51 @@ def test_a_renamed_element_keeps_its_review_history(world):
         ("failed", "wrong type: a decision")]
     assert services.case_verification.history(project.id, "C1") == ()
     assert stores.element_citations.citing(quote_id) == []          # rewritten when the renamed element is stored
+
+
+# Config switches (roadmap step 6, build log #144). User 2026-12-01: "Keep both switches"; 2026-11-28: "The citation
+# reviews for web or user - either can be disabled in config too but default is both enabled."
+
+def switched_world(world, **switches):
+    """The world's services rebuilt with the switches, plus a stored document and a reference to its line 2."""
+    _, stores, project, node, ref, _ = world
+    stores.references.save(Reference("ref-doc", "document", "Cache guide\nEntries expire after 72 hours.", "sha-d"))
+    document = reference_to_dict(case_reference(parse_citation("[ref-doc:2-2]")))
+    return fake_services(stores, EvidenceCheckSwitches(**switches)), stores, project, node, ref, document
+
+
+def opened_by_id(records):
+    return {r.content_reference_id.split("#")[1]: r for r in records}
+
+
+def test_both_evidence_checks_are_on_by_default():
+    assert EvidenceCheckSwitches() == EvidenceCheckSwitches(user_quotes=True, documents=True)
+
+
+def test_with_user_quote_checks_off_a_solution_citing_only_user_quotes_is_not_checked(world):
+    services, stores, project, node, ref, document = switched_world(world, user_quotes=False)
+    write(services, project, node, "G1", "Goal", "Entries live 72 hours")
+    write(services, project, node, "Sn1", "Solution", "The user's answer", [ref], under="G1")
+    write(services, project, node, "Sn2", "Solution", "The cache guide", [document], under="G1")
+    write(services, project, node, "Sn3", "Solution", "Both", [ref, document], under="G1")
+    opened = opened_by_id(services.case_verification.submit(project.id, node.id))
+    sn1 = services.reviews.get(opened["Sn1"].id)
+    assert (sn1.status, sn1.reason) == ("skipped", "evidence check of Solutions citing user quotes is off in config")
+    assert {i: services.reviews.get(opened[i].id).status for i in ("G1", "Sn2", "Sn3")} == {
+        "G1": "pending", "Sn2": "pending", "Sn3": "pending"}            # the argument check always runs
+    assert sn1.id not in {r.id for r in services.reviews.blocking_in_project(project.id)}
+    assert [h.verdict for h in services.case_verification.history(project.id, "Sn1")] == ["skipped"]
+    assert services.case_verification.statuses(services.argument.argument(project.id))["Sn1"].draft is False
+
+
+def test_with_document_checks_off_only_document_solutions_are_not_checked(world):
+    services, stores, project, node, ref, document = switched_world(world, documents=False)
+    write(services, project, node, "Sn1", "Solution", "The user's answer", [ref])
+    write(services, project, node, "Sn2", "Solution", "The cache guide", [document])
+    opened = opened_by_id(services.case_verification.submit(project.id, node.id))
+    assert services.reviews.get(opened["Sn1"].id).status == "pending"
+    assert services.reviews.get(opened["Sn2"].id).reason == "evidence check of Solutions citing documents is off in " \
+                                                            "config"
 
 
 # Review history (build log #138). User 2026-11-30: "So when a review fails, the REASON it fails must be added somehow

@@ -17,6 +17,10 @@ from planning_system.local_client.review_mode.kind_dispatch import ReviewByKind
 from planning_system.local_client.review_mode.quote_check import QuoteCheck
 from planning_system.local_client.review_mode.review_conversation import ReviewConversation
 from planning_system.local_client.review_mode.supersede_review import SupersedeReview
+from planning_system.local_client.harness_adapters.fakes import FakeAiCliAdapter
+from planning_system.local_client.review_mode.reviewer_backends.conversations import ReviewWorkerConversation
+from planning_system.local_client.review_worker import ReviewWorker
+from planning_system.local_client.review_worker.fakes import FakeReviewWorker
 
 
 class Scripted(ReviewConversation):
@@ -30,11 +34,15 @@ class Scripted(ReviewConversation):
         return self.answers.pop(0)
 
     def fresh(self):
-        """A new conversation that shares the remaining scripted answers."""
+        """A new conversation that shares the remaining scripted answers (and the record of max_tokens)."""
         child = Scripted(shared=self.opened)
-        child.answers = self.answers
+        child.answers, child.max_tokens = self.answers, self.max_tokens
         self.opened.append(child)
         return child
+
+    @property
+    def all_turns(self):
+        return [turn for conversation in self.opened for turn in conversation.turns]
 
 
 DOCUMENT = ReviewPacket.from_json({
@@ -123,7 +131,7 @@ def test_quote_check_lists_every_quote_in_one_call_and_returns_findings():
     conversation = Scripted(changed(("U2", "replaces 72 with 24")))
     verdict = QuoteCheck().run(quote_packet(3), conversation)
     assert verdict == Verdict(False, "contradicts or replaces U2 (ref-q2): replaces 72 with 24", None, ("ref-q2",))
-    [turn] = conversation.turns
+    [turn] = conversation.all_turns
     for expected in ('Agent asked: "Is 72 hours still right?"\nUser answered: "Make it 24 hours."',
                      '[U1] agent asked: "Q?" / user answered: "answer 1"', "[U3]", '"changed"'):
         assert expected in turn
@@ -133,7 +141,7 @@ def test_quote_check_lists_every_quote_in_one_call_and_returns_findings():
 def test_quote_check_flags_only_contradictions_and_replacements():
     conversation = Scripted(changed())
     QuoteCheck().run(quote_packet(1), conversation)
-    turn = conversation.turns[0]
+    turn = conversation.all_turns[0]
     assert "contradicts or replaces" in turn and "Adding detail" in turn
     assert "narrows, widens" not in turn and "adds to" not in turn
 
@@ -144,12 +152,25 @@ def test_quote_check_no_change_passes():
 
 
 def test_quote_check_batches_in_fresh_conversations_and_keeps_numbering():
+    """Roadmap step 6 (build log #144): "A fresh Claude conversation for each quote-check batch", the first included."""
     first = Scripted(changed(), changed(("U45", "contradicts")))
     verdict = QuoteCheck(batch_size=40).run(quote_packet(45), first)
-    assert len(first.opened) == 2 and first.opened[0] is not first.opened[1]      # one conversation per batch
-    assert [len(c.turns) for c in first.opened] == [1, 1]
-    assert "[U41]" in first.opened[1].turns[0] and "[U40]" not in first.opened[1].turns[0]
+    assert len(first.opened) == 3 and first.opened[1] is not first.opened[2]      # one fresh conversation per batch
+    assert [len(c.turns) for c in first.opened] == [0, 1, 1]                     # nothing on the review's own
+    assert "[U41]" in first.opened[2].turns[0] and "[U40]" not in first.opened[2].turns[0]
     assert verdict.findings == ("ref-q45",)
+
+
+@pytest.mark.parametrize("worker_class", [FakeReviewWorker, ReviewWorker])
+def test_each_quote_check_batch_on_claude_gets_a_new_claude_session(worker_class):
+    """Roadmap step 6 (build log #144): "A fresh Claude conversation for each quote-check batch." """
+    answers = iter([changed(), changed(("U45", "contradicts"))])
+    adapter = FakeAiCliAdapter(lambda handle, prompt: next(answers))
+    conversation = ReviewWorkerConversation(worker_class(adapter))
+    verdict = QuoteCheck(batch_size=40).run(quote_packet(45), conversation)
+    assert verdict.findings == ("ref-q45",)
+    assert len(adapter.sessions) == 2 and not adapter.sessions[0].alive                # one session per batch
+    assert ["[U41]" in s.prompts[-1] for s in adapter.sessions] == [False, True]
 
 
 def test_quote_check_without_earlier_quotes_asks_nothing():
