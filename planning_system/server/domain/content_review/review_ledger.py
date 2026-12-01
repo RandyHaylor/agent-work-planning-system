@@ -57,6 +57,10 @@ class ReviewLedgerService(ReviewLedger):
         for record in self._storage.find(statuses=live, content_reference_id=content_reference_id):
             self._storage.save(dataclasses.replace(record, status=SUPERSEDED))
 
+    def rekey(self, old_key, new_key):
+        for record in self._storage.find(content_reference_id=old_key):
+            self._storage.save(dataclasses.replace(record, content_reference_id=new_key))
+
     def override(self, review_id, note):
         record = overridden(self.get(review_id), note, self._clock.now())
         self._storage.save(record)
@@ -114,4 +118,5 @@ class ReviewLedgerService(ReviewLedger):
 
 
 def _judged(judged) -> dict:
-    return {"judged_statement": judged.statement, "judged_references": tuple(judged.references)}
+    return {"judged_statement": judged.statement, "judged_references": tuple(judged.references),
+            "because": judged.because}

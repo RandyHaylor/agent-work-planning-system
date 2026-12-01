@@ -28,6 +28,11 @@ def element_type(name: str) -> ElementType:
     raise Invalid(f"unknown GSN element type {name!r}: one of {', '.join(t.value for t in ElementType)}")
 
 
+def id_prefix(gsn_type: str) -> str:
+    """The id prefix of a GSN type: G, S, Sn, C, A, J."""
+    return PREFIXES[element_type(gsn_type)]
+
+
 def relationship_type(name: str) -> RelationshipType:
     found = _RELATIONSHIPS.get((name or "").strip().lower())
     if found is None:

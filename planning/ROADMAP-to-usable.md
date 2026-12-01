@@ -41,6 +41,8 @@ Each step is done when a live maze-style run shows it working, not only when its
 - An element's id prefix changes when its type changes, or a new id is issued.
 - The review history says why a re-review happened (a child changed, or a supersede).
 - **Planners don't stop after each level (decided 2026-12-01).** User: "yes on continue AND if they have questions or approvals, they keep going if possible to do what they can that doesn't currently require answers or approvals - stopping when they hit a point they need to and gathering all answers/approvals".
+- Also: a changed Context / Assumption / Justification re-reviews the element it is in context of (same rule as "Yes, same rule").
+- *Status: built (build log #143); waiting on a live maze run.*
 
 ## 6. Earlier queue items (from the 2026-11-29 handoff)
 - A fresh Claude conversation for each quote-check batch.

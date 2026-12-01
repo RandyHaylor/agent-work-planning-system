@@ -41,6 +41,11 @@ class ReviewLedger(ABC):
         keeps its verdict and reason."""
 
     @abstractmethod
+    def rekey(self, old_key: str, new_key: str) -> None:
+        """Every record of the old element key now belongs to the new key (the element got a new id when its type
+        changed, build log #143), so its history follows it."""
+
+    @abstractmethod
     def override(self, review_id: str, note: str) -> ReviewRecord:
         """The admin overrides a failed review (roadmap step 4, build log #142): status -> overridden (no longer
         gating), verdict and reason kept, the note stored. Conflict unless the record is failed and of a gating kind;

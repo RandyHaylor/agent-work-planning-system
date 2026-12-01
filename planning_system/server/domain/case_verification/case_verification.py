@@ -11,9 +11,12 @@ from planning_system.server.domain.project_tree import ABANDONED, REVIEW, Projec
 from planning_system.server.domain.references import format_citation
 
 from .element_fingerprint import element_key, fingerprint, split_key
-from .evidence_scope import directly_supported_ids, evidence_in_scope
+from .evidence_scope import context_ids, directly_supported_ids, evidence_in_scope
 from .interface import CaseVerification
 from .types import UNREVIEWED, ElementStatus, PartHistory, ReviewHistoryEntry
+
+SUBMITTED = "submitted"                          # why a review was opened (build log #143)
+CHANGED = "changed since its last review"
 
 
 class CaseVerificationService(CaseVerification):
@@ -27,29 +30,37 @@ class CaseVerificationService(CaseVerification):
         for part in argument.parts(node_id):
             if self._latest(project_id, part.identifier, fingerprint(part)) is None:
                 key = element_key(project_id, part.identifier)
+                because = CHANGED if self._gating(project_id, part.identifier) else SUBMITTED
                 self._reviews.supersede_for(key)
-                opened.append(self._reviews.open_element(project_id, node_id, key, fingerprint(part), judged(part)))
+                opened.append(self._reviews.open_element(project_id, node_id, key, fingerprint(part),
+                                                         judged(part, because)))
         return opened + self._re_review_reliant(project_id, node_id, argument, opened)
 
     def _re_review_reliant(self, project_id, node_id, argument, opened):
-        """Re-review on submit (build log #131, #134, #136): each submitted, non-draft element of this node or of its
-        direct parent node with a part this submit opened in its direct scope (SupportedBy it) is reviewed again,
-        once: elements this submit already opened are skipped. Only parts whose own text changed count as a change;
-        a re-review does not spread further, and ancestors further up are not reviewed."""
-        opened_ids = {split_key(r.content_reference_id)[1] for r in opened}
+        """Re-review on submit (build log #131, #134, #136, #143): each submitted, non-draft element of this node or of
+        its direct parent node with a part this submit opened in its direct scope (SupportedBy it) or in its context
+        (a Context / Assumption / Justification InContextOf it) is reviewed again, once: elements this submit already
+        opened are skipped. Only parts whose own text changed count as a change; a re-review does not spread further,
+        and ancestors further up are not reviewed."""
+        opened_ids = [split_key(r.content_reference_id)[1] for r in opened]
         parent_id = self._tree.get(node_id).parent_id
         reopened = []
         for owner in (node_id,) if parent_id is None else (node_id, parent_id):
             for element in argument.parts(owner):
-                if (element.identifier in opened_ids
-                        or self._latest(project_id, element.identifier, fingerprint(element)) is None
-                        or not opened_ids & directly_supported_ids(argument.case, element)):
+                under = [i for i in opened_ids if i in directly_supported_ids(argument.case, element)]
+                context = [i for i in opened_ids if i in context_ids(argument.case, element)]
+                if (element.identifier in opened_ids or not (under or context)
+                        or self._latest(project_id, element.identifier, fingerprint(element)) is None):
                     continue
                 key = element_key(project_id, element.identifier)
                 self._reviews.supersede_for(key)
                 reopened.append(self._reviews.open_element(project_id, owner, key, fingerprint(element),
-                                                           judged(element)))
+                                                           judged(element, re_review_because(under, context))))
         return reopened
+
+    def rename(self, project_id, old_id, new_id):
+        self._reviews.rekey(element_key(project_id, old_id), element_key(project_id, new_id))
+        self._citations.replace(project_id, old_id, [])
 
     def statuses(self, argument):
         found = {}
@@ -101,9 +112,11 @@ class CaseVerificationService(CaseVerification):
             submitted = self._latest(project_id, element.identifier) is not None
             if submitted and any(c.reference_id == old_reference_id for c in evidence_in_scope(argument.case,
                                                                                             element)):
+                because = f"{old_reference_id} was superseded by {new_reference_id}"
                 opened.append(self._reviews.open_supersede(project_id, argument.node_of(element.identifier),
                                                            element_key(project_id, element.identifier),
-                                                           old_reference_id, new_reference_id, judged(element)))
+                                                           old_reference_id, new_reference_id,
+                                                           judged(element, because)))
         return opened
 
     def project_citations(self, project_id):
@@ -117,6 +130,11 @@ class CaseVerificationService(CaseVerification):
             return None
         return live[-1]
 
+    def _gating(self, project_id, element_id):
+        """Every element or supersede review the part ever had, superseded ones included."""
+        return [r for r in self._reviews.for_item(element_key(project_id, element_id))
+                if r.target_kind in GATING_KINDS]
+
     def _latest_gating(self, project_id, element_id):
         """The latest live element or supersede review of the part: what it shows."""
         live = self._live(project_id, element_id, GATING_KINDS)
@@ -127,13 +145,22 @@ class CaseVerificationService(CaseVerification):
                 if r.status != SUPERSEDED and r.target_kind in kinds]
 
 
-def judged(element) -> JudgedSubject:
-    """What a review of the element judges, as written now (build log #138); references as citations "[ref:a-b]"."""
-    return JudgedSubject(element.statement, tuple(format_citation(citation_of(r)) for r in element.references))
+def judged(element, because: str) -> JudgedSubject:
+    """What a review of the element judges, as written now (build log #138); references as citations "[ref:a-b]";
+    because: why it is opened (#143)."""
+    return JudgedSubject(element.statement, tuple(format_citation(citation_of(r)) for r in element.references),
+                         because)
+
+
+def re_review_because(under: list[str], context: list[str]) -> str:
+    """'re-review: Sn1 (under it) and C1 (its context) changed'."""
+    changed = [f"{i} (under it)" for i in under] + [f"{i} (its context)" for i in context]
+    listed = changed[0] if len(changed) == 1 else ", ".join(changed[:-1]) + " and " + changed[-1]
+    return f"re-review: {listed} changed"
 
 
 def _entry(record) -> ReviewHistoryEntry:
     superseded = record.status == SUPERSEDED
     return ReviewHistoryEntry(record.id, record.target_kind, record.verdict or record.status, superseded,
                               record.reason, record.judged_statement, tuple(record.judged_references),
-                              record.created_at, record.decided_at, record.override_note)
+                              record.created_at, record.decided_at, record.override_note, record.because)

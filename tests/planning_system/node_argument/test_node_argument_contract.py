@@ -64,6 +64,37 @@ def test_content_elements_hang_under_their_node_goal_or_another_element(world):
     assert argument.case.element("G1").undeveloped is False
 
 
+def test_the_standing_review_task_is_not_part_of_the_argument(world):
+    """Roadmap step 5 (build log #143): "The standing review task is not part of the argument." """
+    services, chain, ref = world
+    review = services.tree.create(chain[0].id, "citation review", "build", "Review claims.", labels=("review",))
+    argument = services.argument.argument(chain[0].id)
+    assert node_goal_id(review.id) not in [e.identifier for e in argument.case.elements]
+    assert argument.parts(review.id) == ()
+
+
+def test_only_goals_and_strategies_with_nothing_under_them_are_undeveloped(world):
+    """Roadmap step 5: "`undeveloped` is shown only on Goals and Strategies that really are undeveloped." """
+    services, chain, ref = world
+    node = chain[1]
+    add(services, node, "G1", "Goal", "Entries live 72 hours")
+    add(services, node, "C1", "Context", "Phones without network")
+    add(services, node, "A1", "Assumption", "Phones have storage")
+    add(services, node, "Sn1", "Solution", "The user's answer", [ref])
+    argument = services.argument.argument(chain[0].id)
+    assert {e.identifier for e in argument.case.elements if e.undeveloped} == {"G1", node_goal_id(chain[3].id)}
+
+
+def test_renaming_an_element_rewrites_its_hand_links(world):
+    """Roadmap step 5 (build log #143): a type change issues a new id; the hand links follow it."""
+    services, chain, ref = world
+    project = chain[0]
+    add(services, chain[2], "S1", "Strategy", "Argue over each walkthrough")
+    services.argument.link(project.id, "SupportedBy", "S1", node_goal_id(chain[3].id))
+    services.argument.rename_element(project.id, "S1", "S2")
+    assert [(l.source, l.target) for l in services.argument.links(project.id)] == [("S2", node_goal_id(chain[3].id))]
+
+
 def test_element_ids_are_gsn_style_and_unique_in_the_project(world):
     services, chain, ref = world
     add(services, chain[1], "G1", "Goal", "a")

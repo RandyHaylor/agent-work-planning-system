@@ -6,7 +6,7 @@ import pytest
 
 from planning_system.contract import Conflict, Forbidden, Invalid
 
-from tests.planning_system.end_to_end.gsn_world import chain, pass_all, passed_node, start
+from tests.planning_system.end_to_end.gsn_world import chain, decide_all, pass_all, passed_node, start
 from tests.planning_system.end_to_end.test_end_to_end_in_process import api, http  # noqa: F401  (fixtures)
 
 
@@ -125,9 +125,48 @@ def test_a_failed_review_and_its_reason_stay_in_the_history_after_the_fix(api, h
         ("passed", False, "element", "Entries live until the user clears them", "supported")]
 
     text = planner.brief(module["id"], "planner")["text"]
-    assert '#1 FAILED (superseded) [element] "Entries live 24 hours" no refs: no quote says 24 hours' in text
-    assert '#2 passed [element] "Entries live until the user clears them" no refs: supported' in text
+    assert ('#1 FAILED (superseded) [element: submitted] "Entries live 24 hours" no refs: no quote says 24 hours'
+            in text)
+    assert ('#2 passed [element: changed since its last review] "Entries live until the user clears them" no refs: '
+            'supported') in text
     assert "REVIEW HISTORY" not in planner.brief(module["id"], "worker")["text"]
+
+
+def _review_task(admin, project_id):
+    return next(n for n in admin.children(project_id) if "review" in n["labels"])
+
+
+def test_no_planner_or_admin_content_on_the_standing_review_task_and_it_is_not_in_the_argument(api, http):
+    """Roadmap step 5 (build log #143): "Planners and admins can't write content onto a standing review task node.";
+    "The standing review task is not part of the argument." """
+    admin, project, reviewer = start(api, http)
+    pid = project["id"]
+    review = _review_task(admin, pid)
+    planner = api.with_token(admin.mint_credential("planner", pid, None, "planner-1")["token"])
+    for client in (planner, admin):
+        with pytest.raises(Forbidden):
+            client.add_content(review["id"], "Entries live 24 hours", gsn_type="Goal")
+    assert f"N{review['id']}" not in {e["id"] for e in admin.argument_show(pid)["elements"]}
+
+
+def test_a_type_change_issues_an_id_with_the_new_prefix_and_what_hangs_under_it_follows(api, http):
+    """Roadmap step 5 (build log #143): "An element's id prefix changes when its type changes, or a new id is
+    issued." """
+    admin, project, reviewer = start(api, http)
+    module = chain(admin, reviewer, project)
+    pid = project["id"]
+    planner = api.with_token(admin.mint_credential("planner", pid, None, "planner-1")["token"])
+    planner.add_content(module["id"], "Entries are stored", gsn_type="Goal")
+    planner.add_content(module["id"], "Entries live 24 hours", gsn_type="Goal", under="G1")
+    planner.submit_node(module["id"])
+    decide_all(reviewer, pid, lambda p: (p["element_id"] != "G1", "a step of the argument", []))
+    changed = planner.replace_content(module["id"], "G1", "Argue over each storage rule", gsn_type="Strategy")
+    assert changed["item"] == "S1" and changed["element_id"] == "S1"
+    items = {i["item"]: i for i in planner.content_list(module["id"])}
+    assert "G1" not in items and items["G2"]["under"] == "S1"
+    elements = {e["id"]: e for e in admin.argument_show(pid)["elements"]}
+    assert elements["S1"]["type"] == "Strategy" and "G1" not in elements
+    assert [(h["verdict"], h["reason"]) for h in elements["S1"]["history"]] == [("failed", "a step of the argument")]
 
 
 def test_the_admin_overrides_a_failed_review_with_a_note_and_it_stops_blocking(api, http):
@@ -155,5 +194,6 @@ def test_the_admin_overrides_a_failed_review_with_a_note_and_it_stops_blocking(a
     assert element["history"][0]["override_note"] == "The user confirmed 24 hours on the call."
     assert element["history"][0]["reason"] == "no quote says 24 hours"
     text = planner.brief(module["id"], "planner")["text"]
-    assert ('#1 FAILED, OVERRIDDEN (The user confirmed 24 hours on the call.) [element] "Entries live 24 hours" '
+    assert ('#1 FAILED, OVERRIDDEN (The user confirmed 24 hours on the call.) [element: submitted] '
+            '"Entries live 24 hours" '
             'no refs: no quote says 24 hours') in text

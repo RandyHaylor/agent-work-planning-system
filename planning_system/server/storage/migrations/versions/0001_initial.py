@@ -59,6 +59,7 @@ def upgrade() -> None:
     sa.Column('judged_statement', sa.Text(), server_default='', nullable=False),
     sa.Column('judged_references', sa.JSON(), server_default='[]', nullable=False),
     sa.Column('verdict', sa.Text(), nullable=True),
+    sa.Column('because', sa.Text(), server_default='', nullable=False),
     sa.Column('override_note', sa.Text(), server_default='', nullable=False),
     sa.Column('overridden_at', sa.DateTime(timezone=True), nullable=True),
     sa.PrimaryKeyConstraint('id')

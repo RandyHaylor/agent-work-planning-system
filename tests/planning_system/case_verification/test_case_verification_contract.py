@@ -358,6 +358,57 @@ def test_only_the_direct_parent_is_re_reviewed(world):
     assert ids(opened) == sorted([node_goal_id(node.id), node_goal_id(child.id), "Sn1"])
 
 
+def test_a_changed_context_re_reviews_the_element_it_is_in_context_of(world):
+    """Build log #143 (lead's brief, same rule as "Yes, same rule"): changing a Context / Assumption / Justification
+    re-reviews the element it is InContextOf."""
+    services, stores, project, node, ref, _ = world
+    write(services, project, node, "G1", "Goal", "Entries live 72 hours")
+    write(services, project, node, "Sn1", "Solution", "The user's answer", [ref], under="G1")
+    context = write(services, project, node, "C1", "Context", "Phones without network", under="G1")
+    assumption = write(services, project, node, "A1", "Assumption", "Phones have storage")
+    services.case_verification.submit(project.id, node.id)
+    write(services, project, node, "C1", "Context", "Phones offline for days", under="G1", replaces=context.item)
+    assert ids(services.case_verification.submit(project.id, node.id)) == ["C1", "G1"]
+    write(services, project, node, "A1", "Assumption", "Phones have 1 GB free", replaces=assumption.item)
+    assert ids(services.case_verification.submit(project.id, node.id)) == sorted(["A1", node_goal_id(node.id)])
+
+
+def test_history_says_why_each_review_was_opened(world):
+    """Roadmap step 5: "The review history says why a re-review happened (a child changed, or a supersede)." """
+    services, stores, project, node, ref, quote_id = world
+    item = write(services, project, node, "G1", "Goal", "Entries live 72 hours")
+    sn1 = write(services, project, node, "Sn1", "Solution", "The user's answer", [ref], under="G1")
+    context = write(services, project, node, "C1", "Context", "Phones without network", under="G1")
+    services.case_verification.submit(project.id, node.id)
+    write(services, project, node, "Sn1", "Solution", "The user said 72 hours", [ref], "G1", sn1.item)
+    write(services, project, node, "C1", "Context", "Phones offline for days", under="G1", replaces=context.item)
+    services.case_verification.submit(project.id, node.id)
+    write(services, project, node, "G1", "Goal", "Entries live three days", replaces=item.item)
+    services.case_verification.submit(project.id, node.id)
+    newer = services.references.store_user_exchange("s-1", "Use 24 hours.", "Sure?")
+    services.case_verification.reverify_citing(project.id, quote_id, newer.id)
+    assert [h.because for h in services.case_verification.history(project.id, "G1")] == [
+        "submitted", "re-review: Sn1 (under it) and C1 (its context) changed", "changed since its last review",
+        f"{quote_id} was superseded by {newer.id}"]
+    sn1_history = services.case_verification.history(project.id, "Sn1")
+    assert [(h.kind, h.because) for h in sn1_history] == [
+        ("element", "submitted"), ("element", "changed since its last review"),
+        ("supersede", f"{quote_id} was superseded by {newer.id}")]
+
+
+def test_a_renamed_element_keeps_its_review_history(world):
+    """Build log #143: a type change issues a new id; the element's reviews and citations follow it."""
+    services, stores, project, node, ref, quote_id = world
+    write(services, project, node, "C1", "Context", "Entries live 72 hours", [ref])
+    services.case_verification.submit(project.id, node.id)
+    decide(services, project, "C1", False, "wrong type: a decision")
+    services.case_verification.rename(project.id, "C1", "G1")
+    assert [(h.verdict, h.reason) for h in services.case_verification.history(project.id, "G1")] == [
+        ("failed", "wrong type: a decision")]
+    assert services.case_verification.history(project.id, "C1") == ()
+    assert stores.element_citations.citing(quote_id) == []          # rewritten when the renamed element is stored
+
+
 # Review history (build log #138). User 2026-11-30: "So when a review fails, the REASON it fails must be added somehow
 # ... in a review history that is visible and presented to the planner/admin agent who's iterating on it."
 

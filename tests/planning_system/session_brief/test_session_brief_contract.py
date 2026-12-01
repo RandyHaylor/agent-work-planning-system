@@ -180,6 +180,18 @@ def test_4e_planner_brief_says_how_design_decisions_get_backed(env):
         assert expected in text
 
 
+def test_4f_planner_brief_says_keep_going_and_gather_questions(env):
+    """Roadmap step 5 (build log #143). User 2026-12-01: "yes on continue AND if they have questions or approvals,
+    they keep going if possible to do what they can that doesn't currently require answers or approvals - stopping
+    when they hit a point they need to and gathering all answers/approvals"."""
+    briefs, (_, _, task), _ = env
+    text = briefs.brief(task.id, PLANNER, LEVELS).text
+    for expected in ("don't stop for a go-ahead after each level", "keep doing everything you can that doesn't need",
+                     "ask all the gathered questions and approvals together"):
+        assert expected in text
+    assert "go-ahead" not in briefs.brief(task.id, WORKER, LEVELS).text
+
+
 def test_5_briefs_are_short_and_not_json(env):
     briefs, (_, _, task), _ = env
     for role in (WORKER, PLANNER):

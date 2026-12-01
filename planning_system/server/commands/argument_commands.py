@@ -145,7 +145,7 @@ def _history_entry(entry) -> dict:
             "superseded": entry.superseded, "reason": entry.reason, "statement": entry.statement,
             "references": list(entry.references), "created_at": entry.created_at.isoformat(),
             "decided_at": entry.decided_at.isoformat() if entry.decided_at else None,
-            "override_note": entry.override_note}
+            "override_note": entry.override_note, "because": entry.because}
 
 
 __all__ = ["GetProjectArgument", "LinkArgument", "SubmitNode", "UnlinkArgument"]

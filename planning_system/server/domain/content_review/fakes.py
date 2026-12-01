@@ -73,7 +73,8 @@ class FakeReviewLedger(ReviewLedger):
 
     def open_element(self, project_id, node_id, element_key, subject_version, judged):
         return self._new(project_id, node_id, element_key, subject_version=subject_version,
-                         judged_statement=judged.statement, judged_references=tuple(judged.references))
+                         judged_statement=judged.statement, judged_references=tuple(judged.references),
+                         because=judged.because)
 
     def for_item(self, content_reference_id):
         return sorted((r for r in self._records.values() if r.content_reference_id == content_reference_id),
@@ -83,7 +84,8 @@ class FakeReviewLedger(ReviewLedger):
                        against_reference_id, judged):
         return self._new(project_id, node_id, content_reference_id, target_kind="supersede",
                          replaces_reference_id=replaces_reference_id, against_reference_id=against_reference_id,
-                         judged_statement=judged.statement, judged_references=tuple(judged.references))
+                         judged_statement=judged.statement, judged_references=tuple(judged.references),
+                         because=judged.because)
 
     def open_quote_check(self, project_id, node_id, content_reference_id, new_quote_reference_id):
         return self._new(project_id, node_id, content_reference_id, target_kind="quote_check",
@@ -99,6 +101,11 @@ class FakeReviewLedger(ReviewLedger):
         for r in list(self._records.values()):
             if r.content_reference_id == content_reference_id and r.status != SUPERSEDED:
                 self._records[r.id] = dataclasses.replace(r, status=SUPERSEDED)
+
+    def rekey(self, old_key, new_key):
+        for r in list(self._records.values()):
+            if r.content_reference_id == old_key:
+                self._records[r.id] = dataclasses.replace(r, content_reference_id=new_key)
 
     def override(self, review_id, note):
         record = overridden(self.get(review_id), note, self._clock.now())

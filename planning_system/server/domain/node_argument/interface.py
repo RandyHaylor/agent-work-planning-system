@@ -4,6 +4,7 @@ a planner adds by hand, and refuses any change whose result breaks a GSN rule. I
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+from typing import Optional
 
 from .types import ArgumentLink, ProjectArgument
 
@@ -15,9 +16,16 @@ class NodeArgument(ABC):
         result before the transaction commits)."""
 
     @abstractmethod
-    def check_element(self, project_id: int, node_id: int, fields, statement: str) -> ProjectArgument:
-        """The argument with this element written to the node (in place of the stored one with its id), checked
-        before anything is stored. Invalid when it breaks a GSN rule or `under` is not an element of that node."""
+    def check_element(self, project_id: int, node_id: int, fields, statement: str,
+                      replaces: Optional[str] = None) -> ProjectArgument:
+        """The argument with this element written to the node (in place of the stored one with its id, or with the
+        id `replaces` when its id changes), checked before anything is stored. Invalid when it breaks a GSN rule or
+        `under` is not an element of that node."""
+
+    @abstractmethod
+    def rename_element(self, project_id: int, old_id: str, new_id: str) -> None:
+        """Every hand link naming old_id names new_id instead (the element got a new id when its type changed, build
+        log #143)."""
 
     @abstractmethod
     def next_element_id(self, project_id: int, gsn_type: str) -> str:

@@ -28,6 +28,9 @@ DESIGN = ("Design decisions: don't restate requirements; argue the design. Put t
           "question; their answer is captured: `planning cite-exchange <local-id>` gives the citation, and a "
           "Solution citing it backs a Goal such as \"The user approved X\". A short \"yes\" backs exactly what "
           "you proposed, nothing more.")
+PACING = ("Pace: don't stop for a go-ahead after each level; keep going. When you have questions for the user or need "
+          "their approval, keep doing everything you can that doesn't need those answers or approvals yet. Stop only "
+          "when nothing more can be done without them, then ask all the gathered questions and approvals together.")
 EVIDENCE = ("Evidence: `planning load <url-or-file>` -> reader id (for source code, test output or any file you "
             "cite line by line, add `--strategy text_passthrough` so every line is kept; the default turns HTML "
             "into its visible text); `planning search`/`planning lines` to find the lines; "
@@ -99,6 +102,7 @@ def review_history_lines(parts) -> list[str]:
                 verdict += " (superseded)"
             refs = f"refs {', '.join(review.references)}" if review.references else "no refs"
             reason = f": {one_line(review.reason, SUMMARY_CHARS)}" if review.reason.strip() else ""
-            lines.append(f'    #{number} {verdict} [{review.kind}] "{one_line(review.statement, SUMMARY_CHARS)}" '
+            kind = f"{review.kind}: {review.because}" if review.because else review.kind
+            lines.append(f'    #{number} {verdict} [{kind}] "{one_line(review.statement, SUMMARY_CHARS)}" '
                          f"{refs}{reason}")
     return lines

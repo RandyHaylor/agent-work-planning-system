@@ -1,7 +1,8 @@
 """argument_builder (private): the project's node tree -> one GSN case, built with the standalone core's CaseEditor so
 the core's structure rules check it (05-spec-gsn-node-tree.md).
 
-- every node is a Goal N<id> (statement: its goal statement, the title until one is written); an abandoned node's
+- the standing review task (label "review") is not part of the argument (roadmap step 5, build log #143);
+- every other node is a Goal N<id> (statement: its goal statement, the title until one is written); an abandoned node's
   Goal is Defeated (user: "Abandoned = Defeated");
 - every open content item with GSN fields is an element; it hangs under its `under` element or else its node's
   Goal (SupportedBy for Goal / Strategy / Solution, InContextOf for the rest);
@@ -15,7 +16,7 @@ from __future__ import annotations
 from typing import Optional
 
 from assurance_case import (AssuranceCase, CaseEditor, ElementType, RelationshipType, reference_from_dict)
-from planning_system.server.domain.project_tree import ABANDONED, CONTENT_OPEN, SIDE_TASK_LABELS
+from planning_system.server.domain.project_tree import ABANDONED, CONTENT_OPEN, REVIEW, SIDE_TASK_LABELS
 
 from .element_naming import element_type, hanging_relationship, node_goal_id, relationship_type
 from .types import PendingElement, ProjectArgument
@@ -28,7 +29,7 @@ class ArgumentBuilder:
     def build(self, project_id: int, links, pending: Optional[PendingElement] = None) -> ProjectArgument:
         """pending: an element about to be written (checked before anything is stored); it takes the place of the
         stored element with the same id."""
-        nodes = self._tree.list_nodes(project_id)
+        nodes = [n for n in self._tree.list_nodes(project_id) if REVIEW not in n.labels]   # not an argument (#143)
         editor = CaseEditor(AssuranceCase(f"project-{project_id}", f"project:{project_id}"))
         element_nodes, contents, hangings = {}, {}, []
         for node in nodes:
@@ -69,7 +70,7 @@ class ArgumentBuilder:
         for item in self._tree.content(node.id):
             if item.element is None or item.status != CONTENT_OPEN:
                 continue
-            if pending is not None and item.element.element_id == pending.fields.element_id:
+            if pending is not None and item.element.element_id in (pending.fields.element_id, pending.replaces):
                 continue
             found.append((item, item.element, self._references.get(item.reference_id, follow_superseded=False).text))
         if pending is not None and pending.node_id == node.id:

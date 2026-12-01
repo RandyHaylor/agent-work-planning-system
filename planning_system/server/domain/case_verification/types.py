@@ -31,6 +31,7 @@ class ReviewHistoryEntry:
     created_at: datetime
     decided_at: Optional[datetime]
     override_note: str = ""          # the admin overrode this failed review, saying why (build log #142)
+    because: str = ""                # why it was opened: submitted, changed, a re-review, a supersede (#143)
 
 
 @dataclass(frozen=True)

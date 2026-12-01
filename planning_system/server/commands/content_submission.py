@@ -17,7 +17,7 @@ from planning_system.contract import Forbidden, Invalid
 from planning_system.server.domain.access import ADMIN, PLANNER
 from planning_system.server.domain.case_quotes import citation_of, parse_reference
 from planning_system.server.domain.node_argument import element_type
-from planning_system.server.domain.project_tree import ElementFields
+from planning_system.server.domain.project_tree import REVIEW, ElementFields
 from planning_system.server.domain.references import citations_in, format_citation
 
 from .supersede_flow import open_quote_checks
@@ -60,11 +60,21 @@ def require_shape(principal, gsn_type: Optional[str]) -> None:
         raise Forbidden("workers write proposals (no --type); the planner or admin writes the GSN elements")
 
 
+def require_argument_node(services, node_id: int) -> None:
+    """Planners and admins write no content onto the standing review task: it is not part of the argument (roadmap
+    step 5, build log #143)."""
+    if REVIEW in services.tree.get(node_id).labels:
+        raise Forbidden(f"node {node_id} is the standing review task: it is not part of the argument and takes no "
+                        "elements; write them on the node they belong to")
+
+
 def checked_element(services, node_id: int, text: str, gsn_type: str,
                     references: Optional[Iterable[Union[str, dict]]], under: Optional[str],
-                    element_id: Optional[str] = None) -> ElementFields:
-    """The element's fields, checked before anything is stored: a known type, no citation in the text, every
-    reference ours and current and in range, and the argument with it still keeping every GSN rule."""
+                    element_id: Optional[str] = None, replaces: Optional[str] = None) -> ElementFields:
+    """The element's fields, checked before anything is stored: not on the review task, a known type, no citation in
+    the text, every reference ours and current and in range, and the argument with it still keeping every GSN rule.
+    replaces: the element's stored id when this write gives it a new one (a type change, #143)."""
+    require_argument_node(services, node_id)
     kind = element_type(gsn_type)
     if citations_in(text):
         raise Invalid("an element's text holds no citations: give the quotes as its references (--refs)")
@@ -74,7 +84,7 @@ def checked_element(services, node_id: int, text: str, gsn_type: str,
     project_id = project_of(services, node_id)
     fields = ElementFields(element_id or services.argument.next_element_id(project_id, kind.value), kind.value,
                            tuple(reference_to_dict(r) for r in parsed), under)
-    services.argument.check_element(project_id, node_id, fields, text)
+    services.argument.check_element(project_id, node_id, fields, text, replaces)
     return fields
 
 

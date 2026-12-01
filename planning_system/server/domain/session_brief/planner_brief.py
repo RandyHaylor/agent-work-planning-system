@@ -3,7 +3,7 @@ done), then what the user's messages are, then reference details labelled as bac
 Round 1 of planning/experiments/task_framing: this layout planned 5/5 where the old one built the app 5/5."""
 from __future__ import annotations
 
-from .brief_sections import (DESIGN, EVIDENCE, FAILED_REVIEW, GSN_MODEL, REVIEWED, USER_QUOTES, ancestor_lines, content_lines,
+from .brief_sections import (DESIGN, EVIDENCE, FAILED_REVIEW, GSN_MODEL, PACING, REVIEWED, USER_QUOTES, ancestor_lines, content_lines,
                              level_position, quote_lines, review_history_lines)
 from .types import BriefFacts
 
@@ -65,6 +65,7 @@ class PlannerBrief:
             "- " + DESIGN,
             f"- When node {node.id} is built, submit it (`planning nodes submit {node.id}`) and wait for its reviews "
             "(`planning wait`); when it passes, create the next level's node(s) under it and continue there.",
+            "- " + PACING,
             "- A worker sees only its own task node's content and one-line summaries of the levels above. So every "
             "task node you create must itself carry, as cited elements, each requirement and decision its worker "
             "needs (controls, libraries, how pieces connect, what done looks like); anything you leave on a higher "

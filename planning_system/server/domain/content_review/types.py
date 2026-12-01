@@ -61,6 +61,7 @@ class ReviewRecord:
     judged_statement: str = ""                   # element / supersede: the statement as it was put up for review
     judged_references: tuple[str, ...] = ()      # element / supersede: its own references then (citations "[ref:a-b]")
     verdict: Optional[str] = None                # passed | failed once decided; kept when later superseded (#138)
+    because: str = ""                            # element / supersede: why it was opened (#143)
     override_note: str = ""                      # the admin's note when it overrode this failed review (#142)
     overridden_at: Optional[datetime] = None
 
@@ -71,6 +72,7 @@ class JudgedSubject:
     so a later rewording never changes what an old review is shown to have judged."""
     statement: str
     references: tuple[str, ...] = ()             # the element's own references (citations "[ref:a-b]")
+    because: str = ""                            # why the review was opened, as the history shows it (#143)
 
 
 @dataclass(frozen=True)

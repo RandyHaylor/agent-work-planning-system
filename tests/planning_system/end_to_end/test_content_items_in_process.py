@@ -82,7 +82,9 @@ def test_only_the_author_replaces_an_item_admin_may_repair(api, http):
                                   references=[f"[{user_id}:2-2]"])
     retyped = planner.replace_content(task["id"], element["item"], "Entries live 72 hours",
                                       gsn_type="Context")
-    assert (retyped["element_id"], retyped["gsn_type"]) == ("G1", "Context")   # the id stays
+    assert (retyped["element_id"], retyped["gsn_type"]) == ("C1", "Context")   # the prefix follows the type (#143)
+    reworded = planner.replace_content(task["id"], retyped["item"], "Entries live 72 hours, always")
+    assert reworded["element_id"] == "C1"                                       # same type: the id stays
 
 
 def test_content_list_shows_each_item_with_author_gsn_fields_and_review(api, http):

@@ -1,7 +1,8 @@
 """PUT /nodes/{id}/content/{item}: only the item's author (or admin, for repair) -> the new text as a new reference.
 `item` names exactly one item: an element by its id (G1, Sn2), a proposal by its number on the node; never a reference
-id, which items with the same text share (build log #139). An element keeps its id; its type, references and `under`
-may change (a draft again until the node is resubmitted). A proposal stays a proposal. tags (free labels) None keeps the
+id, which items with the same text share (build log #139). An element keeps its id unless its type changes to one with
+another prefix: then it gets the next free id of that type and whatever named the old id follows (#143); its type,
+references and `under` may change (a draft again until the node is resubmitted). A proposal stays a proposal. tags (free labels) None keeps the
 old item's. Build log #86: agent reports are never overwritten by another agent; a planner adds its own note instead."""
 from __future__ import annotations
 
@@ -14,6 +15,7 @@ from planning_system.server.domain.project_tree import find_item
 
 from .command import WriteCommand
 from .content_submission import checked_element, content_author, stored_element, stored_proposal
+from .element_renaming import follow_new_id, id_for_type
 from .permissions import CanAddContent, Permission
 
 
@@ -41,11 +43,16 @@ class ReplaceNodeContent(WriteCommand):
             content = services.tree.replace_content(self.node_id, self.item, self.text, tags)
             return stored_proposal(services, self.node_id, content, checked)
         element = old.element
+        gsn_type = self.type or element.gsn_type
+        new_id = id_for_type(services, self.node_id, element, gsn_type)
         fields = checked_element(
-            services, self.node_id, self.text, self.type or element.gsn_type,
+            services, self.node_id, self.text, gsn_type,
             self.references if self.references is not None else element.references,
-            self.under if self.under is not None else element.under, element.element_id)
+            self.under if self.under is not None else element.under, new_id,
+            replaces=element.element_id if new_id != element.element_id else None)
         content = services.tree.replace_content(self.node_id, self.item, self.text, tags, fields)
+        if new_id != element.element_id:
+            follow_new_id(services, self.node_id, element.element_id, new_id)
         return stored_element(services, self.node_id, content)
 
     def _old_item(self, services):

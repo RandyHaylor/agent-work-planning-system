@@ -58,6 +58,12 @@ def directly_supported_ids(case: AssuranceCase, element: Element) -> set[str]:
     return {c.identifier for c in _under(case, element, (ElementType.SOLUTION,) + _CLAIMS)}
 
 
+def context_ids(case: AssuranceCase, element: Element) -> set[str]:
+    """The Context / Assumption / Justification InContextOf it (build log #143: a change to one re-reviews it)."""
+    return {c.identifier for c in case.in_context_of(element.identifier)
+            if not c.defeated and c.element_type in _CONTEXTS}
+
+
 def _under(case, element, types) -> list[Element]:
     return [c for c, _ in _under_with_route(case, element) if c.element_type in types]
 

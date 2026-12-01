@@ -201,6 +201,16 @@ def test_override_only_of_a_failed_review_and_with_a_note(make_ledger, world):
         ledger.override("rev-missing", "note")
 
 
+def test_rekey_moves_every_record_of_an_element_to_its_new_key_and_keeps_why_it_was_opened(make_ledger, world):
+    """Build log #143: a type change gives the element a new id; its history follows."""
+    ledger = make_ledger()
+    record = ledger.open_element(world["project"].id, world["node"].id, "1#C1", "v1",
+                                 JudgedSubject("TTL is 72 hours", (), "submitted"))
+    ledger.rekey("1#C1", "1#G1")
+    assert ledger.for_item("1#C1") == []
+    assert [(r.id, r.because) for r in ledger.for_item("1#G1")] == [(record.id, "submitted")]
+
+
 # supersede (build log #100): supersede reviews and the all-quotes check are records too
 def test_document_supersede_packet_compares_old_cited_lines_with_the_newer_copy(make_ledger, world):
     references = world["references"]

@@ -23,6 +23,7 @@ class PendingElement:
     node_id: int
     fields: object                   # project_tree.ElementFields
     statement: str
+    replaces: Optional[str] = None   # the stored element it takes the place of, when its id changes (#143)
 
 
 @dataclass(frozen=True)

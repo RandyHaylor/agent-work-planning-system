@@ -14,7 +14,8 @@ class CaseVerification(ABC):
         """Draft, then submit: every part of the node (its Goal, its open elements) that changed since its latest
         live element review, or never had one, gets its older reviews superseded and one new element review. Each
         submitted, non-draft element of this node or of the direct parent node with an opened part directly
-        SupportedBy it (e.g. G1 under the node's Goal, or the child's Goal) is re-reviewed the same way, once.
+        SupportedBy it (e.g. G1 under the node's Goal, or the child's Goal) or InContextOf it (a Context, Assumption or
+        Justification, build log #143) is re-reviewed the same way, once. Each record says why it was opened.
         Returns the opened records."""
 
     @abstractmethod
@@ -41,6 +42,11 @@ class CaseVerification(ABC):
     @abstractmethod
     def forget(self, project_id: int, element_id: str) -> None:
         """The element was closed: its citation rows go and its reviews are superseded."""
+
+    @abstractmethod
+    def rename(self, project_id: int, old_id: str, new_id: str) -> None:
+        """The element got a new id (its type changed, build log #143): its reviews follow it (history kept); its old
+        citation rows go (the caller records them under the new id when it stores the element)."""
 
     @abstractmethod
     def reverify_citing(self, project_id: int, old_reference_id: str, new_reference_id: str) -> list:
