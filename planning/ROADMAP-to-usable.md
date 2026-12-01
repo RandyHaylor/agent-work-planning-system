@@ -44,12 +44,12 @@ Each step is done when a live maze-style run shows it working, not only when its
 - A fresh Claude conversation for each quote-check batch.
 - Quote-check status reads "changes found", not "failed".
 - `text_passthrough` is always listed among a load's strategies.
-- **USER:** the config switches for user-quote review and document review, if they still make sense under GSN.
+- **Config switches: keep both (decided 2026-12-01).** One switch turns off the evidence check for Solutions citing user quotes, the other for Solutions citing documents. Both checks are on by default, and the argument check always runs. User: "Keep both switches". The earlier wording (2026-11-28): "The citation reviews for web or user - either can be disabled in config too but default is both enabled."
 
 ## 7. Reviewer reliability
 - Bench Gemma's per-sentence type chain on more cases, including the Sn1 "user said 72 hours" case.
 - Re-check Haiku in bulk mode.
-- **USER:** whether to ask about types without naming the one the writer presented (this removes the lean towards accepting it).
+- **Question order in the type chain (agent's call, settled by benchmark):** compare asking about the presented type first against asking neutrally, keep the better one, and log it. The user had already decided on yes/no chains for local models: "the yes/no question string is strongly proven for gemma4 and other local models".
 
 ## 8. Hand-off readiness
 - RUNNING.md is a cold start for a new agent: setup, credentials, capture hooks, the reviewer loop, and the first project.
