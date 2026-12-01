@@ -320,7 +320,7 @@ def test_10_packet_inlines_the_quotes(make_ledger, world):
     user, doc = packet.citations
     assert (user.origin, user.quoted_text) == ("user_exchange", "Use 72 hours.")
     assert user.pre_text == "How long should entries live?"
-    assert user.full_text == "How long should entries live?\nUse 72 hours."
+    assert user.full_text == "Use 72 hours."     # the user's input only; the agent's text stays in pre_text
     assert (doc.origin, doc.quoted_text, doc.pre_text, doc.full_text) == ("document", "TTL is 72 hours", "", "")
 
 

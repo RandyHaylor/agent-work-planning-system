@@ -130,7 +130,10 @@ def resolve_citation(references, citation: Citation, follow_superseded: bool = T
     except DomainError as error:            # checked at write time; kept visible if it broke since
         return ResolvedCitation(citation, "unresolvable", f"UNRESOLVABLE: {error}", "", "")
     lines = ref.text.splitlines()
-    # a stored user exchange is "<pre_text>\n<user message>": what precedes the quote is the context
-    pre_text = "\n".join(lines[:start - 1]) if ref.origin == ORIGIN_USER_EXCHANGE else ""
-    full_text = ref.text if ref.origin in USER_ORIGINS else ""
+    # a stored user exchange is "<pre_text>\n<user message>": what precedes the quote is the agent's context and
+    # the rest is the user's input; the two are kept apart so a reviewer never reads the agent's text as the user's
+    if ref.origin == ORIGIN_USER_EXCHANGE:
+        pre_text, full_text = "\n".join(lines[:start - 1]), "\n".join(lines[start - 1:])
+    else:
+        pre_text, full_text = "", ref.text if ref.origin in USER_ORIGINS else ""
     return ResolvedCitation(citation, ref.origin, quoted, pre_text, full_text, provenance_line(ref))

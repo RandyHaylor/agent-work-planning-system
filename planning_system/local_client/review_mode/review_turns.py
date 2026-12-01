@@ -249,9 +249,20 @@ def reference_block(index: int, citation: ResolvedCitation) -> str:
     lines = [f"--- reference[{index}] {citation.citation} origin={citation.origin} ---"]
     if citation.provenance:
         lines.append(f"PROVENANCE: {citation.provenance}")
-    if citation.pre_text:
-        lines.append(f"PRE-INPUT CONTEXT (what the agent had said before this user input):\n{citation.pre_text}")
+    if citation.origin == "user_exchange":
+        return "\n".join(lines + _user_exchange_lines(citation))
     if citation.full_text:
         lines.append(f"FULL ENTRY:\n{citation.full_text}")
     lines.append(f"CITED TEXT:\n{citation.quoted_text}\n")
     return "\n".join(lines)
+
+
+def _user_exchange_lines(citation: ResolvedCitation) -> list[str]:
+    lines = []
+    if citation.pre_text:
+        lines.append("PRE-INPUT CONTEXT (what the agent had said before this user input; NOT the user's words):\n"
+                     f"{citation.pre_text}\nEND OF PRE-INPUT CONTEXT")
+    if citation.full_text and citation.full_text != citation.quoted_text:
+        lines.append(f"USER INPUT (the user's own words, all of them):\n{citation.full_text}")
+    lines.append(f"CITED TEXT (the user's own words):\n{citation.quoted_text}\n")
+    return lines
