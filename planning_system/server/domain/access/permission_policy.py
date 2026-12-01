@@ -40,8 +40,8 @@ class RulePermissionPolicy(PermissionPolicy):
         if _is_admin(p):
             return True
         if p.role == PLANNER and ref.origin in USER_QUOTE_ORIGINS + CAPTURED_EVIDENCE_ORIGINS:
-            return True   # tmux test: a planner must read a freshly synced user quote to cite its lines (#153: and
-            # freshly captured evidence)
+            return True   # a planner reads any user quote or captured evidence before it is cited anywhere, so it
+            # can pick the lines to cite (build log #153)
         if ref.origin in CAPTURED_EVIDENCE_ORIGINS and p.agent_id is not None and p.agent_id == ref.owner:
             return True
         return any(self.can_read_node(p, n, ()) for n in nodes_citing_it)
