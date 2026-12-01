@@ -107,6 +107,15 @@ An agent with only RUNNING.md and the CLI help took a three.js maze project to m
 - **The planner's context reached about 380k tokens.**
 - **Claude Code's "Teach auto mode" dialog blocked the planner pane.**
 
+## 11. Evidence about our own work (direction decided 2026-12-01, design not yet worked out)
+- **The direction.** User: "We use system captured evidence as a requirement but allow quoting agent text in a node as an optional inclusion that is encouraged over paraphrasing."
+- **Why.** In the cold-start run, claims about our own work failed review. One example: "Reference is an untitled document; nothing states the source is the worker's." The reviewer couldn't see where a piece of evidence came from.
+- **To be designed with the user, one question at a time:**
+  - which evidence the system captures (test runs, commits, files at a commit) and how
+  - provenance shown on every reference
+  - how quoting an agent's text works
+  - stale evidence when the code changes
+
 ## Rules for every step
 - Requirements are the user's words. Inferences are marked as interpretations.
 - Nothing is removed unless it was asked for.
