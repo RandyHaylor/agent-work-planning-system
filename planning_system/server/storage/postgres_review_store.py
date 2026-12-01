@@ -34,12 +34,15 @@ CONTENT_REVIEWS = Table(
     Column("judged_statement", Text, nullable=False, server_default=""),   # element / supersede: as submitted
     Column("judged_references", JSON, nullable=False, server_default="[]"),
     Column("verdict", Text),                                      # passed | failed once decided (#138)
+    Column("override_note", Text, nullable=False, server_default=""),     # the admin's override note (#142)
+    Column("overridden_at", DateTime(timezone=True)),
     Index("ix_content_reviews_project_status", "project_id", "status"),
 )
 
 _FIELDS = ("id", "project_id", "node_id", "content_reference_id", "status", "reviewer", "taken_at",
            "reason", "suggested_title", "created_at", "decided_at", "target_kind", "against_reference_id",
-           "replaces_reference_id", "subject_version", "judged_statement", "verdict")
+           "replaces_reference_id", "subject_version", "judged_statement", "verdict", "override_note",
+           "overridden_at")
 _ORDER = (CONTENT_REVIEWS.c.created_at, CONTENT_REVIEWS.c.id)
 
 

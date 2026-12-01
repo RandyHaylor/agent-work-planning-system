@@ -59,6 +59,8 @@ def upgrade() -> None:
     sa.Column('judged_statement', sa.Text(), server_default='', nullable=False),
     sa.Column('judged_references', sa.JSON(), server_default='[]', nullable=False),
     sa.Column('verdict', sa.Text(), nullable=True),
+    sa.Column('override_note', sa.Text(), server_default='', nullable=False),
+    sa.Column('overridden_at', sa.DateTime(timezone=True), nullable=True),
     sa.PrimaryKeyConstraint('id')
     )
     op.create_index(op.f('ix_content_reviews_content_reference_id'), 'content_reviews', ['content_reference_id'], unique=False)

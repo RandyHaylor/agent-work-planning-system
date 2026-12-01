@@ -5,8 +5,8 @@ from datetime import timedelta
 
 import pytest
 
-from planning_system.contract import Conflict, NotFound
-from planning_system.server.domain.content_review import (FAILED, PASSED, PENDING, SUPERSEDED, TAKEN,
+from planning_system.contract import Conflict, Invalid, NotFound
+from planning_system.server.domain.content_review import (FAILED, OVERRIDDEN, PASSED, PENDING, SUPERSEDED, TAKEN,
                                                           JudgedSubject, ReviewLedgerService, ReviewSubject,
                                                           Verdict)
 from planning_system.server.domain.references import citations_in
@@ -159,6 +159,46 @@ def test_9g_blocking_in_project_is_pending_taken_and_failed(make_ledger, world):
     ledger.submit(other.id, "a", Verdict(True, "ok"))
     assert [r.id for r in ledger.blocking_in_project(world["project"].id)] == [record.id]
     assert ledger.get(other.id).status == PASSED
+
+
+# admin override (roadmap step 4, build log #142)
+def test_override_marks_a_failed_review_overridden_keeps_verdict_reason_and_note_and_stops_gating(make_ledger,
+                                                                                                    world):
+    ledger = make_ledger()
+    record = open_one(ledger, world)
+    ledger.take_next(world["project"].id, "a")
+    ledger.submit(record.id, "a", Verdict(False, "quote does not say 72"))
+    overridden = ledger.override(record.id, "the user confirmed 72 hours by phone")
+    assert overridden.status == OVERRIDDEN and overridden.verdict == FAILED
+    assert overridden.reason == "quote does not say 72"
+    assert overridden.override_note == "the user confirmed 72 hours by phone"
+    assert overridden.overridden_at is not None
+    assert ledger.get(record.id) == overridden
+    assert ledger.blocking_in_project(world["project"].id) == []
+    ledger.supersede_for(world["content"].reference_id)                # a later submit replaces it as usual
+    assert ledger.get(record.id).status == SUPERSEDED
+    assert ledger.get(record.id).override_note == "the user confirmed 72 hours by phone"
+
+
+def test_override_only_of_a_failed_review_and_with_a_note(make_ledger, world):
+    ledger = make_ledger()
+    record = open_one(ledger, world)
+    with pytest.raises(Conflict):
+        ledger.override(record.id, "note")                            # pending
+    ledger.take_next(world["project"].id, "a")
+    ledger.submit(record.id, "a", Verdict(True, "ok"))
+    with pytest.raises(Conflict):
+        ledger.override(record.id, "note")                            # passed
+    failed = open_one(ledger, world)
+    ledger.take_next(world["project"].id, "a")
+    ledger.submit(failed.id, "a", Verdict(False, "no"))
+    with pytest.raises(Invalid):
+        ledger.override(failed.id, "   ")
+    ledger.override(failed.id, "ok by admin")
+    with pytest.raises(Conflict):
+        ledger.override(failed.id, "again")                           # already overridden
+    with pytest.raises(NotFound):
+        ledger.override("rev-missing", "note")
 
 
 # supersede (build log #100): supersede reviews and the all-quotes check are records too

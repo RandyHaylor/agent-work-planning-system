@@ -87,6 +87,16 @@ def test_judged_subject_and_kept_verdict_round_trip(review_store):
     assert (plain.judged_statement, plain.judged_references, plain.verdict) == ("", (), None)
 
 
+def test_override_note_round_trips(review_store):
+    """The admin's override (build log #142)."""
+    over = record("rev-o", status="overridden", verdict=FAILED, reason="no", override_note="user confirmed",
+                  overridden_at=T0)
+    review_store.add(over)
+    review_store.add(record("rev-plain"))
+    assert review_store.get("rev-o") == over
+    assert (review_store.get("rev-plain").override_note, review_store.get("rev-plain").overridden_at) == ("", None)
+
+
 def test_ledger_stores_the_verdicts_reviewer():
     ledger = ReviewLedgerService(InMemoryReviewStorage(), None, None, TickingClock(), None, None)
     ledger._storage.add(record("rev-l", status=TAKEN, reviewer="r1", taken_at=T0))

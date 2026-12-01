@@ -136,4 +136,4 @@ def _entry(record) -> ReviewHistoryEntry:
     superseded = record.status == SUPERSEDED
     return ReviewHistoryEntry(record.id, record.target_kind, record.verdict or record.status, superseded,
                               record.reason, record.judged_statement, tuple(record.judged_references),
-                              record.created_at, record.decided_at)
+                              record.created_at, record.decided_at, record.override_note)

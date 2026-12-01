@@ -239,6 +239,7 @@ class FakePlanningServer:
             ("GET", f"/reviews/{rid}", True, lambda p, b, q, i: self.reviews[i]),
             ("POST", f"/reviews/{rid}/verdict", True, self._submit_verdict),
             ("POST", f"/reviews/{rid}/release", True, self._release_review),
+            ("POST", f"/reviews/{rid}/override", True, self._override_review),
             ("GET", "/guidance/templates", True, lambda p, b, q: ["Planner", "Worker"]),
             ("GET", "/guidance/rules", True, lambda p, b, q: []),
             ("GET", f"/guidance/{rid}", True, lambda p, b, q, role: {
@@ -393,6 +394,18 @@ class FakePlanningServer:
     def _release_review(self, principal, body, query, review_id):
         record = self._held(principal, review_id)
         record.update(status="pending", reviewer=None, taken_at=None)
+        return record
+
+    def _override_review(self, principal, body, query, review_id):
+        if principal["role"] != "admin":
+            raise _Status(403, "admin only")
+        record = self.reviews[review_id]
+        if record["status"] != "failed":
+            raise _Status(409, "only a failed review can be overridden")
+        if not str(body.get("note", "")).strip():
+            raise _Status(422, "an override needs a note")
+        record.update(status="overridden", override_note=body["note"].strip(),
+                      overridden_at="2026-11-25T03:00:00+00:00")
         return record
 
 
@@ -624,6 +637,9 @@ class FakePlanningApiClient(PlanningApiClientInterface):
 
     def release_review(self, review_id):
         return self._call("POST", f"/reviews/{review_id}/release")
+
+    def override_review(self, review_id, note):
+        return self._call("POST", f"/reviews/{review_id}/override", {"note": note})
 
     def halt_server(self, project_id=None, reason=""):
         return self._call("POST", "/admin/halt", {"project_id": project_id, "reason": reason})

@@ -207,6 +207,10 @@ class PlanningApiClientInterface(ABC):
     @abstractmethod
     def release_review(self, review_id: str) -> dict: ...              # POST /reviews/{id}/release
 
+    @abstractmethod
+    def override_review(self, review_id: str, note: str) -> dict:
+        """POST /reviews/{id}/override {note}: admin only; a failed review stops gating (build log #142)."""
+
     # server halt (admin; build log #68). While halted every write and review hand-out raises Halted (423).
     @abstractmethod
     def halt_server(self, project_id: Optional[int] = None, reason: str = "") -> dict:

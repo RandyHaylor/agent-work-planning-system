@@ -217,6 +217,7 @@ New permission rules in `access` (pure): `CanReviewProject(project_id)` = worker
 - `planning review serve --project ID [--backend local_llm|claude_code|pi] [--model MODEL] [--poll-seconds 5] [--once]` — runs `ReviewModeLoop` with the task's worker token (the task runner already puts `PLANNING_TOKEN` in a started session's environment; started by hand it reads the token from the normal client credential store).
 - `planning review list --project ID [--status pending|taken|passed|failed|superseded] [--node ID]`
 - `planning review show REVIEW_ID`
+- `planning review override REVIEW_ID --note "..."` (admin only, POST /reviews/{id}/override; build log #142, see 05-spec-gsn-node-tree.md "Admin override")
 
 The planner starts review mode like any task: `planning task start <review task id>` may launch `planning review serve` instead of a harness session when the task is labelled `review` (task_runner change: one branch on the label, choosing the launch command).
 

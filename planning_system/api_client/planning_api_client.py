@@ -211,6 +211,9 @@ class PlanningApiClient(PlanningApiClientInterface):
     def release_review(self, review_id):
         return self._call("POST", f"/reviews/{review_id}/release")
 
+    def override_review(self, review_id, note):
+        return self._call("POST", f"/reviews/{review_id}/override", {"note": note})
+
     # server halt (build log #68)
     def halt_server(self, project_id=None, reason=""):
         return self._call("POST", "/admin/halt", {"project_id": project_id, "reason": reason})

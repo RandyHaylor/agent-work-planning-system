@@ -33,6 +33,7 @@ Each step is done when a live maze-style run shows it working, not only when its
 ## 4. Admin override of failed reviews
 - Already agreed: "Always on + admin override".
 - `planning review override <review> --note ...` is for the admin only. The review is marked overridden, the note is kept in its history, and it stops blocking.
+- *Status: built (build log #142); waiting on a live maze run.*
 
 ## 5. Smaller fixes found in runs 1-2
 - Planners and admins can't write content onto a standing review task node.

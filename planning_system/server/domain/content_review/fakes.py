@@ -9,6 +9,7 @@ from datetime import datetime, timedelta, timezone
 from planning_system.errors import Conflict, NotFound
 
 from .interface import ReviewLedger
+from .override_rule import overridden
 from .ports import Clock, ReviewStoragePort
 from .review_packet_builder import ReviewPacketBuilder
 from .types import (BLOCKING_STATUSES, DEFAULT_LEASE, FAILED, GATING_KINDS, PASSED, PENDING,
@@ -98,6 +99,11 @@ class FakeReviewLedger(ReviewLedger):
         for r in list(self._records.values()):
             if r.content_reference_id == content_reference_id and r.status != SUPERSEDED:
                 self._records[r.id] = dataclasses.replace(r, status=SUPERSEDED)
+
+    def override(self, review_id, note):
+        record = overridden(self.get(review_id), note, self._clock.now())
+        self._records[record.id] = record
+        return record
 
     def get(self, review_id):
         if review_id not in self._records:

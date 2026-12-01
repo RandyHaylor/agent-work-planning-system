@@ -142,6 +142,10 @@ class VerdictBody(BaseModel):
     reviewed_with: Optional[ReviewedWithBody] = None     # which reviewer produced it (build log #70)
 
 
+class OverrideBody(BaseModel):
+    note: str                                            # why the admin overrides the failed review (build log #142)
+
+
 def _run(runner, command, principal: Optional[Principal], shape: Callable[[Any], Any] = to_json) -> Any:
     return to_json(shape(runner.run(command, principal)))
 
@@ -380,4 +384,9 @@ def submit_review_verdict(review_id: str, body: VerdictBody, principal: Principa
 @router.post("/reviews/{review_id}/release")
 def release_review(review_id: str, principal: Principal = Who, runner=Runner):
     return _run(runner, C.ReleaseReview(review_id), principal)
+
+
+@router.post("/reviews/{review_id}/override")
+def override_review(review_id: str, body: OverrideBody, principal: Principal = Who, runner=Runner):
+    return _run(runner, C.OverrideReview(review_id, body.note), principal)
 

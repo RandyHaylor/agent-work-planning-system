@@ -131,6 +131,7 @@ CASES = [
     ("POST", "/reviews/rev-1/verdict", {"passed": False, "reason": "r", "suggested_title": "t"}, None,
      C.SubmitReviewVerdict("rev-1", False, "r", "t")),
     ("POST", "/reviews/rev-1/release", None, None, C.ReleaseReview("rev-1")),
+    ("POST", "/reviews/rev-1/override", {"note": "user confirmed"}, None, C.OverrideReview("rev-1", "user confirmed")),
     ("POST", "/reviews/rev-1/verdict", {"passed": False, "reason": "r", "findings": ["ref-a"]}, None,
      C.SubmitReviewVerdict("rev-1", False, "r", None, ("ref-a",))),
     ("POST", "/reviews/rev-1/verdict", {"passed": True, "reason": "r", "reviewed_with": {
@@ -296,9 +297,11 @@ SAMPLE_ARGS = {
     "supersede_reference": (1, "ref-a", "ref-b"),
     "list_reviews": (1,), "get_review": ("rev-1",), "take_review": (1,),
     "submit_review_verdict": ("rev-1", True, "ok"), "release_review": ("rev-1",),
+    "override_review": ("rev-1", "user confirmed"),
     "halt_server": (4, "stop"), "unhalt_server": (4,), "halt_status": (),
 }
-REVIEW_METHODS = {"list_reviews", "get_review", "take_review", "submit_review_verdict", "release_review"}
+REVIEW_METHODS = {"list_reviews", "get_review", "take_review", "submit_review_verdict", "release_review",
+                  "override_review"}
 
 
 def test_api_client_route_table_matches_the_server(server):

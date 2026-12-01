@@ -12,7 +12,7 @@ UNREVIEWED = "unreviewed"
 class ElementStatus:
     """The verification of one part: its latest live review, and whether it changed since it was submitted."""
     element_id: str
-    status: str                      # pending | taken | passed | failed | unreviewed
+    status: str                      # pending | taken | passed | failed | overridden | unreviewed
     review_id: Optional[str] = None
     reason: str = ""
     draft: bool = True               # never submitted, or its type, statement or references changed since
@@ -30,6 +30,7 @@ class ReviewHistoryEntry:
     references: tuple                # tuple[str, ...]: its own references then (citations "[ref:a-b]")
     created_at: datetime
     decided_at: Optional[datetime]
+    override_note: str = ""          # the admin overrode this failed review, saying why (build log #142)
 
 
 @dataclass(frozen=True)

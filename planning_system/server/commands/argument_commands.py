@@ -144,7 +144,8 @@ def _history_entry(entry) -> dict:
     return {"review_id": entry.review_id, "kind": entry.kind, "verdict": entry.verdict,
             "superseded": entry.superseded, "reason": entry.reason, "statement": entry.statement,
             "references": list(entry.references), "created_at": entry.created_at.isoformat(),
-            "decided_at": entry.decided_at.isoformat() if entry.decided_at else None}
+            "decided_at": entry.decided_at.isoformat() if entry.decided_at else None,
+            "override_note": entry.override_note}
 
 
 __all__ = ["GetProjectArgument", "LinkArgument", "SubmitNode", "UnlinkArgument"]

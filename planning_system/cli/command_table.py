@@ -136,9 +136,13 @@ COMMANDS: tuple[CommandSpec, ...] = (
         Arg("--poll-seconds", "poll_seconds", "float", default=5.0), Arg("--once", "once", "flag"))),
     CommandSpec(("review", "list"), TARGET_API, "list_reviews", (
         Arg("--project", "project_id", "int", required=True),
-        Arg("--status", "status", help="pending | taken | passed | failed | superseded"),
+        Arg("--status", "status", help="pending | taken | passed | failed | overridden | superseded"),
         Arg("--node", "node_id", "int"))),
     CommandSpec(("review", "show"), TARGET_API, "get_review", (Arg("review_id", "review_id"),)),
+    # admin only (build log #142): a failed review stops gating; the note stays in the element's review history
+    CommandSpec(("review", "override"), TARGET_API, "override_review", (
+        Arg("review_id", "review_id"),
+        Arg("--note", "note", required=True, help="why the failed review is overridden (kept in its history)"))),
     # the client's review log (build log #70): every turn, raw answer, timing and verdict of each review
     CommandSpec(("review", "log"), TARGET_LOCAL, "review_log", (
         Arg("--review", "review_id", help="only this review's records"),

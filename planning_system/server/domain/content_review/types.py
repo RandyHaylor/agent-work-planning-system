@@ -8,7 +8,8 @@ from typing import Optional
 from planning_system.server.domain.references import Citation
 
 PENDING, TAKEN, PASSED, FAILED, SUPERSEDED = "pending", "taken", "passed", "failed", "superseded"
-STATUSES = (PENDING, TAKEN, PASSED, FAILED, SUPERSEDED)
+OVERRIDDEN = "overridden"            # a failed review the admin overrode, with a note (roadmap step 4, #142)
+STATUSES = (PENDING, TAKEN, PASSED, FAILED, OVERRIDDEN, SUPERSEDED)
 BLOCKING_STATUSES = frozenset({PENDING, TAKEN, FAILED})   # no new node in the project with these (log #99)
 DEFAULT_LEASE = timedelta(minutes=10)
 
@@ -60,6 +61,8 @@ class ReviewRecord:
     judged_statement: str = ""                   # element / supersede: the statement as it was put up for review
     judged_references: tuple[str, ...] = ()      # element / supersede: its own references then (citations "[ref:a-b]")
     verdict: Optional[str] = None                # passed | failed once decided; kept when later superseded (#138)
+    override_note: str = ""                      # the admin's note when it overrode this failed review (#142)
+    overridden_at: Optional[datetime] = None
 
 
 @dataclass(frozen=True)

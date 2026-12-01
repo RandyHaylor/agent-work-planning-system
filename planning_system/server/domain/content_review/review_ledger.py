@@ -11,6 +11,7 @@ from typing import Callable
 from planning_system.errors import Conflict, NotFound
 
 from .interface import ReviewLedger
+from .override_rule import overridden
 from .ports import Clock, ReviewStoragePort
 from .review_packet_builder import ReviewPacketBuilder
 from .types import (BLOCKING_STATUSES, DEFAULT_LEASE, PENDING, PASSED, FAILED, STATUSES,
@@ -55,6 +56,11 @@ class ReviewLedgerService(ReviewLedger):
         live = [s for s in STATUSES if s != SUPERSEDED]
         for record in self._storage.find(statuses=live, content_reference_id=content_reference_id):
             self._storage.save(dataclasses.replace(record, status=SUPERSEDED))
+
+    def override(self, review_id, note):
+        record = overridden(self.get(review_id), note, self._clock.now())
+        self._storage.save(record)
+        return record
 
     def get(self, review_id):
         record = self._storage.get(review_id)

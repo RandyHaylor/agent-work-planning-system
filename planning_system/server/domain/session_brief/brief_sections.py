@@ -93,6 +93,8 @@ def review_history_lines(parts) -> list[str]:
         lines.append(f"- {part.element}:")
         for number, review in enumerate(part.reviews, 1):
             verdict = "FAILED" if review.verdict == "failed" else review.verdict
+            if review.override_note:
+                verdict += f", OVERRIDDEN ({one_line(review.override_note, SUMMARY_CHARS)})"
             if review.superseded and review.verdict != "superseded":
                 verdict += " (superseded)"
             refs = f"refs {', '.join(review.references)}" if review.references else "no refs"

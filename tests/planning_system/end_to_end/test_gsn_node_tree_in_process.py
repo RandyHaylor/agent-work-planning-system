@@ -4,7 +4,7 @@ findings support something only through an explicit link; an escalation that dis
 abandoned node is Defeated; undeveloped is a state; `argument show` loads every element's quotes."""
 import pytest
 
-from planning_system.contract import Conflict, Invalid
+from planning_system.contract import Conflict, Forbidden, Invalid
 
 from tests.planning_system.end_to_end.gsn_world import chain, pass_all, passed_node, start
 from tests.planning_system.end_to_end.test_end_to_end_in_process import api, http  # noqa: F401  (fixtures)
@@ -128,3 +128,32 @@ def test_a_failed_review_and_its_reason_stay_in_the_history_after_the_fix(api, h
     assert '#1 FAILED (superseded) [element] "Entries live 24 hours" no refs: no quote says 24 hours' in text
     assert '#2 passed [element] "Entries live until the user clears them" no refs: supported' in text
     assert "REVIEW HISTORY" not in planner.brief(module["id"], "worker")["text"]
+
+
+def test_the_admin_overrides_a_failed_review_with_a_note_and_it_stops_blocking(api, http):
+    """Roadmap step 4 (build log #142). User: "Always on + admin override"; `planning review override <review> --note
+    ...` is for the admin only; the review is marked overridden, the note is kept in its history, it stops blocking."""
+    admin, project, reviewer = start(api, http)
+    module = chain(admin, reviewer, project)
+    pid = project["id"]
+    planner = api.with_token(admin.mint_credential("planner", pid, None, "planner-1")["token"])
+    planner.add_content(module["id"], "Entries live 24 hours", gsn_type="Goal")
+    planner.submit_node(module["id"])
+    taken = reviewer.take(pid).json()
+    reviewer.verdict(taken["review_id"], False, "no quote says 24 hours")
+    pass_all(reviewer, pid)
+    with pytest.raises(Conflict):
+        planner.create_node(module["id"], "Other", "build", "Other work.")      # the failed review blocks
+
+    with pytest.raises(Forbidden):
+        planner.override_review(taken["review_id"], "I say so")                 # admin only
+    overridden = admin.override_review(taken["review_id"], "The user confirmed 24 hours on the call.")
+    assert (overridden["status"], overridden["verdict"]) == ("overridden", "failed")
+    assert planner.create_node(module["id"], "Other", "build", "Other work.")["title"] == "Other"
+
+    element = {e["id"]: e for e in admin.argument_show(pid)["elements"]}["G1"]
+    assert element["history"][0]["override_note"] == "The user confirmed 24 hours on the call."
+    assert element["history"][0]["reason"] == "no quote says 24 hours"
+    text = planner.brief(module["id"], "planner")["text"]
+    assert ('#1 FAILED, OVERRIDDEN (The user confirmed 24 hours on the call.) [element] "Entries live 24 hours" '
+            'no refs: no quote says 24 hours') in text

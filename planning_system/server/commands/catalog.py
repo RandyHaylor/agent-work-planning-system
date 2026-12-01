@@ -23,6 +23,7 @@ from .list_ready_children import ListReadyChildren
 from .get_review import GetReview
 from .get_session_brief import GetSessionBrief
 from .list_reviews import ListReviews
+from .override_review import OverrideReview
 from .release_review import ReleaseReview
 from .submit_review_verdict import SubmitReviewVerdict
 from .take_review import TakeReview
@@ -87,6 +88,7 @@ CORE_ROUTES = {
     ("GET", "/reviews/{review_id}"): GetReview,
     ("POST", "/reviews/{review_id}/verdict"): SubmitReviewVerdict,
     ("POST", "/reviews/{review_id}/release"): ReleaseReview,
+    ("POST", "/reviews/{review_id}/override"): OverrideReview,               # build log #142
 }
 
 REFERENCE_ROUTES = {
