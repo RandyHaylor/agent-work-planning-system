@@ -14,6 +14,7 @@ class HeadlessSessionSpec:
     allowed_tools: tuple[str, ...] = ()
     allowed_read_paths: tuple[Path, ...] = ()
     model: Optional[str] = None
+    resume_session_id: Optional[str] = None  # continue this earlier harness session (roadmap step 12)
 
 
 @dataclass(frozen=True)

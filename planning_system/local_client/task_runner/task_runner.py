@@ -4,6 +4,7 @@ from __future__ import annotations
 import os
 import signal
 from dataclasses import replace
+from datetime import datetime, timezone
 from typing import Callable, Optional
 
 from ..harness_adapters import PersistentReviewerSessionHandle
@@ -17,24 +18,28 @@ from .types import RunningSession, TaskStartRequest
 class TaskRunner(TaskRunnerInterface):
 
     def __init__(self, launcher: TaskSessionLauncher, registry: RunningSessionsRegistryInterface,
-                 launch_guard: Optional[Callable[[], None]] = None, start_gate: Optional[TaskGapGate] = None):
+                 launch_guard: Optional[Callable[[], None]] = None, start_gate: Optional[TaskGapGate] = None,
+                 now: Callable[[], datetime] = lambda: datetime.now(timezone.utc)):
         """launch_guard: raises to refuse a start (a halted client, build log #68); start_gate: the task's gap check
         (roadmap step 12), raises TaskStartRefused while it has gaps."""
         self._launcher = launcher
         self._registry = registry
         self._launch_guard = launch_guard or (lambda: None)
         self._start_gate = start_gate
+        self._now = now
         self._handles: dict[str, PersistentReviewerSessionHandle] = {}
 
     def start_task(self, request: TaskStartRequest) -> str:
         self._launch_guard()
         if self._start_gate is not None:
             self._start_gate.check(request)
-        handle = self._launcher.launch(request)
+        previous = next((s for s in self._registry.all() if s.agent_id == request.agent_id), None)
+        handle = self._launcher.launch(request, previous)
         self._handles[request.agent_id] = handle
         self._registry.record(RunningSession(request.agent_id, request.node_id, request.role,
                                              str(request.working_directory), getattr(handle, "pid", None),
-                                             harness_session_id=handle.session_id))
+                                             harness_session_id=handle.session_id,
+                                             started_at=self._now().isoformat()))
         return handle.session_id
 
     def stop_task(self, agent_id: str) -> None:

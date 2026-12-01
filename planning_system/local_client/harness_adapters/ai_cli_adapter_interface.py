@@ -59,6 +59,11 @@ class AiCliAdapterInterface(ABC):
         self, spec: HeadlessSessionSpec
     ) -> PersistentReviewerSessionHandle: ...
 
+    # Roadmap step 12: a worker whose escalation was answered resumes its earlier session when it still exists.
+    @abstractmethod
+    def session_available(self, session_id: str) -> bool:
+        """True when the harness can still resume that earlier session (its transcript exists)."""
+
     # Build log #153: an agent's own words, captured word for word as agent_text evidence.
     @abstractmethod
     def session_messages(self, session_id: str) -> list[str]:

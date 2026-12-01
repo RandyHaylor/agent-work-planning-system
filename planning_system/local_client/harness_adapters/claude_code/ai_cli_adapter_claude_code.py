@@ -387,6 +387,12 @@ class ClaudeCodeAdapter(AiCliAdapterInterface):
 
         return ClaudeCodeHeadlessSessionHandle(spec, self._session_logs_directory)
 
+    def session_available(self, session_id: str) -> bool:
+        """Claude Code keeps each session's transcript at <config dir>/projects/<cwd slug>/<session id>.jsonl (config
+        dir: $CLAUDE_CONFIG_DIR, else ~/.claude); `--resume` needs it."""
+        config_dir = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude")
+        return any((config_dir / "projects").glob(f"*/{session_id}.jsonl"))
+
     def session_messages(self, session_id: str) -> list[str]:
         """Each assistant event's text blocks of the session's stream-json log (the file the headless handle
         writes), one message per event; the final `result` event repeats the last one and is skipped."""

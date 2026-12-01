@@ -51,7 +51,12 @@ def task_start_request(arguments: dict, api) -> dict:
                                         Path(arguments["working_directory"]),
                                         allowed_tools=tuple(arguments.get("allowed_tools") or ()),
                                         model=arguments.get("model"),
-                                        gap_check_wait_seconds=arguments.get("gap_check_wait_seconds") or 600.0)}
+                                        **_given(arguments, "gap_check_wait_seconds", "resume_max_age_hours"))}
+
+
+def _given(arguments: dict, *names: str) -> dict:
+    """Only the options set (0 included); the rest keep TaskStartRequest's defaults."""
+    return {name: arguments[name] for name in names if arguments.get(name) is not None}
 
 
 def load_source(arguments: dict, api) -> dict:

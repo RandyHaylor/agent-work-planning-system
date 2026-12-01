@@ -240,6 +240,14 @@ def test_1_task_start_builds_request(harness):
     assert arguments["request"] == TaskStartRequest(3, "a1", "planner", "wt", Path("/w"))
 
 
+def test_task_start_passes_the_gap_check_wait_and_the_resume_age_zero_included(harness):
+    """Roadmap step 12: --gap-check-wait and --resume-max-age-hours (0 = never resume)."""
+    assert harness.run("task", "start", "3", "--agent", "a1", "--token", "wt", "--dir", "/w", "--gap-check-wait",
+                       "30", "--resume-max-age-hours", "0") == 0
+    request = harness.local.calls[0][1]["request"]
+    assert (request.gap_check_wait_seconds, request.resume_max_age_hours) == (30.0, 0.0)
+
+
 def test_task_start_reads_the_worker_token_from_a_file(harness, tmp_path):
     """Roadmap step 9: the planner printed a worker token. `--token-file` keeps it off the command line (#148)."""
     token_file = tmp_path / "tokens" / "w.token"

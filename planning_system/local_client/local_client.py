@@ -134,7 +134,8 @@ def build_local_client(settings: ClientSettings) -> LocalClientInterface:
     from .review_mode import ReviewerBackendFactory, ReviewModeLoop, load_reviewer_profiles
     from .review_mode.review_log import ReviewLogFile
     from .review_worker import ReviewWorker
-    from .task_runner import RunningSessionsRegistry, TaskGapGate, TaskRunner, TaskSessionLauncher
+    from .task_runner import (RunningSessionsRegistry, TaskContinuation, TaskGapGate, TaskRunner,
+                              TaskSessionLauncher)
 
     paths = ClientPaths.from_environment()
     api = PlanningApiClient(settings)
@@ -143,8 +144,8 @@ def build_local_client(settings: ClientSettings) -> LocalClientInterface:
                           process_tracker=tracker)
     cache = JsonlExchangeCache(paths.exchange_cache_file)
     registry = RunningSessionsRegistry(paths.running_sessions_file)
-    task_runner = TaskRunner(TaskSessionLauncher(api, adapter, settings), registry, tracker.ensure_not_halted,
-                             start_gate=TaskGapGate(api))
+    task_runner = TaskRunner(TaskSessionLauncher(api, adapter, settings, continuation=TaskContinuation(api, adapter)),
+                             registry, tracker.ensure_not_halted, start_gate=TaskGapGate(api))
     quote_key = StoredQuoteKey(client_credentials_for(paths.home, os.environ))
     return LocalClient(
         task_runner=task_runner,

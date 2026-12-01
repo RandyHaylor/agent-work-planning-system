@@ -126,8 +126,10 @@ def _task_start_request(arguments: dict, api) -> dict:
     token = Path(arguments["token_file"]).read_text().strip() if arguments.get("token_file") else arguments["token"]
     if not token:
         raise _UsageError("no worker token")
+    options = {name: arguments[name] for name in ("gap_check_wait_seconds", "resume_max_age_hours")
+               if arguments.get(name) is not None}
     return {"request": TaskStartRequest(arguments["node_id"], arguments["agent_id"], arguments["role"] or "worker",
-                                        token, Path(arguments["working_directory"]))}
+                                        token, Path(arguments["working_directory"]), **options)}
 
 
 def _without_token_file(arguments: dict, api) -> dict:

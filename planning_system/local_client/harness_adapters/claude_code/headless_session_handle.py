@@ -30,11 +30,13 @@ class ClaudeCodeHeadlessSessionHandle(ClaudeCodeReviewerSessionHandleViaResume):
     session's id, which claude refuses as "already in use". The NDJSON log stays one file per agent id."""
 
     def __init__(self, spec: HeadlessSessionSpec, session_logs_directory: Path):
+        """spec.resume_session_id: continue that earlier session (`--resume`) instead of a new one (roadmap step 12:
+        a worker whose escalation was answered)."""
         super().__init__(
-            reviewer_session_id=str(uuid.uuid4()),
+            reviewer_session_id=spec.resume_session_id or str(uuid.uuid4()),
             allowed_tool_names=list(spec.allowed_tools),
             allowed_read_paths=[str(path) for path in spec.allowed_read_paths],
-            priming_already_done=False,
+            priming_already_done=spec.resume_session_id is not None,
             reviewer_model_name=spec.model or "",
         )
         self._working_directory = str(spec.working_directory)

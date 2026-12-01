@@ -18,6 +18,7 @@ class TaskStartRequest:
     allowed_tools: tuple[str, ...] = ()
     model: Optional[str] = None       # e.g. "haiku"; None = the harness default
     gap_check_wait_seconds: float = 600.0   # a worker: how long to wait for its gap check's decision (step 12)
+    resume_max_age_hours: float = 24.0      # an answered escalation resumes an earlier session up to this old
 
 
 SESSION_TASK = "task"               # a headless task session (`planning task start`)
@@ -32,7 +33,8 @@ class RunningSession:
     agent_id is the row key (task: the agent id; others: "<kind>-<pid>"). node_id: the task node; for a review loop
     the project it reviews; 0 for a reviewer process. process_group: pid leads its own process group (kill the
     group); False = kill only that pid (a review loop runs in the caller's group). harness_session_id: the harness's
-    own id of a task's latest session (Claude: the `--session-id` UUID, fresh per start)."""
+    own id of a task's latest session (Claude: the `--session-id` UUID, fresh per start, or the resumed one);
+    started_at: when that start was (UTC ISO), so an answered escalation resumes only a recent session (step 12)."""
     agent_id: str
     node_id: int
     role: str
@@ -42,3 +44,4 @@ class RunningSession:
     kind: str = SESSION_TASK
     process_group: bool = True
     harness_session_id: Optional[str] = None
+    started_at: Optional[str] = None

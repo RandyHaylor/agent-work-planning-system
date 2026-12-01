@@ -9,8 +9,9 @@ from planning_system.api_client import ClientSettings, PlanningApiClientInterfac
 from planning_system.api_client.types import ENV_CA_CERT, ENV_TOKEN, ENV_URL
 
 from ..harness_adapters import AiCliAdapterInterface, HeadlessSessionSpec, PersistentReviewerSessionHandle
+from .task_continuation import TaskContinuation
 from .task_workspace import GitTaskWorkspaces, TaskWorkspace, workspace_instructions
-from .types import TASK_ROLES, TaskStartRequest
+from .types import TASK_ROLES, RunningSession, TaskStartRequest
 
 WORKER_ROLE = TASK_ROLES[0]
 
@@ -20,22 +21,31 @@ PROMPT_HANDOFF_WAIT_SECONDS = 10.0
 class TaskSessionLauncher:
 
     def __init__(self, api: PlanningApiClientInterface, adapter: AiCliAdapterInterface,
-                 settings: ClientSettings, workspaces: Optional[GitTaskWorkspaces] = None):
+                 settings: ClientSettings, workspaces: Optional[GitTaskWorkspaces] = None,
+                 continuation: Optional[TaskContinuation] = None):
+        """continuation: how a worker continues once its escalation is answered (roadmap step 12)."""
         self._api = api
         self._adapter = adapter
         self._settings = settings
         self._workspaces = workspaces or GitTaskWorkspaces()
+        self._continuation = continuation
 
-    def launch(self, request: TaskStartRequest) -> PersistentReviewerSessionHandle:
+    def launch(self, request: TaskStartRequest,
+               previous: Optional[RunningSession] = None) -> PersistentReviewerSessionHandle:
         """Registers the agent, spawns the session and sends the start prompt in the background; returns once
         the prompt has been handed over (not when the session finishes). A worker runs in its own worktree of
-        the repo given as its folder (roadmap step 10)."""
+        the repo given as its folder (roadmap step 10). previous: this agent's last recorded start; a worker whose
+        escalation is answered resumes it, or starts fresh with its earlier work (roadmap step 12)."""
         workspace = self._workspace(request)
         self._api.register_agent(request.agent_id, path=str(workspace.directory))
-        prompt = self._start_prompt(request, workspace)
+        continuation = self._continuation.plan(request, previous, workspace.directory) \
+            if self._continuation is not None else None
+        resume_id = continuation.resume_session_id if continuation is not None else None
+        prompt = continuation.message if resume_id else self._start_prompt(
+            request, workspace, continuation.message if continuation is not None else "")
         handle = self._adapter.spawn_headless_session(HeadlessSessionSpec(
             request.agent_id, workspace.directory, self._session_environment(request, workspace),
-            request.allowed_tools, model=request.model))
+            request.allowed_tools, model=request.model, resume_session_id=resume_id))
         threading.Thread(target=handle.send_prompt_and_await_response, args=(prompt,), daemon=True).start()
         self._wait_for_prompt_handoff(handle)
         return handle
@@ -46,12 +56,14 @@ class TaskSessionLauncher:
         branch = self._api.get_node(request.node_id).get("branch")
         return self._workspaces.prepare(request.working_directory, request.node_id, branch)
 
-    def _start_prompt(self, request: TaskStartRequest, workspace: TaskWorkspace) -> str:
-        """The server's short brief first, then (a worker in its worktree) where it may write, then the role's
-        preset-composed guidance (build log #72); no JSON."""
+    def _start_prompt(self, request: TaskStartRequest, workspace: TaskWorkspace, earlier_work: str = "") -> str:
+        """The server's short brief first, then (a worker in its worktree) where it may write, then (a fresh start
+        after an answered escalation) the earlier work and the answer, then the role's preset-composed guidance
+        (build log #72); no JSON."""
         brief = self._api.brief(request.node_id, request.role)["text"]
         middle = f"{workspace_instructions(workspace)}\n\n" if workspace.scratch else ""
-        return f"{brief}\n\n{middle}{self._api.guidance(request.role)['text']}"
+        earlier = f"{earlier_work}\n\n" if earlier_work else ""
+        return f"{brief}\n\n{middle}{earlier}{self._api.guidance(request.role)['text']}"
 
     def _session_environment(self, request: TaskStartRequest, workspace: TaskWorkspace) -> dict[str, str]:
         """The task token goes only here, never into the prompt."""

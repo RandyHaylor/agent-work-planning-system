@@ -46,9 +46,11 @@ class FakeAiCliAdapter(AiCliAdapterInterface):
     """reply(handle, prompt) -> text decides every answer (default "ok").
     release: if given, prompts block until it is set (to prove callers don't wait)."""
 
-    def __init__(self, reply: Optional[Reply] = None, release: Optional[threading.Event] = None):
+    def __init__(self, reply: Optional[Reply] = None, release: Optional[threading.Event] = None,
+                 available_sessions: Optional[set] = None):
         self._reply = reply or (lambda handle, prompt: "ok")
         self._release = release
+        self.available_sessions = set(available_sessions or ())   # earlier sessions that can be resumed
         self.sessions: list[FakeSessionHandle] = []
         self.injections: list[str] = []
 
@@ -73,9 +75,12 @@ class FakeAiCliAdapter(AiCliAdapterInterface):
         return handle
 
     def spawn_headless_session(self, spec: HeadlessSessionSpec) -> FakeSessionHandle:
-        handle = FakeSessionHandle(spec.session_id, self._reply, spec, self._release)
+        handle = FakeSessionHandle(spec.resume_session_id or spec.session_id, self._reply, spec, self._release)
         self.sessions.append(handle)
         return handle
+
+    def session_available(self, session_id: str) -> bool:
+        return session_id in self.available_sessions
 
     def session_messages(self, session_id: str) -> list[str]:
         """Each reply the fake session gave, oldest first."""

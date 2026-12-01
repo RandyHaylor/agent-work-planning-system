@@ -124,7 +124,10 @@ COMMANDS: tuple[CommandSpec, ...] = (
         Arg("--allow-tools", "allowed_tools", "strs"),
         Arg("--gap-check-wait", "gap_check_wait_seconds", "float", default=600.0,
             help="a worker starts only once the gap check of its task passed (a reviewer judges whether the work can "
-                 "be done from the task node alone); seconds to wait for its decision")),
+                 "be done from the task node alone); seconds to wait for its decision"),
+        Arg("--resume-max-age-hours", "resume_max_age_hours", "float", default=24.0,
+            help="a worker whose escalation was answered resumes its earlier session when it is no older than this; "
+                 "otherwise it starts fresh with its earlier commits and the answer")),
         mapper="task_start_request"),
     CommandSpec(("task", "stop"), TARGET_LOCAL, "stop_task", (Arg("agent_id", "agent_id"),), authenticated=False),
     CommandSpec(("task", "list"), TARGET_LOCAL, "running_tasks", authenticated=False),
