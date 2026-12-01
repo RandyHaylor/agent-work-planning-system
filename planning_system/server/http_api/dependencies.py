@@ -17,5 +17,9 @@ def command_runner():  # -> planning_system.server.commands.CommandRunner; fille
     raise NotImplementedError
 
 
+def capture_request_verifier():  # -> capture_signing.CaptureRequestVerifier; one per app, set by create_app (#158)
+    raise NotImplementedError
+
+
 def guidance_service():  # -> planning_system.prompt_builder GuidanceService; filled in by composition
     raise NotImplementedError

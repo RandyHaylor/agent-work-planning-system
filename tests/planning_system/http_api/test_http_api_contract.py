@@ -1,6 +1,7 @@
 """Contract tests for http_api (spec: planning/05-spec-http-api.md). FastAPI TestClient with a
 recording CommandRunner and the authentication fake. Routing is real thin code, so these run now."""
 import inspect
+import json
 import stat
 from unittest import mock
 
@@ -11,6 +12,7 @@ from fastapi.testclient import TestClient
 from planning_system.api_client.fakes import FakePlanningApiClient
 from planning_system.api_client.interface import PlanningApiClientInterface
 from planning_system.api_client.types import ClientSettings
+from planning_system.capture_signing import CAPTURE_PATHS, sign_capture_request
 from planning_system.configuration import ConfigSection
 from planning_system.contract import Forbidden, Invalid, NotFound, Principal
 from planning_system.prompt_builder.guidance_interface import GuidanceService
@@ -170,7 +172,8 @@ def test_1_every_route_hands_its_command_and_principal_to_the_runner(server):
     client, runner, admin = server
     covered = set()
     for method, path, body, params, expected in CASES:
-        response = client.request(method, path, json=body, params=params)
+        response = (_signed_capture(client, admin.token, path, body) if path in CAPTURE_PATHS
+                    else client.request(method, path, json=body, params=params))
         assert response.status_code == 200, (path, response.text)
         command, principal = runner.last
         assert command == expected, path
@@ -181,6 +184,30 @@ def test_1_every_route_hands_its_command_and_principal_to_the_runner(server):
     assert response.status_code == 200 and runner.last == (C.StartAdminSession("pw"), None)
     covered.add(C.StartAdminSession)
     assert covered == set(ROUTES.values())
+
+
+def _signed_capture(client, token, path, body, headers=None):
+    content = json.dumps(body).encode("utf-8")
+    headers = headers if headers is not None else sign_capture_request(token, "POST", path, content)
+    return client.post(path, content=content, headers={"Content-Type": "application/json", **headers})
+
+
+@pytest.mark.parametrize("path, body", [
+    ("/references/user-exchange", {"session_id": "s", "user_message": "m", "pre_text": "p"}),
+    ("/references/captured", {"origin": "command_run", "text": "ok", "metadata": {}, "owner": "w-1"}),
+])
+def test_1f_capture_routes_refuse_requests_not_in_the_capture_format(server, path, body):
+    """Build log #158: an ad-hoc call with the key alone, a changed body or a replay is refused (403)."""
+    client, runner, admin = server
+    assert client.post(path, json=body).status_code == 403
+    content = json.dumps(body).encode("utf-8")
+    headers = sign_capture_request(admin.token, "POST", path, content)
+    changed = {**body, "pre_text" if "pre_text" in body else "text": "faked"}
+    assert _signed_capture(client, admin.token, path, changed, headers).status_code == 403
+    assert runner.calls == []
+    assert _signed_capture(client, admin.token, path, body, headers).status_code == 200
+    assert _signed_capture(client, admin.token, path, body, headers).status_code == 403     # replay
+    assert len(runner.calls) == 1
 
 
 def test_1e_brief_returns_its_text(server):

@@ -171,6 +171,29 @@ def test_captured_evidence_goes_up_with_the_quote_key_only(client_class, server)
         worker.store_captured_evidence("command_run", "ok", {}, "worker-7")
 
 
+@pytest.mark.parametrize("call, path", [
+    (lambda c: c.store_user_exchange("s1", "hello", "pre"), "/references/user-exchange"),
+    (lambda c: c.store_captured_evidence("command_run", "ok", {"exit_code": "0"}, "w-7"), "/references/captured"),
+])
+def test_capture_calls_are_signed_in_the_capture_format(server, call, path):
+    """Build log #158: the real client signs exactly the two capture calls; the server's verifier accepts them."""
+    from planning_system.capture_signing import CaptureRequestVerifier
+    key = server.issue_token("quote_client")
+    call(PlanningApiClient(ClientSettings(BASE_URL, None, key), transport=server.transport()))
+    request = server.requests[-1]
+    assert request.path == path
+    CaptureRequestVerifier().verify(key, "POST", path, request.content, request.headers)
+    assert "x-capture-signature" not in {h.lower() for h in _headers_of_a_plain_call(server, key)}
+
+
+def _headers_of_a_plain_call(server, key):
+    try:
+        PlanningApiClient(ClientSettings(BASE_URL, None, key), transport=server.transport()).search_references("x")
+    except Exception:
+        pass
+    return server.requests[-1].headers
+
+
 @pytest.mark.parametrize("status, error_type, call", [
     (404, NotFound, lambda c: c.get_node(999_999)),
     (403, Forbidden, lambda c: c.with_token("not-a-token").me()),

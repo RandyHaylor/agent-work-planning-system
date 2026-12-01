@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from planning_system.contract import Principal
 from planning_system.server import commands as C
 from . import response_shapes as shapes
+from .capture_request_check import CapturedRequest
 from .dependencies import command_runner, current_principal
 from .json_encoding import to_json
 
@@ -117,14 +118,17 @@ def render_citation(body: RenderBody, principal: Principal = Who, runner=Runner)
 
 
 @router.post("/references/user-exchange")
-def store_user_exchange(body: UserExchangeBody, principal: Principal = Who, runner=Runner):
+def store_user_exchange(body: UserExchangeBody, principal: Principal = Who, runner=Runner,
+                        _: None = CapturedRequest):
     return _run(runner, C.StoreUserExchange(body.session_id, body.user_message, body.pre_text), principal,
                 shapes.user_exchange(body.pre_text, body.user_message))
 
 
 @router.post("/references/captured")
-def store_captured_evidence(body: CapturedEvidenceBody, principal: Principal = Who, runner=Runner):
-    """Build log #153: the local client's captured commit / file / command run / agent text, as a copy."""
+def store_captured_evidence(body: CapturedEvidenceBody, principal: Principal = Who, runner=Runner,
+                            _: None = CapturedRequest):
+    """Build log #153: the local client's captured commit / file / command run / agent text, as a copy; only in the
+    client's signed capture request format (#158)."""
     return _run(runner, C.StoreCapturedEvidence(body.origin, body.text, body.metadata, body.owner), principal,
                 shapes.captured_evidence)
 

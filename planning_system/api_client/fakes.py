@@ -20,6 +20,7 @@ from urllib.parse import urlparse
 
 import httpx
 
+from planning_system.capture_signing import CAPTURE_PATHS, sign_capture_request
 from planning_system.errors import Conflict, Forbidden, Halted, Invalid, NotFound
 
 from .interface import PlanningApiClientInterface
@@ -37,6 +38,7 @@ class RecordedRequest:
     params: dict
     body: Any
     headers: dict
+    content: bytes = b""          # the raw body (build log #158: capture requests are signed over it)
 
 
 @dataclass
@@ -99,7 +101,8 @@ class FakePlanningServer:
     def handle(self, request: httpx.Request) -> httpx.Response:
         body = jsonlib.loads(request.content) if request.content else None
         self.requests.append(RecordedRequest(request.method, request.url.path,
-                                             dict(request.url.params), body, dict(request.headers)))
+                                             dict(request.url.params), body, dict(request.headers),
+                                             bytes(request.content or b"")))
         if self._fail_next is not None:
             status, fail_body = self._fail_next
             self._fail_next = None
@@ -456,7 +459,13 @@ class FakePlanningApiClient(PlanningApiClientInterface):
             with httpx.Client(base_url=self._settings.base_url, transport=self._transport,
                               verify=self.tls_verify, timeout=self._settings.timeout_seconds) as client:
                 clean_params = {k: v for k, v in (params or {}).items() if v is not None}
-                response = client.request(method, path, json=json, params=clean_params, headers=headers)
+                body: dict = {"json": json}
+                if path in CAPTURE_PATHS:              # the signed capture request format, as the real client
+                    content = jsonlib.dumps(json).encode("utf-8")
+                    headers.update({"Content-Type": "application/json",
+                                    **sign_capture_request(self._settings.token or "", method, path, content)})
+                    body = {"content": content}
+                response = client.request(method, path, params=clean_params, headers=headers, **body)
         except httpx.TransportError as error:
             raise ServerUnreachable(f"{type(error).__name__}: {error}") from error
         try:

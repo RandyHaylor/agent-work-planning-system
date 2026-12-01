@@ -8,6 +8,8 @@ from typing import Any, Optional, Union
 
 import httpx
 
+from planning_system.capture_signing import CAPTURE_PATHS
+
 from .client_settings import tls_verify_for
 from .http_transport import HttpTransport
 from .interface import PlanningApiClientInterface
@@ -28,7 +30,7 @@ class PlanningApiClient(PlanningApiClientInterface):
         return tls_verify_for(self._settings)
 
     def _call(self, method: str, path: str, json: Any = None, params: Optional[dict] = None) -> Any:
-        return self._http.request(method, path, json=json, params=params)
+        return self._http.request(method, path, json=json, params=params, sign_capture=path in CAPTURE_PATHS)
 
     # auth / identity
     def start_admin_session(self, password):
