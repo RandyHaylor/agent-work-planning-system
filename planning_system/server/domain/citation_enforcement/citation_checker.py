@@ -1,13 +1,16 @@
-"""citation_checker (private): parse -> resolve -> range over ReferenceLibrary; resolve and range problems are
+"""citation_checker (private): parse -> resolve -> range -> self-citation over ReferenceLibrary; every problem is
 collected so every bad citation is reported in one message."""
 from __future__ import annotations
 
 import re
+from typing import Optional
 
 from planning_system.errors import Invalid, NotFound
 from planning_system.server.domain.references.citation_syntax import citations_in, format_citation
 from planning_system.server.domain.references import ReferenceLibrary
-from planning_system.server.domain.references import Citation
+from planning_system.server.domain.references import AgentId, Citation
+
+from .self_citation import SelfCitationRule
 
 # bracketed text that looks like a citation (a reference or temp id, then ":"); ids are ref-/tmp- (log #39)
 _CITATION_LIKE = re.compile(r"\[(?:ref|tmp)-[^\]\s]*\]")
@@ -15,8 +18,9 @@ TEMP_PREFIX = "tmp-"
 
 
 class CitationChecker:
-    def __init__(self, references: ReferenceLibrary):
+    def __init__(self, references: ReferenceLibrary, self_citation: SelfCitationRule):
         self._references = references
+        self._self_citation = self_citation
 
     def parse(self, text: str) -> tuple[Citation, ...]:
         citations = tuple(citations_in(text))
@@ -26,13 +30,13 @@ class CitationChecker:
                 raise Invalid(f'malformed citation "{found}": expected [reference-id:start-end]')
         return citations
 
-    def check_resolvable(self, citations: tuple[Citation, ...]) -> None:
-        """Invalid naming every unresolvable, superseded or out-of-range citation."""
-        problems = [problem for problem in (self._check_one(c) for c in citations) if problem]
+    def check_resolvable(self, citations: tuple[Citation, ...], citer: Optional[AgentId] = None) -> None:
+        """Invalid naming every unresolvable, superseded, out-of-range or self-written citation."""
+        problems = [problem for problem in (self._check_one(c, citer) for c in citations) if problem]
         if problems:
             raise Invalid("; ".join(problems))
 
-    def _check_one(self, citation: Citation) -> str:
+    def _check_one(self, citation: Citation, citer: Optional[AgentId]) -> str:
         ref_id, shown = citation.reference_id, format_citation(citation)
         try:
             ref = self._references.get(ref_id, follow_superseded=False)
@@ -47,4 +51,4 @@ class CitationChecker:
         if not 1 <= citation.start_line <= citation.end_line <= line_count:
             return (f"{shown}: lines {citation.start_line}-{citation.end_line} are out of range; "
                     f"{ref_id} has {line_count} lines (1-{line_count})")
-        return ""
+        return self._self_citation.problem(ref, citer)

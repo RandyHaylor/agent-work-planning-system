@@ -293,6 +293,54 @@ def test_a_design_decision_is_backed_by_the_users_approval_of_the_planners_propo
     assert planner.create_node(modules["id"], "cache sizing", "module specs", "How big.")["title"] == "cache sizing"
 
 
+def test_an_agent_cannot_cite_text_it_wrote_except_captured_evidence(api, http):
+    """User 2026-12-01: "An agent can't quote its own authored node only other except an admin override"; captured
+    evidence the agent triggered itself: "Yes, captured evidence OK". Every write that stores citations: a proposal
+    (add, replace), a closing note, an element's references; the admin is exempt."""
+    admin, project, reviewer = start(api, http)
+    modules = chain(admin, reviewer, project)
+    task = admin.create_node(modules["id"], "maze logic", "build", "Maze generator.",
+                             goal_statement="The maze generator works.")
+    planner = api.with_token(admin.mint_credential("planner", project["id"], None, "planner-1")["token"])
+    worker = api.with_token(planner.assign(task["id"], "worker-1", "feat/maze")["worker_token"])
+    quote = api.with_token(admin.mint_quote_key("laptop")["token"])
+    said = quote.store_captured_evidence("agent_text", "I ran the tests and they pass.", {
+        "agent_id": "worker-1", "role": "worker", "node_id": str(task["id"]), "time": "2026-12-01T10:00:00+00:00",
+        "verbatim": "true"}, "worker-1")
+    run = quote.store_captured_evidence("command_run", "ok 18 tests", {
+        "command": "node --test", "cwd": "/w", "commit": "56207c2", "dirty": "false", "exit_code": "0",
+        "output_sha256": "abc", "run_by": "worker-1", "started_at": "2026-12-01T10:00:00+00:00",
+        "ended_at": "2026-12-01T10:00:05+00:00"}, "worker-1")
+    finding = worker.add_content(task["id"], "The generator makes perfect mazes.", ["finding"])
+    own_node = f"[{finding['reference_id']}:1-1]"
+
+    def refused(write, *fragments):
+        with pytest.raises(Invalid) as error:
+            write()
+        for fragment in fragments:
+            assert fragment in str(error.value), (fragment, str(error.value))
+
+    refused(lambda: worker.add_content(task["id"], f"As found {own_node}"), finding["reference_id"], "you wrote")
+    refused(lambda: worker.add_content(task["id"], f"I said so {said['citation']}"), said["reference_id"],
+            "your own words")
+    refused(lambda: worker.replace_content(task["id"], finding["item"], f"Perfect mazes {own_node}"),
+            finding["reference_id"])
+    refused(lambda: worker.withdraw_content(task["id"], finding["item"], f"Wrong {said['citation']}"),
+            said["reference_id"])
+    assert worker.add_content(task["id"], f"Tests pass {run['citation']}")["element_id"] is None   # captured: OK
+
+    # another agent may cite them; the planner may not cite its own element
+    goal = planner.add_content(task["id"], "The worker reported the tests pass.", gsn_type="Goal")
+    planner.add_content(task["id"], "The worker's report.", gsn_type="Solution", references=[said["citation"]],
+                        under=goal["element_id"])
+    own_goal = f"[{goal['reference_id']}:1-1]"
+    refused(lambda: planner.add_content(task["id"], "The goal as written.", gsn_type="Solution",
+                                        references=[own_goal], under=goal["element_id"]), goal["reference_id"])
+    # admin override: the admin's writes are exempt
+    admin.add_content(task["id"], "The goal as written.", gsn_type="Solution", references=[own_goal],
+                      under=goal["element_id"])
+
+
 def _brief_world(api, http):
     admin, project, reviewer = start(api, http, "Maze game", "A browser maze game for kids.")
     walk = chain(admin, reviewer, project, (("Done", "definition of done"), ("Plan", "high-level plan"),

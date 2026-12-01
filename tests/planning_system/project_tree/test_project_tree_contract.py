@@ -213,6 +213,20 @@ def test_10d_items_sharing_a_text_are_named_one_at_a_time(env):
     assert one.item == "2"
 
 
+def test_10e_text_authors_names_who_wrote_a_node_text(env):
+    """Self-citation (user 2026-12-01: "An agent can't quote its own authored node only other"): the authors of every
+    item, on any node, whose text is that reference; a replaced text keeps its author."""
+    tree, refs = env
+    parent, (t1, t2) = siblings(tree, 2)
+    mine = tree.add_content(t1.id, "shared text", (), "worker-1")
+    tree.add_content(t2.id, "shared text", (), "planner-1")
+    assert tree.text_authors(mine.reference_id) == frozenset({"worker-1", "planner-1"})
+    other = tree.add_content(t1.id, "v1", (), "worker-2")
+    replaced = tree.replace_content(t1.id, other.item, "v2")
+    assert tree.text_authors(replaced.reference_id) == frozenset({"worker-2"})
+    assert tree.text_authors("ref-nobody") == frozenset()
+
+
 def test_11_ancestors_root_first_with_summaries(tree):
     project, l2, l3, l4 = chain_to_level_4(tree)
     task = tree.create(l4.id, "task", "build", "s5")

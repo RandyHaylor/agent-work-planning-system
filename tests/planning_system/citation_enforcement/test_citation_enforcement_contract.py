@@ -18,14 +18,24 @@ def library():
                            ("ref-doc", "document"), ("ref-node", "node"), ("tmp-doc", "document")]:
         storage.save(Reference(ref_id, origin, FIVE_LINES, f"sha-{ref_id}"))
     storage.save(Reference("ref-old", "document", FIVE_LINES, "sha-old", superseded_by="ref-doc"))
+    storage.save(Reference("ref-said", "agent_text", FIVE_LINES, "sha-said", {"agent_id": "worker-7"}, "worker-7"))
+    for ref_id, origin in [("ref-run", "command_run"), ("ref-commit", "commit"), ("ref-file", "repo_file")]:
+        storage.save(Reference(ref_id, origin, FIVE_LINES, f"sha-{ref_id}", {}, "worker-7"))
     return FakeReferenceLibrary(storage)
+
+
+class Authors:
+    """Who wrote each node text (ProjectTree.text_authors)."""
+
+    def text_authors(self, reference_id):
+        return frozenset({"worker-7"}) if reference_id == "ref-node" else frozenset()
 
 
 @pytest.fixture(params=["fake", "real"])
 def gate(request, library):
     if request.param == "fake":
-        return FakeCitationEnforcement(library)
-    return CitationEnforcementService(library)
+        return FakeCitationEnforcement(library, Authors())
+    return CitationEnforcementService(library, Authors())
 
 
 def rejects(gate, text, *fragments):
@@ -75,3 +85,41 @@ def test_bad_titles(gate, title):
 def test_good_title(gate):
     gate.check_title("vendor placement")
     gate.check_title("x" * 50)
+
+
+# Self-citation. User 2026-12-01: "An agent can't quote its own authored node only other except an admin override";
+# captured evidence the agent triggered: "Yes, captured evidence OK".
+def test_an_agent_cannot_cite_node_text_it_wrote(gate):
+    with pytest.raises(Invalid) as error:
+        gate.check_content("As decided [ref-node:1-1] and [ref-user:1-1]", citer="worker-7")
+    assert "ref-node" in str(error.value) and "you wrote" in str(error.value)
+    assert "ref-user" not in str(error.value)
+
+
+def test_an_agent_cannot_cite_its_own_agent_text(gate):
+    with pytest.raises(Invalid) as error:
+        gate.check_content("I said so [ref-said:1-1]", citer="worker-7")
+    assert "ref-said" in str(error.value) and "your own words" in str(error.value)
+
+
+def test_self_citation_is_reported_with_other_problems(gate):
+    message = rejects(gate, "x [ref-node:1-1] [ref-nope:1-1]", "ref-nope")
+    assert "ref-node" not in message          # no citer: an admin write
+    with pytest.raises(Invalid) as error:
+        gate.check_content("x [ref-node:1-1] [ref-nope:1-1]", citer="worker-7")
+    assert "ref-node" in str(error.value) and "ref-nope" in str(error.value)
+
+
+@pytest.mark.parametrize("text", ["As decided [ref-node:1-1]", "It said [ref-said:1-1]"])
+def test_another_agent_may_cite_them(gate, text):
+    gate.check_content(text, citer="planner-1")
+
+
+@pytest.mark.parametrize("ref_id", ["ref-run", "ref-commit", "ref-file"])
+def test_captured_evidence_is_citable_by_the_agent_that_captured_it(gate, ref_id):
+    gate.check_content(f"Tests pass [{ref_id}:1-5]", citer="worker-7")
+
+
+def test_an_admin_write_is_exempt(gate):
+    """citer None: the admin override."""
+    gate.check_content("As decided [ref-node:1-1] [ref-said:1-1]", citer=None)

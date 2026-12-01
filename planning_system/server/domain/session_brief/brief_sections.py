@@ -63,7 +63,8 @@ WORK_EVIDENCE = ("Evidence of our own work is captured by the system, never type
                  "The reviewer sees where each reference came from. An agent's own words: quote them rather than "
                  "paraphrase (`planning evidence messages <agent>`, then `planning evidence agent-text <agent> "
                  "<number>`), but they back only that the agent said it (\"Worker W said the tests pass\"); the "
-                 "thing itself needs a command run, commit or file.")
+                 "thing itself needs a command run, commit or file. You can't cite text you wrote yourself (your own "
+                 "node content or agent text; the write is refused): cite another agent's, or what you captured.")
 FAILED_REVIEW = ("A failed review means the claim and its references don't line up. Neither side is assumed right: the "
                  "references may be wrong or not enough, the wording may be wrong, or both. Work out which, then make "
                  "them match: add, swap or remove references, ask the user for a quote, and/or update the wording.")

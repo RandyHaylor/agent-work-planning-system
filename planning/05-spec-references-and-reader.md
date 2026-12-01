@@ -84,6 +84,12 @@ Origins and their metadata (every key always present, values are strings; AGENT 
 - `provenance_line(reference)` (`references/provenance`) builds the one line for every origin, including the older ones (`user_exchange`, `proposal_response`, `node`, `document`, `knowledge_base`). Every citation in a review packet carries it; the reviewer sees it under the reference header.
 - Reviewer rule, sent when a packet cites `agent_text`: such a reference backs only a sentence that the agent said it, never what it says.
 
+Self-citation (user 2026-12-01: "An agent can't quote its own authored node only other except an admin override"; asked whether captured evidence the agent itself triggered is citable by it: "Yes, captured evidence OK"):
+- Every write that stores citations (an element's `--refs`, a proposal's inline citations, the note that closes an item; add and replace alike) is refused with 422 when the writer cites text it authored itself: a `node` reference held by a content item (a status note is an item too) whose author is the writer, or an `agent_text` reference whose `agent_id` is the writer. The message names each such reference and why, together with any other citation problem.
+- `commit`, `repo_file` and `command_run` references are citable by the agent that captured them; every other origin is unaffected.
+- Admin override: an admin's writes are exempt (AGENT INTERPRETATION: the admin acts for the user, so "except an admin override" is the admin writing that content, not a separate flag).
+- Who wrote a `node` text: `ProjectTree.text_authors(reference_id)` (authors of every item holding it). `CitationEnforcement.check_content(text, citer)`; `citer` None means an admin write.
+
 CLI (local client): `planning evidence commit [--rev REV] [--repo DIR]`, `planning evidence file PATH [--rev REV] [--lines A-B] [--repo DIR]`, `planning evidence run [--dir DIR] -- COMMAND ...`, `planning evidence messages AGENT [--last N]`, `planning evidence agent-text AGENT NUMBER`.
 
 ## Answered (user)

@@ -98,6 +98,10 @@ class FakeProjectTree(ProjectTree):
                 for node in self.list_nodes(project_id) for item in self.content(node.id)
                 for c in citations_in(self._refs.get(item.reference_id, follow_superseded=False).text)]
 
+    def text_authors(self, reference_id):
+        return frozenset(c.author for node in self._s.all_nodes() for c in self._s.content(node.id)
+                         if c.reference_id == reference_id)
+
     def citing_nodes(self, reference_id):
         from .citing_nodes import CitingNodesFinder
         return CitingNodesFinder(self._s, self._refs).find(reference_id)

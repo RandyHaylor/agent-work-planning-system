@@ -14,10 +14,11 @@ _LOOKS_LIKE = re.compile(r"\[(?:ref|tmp)-[^\]]*\]")
 
 
 class FakeCitationEnforcement(CitationEnforcement):
-    def __init__(self, references):
+    def __init__(self, references, authors):
         self._references = references
+        self._authors = authors
 
-    def check_content(self, text):
+    def check_content(self, text, citer=None):
         citations = citations_in(text)
         good = {f"[{c.reference_id}:{c.start_line}-{c.end_line}]" for c in citations}
         for found in _LOOKS_LIKE.findall(text):
@@ -37,6 +38,10 @@ class FakeCitationEnforcement(CitationEnforcement):
             count = len(ref.text.splitlines())
             if not 1 <= c.start_line <= c.end_line <= count:
                 problems.append(f"lines {c.start_line}-{c.end_line} of {ref.id} are out of range (1-{count})")
+            elif citer is not None and ref.origin == "node" and citer in self._authors.text_authors(ref.id):
+                problems.append(f"{ref.id} is node text you wrote; cite what others wrote")
+            elif citer is not None and ref.origin == "agent_text" and ref.metadata.get("agent_id") == citer:
+                problems.append(f"{ref.id} is your own words; cite what others wrote")
         if problems:
             raise Invalid("; ".join(problems))
         return CheckedCitations(tuple(citations))

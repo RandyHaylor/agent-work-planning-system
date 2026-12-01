@@ -60,7 +60,7 @@ def fake_services(stores=None, evidence_checks: EvidenceCheckSwitches = Evidence
                     context=FakeContextAssembler(tree, references), agents=agents, issuer=auth,
                     admin_sessions=auth, policy=policy,
                     task_assigner=FakeTaskAssigner(tree, auth, agents),
-                    enforcement=FakeCitationEnforcement(references), reviews=verified.reviews,
+                    enforcement=FakeCitationEnforcement(references, tree), reviews=verified.reviews,
                     reader=reader,
                     related=FakeRelatedReferences(stores.references),
                     halt=HaltSwitchService(stores.halts or InMemoryHaltStore(), TickingClock()),

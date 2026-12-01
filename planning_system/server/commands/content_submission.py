@@ -42,6 +42,13 @@ def content_author(principal) -> str:
     return principal.agent_id or principal.role
 
 
+def citer_of(principal) -> Optional[str]:
+    """Whose own text a write may not cite (user 2026-12-01: "An agent can't quote its own authored node only other
+    except an admin override"): the writer, matched against content authors and agent_text speakers; None for the
+    admin, whose writes are the override (build log #154)."""
+    return None if principal.role == ADMIN else content_author(principal)
+
+
 def project_of(services, node_id: int) -> int:
     ancestors = services.tree.ancestors(node_id)
     return ancestors[0].id if ancestors else node_id
@@ -70,17 +77,19 @@ def require_argument_node(services, node_id: int) -> None:
 
 def checked_element(services, node_id: int, text: str, gsn_type: str,
                     references: Optional[Iterable[Union[str, dict]]], under: Optional[str],
-                    element_id: Optional[str] = None, replaces: Optional[str] = None) -> ElementFields:
+                    element_id: Optional[str] = None, replaces: Optional[str] = None, *,
+                    citer: Optional[str]) -> ElementFields:
     """The element's fields, checked before anything is stored: not on the review task, a known type, no citation in
-    the text, every reference ours and current and in range, and the argument with it still keeping every GSN rule.
-    replaces: the element's stored id when this write gives it a new one (a type change, #143)."""
+    the text, every reference ours and current and in range and not citer's own text, and the argument with it still
+    keeping every GSN rule. replaces: the element's stored id when this write gives it a new one (a type change,
+    #143). citer: citer_of(principal)."""
     require_argument_node(services, node_id)
     kind = element_type(gsn_type)
     if citations_in(text):
         raise Invalid("an element's text holds no citations: give the quotes as its references (--refs)")
     parsed = tuple(parse_reference(item) for item in (references or ()))
     for reference in parsed:
-        services.enforcement.check_content(format_citation(citation_of(reference)))
+        services.enforcement.check_content(format_citation(citation_of(reference)), citer)
     project_id = project_of(services, node_id)
     fields = ElementFields(element_id or services.argument.next_element_id(project_id, kind.value), kind.value,
                            tuple(reference_to_dict(r) for r in parsed), under)
@@ -113,11 +122,11 @@ def add_item(services, node_id: int, principal, text: str, tags, gsn_type: Optio
     """One new item: an element (planner / admin) or a proposal (worker)."""
     require_shape(principal, gsn_type)
     if gsn_type:
-        fields = checked_element(services, node_id, text, gsn_type, references, under)
+        fields = checked_element(services, node_id, text, gsn_type, references, under, citer=citer_of(principal))
         return stored_element(services, node_id, services.tree.add_content(node_id, text, tags,
                                                                            content_author(principal), fields))
     if references or under:
         raise Invalid("--refs and --under belong to GSN elements (planner or admin, with --type)")
-    checked = services.enforcement.check_content(text)
+    checked = services.enforcement.check_content(text, citer_of(principal))
     return stored_proposal(services, node_id, services.tree.add_content(node_id, text, tags,
                                                                        content_author(principal)), checked)

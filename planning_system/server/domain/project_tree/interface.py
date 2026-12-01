@@ -30,6 +30,11 @@ class ProjectTree(ABC):
         """Nodes whose content is that reference or whose content text cites it (build log #40)."""
 
     @abstractmethod
+    def text_authors(self, reference_id: ReferenceId) -> frozenset[AgentId]:
+        """The authors of every content item, on any node, whose text is that reference (a closing note is an item
+        too); empty when no item holds it. For the self-citation rule (citation_enforcement.TextAuthors)."""
+
+    @abstractmethod
     def project_citations(self, project_id: NodeId) -> list[ProjectCitation]:
         """Every citation in the current content items of the project's nodes (node id order, then item order)."""
 

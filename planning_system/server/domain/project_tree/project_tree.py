@@ -18,6 +18,9 @@ class ProjectTreeService(ProjectTree):
     def citing_nodes(self, reference_id):
         return self._citing.find(reference_id)
 
+    def text_authors(self, reference_id):
+        return self._content.authors_of(reference_id)
+
     def project_citations(self, project_id):
         self._reader.get(project_id)
         return self._project_citations.find(project_id)

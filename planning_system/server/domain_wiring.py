@@ -71,7 +71,7 @@ class DomainServicesFactory(ServicesFactory):
             context=ContextAssemblerService(tree, references), agents=agents, issuer=issuer,
             admin_sessions=AdminSessionService(stores.credentials, s.clock, s.admin_session_ttl),
             policy=s.policy, task_assigner=TaskAssignerService(tree, issuer, agents),
-            enforcement=CitationEnforcementService(references), reviews=verified.reviews,
+            enforcement=CitationEnforcementService(references, tree), reviews=verified.reviews,
             argument=verified.argument, case_verification=verified.verification, quotes=verified.quotes,
             reader=ReaderService(temp_cache, references, ingestion, s.scanner_config, s.json_reader),
             related=RelatedReferenceFinder(stores.references),

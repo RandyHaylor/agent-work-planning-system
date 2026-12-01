@@ -52,8 +52,14 @@ class NodeContentStore:
         return found
 
     def _held_anywhere(self, reference_id):
-        return any(c.reference_id == reference_id
-                   for node in self._storage.all_nodes() for c in self._storage.content(node.id))
+        return bool(self._holders(reference_id))
+
+    def authors_of(self, reference_id):
+        return frozenset(c.author for c in self._holders(reference_id))
+
+    def _holders(self, reference_id):
+        return [c for node in self._storage.all_nodes() for c in self._storage.content(node.id)
+                if c.reference_id == reference_id]
 
     def list(self, node_id):
         self._require_node(node_id)
