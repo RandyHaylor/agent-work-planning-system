@@ -184,6 +184,10 @@ class PlanningApiClient(PlanningApiClientInterface):
         return self._call("POST", "/references/user-exchange",
                           {"session_id": session_id, "user_message": user_message, "pre_text": pre_text})
 
+    def store_captured_evidence(self, origin, text, metadata, owner):
+        return self._call("POST", "/references/captured",
+                          {"origin": origin, "text": text, "metadata": dict(metadata), "owner": owner})
+
     def search_references(self, query, limit=10):
         return self._call("GET", "/references/search", params={"q": query, "limit": limit})
 

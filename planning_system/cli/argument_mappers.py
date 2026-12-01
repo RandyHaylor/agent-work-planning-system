@@ -61,7 +61,18 @@ def load_source(arguments: dict, api) -> dict:
     return {**drop_unset(arguments, api), **location}
 
 
+def command_argv(arguments: dict, api) -> dict:
+    """evidence run: the command after `--` (build log #150)."""
+    argv = list(arguments.get("argv") or ())
+    if argv and argv[0] == "--":
+        argv = argv[1:]
+    if not argv:
+        raise UsageError("give the command after --, e.g. planning evidence run -- npm test")
+    return {**arguments, "argv": argv}
+
+
 MAPPERS: dict[str, Mapper] = {
     "drop_unset": drop_unset, "text_or_file": text_or_file, "own_task": own_task,
     "task_start_request": task_start_request, "load_source": load_source, "without_token_file": without_token_file,
+    "command_argv": command_argv,
 }

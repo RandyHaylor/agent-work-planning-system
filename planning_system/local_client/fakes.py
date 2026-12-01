@@ -7,6 +7,7 @@ from typing import Optional, Sequence
 from planning_system.api_client import PlanningApiClientInterface
 
 from .client_credentials import ClientCredentialsInterface
+from .evidence_capture import EvidenceCaptureInterface
 from .interface import (ExchangeReaderPort, HookInstallerPort, LocalClientInterface, ReferenceId,
                         ReferenceSyncPort, ReviewModeFactory)
 from .review_mode import ReviewerChoice
@@ -57,13 +58,30 @@ class FakeLocalClient(LocalClientInterface):
 
     def __init__(self, task_runner: TaskRunnerInterface, review_worker: ReviewWorkerInterface,
                  reference_sync: ReferenceSyncPort, exchange_reader: ExchangeReaderPort,
-                 hook_installer: HookInstallerPort, review_mode_factory: Optional[ReviewModeFactory] = None):
+                 hook_installer: HookInstallerPort, review_mode_factory: Optional[ReviewModeFactory] = None,
+                 evidence_capture: Optional[EvidenceCaptureInterface] = None):
         self._task_runner = task_runner
         self._review_worker = review_worker
         self._reference_sync = reference_sync
         self._exchange_reader = exchange_reader
         self._hook_installer = hook_installer
         self._review_mode_factory = review_mode_factory
+        self._evidence_capture = evidence_capture
+
+    def evidence_commit(self, rev="HEAD", repo="."):
+        return self._evidence_capture.commit(rev, repo)
+
+    def evidence_file(self, path, rev="HEAD", lines=None, repo="."):
+        return self._evidence_capture.repo_file(path, rev, lines, repo)
+
+    def evidence_run(self, argv, cwd="."):
+        return self._evidence_capture.command_run(argv, cwd)
+
+    def evidence_messages(self, agent_id, last=5):
+        return self._evidence_capture.agent_messages(agent_id, last)
+
+    def evidence_agent_text(self, agent_id, number):
+        return self._evidence_capture.agent_text(agent_id, number)
 
     def install_hooks(self, settings_path=None) -> dict:
         return self._hook_installer.install(Path(settings_path) if settings_path else None)
@@ -130,6 +148,21 @@ class RecordingLocalClient(LocalClientInterface):
 
     def cite_exchange(self, local_exchange_id):
         return self._record("cite_exchange", local_exchange_id=local_exchange_id)
+
+    def evidence_commit(self, rev="HEAD", repo="."):
+        return self._record("evidence_commit", rev=rev, repo=repo)
+
+    def evidence_file(self, path, rev="HEAD", lines=None, repo="."):
+        return self._record("evidence_file", path=path, rev=rev, lines=lines, repo=repo)
+
+    def evidence_run(self, argv, cwd="."):
+        return self._record("evidence_run", argv=list(argv), cwd=cwd)
+
+    def evidence_messages(self, agent_id, last=5):
+        return self._record("evidence_messages", agent_id=agent_id, last=last)
+
+    def evidence_agent_text(self, agent_id, number):
+        return self._record("evidence_agent_text", agent_id=agent_id, number=number)
 
     def start_task(self, request):
         return self._record("start_task", request=request)

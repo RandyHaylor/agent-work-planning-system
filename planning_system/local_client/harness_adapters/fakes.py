@@ -20,6 +20,7 @@ class FakeSessionHandle(PersistentReviewerSessionHandle):
         self._release = release
         self.spec = spec
         self.prompts: list[str] = []
+        self.replies: list[str] = []
         self.alive = True
 
     @property
@@ -30,7 +31,9 @@ class FakeSessionHandle(PersistentReviewerSessionHandle):
         self.prompts.append(prompt_text)
         if self._release is not None:
             self._release.wait(timeout=5)
-        return self._reply(self, prompt_text)
+        reply = self._reply(self, prompt_text)
+        self.replies.append(reply)
+        return reply
 
     def is_alive(self) -> bool:
         return self.alive
@@ -73,6 +76,10 @@ class FakeAiCliAdapter(AiCliAdapterInterface):
         handle = FakeSessionHandle(spec.session_id, self._reply, spec, self._release)
         self.sessions.append(handle)
         return handle
+
+    def session_messages(self, session_id: str) -> list[str]:
+        """Each reply the fake session gave, oldest first."""
+        return [reply for handle in self.sessions if handle.session_id == session_id for reply in handle.replies]
 
 
 class SecondFakeAiCliAdapter(FakeAiCliAdapter):

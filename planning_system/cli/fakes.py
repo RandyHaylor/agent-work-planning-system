@@ -141,6 +141,13 @@ def _load_source(arguments: dict, api) -> dict:
     return {**_drop_unset(arguments, api), **location}
 
 
+def _command_argv(arguments: dict, api) -> dict:
+    argv = [word for index, word in enumerate(arguments.get("argv") or []) if index or word != "--"]
+    if not argv:
+        raise _UsageError("no command after --")
+    return {**arguments, "argv": argv}
+
+
 _MAPPERS = {"drop_unset": _drop_unset, "text_or_file": _text_or_file, "own_task": _own_task,
             "task_start_request": _task_start_request, "load_source": _load_source,
-            "without_token_file": _without_token_file}
+            "without_token_file": _without_token_file, "command_argv": _command_argv}

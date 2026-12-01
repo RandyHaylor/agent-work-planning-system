@@ -7,6 +7,7 @@ from typing import Optional, Sequence
 
 from planning_system.api_client import ClientSettings
 
+from .evidence_capture import EvidenceCaptureInterface
 from .halt import ClientSessionTracker, SessionHalter
 from .node_waiter import NodeWaiter
 from .interface import (ExchangeReaderPort, HookInstallerPort, LocalClientInterface, ReferenceId,
@@ -25,7 +26,8 @@ class LocalClient(LocalClientInterface):
                  hook_installer: HookInstallerPort, review_mode_factory: Optional[ReviewModeFactory] = None,
                  session_tracker: Optional[ClientSessionTracker] = None,
                  session_halter: Optional[SessionHalter] = None, review_log: Optional[ReviewLogFile] = None,
-                 node_waiter: Optional[NodeWaiter] = None):
+                 node_waiter: Optional[NodeWaiter] = None,
+                 evidence_capture: Optional[EvidenceCaptureInterface] = None):
         self._task_runner = task_runner
         self._review_worker = review_worker
         self._reference_sync = reference_sync
@@ -36,6 +38,7 @@ class LocalClient(LocalClientInterface):
         self._session_halter = session_halter
         self._review_log = review_log
         self._node_waiter = node_waiter
+        self._evidence_capture = evidence_capture
 
     def wait_node(self, project_id: int, node_id: int, timeout_seconds: float = 540) -> dict:
         if self._node_waiter is None:
@@ -50,6 +53,26 @@ class LocalClient(LocalClientInterface):
 
     def cite_exchange(self, local_exchange_id: str) -> ReferenceId:
         return self._reference_sync.sync(local_exchange_id)
+
+    def evidence_commit(self, rev="HEAD", repo="."):
+        return self._evidence().commit(rev, repo)
+
+    def evidence_file(self, path, rev="HEAD", lines=None, repo="."):
+        return self._evidence().repo_file(path, rev, lines, repo)
+
+    def evidence_run(self, argv, cwd="."):
+        return self._evidence().command_run(argv, cwd)
+
+    def evidence_messages(self, agent_id, last=5):
+        return self._evidence().agent_messages(agent_id, last)
+
+    def evidence_agent_text(self, agent_id, number):
+        return self._evidence().agent_text(agent_id, number)
+
+    def _evidence(self) -> EvidenceCaptureInterface:
+        if self._evidence_capture is None:
+            raise RuntimeError("this local client was built without evidence capture")
+        return self._evidence_capture
 
     def start_task(self, request: TaskStartRequest) -> str:
         return self._task_runner.start_task(request)
@@ -98,6 +121,8 @@ def build_local_client(settings: ClientSettings) -> LocalClientInterface:
     from .client_credentials import FileClientCredentials
     from .client_paths import ClientPaths
     from .halt import client_session_control
+    from .evidence_capture import (ApiCapturingAgent, ApiEvidenceServer, EvidenceCapture, RegistryAgentSessions,
+                                   SubprocessCommandExecutor, SubprocessGit)
     from .harness_adapters import AdapterConfig, adapter_for
     from .harness_adapters.claude_code.install import ClaudeCodeHookInstaller
     from .quote_capture.jsonl_exchange_cache import JsonlExchangeCache
@@ -115,14 +140,14 @@ def build_local_client(settings: ClientSettings) -> LocalClientInterface:
     adapter = adapter_for(AdapterConfig(), session_logs_directory=paths.session_logs_directory,
                           process_tracker=tracker)
     cache = JsonlExchangeCache(paths.exchange_cache_file)
-    task_runner = TaskRunner(TaskSessionLauncher(api, adapter, settings),
-                             RunningSessionsRegistry(paths.running_sessions_file), tracker.ensure_not_halted)
+    registry = RunningSessionsRegistry(paths.running_sessions_file)
+    task_runner = TaskRunner(TaskSessionLauncher(api, adapter, settings), registry, tracker.ensure_not_halted)
+    quote_key = StoredQuoteKey(FileClientCredentials(paths.home))
     return LocalClient(
         task_runner=task_runner,
         node_waiter=NodeWaiter(api, task_runner),
         review_worker=ReviewWorker(adapter, thinking_log_path=paths.reviewer_thinking_log_file),
-        reference_sync=ReferenceSyncAdapter(ReferenceSyncService(
-            cache, ApiServerReferences(api), StoredQuoteKey(FileClientCredentials(paths.home)))),
+        reference_sync=ReferenceSyncAdapter(ReferenceSyncService(cache, ApiServerReferences(api), quote_key)),
         exchange_reader=CachedExchangeReader(cache),
         hook_installer=ClaudeCodeHookInstaller(),
         review_mode_factory=lambda project_id, choice, poll_seconds: ReviewModeLoop(
@@ -132,4 +157,7 @@ def build_local_client(settings: ClientSettings) -> LocalClientInterface:
         review_log=ReviewLogFile(paths.review_log_directory),
         session_tracker=tracker,
         session_halter=halter,
+        evidence_capture=EvidenceCapture(SubprocessGit(), SubprocessCommandExecutor(),
+                                         RegistryAgentSessions(registry, adapter), ApiEvidenceServer(api, quote_key),
+                                         ApiCapturingAgent(api)),
     )

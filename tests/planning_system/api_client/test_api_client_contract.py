@@ -156,6 +156,21 @@ def test_1_admin_session_and_quote_exchange(client_class, server):
     assert token
 
 
+def test_captured_evidence_goes_up_with_the_quote_key_only(client_class, server):
+    """Build log #150: POST /references/captured; an agent token is refused."""
+    quote_client = client_class(ClientSettings(BASE_URL, None, server.issue_token("quote_client")),
+                                transport=server.transport())
+    stored = quote_client.store_captured_evidence("command_run", "ok\ndone", {"exit_code": "0"}, "worker-7")
+    request = server.requests[-1]
+    assert (request.method, request.path) == ("POST", "/references/captured")
+    assert request.body == {"origin": "command_run", "text": "ok\ndone", "metadata": {"exit_code": "0"},
+                            "owner": "worker-7"}
+    assert stored["citation"] == f"[{stored['reference_id']}:1-2]" and stored["provenance"]
+    worker = quote_client.with_token(server.issue_token("worker", 1, 2, "worker-7"))
+    with pytest.raises(Forbidden):
+        worker.store_captured_evidence("command_run", "ok", {}, "worker-7")
+
+
 @pytest.mark.parametrize("status, error_type, call", [
     (404, NotFound, lambda c: c.get_node(999_999)),
     (403, Forbidden, lambda c: c.with_token("not-a-token").me()),

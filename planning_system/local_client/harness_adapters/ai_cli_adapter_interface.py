@@ -58,3 +58,9 @@ class AiCliAdapterInterface(ABC):
     def spawn_headless_session(
         self, spec: HeadlessSessionSpec
     ) -> PersistentReviewerSessionHandle: ...
+
+    # Build log #150: an agent's own words, captured word for word as agent_text evidence.
+    @abstractmethod
+    def session_messages(self, session_id: str) -> list[str]:
+        """The text messages a headless session spawned by this adapter wrote, oldest first, word for word
+        (tool calls and their results left out); [] when there is no such session log."""

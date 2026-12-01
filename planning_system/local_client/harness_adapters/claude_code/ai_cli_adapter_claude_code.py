@@ -386,3 +386,16 @@ class ClaudeCodeAdapter(AiCliAdapterInterface):
         from .headless_session_handle import ClaudeCodeHeadlessSessionHandle
 
         return ClaudeCodeHeadlessSessionHandle(spec, self._session_logs_directory)
+
+    def session_messages(self, session_id: str) -> list[str]:
+        """Each assistant event's text blocks of the session's stream-json log (the file the headless handle
+        writes), one message per event; the final `result` event repeats the last one and is skipped."""
+        from .transcript_events import extract_text_blocks, parse_event_lines
+
+        log_path = self._session_logs_directory / f"{session_id}.ndjson"
+        if not log_path.exists():
+            return []
+        with open(log_path, encoding="utf-8", errors="replace") as log:
+            events = [e for e in parse_event_lines(log) if e.get("type") == "assistant"]
+        texts = ("\n".join(extract_text_blocks(event, include_tool_calls=False)) for event in events)
+        return [text for text in texts if text]

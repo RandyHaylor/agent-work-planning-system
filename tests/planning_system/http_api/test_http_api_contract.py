@@ -294,7 +294,7 @@ SAMPLE_ARGS = {
     "reader_toc": ("r",),
     "reader_get": ("r",), "reader_search": ("q",), "reader_json": ("r", ["--keys"]), "reader_lines": ("r", 1, 2),
     "reader_cite": ("r", 1, 2), "get_reference": (9,), "reference_lines": (9,), "render_citation": ("c",),
-    "store_user_exchange": ("s", "m", "p"), "guidance": ("worker",), "guidance_templates": (),
+    "store_user_exchange": ("s", "m", "p"), "store_captured_evidence": ("command_run", "ok", {}, "w"), "guidance": ("worker",), "guidance_templates": (),
     "guidance_rules": (), "search_references": ("cache",),
     "submit_node": (5,), "argument_show": (1,), "argument_link": (1, "S1", "N5", "SupportedBy"),
     "argument_unlink": (1, "S1", "N5", "SupportedBy"),

@@ -49,6 +49,25 @@ class LocalClientInterface(ABC):
     def cite_exchange(self, local_exchange_id: str) -> ReferenceId:
         """quote_capture.ReferenceSync: syncs exactly that exchange to the server."""
 
+    # System-captured evidence (build log #150): each stores a reference copy with the quote key and returns the
+    # server's {reference_id, citation, provenance}.
+    @abstractmethod
+    def evidence_commit(self, rev: str = "HEAD", repo: str = ".") -> dict: ...
+
+    @abstractmethod
+    def evidence_file(self, path: str, rev: str = "HEAD", lines: Optional[str] = None, repo: str = ".") -> dict: ...
+
+    @abstractmethod
+    def evidence_run(self, argv: Sequence[str], cwd: str = ".") -> dict:
+        """Runs the command and stores its output; also returns exit_code and output."""
+
+    @abstractmethod
+    def evidence_messages(self, agent_id: str, last: int = 5) -> list[dict]:
+        """The numbered text messages of a session this client started (nothing stored)."""
+
+    @abstractmethod
+    def evidence_agent_text(self, agent_id: str, number: int) -> dict: ...
+
     @abstractmethod
     def start_task(self, request: TaskStartRequest) -> str:
         """Returns the session id; async, does not block."""

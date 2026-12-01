@@ -189,6 +189,32 @@ def test_1_local_commands_call_local_client_only(harness, argv, method):
     assert harness.api.calls == []
 
 
+@pytest.mark.parametrize("argv, method, arguments", [
+    (["evidence", "commit"], "evidence_commit", {"rev": "HEAD", "repo": "."}),
+    (["evidence", "commit", "--rev", "abc123", "--repo", "/w/repo"], "evidence_commit", {"rev": "abc123", "repo": "/w/repo"}),
+    (["evidence", "file", "src/maze.js", "--rev", "abc", "--lines", "3-9", "--repo", "/w/repo"], "evidence_file",
+     {"path": "src/maze.js", "rev": "abc", "lines": "3-9", "repo": "/w/repo"}),
+    (["evidence", "file", "src/maze.js"], "evidence_file",
+     {"path": "src/maze.js", "rev": "HEAD", "lines": None, "repo": "."}),
+    (["evidence", "run", "--dir", "/w/repo", "--", "npm", "test", "--", "-x"], "evidence_run",
+     {"argv": ["npm", "test", "--", "-x"], "cwd": "/w/repo"}),
+    (["evidence", "run", "--", "sh", "-c", "make test 2>&1"], "evidence_run",
+     {"argv": ["sh", "-c", "make test 2>&1"], "cwd": "."}),
+    (["evidence", "messages", "worker-7", "--last", "3"], "evidence_messages", {"agent_id": "worker-7", "last": 3}),
+    (["evidence", "agent-text", "worker-7", "2"], "evidence_agent_text", {"agent_id": "worker-7", "number": 2}),
+])
+def test_evidence_commands_call_the_local_client_only(harness, argv, method, arguments):
+    """Build log #150: the local client captures; nothing goes to the server from the cli itself."""
+    assert harness.run(*argv) == 0, harness.err.getvalue()
+    assert harness.local.calls == [(method, arguments)]
+    assert harness.api.calls == []
+
+
+def test_evidence_run_needs_a_command(harness):
+    assert harness.run("evidence", "run", "--dir", "/w") == 2
+    assert harness.local.calls == []
+
+
 def test_review_serve_calls_local_client_with_options(harness):
     assert harness.run("review", "serve", "--project", "4", "--profile", "haiku", "--backend", "pi",
                        "--model", "m", "--granularity", "bulk", "--poll-seconds", "0.5", "--once") == 0

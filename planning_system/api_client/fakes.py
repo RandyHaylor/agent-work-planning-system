@@ -224,6 +224,7 @@ class FakePlanningServer:
             ("GET", f"/references/{n}/lines", True, lambda p, b, q, i: {"id": int(i), "lines": []}),
             ("POST", "/references/render", True, lambda p, b, q: {"citation": b["citation"], "text": ""}),
             ("POST", "/references/user-exchange", True, self._user_exchange),
+            ("POST", "/references/captured", True, self._captured_evidence),
             ("POST", f"/nodes/{n}/submit", True, lambda p, b, q, i: {
                 "node_id": self._node(i)["id"], "review_ids": [], "message": "submitted"}),
             ("GET", f"/projects/{n}/argument", True, self._argument_view),
@@ -341,6 +342,15 @@ class FakePlanningServer:
         self.references[reference_id] = {"id": reference_id, "hash": digest, **body}
         return {"reference_id": reference_id, "citation": f"[{reference_id}:{lines}]"}
 
+    def _captured_evidence(self, principal, body, query):
+        """Build log #150, simplified: quote key only; a new reference each time; every line cited."""
+        if principal["role"] != "quote_client":
+            raise _Status(403, "quote key only")
+        reference_id = next(self._ids)
+        self.references[reference_id] = {"id": reference_id, **body}
+        lines = max(1, len(body["text"].splitlines()))
+        return {"reference_id": reference_id, "citation": f"[{reference_id}:1-{lines}]",
+                "provenance": f"{body['origin']} captured by the local client for {body['owner']}"}
 
     # ---- the project's GSN argument (build log #124), simplified: node Goals and hand links only, no GSN rules
     def _argument_view(self, principal, body, query, project_id):
@@ -611,6 +621,10 @@ class FakePlanningApiClient(PlanningApiClientInterface):
     def store_user_exchange(self, session_id, user_message, pre_text):
         return self._call("POST", "/references/user-exchange",
                           {"session_id": session_id, "user_message": user_message, "pre_text": pre_text})
+
+    def store_captured_evidence(self, origin, text, metadata, owner):
+        return self._call("POST", "/references/captured",
+                          {"origin": origin, "text": text, "metadata": dict(metadata), "owner": owner})
 
     def search_references(self, query, limit=10):
         return self._call("GET", "/references/search", params={"q": query, "limit": limit})

@@ -178,6 +178,11 @@ class PlanningApiClientInterface(ABC):
     def store_user_exchange(self, session_id: str, user_message: str, pre_text: str) -> dict:
         """POST /references/user-exchange (quote key only)."""
 
+    @abstractmethod
+    def store_captured_evidence(self, origin: str, text: str, metadata: dict, owner: str) -> dict:
+        """POST /references/captured (quote key only, build log #150): a commit / repo_file / command_run /
+        agent_text copy the local client captured -> {reference_id, citation (every line), provenance, ...}."""
+
     # references search + document supersede (build log #100)
     @abstractmethod
     def search_references(self, query: str, limit: int = 10) -> list: ...       # GET /references/search

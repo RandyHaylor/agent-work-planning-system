@@ -64,6 +64,7 @@ Reader (fastReader's shape)
 - `planning lines ID START END` -> `GET /reader/{id}/lines`
 - `planning cite ID START END` -> `POST /reader/cite`
 - `planning cite-exchange LOCAL_ID` (local) -> ReferenceSync -> `POST /references/user-exchange`
+- `planning evidence commit [--rev REV] [--repo DIR]`, `evidence file PATH [--rev REV] [--lines A-B] [--repo DIR]`, `evidence run [--dir DIR] -- COMMAND...`, `evidence messages AGENT [--last N]`, `evidence agent-text AGENT NUMBER` (local, build log #150) -> local_client evidence_capture -> `POST /references/captured` with the quote key (see `05-spec-references-and-reader.md` section 5)
 - `planning help [command]` -> fastReader's help text, adapted
 
 References

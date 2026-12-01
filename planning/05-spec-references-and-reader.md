@@ -84,7 +84,7 @@ Origins and their metadata (every key always present, values are strings; AGENT 
 - `provenance_line(reference)` (`references/provenance`) builds the one line for every origin, including the older ones (`user_exchange`, `proposal_response`, `node`, `document`, `knowledge_base`). Every citation in a review packet carries it; the reviewer sees it under the reference header.
 - Reviewer rule, sent when a packet cites `agent_text`: such a reference backs only a sentence that the agent said it, never what it says.
 
-CLI (local client): `planning evidence commit [REV] [--repo DIR]`, `planning evidence file PATH [--rev REV] [--lines A-B] [--repo DIR]`, `planning evidence run [--dir DIR] -- COMMAND ...`, `planning evidence messages AGENT [--last N]`, `planning evidence agent-text AGENT NUMBER`.
+CLI (local client): `planning evidence commit [--rev REV] [--repo DIR]`, `planning evidence file PATH [--rev REV] [--lines A-B] [--repo DIR]`, `planning evidence run [--dir DIR] -- COMMAND ...`, `planning evidence messages AGENT [--last N]`, `planning evidence agent-text AGENT NUMBER`.
 
 ## Answered (user)
 

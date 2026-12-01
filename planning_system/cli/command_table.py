@@ -174,6 +174,25 @@ COMMANDS: tuple[CommandSpec, ...] = (
         Arg("id", "reader_id"), Arg("start", "start_line", "int"), Arg("end", "end_line", "int"))),
     CommandSpec(("cite-exchange",), TARGET_LOCAL, "cite_exchange", (Arg("local_id", "local_exchange_id"),),
                 authenticated=False),
+    # System-captured evidence (build log #150): the local client runs git / the command / reads the agent's session
+    # log and stores a copy with the quote key; prints {reference_id, citation, provenance}. Cite the lines that back
+    # the claim: `[ref:a-b]` within the printed citation's range.
+    CommandSpec(("evidence", "commit"), TARGET_LOCAL, "evidence_commit", (
+        Arg("--rev", "rev", default="HEAD", help="the commit (default HEAD)"),
+        Arg("--repo", "repo", default=".", help="the repository folder (default: here)"))),
+    CommandSpec(("evidence", "file"), TARGET_LOCAL, "evidence_file", (
+        Arg("path", "path"), Arg("--rev", "rev", default="HEAD", help="the commit to copy it from (default HEAD)"),
+        Arg("--lines", "lines", help="A-B: only those lines (default: the whole file)"),
+        Arg("--repo", "repo", default=".", help="the repository folder (default: here)"))),
+    CommandSpec(("evidence", "run"), TARGET_LOCAL, "evidence_run", (
+        Arg("--dir", "cwd", default=".", help="where to run it (default: here)"),
+        Arg("command", "argv", "remainder", help="after --: the command and its arguments (a pipeline: sh -c '...')")),
+        mapper="command_argv"),
+    CommandSpec(("evidence", "messages"), TARGET_LOCAL, "evidence_messages", (
+        Arg("agent_id", "agent_id"), Arg("--last", "last", "int", default=5))),
+    CommandSpec(("evidence", "agent-text"), TARGET_LOCAL, "evidence_agent_text", (
+        Arg("agent_id", "agent_id"),
+        Arg("number", "number", "int", help="the message's number in `planning evidence messages`"))),
     CommandSpec(("help",), TARGET_HELP, arguments=(Arg("command", "command", "strs"),), authenticated=False),
     # References
     CommandSpec(("references", "get"), TARGET_API, "get_reference", (Arg("id", "reference_id"),)),
