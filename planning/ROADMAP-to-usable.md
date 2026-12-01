@@ -89,6 +89,15 @@ Each step is done when a live maze-style run shows it working, not only when its
 ## 10. Fixes from the cold-start run (2026-12-01)
 An agent with only RUNNING.md and the CLI help took a three.js maze project to merged, tested code (18 of 18 node tests passing on main) in about 3 hours. Work folder: /tmp/mazeu1.
 
+*Status (build log #150-#152): built, except "Reviews are too strict" (step 11). RUNNING.md re-verified on a throwaway server; a worker `task start` in its worktree not yet run live.*
+- *CLI and RUNNING.md:* `install-hooks --settings FILE`; `--token-file` on `credentials mint` / `quote-key`; `admin login --password-file`; the planner session's PATH, env, permissions; a second server's own `PLANNING_DSN`; `planning-server teardown`; review task made before the planner starts (#150, #151).
+- *Captured answers:* the whole question, and `label: description` per chosen option (#150).
+- *`--under`:* says which node the element is in and how to link across (#150).
+- *Worktrees:* a worker runs in `<work dir>/worktrees/task-<node>` on its branch, TMPDIR in `scratch/task-<node>` (#151).
+- *Parallel reviews:* run `review serve` more than once; tested and verified live (#151).
+- *Planner context:* causes logged; guidance no longer re-fetched, hook context trimmed, background notices not captured (#152).
+- *"Teach auto mode":* no documented setting; the planner starts in `acceptEdits` with an allow list instead of auto mode (#151).
+
 **RUNNING.md and CLI gaps**
 - `install-hooks` can't write to a project's own `.claude/settings.json`.
 - `credentials quote-key` and `credentials mint` print tokens; they need `--token-file`.

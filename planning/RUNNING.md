@@ -1,6 +1,6 @@
 # Running the planning system: cold start
 
-For an agent (or person) who has never seen this repo. Follow it top to bottom: setup, credentials, capture hooks, a reviewer loop, then your first project. Every command here was run against a throwaway database and server on 2026-12-01 (build log #146).
+For an agent (or person) who has never seen this repo. Follow it top to bottom: setup, credentials, capture hooks, a reviewer loop, then your first project. Every command here was run against a throwaway database and server on 2026-12-01 (build log #146; again for #151, except a worker's `task start`).
 
 Run everything from the repo root unless a step says otherwise. Two hard rules:
 - **Never start a `claude -p` / Claude Code session with the repo as its working directory** (a Stop hook in this repo auto-resumes sessions there). Run planners, workers and review loops from a folder outside the repo; call the CLI as `uv run --project <repo> planning ...` or through a wrapper script.
