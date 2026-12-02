@@ -96,6 +96,16 @@ def test_a_worker_proposes_on_its_own_node_and_the_planner_merges_it_into_a_page
     assert closed.status == "resolved" and stored is not None
 
 
+def test_the_reply_to_a_proposal_says_the_planner_or_admin_reviews_and_merges_it_into_the_kb(world):
+    """Roadmap step 13 item 1: not "turns it into GSN elements"."""
+    stored = world["run"](C.ProposeKnowledgeBaseEntry(_kb(world).id, world["task"].id, "Walls", "Wall colour.",
+                                                      "Walls are blue."), world["worker"])
+    assert "GSN" not in stored.message
+    assert "reviews it and merges it into the knowledge base" in stored.message
+    for command in ("planning kb proposals", "planning kb merge", "planning kb reject"):
+        assert command in stored.message
+
+
 def test_a_proposal_naming_a_page_replaces_it_and_a_rejected_one_is_withdrawn(world):
     run, s = world["run"], world["s"]
     kb = _kb(world)

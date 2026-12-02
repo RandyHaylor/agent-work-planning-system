@@ -6,6 +6,7 @@ proposal closed `resolved`) or rejects it (closed `withdrawn`). The closing note
 element: a proposal is not part of the argument."""
 from __future__ import annotations
 
+import dataclasses
 from dataclasses import dataclass
 from typing import Any, Optional
 
@@ -19,6 +20,8 @@ from .request_authorizer import knowledge_base_facts
 
 PROPOSAL_TAG = "kb_proposal"
 TITLE_PREFIX, SUMMARY_PREFIX = "KB proposal: ", "Summary: "
+PROPOSAL_MESSAGE = ("stored as a knowledge base proposal; the planner (or admin) reviews it and merges it into the "
+                    "knowledge base (`planning kb proposals`, then `planning kb merge` or `planning kb reject`)")
 
 
 @dataclass(frozen=True)
@@ -88,7 +91,8 @@ class ProposeKnowledgeBaseEntry(WriteCommand):
         if self.page_id is not None:
             services.knowledge_bases.page(self.kb_id, self.page_id)
         tags = (PROPOSAL_TAG, f"kb:{self.kb_id}") + ((f"kb_page:{self.page_id}",) if self.page_id else ())
-        return add_item(services, self.node_id, principal, proposal_text(self.title, self.summary, self.text), tags)
+        stored = add_item(services, self.node_id, principal, proposal_text(self.title, self.summary, self.text), tags)
+        return dataclasses.replace(stored, message=PROPOSAL_MESSAGE)
 
 
 @dataclass(frozen=True)
