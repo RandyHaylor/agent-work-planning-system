@@ -1,0 +1,4110 @@
+{
+ "nodes": {
+  "1": {
+   "depth": 0,
+   "parent": null,
+   "node": {
+    "id": 1,
+    "parent_id": null,
+    "position": 0,
+    "title": "Word counter CLI",
+    "level_label": "what we're doing",
+    "state": "assigned",
+    "labels": [],
+    "context_summary": "Command line tool that counts words in text files like wc but smarter, lists the top 10 most common words, and ignores case.",
+    "last_verified": "2026-12-02T19:08:59.310514+00:00",
+    "depends_on": null,
+    "assignee": null,
+    "branch": null,
+    "goal_statement": "The user wants a command line tool that counts words in text files, like wc but smarter, lists the top 10 most common words, and ignores case.",
+    "preset": null
+   },
+   "content": [
+    {
+     "item": "G1",
+     "reference_id": "ref-b63dc9063a39411c8cb0e2fd0c467670",
+     "text": "The user wants a command line tool that counts words in text files, like wc but smarter, lists the top 10 most common words, and ignores case.",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "G1",
+     "gsn_type": "Goal",
+     "references": [],
+     "under": null,
+     "review": {
+      "status": "passed",
+      "review_id": "rev-0cbf07f3-6d39-4fcd-9d9b-962deaa9ee79",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "Sn1",
+     "reference_id": "ref-7ee97eccc5e84b689b6863c66406e7c2",
+     "text": "The user asked for it.",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "Sn1",
+     "gsn_type": "Solution",
+     "references": [
+      {
+       "source": "urn:planning:reference:ref-f7e7faa480d740b38f00f3f8a6bae505",
+       "selector": {
+        "type": "FragmentSelector",
+        "value": "line=0,1",
+        "conformsTo": "http://tools.ietf.org/rfc/rfc5147"
+       }
+      }
+     ],
+     "under": "G1",
+     "review": {
+      "status": "passed",
+      "review_id": "rev-ac4b0da9-c8f8-4573-b4b8-66c06d16e9d5",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "G2",
+     "reference_id": "ref-252b124df3114f1c8739ec2eb75b468b",
+     "text": "The tool is written in Python 3.11.",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "G2",
+     "gsn_type": "Goal",
+     "references": [
+      {
+       "source": "urn:planning:reference:ref-c15ec457df4545e99f95898fe637c272",
+       "selector": {
+        "type": "FragmentSelector",
+        "value": "line=29,39",
+        "conformsTo": "http://tools.ietf.org/rfc/rfc5147"
+       }
+      }
+     ],
+     "under": "G1",
+     "review": {
+      "status": "passed",
+      "review_id": "rev-2465f1bc-b782-45e3-b8da-659e9c67bfca",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "Sn2",
+     "reference_id": "ref-e03cd3466d9648b99ad72df1b6f45d92",
+     "text": "The user's captured answer to question 1 of the planning questions.",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "Sn2",
+     "gsn_type": "Solution",
+     "references": [
+      {
+       "source": "urn:planning:reference:ref-c15ec457df4545e99f95898fe637c272",
+       "selector": {
+        "type": "FragmentSelector",
+        "value": "line=29,39",
+        "conformsTo": "http://tools.ietf.org/rfc/rfc5147"
+       }
+      }
+     ],
+     "under": "G2",
+     "review": {
+      "status": "passed",
+      "review_id": "rev-435f6f59-8d15-466d-b387-9389bfc50af7",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "G3",
+     "reference_id": "ref-1fa9ce5f57cd468ba7c8d1d8f1d0c8e7",
+     "text": "The tool accepts one or more file paths, and with no files it reads standard input.",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "G3",
+     "gsn_type": "Goal",
+     "references": [],
+     "under": "G1",
+     "review": {
+      "status": "passed",
+      "review_id": "rev-3f7262c0-d65e-47e2-9d06-23f19f357b16",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "Sn3",
+     "reference_id": "ref-b15f5757138247c094edd832991eb7d3",
+     "text": "The user's captured answer to question 3 of the planning questions.",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "Sn3",
+     "gsn_type": "Solution",
+     "references": [
+      {
+       "source": "urn:planning:reference:ref-c15ec457df4545e99f95898fe637c272",
+       "selector": {
+        "type": "FragmentSelector",
+        "value": "line=29,39",
+        "conformsTo": "http://tools.ietf.org/rfc/rfc5147"
+       }
+      }
+     ],
+     "under": "G3",
+     "review": {
+      "status": "passed",
+      "review_id": "rev-4a30871c-b896-4bd0-84ad-908c80b2eed1",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "G4",
+     "reference_id": "ref-1f137193356d41ff885d5c3e469111d2",
+     "text": "A word is made of letters and apostrophes, and digits separate words, so \"don't\" is one word and \"abc123def\" is two words, \"abc\" and \"def\".",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "G4",
+     "gsn_type": "Goal",
+     "references": [],
+     "under": "G1",
+     "review": {
+      "status": "passed",
+      "review_id": "rev-7b2d9d62-2d25-41d4-951b-bbaca74fe7da",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "Sn4",
+     "reference_id": "ref-ec14b94f4a9343ac85609f2402dfe353",
+     "text": "The user's captured answer to question 4 of the planning questions.",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "Sn4",
+     "gsn_type": "Solution",
+     "references": [
+      {
+       "source": "urn:planning:reference:ref-c15ec457df4545e99f95898fe637c272",
+       "selector": {
+        "type": "FragmentSelector",
+        "value": "line=29,39",
+        "conformsTo": "http://tools.ietf.org/rfc/rfc5147"
+       }
+      }
+     ],
+     "under": "G4",
+     "review": {
+      "status": "passed",
+      "review_id": "rev-90be41d6-89f7-4553-8da6-0cf6f450eef4",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "G5",
+     "reference_id": "ref-9a93152086f24f15822f54a82a711305",
+     "text": "Numbers do not count as words.",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "G5",
+     "gsn_type": "Goal",
+     "references": [],
+     "under": "G1",
+     "review": {
+      "status": "passed",
+      "review_id": "rev-fe6ce528-7939-496a-acdc-d9492d26671f",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "Sn5",
+     "reference_id": "ref-3d28a7a677dd4570bb4bfa47cc168ad2",
+     "text": "The user's captured answer to question 5 of the planning questions.",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "Sn5",
+     "gsn_type": "Solution",
+     "references": [
+      {
+       "source": "urn:planning:reference:ref-c15ec457df4545e99f95898fe637c272",
+       "selector": {
+        "type": "FragmentSelector",
+        "value": "line=29,39",
+        "conformsTo": "http://tools.ietf.org/rfc/rfc5147"
+       }
+      }
+     ],
+     "under": "G5",
+     "review": {
+      "status": "passed",
+      "review_id": "rev-7d5bebdf-6031-4d60-bdf9-50dedd48271d",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "G6",
+     "reference_id": "ref-1b502689b2ee42c5a4d8d4abf572f406",
+     "text": "The output for each file is \"<name>: <total> words\", then up to 10 lines of \"<word> <count>\", most common first; when several files are given, a total line is printed at the end.",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "G6",
+     "gsn_type": "Goal",
+     "references": [],
+     "under": "G1",
+     "review": {
+      "status": "passed",
+      "review_id": "rev-b1069976-408e-425c-a423-7b30f0bb4591",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "Sn6",
+     "reference_id": "ref-51cc896ae00c421f99e694753187d4cb",
+     "text": "The user's captured answer to question 6 of the planning questions.",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "Sn6",
+     "gsn_type": "Solution",
+     "references": [
+      {
+       "source": "urn:planning:reference:ref-c15ec457df4545e99f95898fe637c272",
+       "selector": {
+        "type": "FragmentSelector",
+        "value": "line=29,39",
+        "conformsTo": "http://tools.ietf.org/rfc/rfc5147"
+       }
+      }
+     ],
+     "under": "G6",
+     "review": {
+      "status": "passed",
+      "review_id": "rev-2aaf64a0-a044-4383-b441-ed41e2f47c92",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "G7",
+     "reference_id": "ref-93d83277c1ae4e19a88326dbfe3dffec",
+     "text": "The tests are written with pytest, not unittest.",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "G7",
+     "gsn_type": "Goal",
+     "references": [],
+     "under": "G1",
+     "review": {
+      "status": "passed",
+      "review_id": "rev-34765acd-0ced-4d1a-a5df-bb108f910f64",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "Sn7",
+     "reference_id": "ref-802a9397d3c5413297bbbe873a2c66dd",
+     "text": "The user's captured reply about the stage choice.",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "Sn7",
+     "gsn_type": "Solution",
+     "references": [
+      {
+       "source": "urn:planning:reference:ref-4a657633d947460fbddee97ab9f47055",
+       "selector": {
+        "type": "FragmentSelector",
+        "value": "line=27,28",
+        "conformsTo": "http://tools.ietf.org/rfc/rfc5147"
+       }
+      }
+     ],
+     "under": "G7",
+     "review": {
+      "status": "passed",
+      "review_id": "rev-f396bed7-429b-4d6f-aab9-b3bfb73e8654",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "G8",
+     "reference_id": "ref-aef10e16ba2248d3aa9cce30cd942f8a",
+     "text": "The tool is installed with pip install -e . and its command is named wcount.",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "G8",
+     "gsn_type": "Goal",
+     "references": [],
+     "under": "G1",
+     "review": {
+      "status": "passed",
+      "review_id": "rev-1a3a4dd0-7c39-44ab-997d-11534d5481ad",
+      "reason": "all 2 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "Sn8",
+     "reference_id": "ref-802a9397d3c5413297bbbe873a2c66dd",
+     "text": "The user's captured reply about the stage choice.",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "Sn8",
+     "gsn_type": "Solution",
+     "references": [
+      {
+       "source": "urn:planning:reference:ref-4a657633d947460fbddee97ab9f47055",
+       "selector": {
+        "type": "FragmentSelector",
+        "value": "line=27,28",
+        "conformsTo": "http://tools.ietf.org/rfc/rfc5147"
+       }
+      }
+     ],
+     "under": "G8",
+     "review": {
+      "status": "passed",
+      "review_id": "rev-6976d902-23db-4080-89b0-5d18874a2296",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "G9",
+     "reference_id": "ref-dc5e6339c4304b988c77cde833fdb0bb",
+     "text": "The user approved running on Linux, macOS and Windows, using only the Python standard library (argparse, collections.Counter, re).",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "G9",
+     "gsn_type": "Goal",
+     "references": [],
+     "under": "G1",
+     "review": {
+      "status": "passed",
+      "review_id": "rev-1f6b8589-ed1e-4006-ac56-1cade46adb38",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "Sn9",
+     "reference_id": "ref-ae6b42f3273742e8a354cb4ef0805399",
+     "text": "The user's captured approval of the proposed choices.",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "Sn9",
+     "gsn_type": "Solution",
+     "references": [
+      {
+       "source": "urn:planning:reference:ref-ed6c36170a024efc8ceed7c6163ee08e",
+       "selector": {
+        "type": "FragmentSelector",
+        "value": "line=49,50",
+        "conformsTo": "http://tools.ietf.org/rfc/rfc5147"
+       }
+      }
+     ],
+     "under": "G9",
+     "review": {
+      "status": "passed",
+      "review_id": "rev-ceb94f07-ccec-4645-aae3-16bb07fe1ca0",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "G10",
+     "reference_id": "ref-8c859434b72d4cacb10a4d54ecb6f6f4",
+     "text": "The user approved a top 10 list for each file, plus the total line at the end, with no combined top-10 list.",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "G10",
+     "gsn_type": "Goal",
+     "references": [],
+     "under": "G1",
+     "review": {
+      "status": "passed",
+      "review_id": "rev-954e4a62-09c5-4cad-9653-29e8185371b0",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "Sn10",
+     "reference_id": "ref-ae6b42f3273742e8a354cb4ef0805399",
+     "text": "The user's captured approval of the proposed choices.",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "Sn10",
+     "gsn_type": "Solution",
+     "references": [
+      {
+       "source": "urn:planning:reference:ref-ed6c36170a024efc8ceed7c6163ee08e",
+       "selector": {
+        "type": "FragmentSelector",
+        "value": "line=49,50",
+        "conformsTo": "http://tools.ietf.org/rfc/rfc5147"
+       }
+      }
+     ],
+     "under": "G10",
+     "review": {
+      "status": "passed",
+      "review_id": "rev-a14b4c7d-b997-4c2b-ac53-8d7da6d86676",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "G11",
+     "reference_id": "ref-1cc9c052d40743b3b443a7b60e87a670",
+     "text": "The user approved counting common words such as \"the\", \"a\" and \"and\" like any other word, with no stop-word list.",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "G11",
+     "gsn_type": "Goal",
+     "references": [],
+     "under": "G1",
+     "review": {
+      "status": "passed",
+      "review_id": "rev-5ee27eba-68ff-41a3-9b47-f5ea1bf5272e",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "Sn11",
+     "reference_id": "ref-ae6b42f3273742e8a354cb4ef0805399",
+     "text": "The user's captured approval of the proposed choices.",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "Sn11",
+     "gsn_type": "Solution",
+     "references": [
+      {
+       "source": "urn:planning:reference:ref-ed6c36170a024efc8ceed7c6163ee08e",
+       "selector": {
+        "type": "FragmentSelector",
+        "value": "line=49,50",
+        "conformsTo": "http://tools.ietf.org/rfc/rfc5147"
+       }
+      }
+     ],
+     "under": "G11",
+     "review": {
+      "status": "passed",
+      "review_id": "rev-eeb0b4f9-519b-47ec-9158-b6b1bd82ac01",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "G12",
+     "reference_id": "ref-6c9cdd20f2a44fb38d8b1b2add074e9c",
+     "text": "The user approved sorting words with equal counts alphabetically.",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "G12",
+     "gsn_type": "Goal",
+     "references": [],
+     "under": "G1",
+     "review": {
+      "status": "passed",
+      "review_id": "rev-94063ed1-72d0-468d-b49c-55dc8a43918e",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "Sn12",
+     "reference_id": "ref-ae6b42f3273742e8a354cb4ef0805399",
+     "text": "The user's captured approval of the proposed choices.",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "Sn12",
+     "gsn_type": "Solution",
+     "references": [
+      {
+       "source": "urn:planning:reference:ref-ed6c36170a024efc8ceed7c6163ee08e",
+       "selector": {
+        "type": "FragmentSelector",
+        "value": "line=49,50",
+        "conformsTo": "http://tools.ietf.org/rfc/rfc5147"
+       }
+      }
+     ],
+     "under": "G12",
+     "review": {
+      "status": "passed",
+      "review_id": "rev-3f1bf2bf-cd78-4674-ae2e-9479e9e8acd1",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    }
+   ]
+  },
+  "2": {
+   "depth": 1,
+   "parent": 1,
+   "node": {
+    "id": 2,
+    "parent_id": 1,
+    "position": 0,
+    "title": "citation review",
+    "level_label": "build",
+    "state": "in_progress",
+    "labels": [
+     "review"
+    ],
+    "context_summary": "Standing task: review cited claims.",
+    "last_verified": "2026-12-02T19:04:11.151867+00:00",
+    "depends_on": null,
+    "assignee": "reviewer-1",
+    "branch": "main",
+    "goal_statement": "",
+    "preset": null
+   },
+   "content": []
+  },
+  "3": {
+   "depth": 1,
+   "parent": 1,
+   "node": {
+    "id": 3,
+    "parent_id": 1,
+    "position": 1,
+    "title": "Build wcount CLI",
+    "level_label": "task",
+    "state": "assigned",
+    "labels": [],
+    "context_summary": "Build the wcount command-line tool in the project repo, with pytest tests, so it installs with pip install -e . and runs as wcount. Every requirement is a cited element on this node.",
+    "last_verified": "2026-12-02T19:18:43.321980+00:00",
+    "depends_on": null,
+    "assignee": "w-3",
+    "branch": "task/3-build-wcount-cli",
+    "goal_statement": "The project delivers the wcount command-line tool with the behavior, installation and tests the user specified.",
+    "preset": "Careful developer"
+   },
+   "content": [
+    {
+     "item": "G13",
+     "reference_id": "ref-c9f64d236d7744e2a8836a1838bddc7d",
+     "text": "The project delivers the wcount command-line tool with the behavior, installation and tests the user specified.",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "G13",
+     "gsn_type": "Goal",
+     "references": [],
+     "under": null,
+     "review": {
+      "status": "passed",
+      "review_id": "rev-46cf1d13-208f-4e1f-b2de-c3866beb8ad4",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "G14",
+     "reference_id": "ref-252b124df3114f1c8739ec2eb75b468b",
+     "text": "The tool is written in Python 3.11.",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "G14",
+     "gsn_type": "Goal",
+     "references": [
+      {
+       "source": "urn:planning:reference:ref-c15ec457df4545e99f95898fe637c272",
+       "selector": {
+        "type": "FragmentSelector",
+        "value": "line=29,39",
+        "conformsTo": "http://tools.ietf.org/rfc/rfc5147"
+       }
+      }
+     ],
+     "under": "G13",
+     "review": {
+      "status": "passed",
+      "review_id": "rev-404fab50-1c6b-4a9a-a72a-738a882f09be",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "G15",
+     "reference_id": "ref-1fa9ce5f57cd468ba7c8d1d8f1d0c8e7",
+     "text": "The tool accepts one or more file paths, and with no files it reads standard input.",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "G15",
+     "gsn_type": "Goal",
+     "references": [
+      {
+       "source": "urn:planning:reference:ref-c15ec457df4545e99f95898fe637c272",
+       "selector": {
+        "type": "FragmentSelector",
+        "value": "line=29,39",
+        "conformsTo": "http://tools.ietf.org/rfc/rfc5147"
+       }
+      }
+     ],
+     "under": "G13",
+     "review": {
+      "status": "passed",
+      "review_id": "rev-7613e1d7-420b-4fa4-8cc9-b9e5dde99799",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "G16",
+     "reference_id": "ref-1f137193356d41ff885d5c3e469111d2",
+     "text": "A word is made of letters and apostrophes, and digits separate words, so \"don't\" is one word and \"abc123def\" is two words, \"abc\" and \"def\".",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "G16",
+     "gsn_type": "Goal",
+     "references": [
+      {
+       "source": "urn:planning:reference:ref-c15ec457df4545e99f95898fe637c272",
+       "selector": {
+        "type": "FragmentSelector",
+        "value": "line=29,39",
+        "conformsTo": "http://tools.ietf.org/rfc/rfc5147"
+       }
+      }
+     ],
+     "under": "G13",
+     "review": {
+      "status": "passed",
+      "review_id": "rev-16d34e0b-9622-44bf-8f7d-2c3de374de3d",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "G17",
+     "reference_id": "ref-9a93152086f24f15822f54a82a711305",
+     "text": "Numbers do not count as words.",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "G17",
+     "gsn_type": "Goal",
+     "references": [
+      {
+       "source": "urn:planning:reference:ref-c15ec457df4545e99f95898fe637c272",
+       "selector": {
+        "type": "FragmentSelector",
+        "value": "line=29,39",
+        "conformsTo": "http://tools.ietf.org/rfc/rfc5147"
+       }
+      }
+     ],
+     "under": "G13",
+     "review": {
+      "status": "passed",
+      "review_id": "rev-db0c96c2-334f-42b4-9d10-db84ac0e6e72",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "G18",
+     "reference_id": "ref-1b502689b2ee42c5a4d8d4abf572f406",
+     "text": "The output for each file is \"<name>: <total> words\", then up to 10 lines of \"<word> <count>\", most common first; when several files are given, a total line is printed at the end.",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "G18",
+     "gsn_type": "Goal",
+     "references": [
+      {
+       "source": "urn:planning:reference:ref-c15ec457df4545e99f95898fe637c272",
+       "selector": {
+        "type": "FragmentSelector",
+        "value": "line=29,39",
+        "conformsTo": "http://tools.ietf.org/rfc/rfc5147"
+       }
+      }
+     ],
+     "under": "G13",
+     "review": {
+      "status": "passed",
+      "review_id": "rev-fb200d70-cd71-4bc8-ae0f-25c9c0e2a498",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "G19",
+     "reference_id": "ref-72b1f7e65f8a43239fff706d12d44f21",
+     "text": "The tool counts words in text files, like wc but smarter, and lists the top 10 most common words.",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "G19",
+     "gsn_type": "Goal",
+     "references": [
+      {
+       "source": "urn:planning:reference:ref-f7e7faa480d740b38f00f3f8a6bae505",
+       "selector": {
+        "type": "FragmentSelector",
+        "value": "line=0,1",
+        "conformsTo": "http://tools.ietf.org/rfc/rfc5147"
+       }
+      }
+     ],
+     "under": "G13",
+     "review": {
+      "status": "passed",
+      "review_id": "rev-8100b314-d466-4129-9106-4db839f0da57",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "G20",
+     "reference_id": "ref-0e77e0036bfc445cb10cd2659f903767",
+     "text": "Case is ignored when counting words.",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "G20",
+     "gsn_type": "Goal",
+     "references": [
+      {
+       "source": "urn:planning:reference:ref-f7e7faa480d740b38f00f3f8a6bae505",
+       "selector": {
+        "type": "FragmentSelector",
+        "value": "line=0,1",
+        "conformsTo": "http://tools.ietf.org/rfc/rfc5147"
+       }
+      }
+     ],
+     "under": "G13",
+     "review": {
+      "status": "passed",
+      "review_id": "rev-76caef57-86ea-41bb-8bc9-0ceb6715e89c",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "G21",
+     "reference_id": "ref-49c10500599b4be5a41d6783b4982269",
+     "text": "Tests are written with pytest, not unittest.",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "G21",
+     "gsn_type": "Goal",
+     "references": [
+      {
+       "source": "urn:planning:reference:ref-4a657633d947460fbddee97ab9f47055",
+       "selector": {
+        "type": "FragmentSelector",
+        "value": "line=27,28",
+        "conformsTo": "http://tools.ietf.org/rfc/rfc5147"
+       }
+      }
+     ],
+     "under": "G13",
+     "review": {
+      "status": "passed",
+      "review_id": "rev-99968045-ad91-4917-8648-48169195ae1c",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "G22",
+     "reference_id": "ref-aef10e16ba2248d3aa9cce30cd942f8a",
+     "text": "The tool is installed with pip install -e . and its command is named wcount.",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "G22",
+     "gsn_type": "Goal",
+     "references": [
+      {
+       "source": "urn:planning:reference:ref-4a657633d947460fbddee97ab9f47055",
+       "selector": {
+        "type": "FragmentSelector",
+        "value": "line=27,28",
+        "conformsTo": "http://tools.ietf.org/rfc/rfc5147"
+       }
+      }
+     ],
+     "under": "G13",
+     "review": {
+      "status": "passed",
+      "review_id": "rev-c1218910-464f-4496-9c94-3c90a6ea16d7",
+      "reason": "all 2 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "G23",
+     "reference_id": "ref-93cbf773bc054f48be4a80b33352e6c4",
+     "text": "The tool runs on Linux, macOS and Windows and uses only the Python standard library (argparse, collections.Counter, re).",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "G23",
+     "gsn_type": "Goal",
+     "references": [
+      {
+       "source": "urn:planning:reference:ref-ed6c36170a024efc8ceed7c6163ee08e",
+       "selector": {
+        "type": "FragmentSelector",
+        "value": "line=49,50",
+        "conformsTo": "http://tools.ietf.org/rfc/rfc5147"
+       }
+      }
+     ],
+     "under": "G13",
+     "review": {
+      "status": "passed",
+      "review_id": "rev-0b31c4f3-3a72-4126-8634-9d796422515a",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "G24",
+     "reference_id": "ref-0d703848077c44f8b47c2fe064ecdd42",
+     "text": "The top 10 list is printed for each file, with no combined top-10 list across files.",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "G24",
+     "gsn_type": "Goal",
+     "references": [
+      {
+       "source": "urn:planning:reference:ref-ed6c36170a024efc8ceed7c6163ee08e",
+       "selector": {
+        "type": "FragmentSelector",
+        "value": "line=49,50",
+        "conformsTo": "http://tools.ietf.org/rfc/rfc5147"
+       }
+      }
+     ],
+     "under": "G13",
+     "review": {
+      "status": "passed",
+      "review_id": "rev-203ac010-ab88-4688-b841-91e0f97aa26c",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "G25",
+     "reference_id": "ref-117fe12957ed4331ac325c9b9cbcad4a",
+     "text": "Common words such as \"the\", \"a\" and \"and\" are counted like any other word, with no stop-word list.",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "G25",
+     "gsn_type": "Goal",
+     "references": [
+      {
+       "source": "urn:planning:reference:ref-ed6c36170a024efc8ceed7c6163ee08e",
+       "selector": {
+        "type": "FragmentSelector",
+        "value": "line=49,50",
+        "conformsTo": "http://tools.ietf.org/rfc/rfc5147"
+       }
+      }
+     ],
+     "under": "G13",
+     "review": {
+      "status": "passed",
+      "review_id": "rev-e74dfbd7-fbb1-4725-ba1c-7425dfb14781",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "G26",
+     "reference_id": "ref-a7616cd2504544c0b64a301891bb241a",
+     "text": "Words with equal counts are sorted alphabetically.",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "G26",
+     "gsn_type": "Goal",
+     "references": [
+      {
+       "source": "urn:planning:reference:ref-ed6c36170a024efc8ceed7c6163ee08e",
+       "selector": {
+        "type": "FragmentSelector",
+        "value": "line=49,50",
+        "conformsTo": "http://tools.ietf.org/rfc/rfc5147"
+       }
+      }
+     ],
+     "under": "G13",
+     "review": {
+      "status": "passed",
+      "review_id": "rev-b194c854-3657-45d7-a6a1-b6e4769afeb5",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "C1",
+     "reference_id": "ref-377a758db53a4024a36272aea670beab",
+     "text": "Run the tests with pytest from the repo root.",
+     "tags": [],
+     "author": "planner-1",
+     "status": "withdrawn",
+     "status_note": "ref-f6b122359a464771a1debc3bcf28de7f",
+     "element_id": "C1",
+     "gsn_type": "Context",
+     "references": [],
+     "under": "G13",
+     "review": null
+    },
+    {
+     "item": "J1",
+     "reference_id": "ref-eba510b585dd444599318aa0e81a4d35",
+     "text": "Running the tests through pytest is acceptable, because the user's reply requires pytest.",
+     "tags": [
+      "note"
+     ],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "J1",
+     "gsn_type": "Justification",
+     "references": [
+      {
+       "source": "urn:planning:reference:ref-4a657633d947460fbddee97ab9f47055",
+       "selector": {
+        "type": "FragmentSelector",
+        "value": "line=27,28",
+        "conformsTo": "http://tools.ietf.org/rfc/rfc5147"
+       }
+      }
+     ],
+     "under": null,
+     "review": {
+      "status": "passed",
+      "review_id": "rev-beeb11eb-e854-4106-9df0-5996fff1a625",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "G27",
+     "reference_id": "ref-9eb272f4e28940228be0587f3094f3ae",
+     "text": "The list holds the 10 most common words.",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "G27",
+     "gsn_type": "Goal",
+     "references": [
+      {
+       "source": "urn:planning:reference:ref-f7e7faa480d740b38f00f3f8a6bae505",
+       "selector": {
+        "type": "FragmentSelector",
+        "value": "line=0,1",
+        "conformsTo": "http://tools.ietf.org/rfc/rfc5147"
+       }
+      }
+     ],
+     "under": "G18",
+     "review": {
+      "status": "passed",
+      "review_id": "rev-227946de-9f62-4197-925c-09ab2a3a73b1",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "G28",
+     "reference_id": "ref-b9688736f1d84b629df3aaa96661a87e",
+     "text": "The project repo is a git repository on branch main.",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "G28",
+     "gsn_type": "Goal",
+     "references": [
+      {
+       "source": "urn:planning:reference:ref-ecde085d4c6d40f497207cb50e476b08",
+       "selector": {
+        "type": "FragmentSelector",
+        "value": "line=0,7",
+        "conformsTo": "http://tools.ietf.org/rfc/rfc5147"
+       }
+      }
+     ],
+     "under": "G13",
+     "review": {
+      "status": "passed",
+      "review_id": "rev-adb86f99-b495-4c5f-8f29-ff43e0ebe5bc",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "G29",
+     "reference_id": "ref-44b27cb22c4f44ac988bd906a6d0083b",
+     "text": "The planner chose that a count from standard input prints as \"<total> words\", with no name.",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "G29",
+     "gsn_type": "Goal",
+     "references": [
+      {
+       "source": "urn:planning:reference:ref-17bd7282a5604b819c546b4ba0e257f0",
+       "selector": {
+        "type": "FragmentSelector",
+        "value": "line=37,42",
+        "conformsTo": "http://tools.ietf.org/rfc/rfc5147"
+       }
+      }
+     ],
+     "under": "G13",
+     "review": {
+      "status": "passed",
+      "review_id": "rev-fd16732e-718b-4e67-a6df-e80e92647857",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "G30",
+     "reference_id": "ref-a5ee817590fb40cb92ba51c280e10c6b",
+     "text": "A missing or unreadable file prints a message and the tool exits with code 1.",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "G30",
+     "gsn_type": "Goal",
+     "references": [
+      {
+       "source": "urn:planning:reference:ref-17bd7282a5604b819c546b4ba0e257f0",
+       "selector": {
+        "type": "FragmentSelector",
+        "value": "line=37,42",
+        "conformsTo": "http://tools.ietf.org/rfc/rfc5147"
+       }
+      }
+     ],
+     "under": "G13",
+     "review": {
+      "status": "passed",
+      "review_id": "rev-ece884ae-aeb2-4403-a494-5c719bc483de",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "G31",
+     "reference_id": "ref-a764b88890b94e07b4391ea53e17165c",
+     "text": "The planner chose that a leading or trailing apostrophe is not part of the word, since the user has no preference on apostrophes at word edges.",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "G31",
+     "gsn_type": "Goal",
+     "references": [
+      {
+       "source": "urn:planning:reference:ref-17bd7282a5604b819c546b4ba0e257f0",
+       "selector": {
+        "type": "FragmentSelector",
+        "value": "line=37,42",
+        "conformsTo": "http://tools.ietf.org/rfc/rfc5147"
+       }
+      }
+     ],
+     "under": "G13",
+     "review": {
+      "status": "failed",
+      "review_id": "rev-1081fb52-e326-4960-9df3-cc703d66f618",
+      "reason": "sentence 1 unsupported: References say no preference and 'your call'; no reference states the planner chose this rule",
+      "draft": false
+     }
+    },
+    {
+     "item": "G32",
+     "reference_id": "ref-99af0a12e71f465982b24e0224801745",
+     "text": "The planner chose that any Unicode letter counts as a letter.",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "G32",
+     "gsn_type": "Goal",
+     "references": [
+      {
+       "source": "urn:planning:reference:ref-17bd7282a5604b819c546b4ba0e257f0",
+       "selector": {
+        "type": "FragmentSelector",
+        "value": "line=37,42",
+        "conformsTo": "http://tools.ietf.org/rfc/rfc5147"
+       }
+      }
+     ],
+     "under": "G13",
+     "review": {
+      "status": "passed",
+      "review_id": "rev-808b2417-0773-40de-891f-6cd70104d4c2",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "G33",
+     "reference_id": "ref-ee8912ef76ee4581a65b6db91e31ee61",
+     "text": "The planner chose lowercase for the printed top-10 words, since the user has no preference on their form.",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "G33",
+     "gsn_type": "Goal",
+     "references": [
+      {
+       "source": "urn:planning:reference:ref-17bd7282a5604b819c546b4ba0e257f0",
+       "selector": {
+        "type": "FragmentSelector",
+        "value": "line=37,42",
+        "conformsTo": "http://tools.ietf.org/rfc/rfc5147"
+       }
+      }
+     ],
+     "under": "G13",
+     "review": {
+      "status": "passed",
+      "review_id": "rev-4539a4bb-93ae-464f-b732-913b3576a315",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    },
+    {
+     "item": "C2",
+     "reference_id": "ref-0b68e4f3874745bdbe2b703aebaaac8b",
+     "text": "The project repo is at /home/aikenyon/rec1w/P1/repo.",
+     "tags": [],
+     "author": "planner-1",
+     "status": "open",
+     "status_note": null,
+     "element_id": "C2",
+     "gsn_type": "Context",
+     "references": [
+      {
+       "source": "urn:planning:reference:ref-288b5055305941bdad1bec1668dc5f2f",
+       "selector": {
+        "type": "FragmentSelector",
+        "value": "line=0,1",
+        "conformsTo": "http://tools.ietf.org/rfc/rfc5147"
+       }
+      }
+     ],
+     "under": "G13",
+     "review": {
+      "status": "passed",
+      "review_id": "rev-c937b118-ff4e-4196-9fcc-45466710ee83",
+      "reason": "all 1 sentences supported",
+      "draft": false
+     }
+    }
+   ]
+  }
+ },
+ "reviews": [
+  {
+   "id": "rev-f5b17993-bd70-4d26-9a94-f11372cf3143",
+   "project_id": 1,
+   "node_id": 1,
+   "content_reference_id": "1#N1",
+   "status": "superseded",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:04:32.560237+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:04:30.261325+00:00",
+   "decided_at": "2026-12-02T19:04:41.498839+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "f6482eeacca82db5",
+   "judged_statement": "The user wants a command line tool that counts words in text files, like wc but smarter, lists the top 10 most common words, and ignores case.",
+   "judged_references": [],
+   "verdict": "passed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-63066982-3db3-47b5-87d1-308fc76edb4c",
+   "project_id": 1,
+   "node_id": 1,
+   "content_reference_id": "1#G1",
+   "status": "superseded",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:04:32.566259+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:04:30.263141+00:00",
+   "decided_at": "2026-12-02T19:04:40.623232+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "f6482eeacca82db5",
+   "judged_statement": "The user wants a command line tool that counts words in text files, like wc but smarter, lists the top 10 most common words, and ignores case.",
+   "judged_references": [],
+   "verdict": "passed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-ac4b0da9-c8f8-4573-b4b8-66c06d16e9d5",
+   "project_id": 1,
+   "node_id": 1,
+   "content_reference_id": "1#Sn1",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:04:40.630991+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:04:30.264339+00:00",
+   "decided_at": "2026-12-02T19:04:52.770526+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "2f99bbc5182f99d6",
+   "judged_statement": "The user asked for it.",
+   "judged_references": [
+    "[ref-f7e7faa480d740b38f00f3f8a6bae505:1-1]"
+   ],
+   "verdict": "passed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-e05432ea-9848-4eb6-865a-bfaa3212545e",
+   "project_id": 1,
+   "node_id": 1,
+   "content_reference_id": "1#G2",
+   "status": "superseded",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:05:35.284130+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:05:35.012187+00:00",
+   "decided_at": "2026-12-02T19:05:47.987845+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "ed9d3a6a92bb31f1",
+   "judged_statement": "The tool is written in Python 3.11.",
+   "judged_references": [
+    "[ref-c15ec457df4545e99f95898fe637c272:30-39]"
+   ],
+   "verdict": "passed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-3160e2b6-4878-4636-8537-0b3ec5aff1b7",
+   "project_id": 1,
+   "node_id": 1,
+   "content_reference_id": "1#Sn2",
+   "status": "superseded",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:05:36.029943+00:00",
+   "reason": "sentence 1 unsupported: User delegated items 2, 7-10 to agent ('your call'); 'this' unspecified, so 'decided' overstates it; wrong GSN type: Solution should be Goal (Asserts a decision as a claim rather than naming the evidence item, the user's answers.)",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:05:35.013937+00:00",
+   "decided_at": "2026-12-02T19:05:51.265069+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "48075e4679ca4751",
+   "judged_statement": "The user decided this.",
+   "judged_references": [
+    "[ref-c15ec457df4545e99f95898fe637c272:30-39]"
+   ],
+   "verdict": "failed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-142c856d-8cdf-4084-bbcf-a2f816ee2814",
+   "project_id": 1,
+   "node_id": 1,
+   "content_reference_id": "1#G3",
+   "status": "superseded",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:05:47.996184+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:05:35.015323+00:00",
+   "decided_at": "2026-12-02T19:05:59.170047+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "bd4e54749512d43a",
+   "judged_statement": "The tool accepts one or more file paths, and with no files it reads standard input.",
+   "judged_references": [],
+   "verdict": "passed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-d0e262e5-0291-466b-84f1-01bc7f557823",
+   "project_id": 1,
+   "node_id": 1,
+   "content_reference_id": "1#Sn3",
+   "status": "superseded",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:05:51.273484+00:00",
+   "reason": "sentence 1 unsupported: \"This\" is unspecified; answers 2, 7-10 defer to the agent, so the user did not decide everything; wrong GSN type: Solution should be Goal (Asserts a decision rather than naming an evidence item; a claim is a Goal, not a Solution.)",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:05:35.016461+00:00",
+   "decided_at": "2026-12-02T19:06:02.390184+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "48075e4679ca4751",
+   "judged_statement": "The user decided this.",
+   "judged_references": [
+    "[ref-c15ec457df4545e99f95898fe637c272:30-39]"
+   ],
+   "verdict": "failed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-0f058576-e262-41c1-a695-3b20b842edad",
+   "project_id": 1,
+   "node_id": 1,
+   "content_reference_id": "1#G4",
+   "status": "superseded",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:05:59.214306+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:05:35.017714+00:00",
+   "decided_at": "2026-12-02T19:06:10.430126+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "6c449c4aedaf8b9a",
+   "judged_statement": "A word is made of letters and apostrophes, and digits separate words, so \"don't\" is one word and \"abc123def\" is two words, \"abc\" and \"def\".",
+   "judged_references": [],
+   "verdict": "passed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-dc7966d7-ba4e-481f-9506-185b99819b20",
+   "project_id": 1,
+   "node_id": 1,
+   "content_reference_id": "1#Sn4",
+   "status": "superseded",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:06:02.400575+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:05:35.018816+00:00",
+   "decided_at": "2026-12-02T19:06:13.915120+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "48075e4679ca4751",
+   "judged_statement": "The user decided this.",
+   "judged_references": [
+    "[ref-c15ec457df4545e99f95898fe637c272:30-39]"
+   ],
+   "verdict": "passed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-171dd896-ae48-4144-9b34-2aad60c9da2e",
+   "project_id": 1,
+   "node_id": 1,
+   "content_reference_id": "1#G5",
+   "status": "superseded",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:06:10.440041+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:05:35.020056+00:00",
+   "decided_at": "2026-12-02T19:06:21.612586+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "7dd1e85bdfc73137",
+   "judged_statement": "Numbers do not count as words.",
+   "judged_references": [],
+   "verdict": "passed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-340d9077-ce0e-4162-ac3d-1ef69e10cb75",
+   "project_id": 1,
+   "node_id": 1,
+   "content_reference_id": "1#Sn5",
+   "status": "superseded",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:06:13.928415+00:00",
+   "reason": "sentence 1 unsupported: User answered several questions 'your call', so the user did not decide everything; wrong GSN type: Solution should be Goal (Asserts a decision as true rather than naming an evidence item, so it is a claim.)",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:05:35.021004+00:00",
+   "decided_at": "2026-12-02T19:06:24.964383+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "48075e4679ca4751",
+   "judged_statement": "The user decided this.",
+   "judged_references": [
+    "[ref-c15ec457df4545e99f95898fe637c272:30-39]"
+   ],
+   "verdict": "failed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-acb61ff6-f253-4362-92a1-957b397b3907",
+   "project_id": 1,
+   "node_id": 1,
+   "content_reference_id": "1#G6",
+   "status": "superseded",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:06:21.623504+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:05:35.022093+00:00",
+   "decided_at": "2026-12-02T19:06:29.928221+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "7eb16a02c7918086",
+   "judged_statement": "The output for each file is \"<name>: <total> words\", then up to 10 lines of \"<word> <count>\", most common first; when several files are given, a total line is printed at the end.",
+   "judged_references": [],
+   "verdict": "passed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-7b76db51-d4dd-4925-8783-30863725a8ae",
+   "project_id": 1,
+   "node_id": 1,
+   "content_reference_id": "1#Sn6",
+   "status": "superseded",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:06:24.975330+00:00",
+   "reason": "wrong GSN type: Solution should be Goal (Asserts a claim that the user decided; a Solution should name an evidence item.)",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:05:35.023053+00:00",
+   "decided_at": "2026-12-02T19:06:36.876443+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "48075e4679ca4751",
+   "judged_statement": "The user decided this.",
+   "judged_references": [
+    "[ref-c15ec457df4545e99f95898fe637c272:30-39]"
+   ],
+   "verdict": "failed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-940a9cda-6acd-4301-9b7d-19c58580f00b",
+   "project_id": 1,
+   "node_id": 1,
+   "content_reference_id": "1#G1",
+   "status": "superseded",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:06:29.935766+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:05:35.025031+00:00",
+   "decided_at": "2026-12-02T19:06:41.384446+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "f6482eeacca82db5",
+   "judged_statement": "The user wants a command line tool that counts words in text files, like wc but smarter, lists the top 10 most common words, and ignores case.",
+   "judged_references": [],
+   "verdict": "passed",
+   "because": "re-review: G2 (under it), G3 (under it), G4 (under it), G5 (under it) and G6 (under it) changed",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-435f6f59-8d15-466d-b387-9389bfc50af7",
+   "project_id": 1,
+   "node_id": 1,
+   "content_reference_id": "1#Sn2",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:06:50.473654+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:06:50.046910+00:00",
+   "decided_at": "2026-12-02T19:07:01.584610+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "357092d40d6cc326",
+   "judged_statement": "The user's captured answer to question 1 of the planning questions.",
+   "judged_references": [
+    "[ref-c15ec457df4545e99f95898fe637c272:30-39]"
+   ],
+   "verdict": "passed",
+   "because": "changed since its last review",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-4a30871c-b896-4bd0-84ad-908c80b2eed1",
+   "project_id": 1,
+   "node_id": 1,
+   "content_reference_id": "1#Sn3",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:06:51.984683+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:06:50.049997+00:00",
+   "decided_at": "2026-12-02T19:07:00.651731+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "2c0b088035826272",
+   "judged_statement": "The user's captured answer to question 3 of the planning questions.",
+   "judged_references": [
+    "[ref-c15ec457df4545e99f95898fe637c272:30-39]"
+   ],
+   "verdict": "passed",
+   "because": "changed since its last review",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-90be41d6-89f7-4553-8da6-0cf6f450eef4",
+   "project_id": 1,
+   "node_id": 1,
+   "content_reference_id": "1#Sn4",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:07:00.660095+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:06:50.053296+00:00",
+   "decided_at": "2026-12-02T19:07:10.066878+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "99839648c6fd83b4",
+   "judged_statement": "The user's captured answer to question 4 of the planning questions.",
+   "judged_references": [
+    "[ref-c15ec457df4545e99f95898fe637c272:30-39]"
+   ],
+   "verdict": "passed",
+   "because": "changed since its last review",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-7d5bebdf-6031-4d60-bdf9-50dedd48271d",
+   "project_id": 1,
+   "node_id": 1,
+   "content_reference_id": "1#Sn5",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:07:01.595876+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:06:50.055926+00:00",
+   "decided_at": "2026-12-02T19:07:10.707573+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "397b6feb5e5add39",
+   "judged_statement": "The user's captured answer to question 5 of the planning questions.",
+   "judged_references": [
+    "[ref-c15ec457df4545e99f95898fe637c272:30-39]"
+   ],
+   "verdict": "passed",
+   "because": "changed since its last review",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-2aaf64a0-a044-4383-b441-ed41e2f47c92",
+   "project_id": 1,
+   "node_id": 1,
+   "content_reference_id": "1#Sn6",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:07:10.092573+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:06:50.058232+00:00",
+   "decided_at": "2026-12-02T19:07:18.666431+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "51ddab2ac781fb04",
+   "judged_statement": "The user's captured answer to question 6 of the planning questions.",
+   "judged_references": [
+    "[ref-c15ec457df4545e99f95898fe637c272:30-39]"
+   ],
+   "verdict": "passed",
+   "because": "changed since its last review",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-2465f1bc-b782-45e3-b8da-659e9c67bfca",
+   "project_id": 1,
+   "node_id": 1,
+   "content_reference_id": "1#G2",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:07:10.716741+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:06:50.060373+00:00",
+   "decided_at": "2026-12-02T19:07:22.493158+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "ed9d3a6a92bb31f1",
+   "judged_statement": "The tool is written in Python 3.11.",
+   "judged_references": [
+    "[ref-c15ec457df4545e99f95898fe637c272:30-39]"
+   ],
+   "verdict": "passed",
+   "because": "re-review: Sn2 (under it) changed",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-3f7262c0-d65e-47e2-9d06-23f19f357b16",
+   "project_id": 1,
+   "node_id": 1,
+   "content_reference_id": "1#G3",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:07:18.683662+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:06:50.061897+00:00",
+   "decided_at": "2026-12-02T19:07:28.998481+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "bd4e54749512d43a",
+   "judged_statement": "The tool accepts one or more file paths, and with no files it reads standard input.",
+   "judged_references": [],
+   "verdict": "passed",
+   "because": "re-review: Sn3 (under it) changed",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-7b2d9d62-2d25-41d4-951b-bbaca74fe7da",
+   "project_id": 1,
+   "node_id": 1,
+   "content_reference_id": "1#G4",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:07:22.508599+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:06:50.063152+00:00",
+   "decided_at": "2026-12-02T19:07:31.490974+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "6c449c4aedaf8b9a",
+   "judged_statement": "A word is made of letters and apostrophes, and digits separate words, so \"don't\" is one word and \"abc123def\" is two words, \"abc\" and \"def\".",
+   "judged_references": [],
+   "verdict": "passed",
+   "because": "re-review: Sn4 (under it) changed",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-fe6ce528-7939-496a-acdc-d9492d26671f",
+   "project_id": 1,
+   "node_id": 1,
+   "content_reference_id": "1#G5",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:07:29.009600+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:06:50.064415+00:00",
+   "decided_at": "2026-12-02T19:07:40.088767+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "7dd1e85bdfc73137",
+   "judged_statement": "Numbers do not count as words.",
+   "judged_references": [],
+   "verdict": "passed",
+   "because": "re-review: Sn5 (under it) changed",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-b1069976-408e-425c-a423-7b30f0bb4591",
+   "project_id": 1,
+   "node_id": 1,
+   "content_reference_id": "1#G6",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:07:31.513580+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:06:50.065719+00:00",
+   "decided_at": "2026-12-02T19:07:39.850042+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "7eb16a02c7918086",
+   "judged_statement": "The output for each file is \"<name>: <total> words\", then up to 10 lines of \"<word> <count>\", most common first; when several files are given, a total line is printed at the end.",
+   "judged_references": [],
+   "verdict": "passed",
+   "because": "re-review: Sn6 (under it) changed",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-34765acd-0ced-4d1a-a5df-bb108f910f64",
+   "project_id": 1,
+   "node_id": 1,
+   "content_reference_id": "1#G7",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:08:10.171193+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:08:08.728400+00:00",
+   "decided_at": "2026-12-02T19:08:23.491002+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "753136c59dacbac7",
+   "judged_statement": "The tests are written with pytest, not unittest.",
+   "judged_references": [],
+   "verdict": "passed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-f396bed7-429b-4d6f-aab9-b3bfb73e8654",
+   "project_id": 1,
+   "node_id": 1,
+   "content_reference_id": "1#Sn7",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:08:10.329444+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:08:08.729594+00:00",
+   "decided_at": "2026-12-02T19:08:18.375564+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "aaecbbb84ce89037",
+   "judged_statement": "The user's captured reply about the stage choice.",
+   "judged_references": [
+    "[ref-4a657633d947460fbddee97ab9f47055:28-28]"
+   ],
+   "verdict": "passed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-1a3a4dd0-7c39-44ab-997d-11534d5481ad",
+   "project_id": 1,
+   "node_id": 1,
+   "content_reference_id": "1#G8",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:08:18.383446+00:00",
+   "reason": "all 2 sentences supported",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:08:08.730914+00:00",
+   "decided_at": "2026-12-02T19:08:30.410703+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "6f40937053cc83e4",
+   "judged_statement": "The tool is installed with pip install -e . and its command is named wcount.",
+   "judged_references": [],
+   "verdict": "passed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-6976d902-23db-4080-89b0-5d18874a2296",
+   "project_id": 1,
+   "node_id": 1,
+   "content_reference_id": "1#Sn8",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:08:23.509707+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:08:08.731885+00:00",
+   "decided_at": "2026-12-02T19:08:33.781760+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "aaecbbb84ce89037",
+   "judged_statement": "The user's captured reply about the stage choice.",
+   "judged_references": [
+    "[ref-4a657633d947460fbddee97ab9f47055:28-28]"
+   ],
+   "verdict": "passed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-df51c429-93aa-4135-a2ae-eb807f117bc3",
+   "project_id": 1,
+   "node_id": 1,
+   "content_reference_id": "1#G1",
+   "status": "superseded",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:08:30.424396+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:08:08.734094+00:00",
+   "decided_at": "2026-12-02T19:08:38.192032+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "f6482eeacca82db5",
+   "judged_statement": "The user wants a command line tool that counts words in text files, like wc but smarter, lists the top 10 most common words, and ignores case.",
+   "judged_references": [],
+   "verdict": "passed",
+   "because": "re-review: G7 (under it) and G8 (under it) changed",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-1f6b8589-ed1e-4006-ac56-1cade46adb38",
+   "project_id": 1,
+   "node_id": 1,
+   "content_reference_id": "1#G9",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:09:00.998619+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:09:00.183115+00:00",
+   "decided_at": "2026-12-02T19:09:14.805968+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "f3dcfcd9aad03d7a",
+   "judged_statement": "The user approved running on Linux, macOS and Windows, using only the Python standard library (argparse, collections.Counter, re).",
+   "judged_references": [],
+   "verdict": "passed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-ceb94f07-ccec-4645-aae3-16bb07fe1ca0",
+   "project_id": 1,
+   "node_id": 1,
+   "content_reference_id": "1#Sn9",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:09:02.488128+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:09:00.184279+00:00",
+   "decided_at": "2026-12-02T19:09:11.795760+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "85ccaac5e089a4ff",
+   "judged_statement": "The user's captured approval of the proposed choices.",
+   "judged_references": [
+    "[ref-ed6c36170a024efc8ceed7c6163ee08e:50-50]"
+   ],
+   "verdict": "passed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-954e4a62-09c5-4cad-9653-29e8185371b0",
+   "project_id": 1,
+   "node_id": 1,
+   "content_reference_id": "1#G10",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:09:11.817545+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:09:00.185632+00:00",
+   "decided_at": "2026-12-02T19:09:21.012690+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "1e4ad0d8d30aed10",
+   "judged_statement": "The user approved a top 10 list for each file, plus the total line at the end, with no combined top-10 list.",
+   "judged_references": [],
+   "verdict": "passed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-a14b4c7d-b997-4c2b-ac53-8d7da6d86676",
+   "project_id": 1,
+   "node_id": 1,
+   "content_reference_id": "1#Sn10",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:09:14.831994+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:09:00.186768+00:00",
+   "decided_at": "2026-12-02T19:09:26.154065+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "85ccaac5e089a4ff",
+   "judged_statement": "The user's captured approval of the proposed choices.",
+   "judged_references": [
+    "[ref-ed6c36170a024efc8ceed7c6163ee08e:50-50]"
+   ],
+   "verdict": "passed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-5ee27eba-68ff-41a3-9b47-f5ea1bf5272e",
+   "project_id": 1,
+   "node_id": 1,
+   "content_reference_id": "1#G11",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:09:21.020353+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:09:00.188037+00:00",
+   "decided_at": "2026-12-02T19:09:31.428672+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "ddd9aeaa92ce0abd",
+   "judged_statement": "The user approved counting common words such as \"the\", \"a\" and \"and\" like any other word, with no stop-word list.",
+   "judged_references": [],
+   "verdict": "passed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-eeb0b4f9-519b-47ec-9158-b6b1bd82ac01",
+   "project_id": 1,
+   "node_id": 1,
+   "content_reference_id": "1#Sn11",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:09:26.174152+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:09:00.189043+00:00",
+   "decided_at": "2026-12-02T19:09:38.017563+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "85ccaac5e089a4ff",
+   "judged_statement": "The user's captured approval of the proposed choices.",
+   "judged_references": [
+    "[ref-ed6c36170a024efc8ceed7c6163ee08e:50-50]"
+   ],
+   "verdict": "passed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-94063ed1-72d0-468d-b49c-55dc8a43918e",
+   "project_id": 1,
+   "node_id": 1,
+   "content_reference_id": "1#G12",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:09:31.437824+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:09:00.190235+00:00",
+   "decided_at": "2026-12-02T19:09:40.409252+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "8a591b9e7ccca7b6",
+   "judged_statement": "The user approved sorting words with equal counts alphabetically.",
+   "judged_references": [],
+   "verdict": "passed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-3f1bf2bf-cd78-4674-ae2e-9479e9e8acd1",
+   "project_id": 1,
+   "node_id": 1,
+   "content_reference_id": "1#Sn12",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:09:38.026222+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:09:00.191235+00:00",
+   "decided_at": "2026-12-02T19:09:46.014348+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "85ccaac5e089a4ff",
+   "judged_statement": "The user's captured approval of the proposed choices.",
+   "judged_references": [
+    "[ref-ed6c36170a024efc8ceed7c6163ee08e:50-50]"
+   ],
+   "verdict": "passed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-0cbf07f3-6d39-4fcd-9d9b-962deaa9ee79",
+   "project_id": 1,
+   "node_id": 1,
+   "content_reference_id": "1#G1",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:09:40.422873+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:09:00.193178+00:00",
+   "decided_at": "2026-12-02T19:09:47.938804+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "f6482eeacca82db5",
+   "judged_statement": "The user wants a command line tool that counts words in text files, like wc but smarter, lists the top 10 most common words, and ignores case.",
+   "judged_references": [],
+   "verdict": "passed",
+   "because": "re-review: G9 (under it), G10 (under it), G11 (under it) and G12 (under it) changed",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-95b709d3-1b4b-4313-8a42-4ff396e33b8d",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#N3",
+   "status": "superseded",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:10:39.444321+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": "wcount CLI delivery",
+   "created_at": "2026-12-02T19:10:37.413343+00:00",
+   "decided_at": "2026-12-02T19:10:45.764896+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "4603871cd7601fba",
+   "judged_statement": "The project delivers the wcount command-line tool with the behavior, installation and tests the user specified.",
+   "judged_references": [],
+   "verdict": "passed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-607547b4-2aa0-45fd-98aa-c69fce49a281",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#G13",
+   "status": "superseded",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:10:40.464949+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": "wcount CLI tool",
+   "created_at": "2026-12-02T19:10:37.414401+00:00",
+   "decided_at": "2026-12-02T19:10:50.042016+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "4603871cd7601fba",
+   "judged_statement": "The project delivers the wcount command-line tool with the behavior, installation and tests the user specified.",
+   "judged_references": [],
+   "verdict": "passed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-404fab50-1c6b-4a9a-a72a-738a882f09be",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#G14",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:10:45.774056+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": "Word counter CLI",
+   "created_at": "2026-12-02T19:10:37.415307+00:00",
+   "decided_at": "2026-12-02T19:10:55.509581+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "ed9d3a6a92bb31f1",
+   "judged_statement": "The tool is written in Python 3.11.",
+   "judged_references": [
+    "[ref-c15ec457df4545e99f95898fe637c272:30-39]"
+   ],
+   "verdict": "passed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-7613e1d7-420b-4fa4-8cc9-b9e5dde99799",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#G15",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:10:50.050836+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": "wcount CLI",
+   "created_at": "2026-12-02T19:10:37.416210+00:00",
+   "decided_at": "2026-12-02T19:11:03.085248+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "c47a0870d8e40672",
+   "judged_statement": "The tool accepts one or more file paths, and with no files it reads standard input.",
+   "judged_references": [
+    "[ref-c15ec457df4545e99f95898fe637c272:30-39]"
+   ],
+   "verdict": "passed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-16d34e0b-9622-44bf-8f7d-2c3de374de3d",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#G16",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:10:55.522984+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": "word counter CLI",
+   "created_at": "2026-12-02T19:10:37.417627+00:00",
+   "decided_at": "2026-12-02T19:11:05.692619+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "dc11bd364a79be9a",
+   "judged_statement": "A word is made of letters and apostrophes, and digits separate words, so \"don't\" is one word and \"abc123def\" is two words, \"abc\" and \"def\".",
+   "judged_references": [
+    "[ref-c15ec457df4545e99f95898fe637c272:30-39]"
+   ],
+   "verdict": "passed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-db0c96c2-334f-42b4-9d10-db84ac0e6e72",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#G17",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:11:03.095166+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": "word counter CLI",
+   "created_at": "2026-12-02T19:10:37.418836+00:00",
+   "decided_at": "2026-12-02T19:11:15.716480+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "0cea26ca296c6be4",
+   "judged_statement": "Numbers do not count as words.",
+   "judged_references": [
+    "[ref-c15ec457df4545e99f95898fe637c272:30-39]"
+   ],
+   "verdict": "passed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-7242e54e-4865-41a7-8a13-b6412df356e5",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#G18",
+   "status": "superseded",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:11:05.703093+00:00",
+   "reason": "sentence 1 unsupported: \"10\" lines is not in the user's words; the user said \"up to N\" with no value.",
+   "suggested_title": "wcount CLI",
+   "created_at": "2026-12-02T19:10:37.420076+00:00",
+   "decided_at": "2026-12-02T19:11:16.847088+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "b0c392a0a6623a79",
+   "judged_statement": "The output for each file is \"<name>: <total> words\", then up to 10 lines of \"<word> <count>\", most common first; when several files are given, a total line is printed at the end.",
+   "judged_references": [
+    "[ref-c15ec457df4545e99f95898fe637c272:30-39]"
+   ],
+   "verdict": "failed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-8100b314-d466-4129-9106-4db839f0da57",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#G19",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:11:15.725937+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": "word count tool",
+   "created_at": "2026-12-02T19:10:37.421033+00:00",
+   "decided_at": "2026-12-02T19:11:26.957424+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "0bcb4914b3e98e00",
+   "judged_statement": "The tool counts words in text files, like wc but smarter, and lists the top 10 most common words.",
+   "judged_references": [
+    "[ref-f7e7faa480d740b38f00f3f8a6bae505:1-1]"
+   ],
+   "verdict": "passed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-76caef57-86ea-41bb-8bc9-0ceb6715e89c",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#G20",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:11:16.862622+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": "wcount command line tool",
+   "created_at": "2026-12-02T19:10:37.422674+00:00",
+   "decided_at": "2026-12-02T19:11:26.409485+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "99ea0fc990edad11",
+   "judged_statement": "Case is ignored when counting words.",
+   "judged_references": [
+    "[ref-f7e7faa480d740b38f00f3f8a6bae505:1-1]"
+   ],
+   "verdict": "passed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-99968045-ad91-4917-8648-48169195ae1c",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#G21",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:11:26.433617+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:10:37.423901+00:00",
+   "decided_at": "2026-12-02T19:11:37.946423+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "e7d71b141a8a5095",
+   "judged_statement": "Tests are written with pytest, not unittest.",
+   "judged_references": [
+    "[ref-4a657633d947460fbddee97ab9f47055:28-28]"
+   ],
+   "verdict": "passed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-c1218910-464f-4496-9c94-3c90a6ea16d7",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#G22",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:11:26.971981+00:00",
+   "reason": "all 2 sentences supported",
+   "suggested_title": "wcount CLI tool",
+   "created_at": "2026-12-02T19:10:37.425132+00:00",
+   "decided_at": "2026-12-02T19:11:38.190541+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "61b097e668003a3c",
+   "judged_statement": "The tool is installed with pip install -e . and its command is named wcount.",
+   "judged_references": [
+    "[ref-4a657633d947460fbddee97ab9f47055:28-28]"
+   ],
+   "verdict": "passed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-0b31c4f3-3a72-4126-8634-9d796422515a",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#G23",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:11:37.955005+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": "Word counter CLI",
+   "created_at": "2026-12-02T19:10:37.426730+00:00",
+   "decided_at": "2026-12-02T19:11:51.564421+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "9a1ea3f18a4e08e9",
+   "judged_statement": "The tool runs on Linux, macOS and Windows and uses only the Python standard library (argparse, collections.Counter, re).",
+   "judged_references": [
+    "[ref-ed6c36170a024efc8ceed7c6163ee08e:50-50]"
+   ],
+   "verdict": "passed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-203ac010-ab88-4688-b841-91e0f97aa26c",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#G24",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:11:38.198451+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": "word counter CLI",
+   "created_at": "2026-12-02T19:10:37.428538+00:00",
+   "decided_at": "2026-12-02T19:11:50.017233+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "83d52f46a7d37206",
+   "judged_statement": "The top 10 list is printed for each file, with no combined top-10 list across files.",
+   "judged_references": [
+    "[ref-ed6c36170a024efc8ceed7c6163ee08e:50-50]"
+   ],
+   "verdict": "passed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-e74dfbd7-fbb1-4725-ba1c-7425dfb14781",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#G25",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:11:50.026544+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": "wcount command-line tool",
+   "created_at": "2026-12-02T19:10:37.430094+00:00",
+   "decided_at": "2026-12-02T19:12:00.636579+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "952e30d610729370",
+   "judged_statement": "Common words such as \"the\", \"a\" and \"and\" are counted like any other word, with no stop-word list.",
+   "judged_references": [
+    "[ref-ed6c36170a024efc8ceed7c6163ee08e:50-50]"
+   ],
+   "verdict": "passed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-b194c854-3657-45d7-a6a1-b6e4769afeb5",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#G26",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:11:51.572941+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": "Word counter CLI",
+   "created_at": "2026-12-02T19:10:37.431391+00:00",
+   "decided_at": "2026-12-02T19:12:00.730302+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "324873fad9970a9a",
+   "judged_statement": "Words with equal counts are sorted alphabetically.",
+   "judged_references": [
+    "[ref-ed6c36170a024efc8ceed7c6163ee08e:50-50]"
+   ],
+   "verdict": "passed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-1bb76806-a285-4d89-9107-0db351ca2e7a",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#C1",
+   "status": "superseded",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:12:00.647788+00:00",
+   "reason": "sentence 1 unsupported: No references are included, so running pytest from the repo root is unsupported.; wrong GSN type: Context should be Goal (It states a required test procedure, a claim about the plan, not the setting Context describes.)",
+   "suggested_title": "wcount command-line tool",
+   "created_at": "2026-12-02T19:10:37.432416+00:00",
+   "decided_at": "2026-12-02T19:12:14.049534+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "98e13e7c7e46280a",
+   "judged_statement": "Run the tests with pytest from the repo root.",
+   "judged_references": [],
+   "verdict": "failed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-94c250aa-cb4f-43c7-9afc-cb2b234172b1",
+   "project_id": 1,
+   "node_id": 1,
+   "content_reference_id": "1#N1",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:12:00.738911+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:10:37.435094+00:00",
+   "decided_at": "2026-12-02T19:12:08.286904+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "f6482eeacca82db5",
+   "judged_statement": "The user wants a command line tool that counts words in text files, like wc but smarter, lists the top 10 most common words, and ignores case.",
+   "judged_references": [],
+   "verdict": "passed",
+   "because": "re-review: N3 (under it) changed",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-8a091f74-8084-4c89-9ec4-f60e38f79f6d",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#J1",
+   "status": "superseded",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:12:32.220659+00:00",
+   "reason": "sentence 1 unsupported: References never say a test-command instruction exists or was withdrawn; the user's pytest-only wording is not stated, and the cited text concerns the stage choice.",
+   "suggested_title": "word counter CLI",
+   "created_at": "2026-12-02T19:12:29.905813+00:00",
+   "decided_at": "2026-12-02T19:12:44.444509+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "c7a3c02b29387623",
+   "judged_statement": "The test-command instruction is withdrawn because the user only asked for tests written with pytest, not a test command.",
+   "judged_references": [
+    "[ref-4a657633d947460fbddee97ab9f47055:28-28]"
+   ],
+   "verdict": "failed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-227946de-9f62-4197-925c-09ab2a3a73b1",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#G27",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:12:32.455330+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": "wcount command line tool",
+   "created_at": "2026-12-02T19:12:29.907525+00:00",
+   "decided_at": "2026-12-02T19:12:41.790658+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "d4ec502ada07ef35",
+   "judged_statement": "The list holds the 10 most common words.",
+   "judged_references": [
+    "[ref-f7e7faa480d740b38f00f3f8a6bae505:1-1]"
+   ],
+   "verdict": "passed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-2ff3ac57-8ba2-4d8d-b400-6788a0c8e00f",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#N3",
+   "status": "superseded",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:12:41.802625+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": "wcount command-line tool",
+   "created_at": "2026-12-02T19:12:29.910098+00:00",
+   "decided_at": "2026-12-02T19:12:50.367223+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "4603871cd7601fba",
+   "judged_statement": "The project delivers the wcount command-line tool with the behavior, installation and tests the user specified.",
+   "judged_references": [],
+   "verdict": "passed",
+   "because": "re-review: J1 (its context) changed",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-fb200d70-cd71-4bc8-ae0f-25c9c0e2a498",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#G18",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:12:44.474191+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": "wcount command-line tool",
+   "created_at": "2026-12-02T19:12:29.912031+00:00",
+   "decided_at": "2026-12-02T19:12:57.277024+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "b0c392a0a6623a79",
+   "judged_statement": "The output for each file is \"<name>: <total> words\", then up to 10 lines of \"<word> <count>\", most common first; when several files are given, a total line is printed at the end.",
+   "judged_references": [
+    "[ref-c15ec457df4545e99f95898fe637c272:30-39]"
+   ],
+   "verdict": "passed",
+   "because": "re-review: G27 (under it) changed",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-3cb5d3bf-a64d-4cdb-904c-b6cbf2663ce4",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#J1",
+   "status": "superseded",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:13:08.457091+00:00",
+   "reason": "sentence 1 unsupported: No reference mentions withdrawing a test-command context; \"only\" overstates the user's pytest requirement.",
+   "suggested_title": "Word counter CLI",
+   "created_at": "2026-12-02T19:13:07.651603+00:00",
+   "decided_at": "2026-12-02T19:13:20.626184+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "7b3df6d5e8533bf9",
+   "judged_statement": "The test-command context is withdrawn because the user's reply only requires that tests use pytest.",
+   "judged_references": [
+    "[ref-4a657633d947460fbddee97ab9f47055:28-28]"
+   ],
+   "verdict": "failed",
+   "because": "changed since its last review",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-eb5aa498-b957-4131-ad79-1936dd50ea91",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#N3",
+   "status": "superseded",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:13:09.367727+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": "wcount command-line tool",
+   "created_at": "2026-12-02T19:13:07.653655+00:00",
+   "decided_at": "2026-12-02T19:13:17.602880+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "4603871cd7601fba",
+   "judged_statement": "The project delivers the wcount command-line tool with the behavior, installation and tests the user specified.",
+   "judged_references": [],
+   "verdict": "passed",
+   "because": "re-review: J1 (its context) changed",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-eb0f401e-04cc-466c-9501-cadbea27c944",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#J1",
+   "status": "superseded",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:13:32.757397+00:00",
+   "reason": "wrong GSN type: Justification should be Goal (It states a claim about how the plan runs tests, not a reason why something is acceptable.)",
+   "suggested_title": "Word counter CLI",
+   "created_at": "2026-12-02T19:13:31.761772+00:00",
+   "decided_at": "2026-12-02T19:13:43.600889+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "02de8430255668fd",
+   "judged_statement": "The tests are run through pytest, as the user's reply requires.",
+   "judged_references": [
+    "[ref-4a657633d947460fbddee97ab9f47055:28-28]"
+   ],
+   "verdict": "failed",
+   "because": "changed since its last review",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-e54d9e15-2a60-4a70-a9c1-1472b13ba8ba",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#N3",
+   "status": "superseded",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:13:32.758174+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": "wcount CLI tool",
+   "created_at": "2026-12-02T19:13:31.764193+00:00",
+   "decided_at": "2026-12-02T19:13:42.235806+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "4603871cd7601fba",
+   "judged_statement": "The project delivers the wcount command-line tool with the behavior, installation and tests the user specified.",
+   "judged_references": [],
+   "verdict": "passed",
+   "because": "re-review: J1 (its context) changed",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-beeb11eb-e854-4106-9df0-5996fff1a625",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#J1",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:13:52.675336+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": "Word counter CLI",
+   "created_at": "2026-12-02T19:13:51.659053+00:00",
+   "decided_at": "2026-12-02T19:14:04.527706+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "641807f710ff237e",
+   "judged_statement": "Running the tests through pytest is acceptable, because the user's reply requires pytest.",
+   "judged_references": [
+    "[ref-4a657633d947460fbddee97ab9f47055:28-28]"
+   ],
+   "verdict": "passed",
+   "because": "changed since its last review",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-15f6c705-3845-42b1-91f4-618887af6077",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#N3",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:13:54.315506+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": "wcount CLI tool",
+   "created_at": "2026-12-02T19:13:51.661390+00:00",
+   "decided_at": "2026-12-02T19:14:02.996672+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "4603871cd7601fba",
+   "judged_statement": "The project delivers the wcount command-line tool with the behavior, installation and tests the user specified.",
+   "judged_references": [],
+   "verdict": "passed",
+   "because": "re-review: J1 (its context) changed",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-970ad0b7-2092-40c3-81b5-3cf56e2b05bf",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#gap-N3",
+   "status": "superseded",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:14:19.601037+00:00",
+   "reason": "5 gaps: repository location: brief says \"the project repo\" but never gives the path or which repo to work in; stdin output label: no name is specified for the \"<name>: <total> words\" line when input comes from standard input; missing or unreadable file: no required behavior or exit status is stated for a bad path; word edges: unstated whether a bare, leading or trailing apostrophe counts as a word, and whether non-ASCII letters count; case output: unstated whether the printed top-10 words are shown lowercased or in original form",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:14:19.523932+00:00",
+   "decided_at": "2026-12-02T19:14:30.548214+00:00",
+   "target_kind": "gap_check",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [
+    "repository location: brief says \"the project repo\" but never gives the path or which repo to work in",
+    "stdin output label: no name is specified for the \"<name>: <total> words\" line when input comes from standard input",
+    "missing or unreadable file: no required behavior or exit status is stated for a bad path",
+    "word edges: unstated whether a bare, leading or trailing apostrophe counts as a word, and whether non-ASCII letters count",
+    "case output: unstated whether the printed top-10 words are shown lowercased or in original form"
+   ],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "29b0710daf2dfcdff0e87594509669b22059f48cfde66f779a17c55edfeb3d08",
+   "judged_statement": "",
+   "judged_references": [],
+   "verdict": "failed",
+   "because": "",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-9871699c-179b-4d0a-a496-a8876f45728f",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#G28",
+   "status": "superseded",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:14:57.371800+00:00",
+   "reason": "sentence 1 unsupported: Repo path, branch use, and '--dir' worker startup are not in the included commit reference.",
+   "suggested_title": "wcount CLI",
+   "created_at": "2026-12-02T19:14:55.532741+00:00",
+   "decided_at": "2026-12-02T19:15:07.218708+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "1e4bd51f252b3dc7",
+   "judged_statement": "The project repo is the git repository at /home/aikenyon/rec1w/P1/repo on branch main, and the worker is started with --dir pointing at it.",
+   "judged_references": [
+    "[ref-ecde085d4c6d40f497207cb50e476b08:1-7]"
+   ],
+   "verdict": "failed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-e1770ba0-5650-4beb-85b5-fd3afc6177c1",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#G13",
+   "status": "superseded",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:14:57.792427+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": "wcount CLI tool",
+   "created_at": "2026-12-02T19:14:55.535059+00:00",
+   "decided_at": "2026-12-02T19:15:08.967369+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "4603871cd7601fba",
+   "judged_statement": "The project delivers the wcount command-line tool with the behavior, installation and tests the user specified.",
+   "judged_references": [],
+   "verdict": "passed",
+   "because": "re-review: G28 (under it) changed",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-adb86f99-b495-4c5f-8f29-ff43e0ebe5bc",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#G28",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:15:18.147184+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": "wcount CLI tool",
+   "created_at": "2026-12-02T19:15:16.365534+00:00",
+   "decided_at": "2026-12-02T19:15:30.187118+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "e19aa6853404c031",
+   "judged_statement": "The project repo is a git repository on branch main.",
+   "judged_references": [
+    "[ref-ecde085d4c6d40f497207cb50e476b08:1-7]"
+   ],
+   "verdict": "passed",
+   "because": "changed since its last review",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-f05d242d-870b-4451-b2b7-bb4626ed3835",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#G13",
+   "status": "superseded",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:15:19.322543+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": "wcount command-line tool",
+   "created_at": "2026-12-02T19:15:16.367299+00:00",
+   "decided_at": "2026-12-02T19:15:30.026907+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "4603871cd7601fba",
+   "judged_statement": "The project delivers the wcount command-line tool with the behavior, installation and tests the user specified.",
+   "judged_references": [],
+   "verdict": "passed",
+   "because": "re-review: G28 (under it) changed",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-fd16732e-718b-4e67-a6df-e80e92647857",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#G29",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:16:09.396689+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": "stdin count output",
+   "created_at": "2026-12-02T19:16:06.601057+00:00",
+   "decided_at": "2026-12-02T19:16:22.942517+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "c19acac69c1d05be",
+   "judged_statement": "The planner chose that a count from standard input prints as \"<total> words\", with no name.",
+   "judged_references": [
+    "[ref-17bd7282a5604b819c546b4ba0e257f0:38-42]"
+   ],
+   "verdict": "passed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-ece884ae-aeb2-4403-a494-5c719bc483de",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#G30",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:16:09.532169+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": "wcount command-line tool",
+   "created_at": "2026-12-02T19:16:06.602650+00:00",
+   "decided_at": "2026-12-02T19:16:19.900001+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "b718a2799e03d41d",
+   "judged_statement": "A missing or unreadable file prints a message and the tool exits with code 1.",
+   "judged_references": [
+    "[ref-17bd7282a5604b819c546b4ba0e257f0:38-42]"
+   ],
+   "verdict": "passed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-a3d60f1c-1265-4727-9fb0-a5acaa3bf799",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#G31",
+   "status": "superseded",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:16:19.923149+00:00",
+   "reason": "sentence 1 unsupported: No reference says the planner chose this; user said 'your call' only, and 'lone apostrophe is not a word' is an unconfirmed extra.",
+   "suggested_title": "apostrophe word boundaries",
+   "created_at": "2026-12-02T19:16:06.604068+00:00",
+   "decided_at": "2026-12-02T19:16:35.501807+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "a96f6450185e8190",
+   "judged_statement": "The planner chose that apostrophes count only inside a word, so a leading or trailing apostrophe is not part of the word and a lone apostrophe is not a word.",
+   "judged_references": [
+    "[ref-17bd7282a5604b819c546b4ba0e257f0:38-42]"
+   ],
+   "verdict": "failed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-808b2417-0773-40de-891f-6cd70104d4c2",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#G32",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:16:22.961561+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": "wcount CLI",
+   "created_at": "2026-12-02T19:16:06.605437+00:00",
+   "decided_at": "2026-12-02T19:16:37.234762+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "32d36b2b333ddaf9",
+   "judged_statement": "The planner chose that any Unicode letter counts as a letter.",
+   "judged_references": [
+    "[ref-17bd7282a5604b819c546b4ba0e257f0:38-42]"
+   ],
+   "verdict": "passed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-6f480fe5-2ffb-4bc1-8b4f-5dc952cc6105",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#G33",
+   "status": "superseded",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:16:35.510843+00:00",
+   "reason": "sentence 1 unsupported: User said 'your call' on case; only the agent's recommendation of lowercase is in context, not a user choice.",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:16:06.606779+00:00",
+   "decided_at": "2026-12-02T19:16:48.669167+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "8e4e2cdaa5663d70",
+   "judged_statement": "The planner chose that the printed top-10 words are lowercase.",
+   "judged_references": [
+    "[ref-17bd7282a5604b819c546b4ba0e257f0:38-42]"
+   ],
+   "verdict": "failed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-faed1d03-a661-4be8-817e-490c376b2f9a",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#G13",
+   "status": "superseded",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:16:37.243781+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": "wcount CLI tool",
+   "created_at": "2026-12-02T19:16:06.609764+00:00",
+   "decided_at": "2026-12-02T19:16:49.600555+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "4603871cd7601fba",
+   "judged_statement": "The project delivers the wcount command-line tool with the behavior, installation and tests the user specified.",
+   "judged_references": [],
+   "verdict": "passed",
+   "because": "re-review: G29 (under it), G30 (under it), G31 (under it), G32 (under it) and G33 (under it) changed",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-5a6e0727-2cdb-4890-ab44-33410f7b3ef3",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#G31",
+   "status": "superseded",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:16:57.767592+00:00",
+   "reason": "sentence 1 unsupported: User said 'your call' for edge apostrophes; no reference records that the planner chose this.",
+   "suggested_title": "wcount command-line tool",
+   "created_at": "2026-12-02T19:16:57.532185+00:00",
+   "decided_at": "2026-12-02T19:17:09.562743+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "78098fbacb165ecb",
+   "judged_statement": "The planner chose that apostrophes count only inside a word, so a leading or trailing apostrophe is not part of the word.",
+   "judged_references": [
+    "[ref-17bd7282a5604b819c546b4ba0e257f0:38-42]"
+   ],
+   "verdict": "failed",
+   "because": "changed since its last review",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-4539a4bb-93ae-464f-b732-913b3576a315",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#G33",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:16:58.692284+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": "wcount command-line tool",
+   "created_at": "2026-12-02T19:16:57.533943+00:00",
+   "decided_at": "2026-12-02T19:17:15.471639+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "94773c11f2fa527a",
+   "judged_statement": "The planner chose lowercase for the printed top-10 words, since the user has no preference on their form.",
+   "judged_references": [
+    "[ref-17bd7282a5604b819c546b4ba0e257f0:38-42]"
+   ],
+   "verdict": "passed",
+   "because": "changed since its last review",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-ff4b909f-2760-429e-8cf7-2122a0395a30",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#G13",
+   "status": "superseded",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:17:09.576565+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": "wcount command-line tool",
+   "created_at": "2026-12-02T19:16:57.535990+00:00",
+   "decided_at": "2026-12-02T19:17:24.927840+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "4603871cd7601fba",
+   "judged_statement": "The project delivers the wcount command-line tool with the behavior, installation and tests the user specified.",
+   "judged_references": [],
+   "verdict": "passed",
+   "because": "re-review: G31 (under it) and G33 (under it) changed",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-1081fb52-e326-4960-9df3-cc703d66f618",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#G31",
+   "status": "failed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:17:33.660451+00:00",
+   "reason": "sentence 1 unsupported: References say no preference and 'your call'; no reference states the planner chose this rule",
+   "suggested_title": "wcount command-line tool",
+   "created_at": "2026-12-02T19:17:31.466825+00:00",
+   "decided_at": "2026-12-02T19:17:47.484875+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "251bac0962742b57",
+   "judged_statement": "The planner chose that a leading or trailing apostrophe is not part of the word, since the user has no preference on apostrophes at word edges.",
+   "judged_references": [
+    "[ref-17bd7282a5604b819c546b4ba0e257f0:38-42]"
+   ],
+   "verdict": "failed",
+   "because": "changed since its last review",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-d7febbdb-9a57-4a2d-87c0-9d0309a13b8f",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#G13",
+   "status": "superseded",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:17:34.021657+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": "wcount command-line tool",
+   "created_at": "2026-12-02T19:17:31.469136+00:00",
+   "decided_at": "2026-12-02T19:17:45.869048+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "4603871cd7601fba",
+   "judged_statement": "The project delivers the wcount command-line tool with the behavior, installation and tests the user specified.",
+   "judged_references": [],
+   "verdict": "passed",
+   "because": "re-review: G31 (under it) changed",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-48831eb1-5310-4cc4-819e-251c95373312",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#gap-N3",
+   "status": "superseded",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:17:56.576907+00:00",
+   "reason": "3 gaps: where: the project repo's location (path or remote) is not given, only that it is the project repo; interfaces: the exact text of the total line printed at the end for multiple files is not specified; questions: it is not stated whether other files keep being counted after one file is missing or unreadable",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:17:55.356931+00:00",
+   "decided_at": "2026-12-02T19:18:09.658602+00:00",
+   "target_kind": "gap_check",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [
+    "where: the project repo's location (path or remote) is not given, only that it is the project repo",
+    "interfaces: the exact text of the total line printed at the end for multiple files is not specified",
+    "questions: it is not stated whether other files keep being counted after one file is missing or unreadable"
+   ],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "c7cbc9fe914c7928f82f76ce8c257065bd7406f110fd6652fccd5b4ba1c1ef31",
+   "judged_statement": "",
+   "judged_references": [],
+   "verdict": "failed",
+   "because": "",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-e109de8c-cfa9-4bfd-a204-b54176d0451f",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#C2",
+   "status": "superseded",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:18:21.814504+00:00",
+   "reason": "wrong GSN type: Goal should be Context (It states the setting (repo location), not a claim the goal argues for.)",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:18:20.016033+00:00",
+   "decided_at": "2026-12-02T19:18:30.646783+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "0c4995d779337fe2",
+   "judged_statement": "The project repo is at /home/aikenyon/rec1w/P1/repo.",
+   "judged_references": [
+    "[ref-288b5055305941bdad1bec1668dc5f2f:1-1]"
+   ],
+   "verdict": "failed",
+   "because": "submitted",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-5f4bb30b-6929-4915-9b0b-17f441cef8e2",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#G13",
+   "status": "superseded",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:18:22.139482+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": "wcount CLI tool",
+   "created_at": "2026-12-02T19:18:20.018171+00:00",
+   "decided_at": "2026-12-02T19:18:36.697341+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "4603871cd7601fba",
+   "judged_statement": "The project delivers the wcount command-line tool with the behavior, installation and tests the user specified.",
+   "judged_references": [],
+   "verdict": "passed",
+   "because": "re-review: G34 (under it) changed",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-c937b118-ff4e-4196-9fcc-45466710ee83",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#C2",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:18:48.855273+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:18:46.377851+00:00",
+   "decided_at": "2026-12-02T19:18:56.771170+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "510d218d6c99c810",
+   "judged_statement": "The project repo is at /home/aikenyon/rec1w/P1/repo.",
+   "judged_references": [
+    "[ref-288b5055305941bdad1bec1668dc5f2f:1-1]"
+   ],
+   "verdict": "passed",
+   "because": "changed since its last review",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-46cf1d13-208f-4e1f-b2de-c3866beb8ad4",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#G13",
+   "status": "passed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:18:48.895273+00:00",
+   "reason": "all 1 sentences supported",
+   "suggested_title": "wcount CLI tool",
+   "created_at": "2026-12-02T19:18:46.379810+00:00",
+   "decided_at": "2026-12-02T19:18:58.368201+00:00",
+   "target_kind": "element",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "4603871cd7601fba",
+   "judged_statement": "The project delivers the wcount command-line tool with the behavior, installation and tests the user specified.",
+   "judged_references": [],
+   "verdict": "passed",
+   "because": "re-review: C2 (its context) changed",
+   "override_note": "",
+   "overridden_at": null
+  },
+  {
+   "id": "rev-273cbd88-c4b9-415d-9d6c-c51ebda3929f",
+   "project_id": 1,
+   "node_id": 3,
+   "content_reference_id": "1#gap-N3",
+   "status": "failed",
+   "reviewer": "reviewer-1",
+   "taken_at": "2026-12-02T19:19:07.479128+00:00",
+   "reason": "5 gaps: total line: its label and exact format for multi-file runs are not stated; file name: whether <name> is the path as typed or the basename is not stated; stdin output: whether the top-10 list is printed when reading standard input is not stated; unreadable file: whether the remaining files are still counted and printed is not stated; encoding: the text encoding used to read files is not stated",
+   "suggested_title": null,
+   "created_at": "2026-12-02T19:19:07.405104+00:00",
+   "decided_at": "2026-12-02T19:19:20.878799+00:00",
+   "target_kind": "gap_check",
+   "against_reference_id": null,
+   "replaces_reference_id": null,
+   "findings": [
+    "total line: its label and exact format for multi-file runs are not stated",
+    "file name: whether <name> is the path as typed or the basename is not stated",
+    "stdin output: whether the top-10 list is printed when reading standard input is not stated",
+    "unreadable file: whether the remaining files are still counted and printed is not stated",
+    "encoding: the text encoding used to read files is not stated"
+   ],
+   "reviewed_with": {
+    "backend": "claude_code",
+    "model": "haiku",
+    "profile": "haiku",
+    "granularity": "bulk",
+    "prompt_version": "20ea0069fe13"
+   },
+   "subject_version": "6a285228969ac3321b6b9d3304d42dde84287993e7d91eb674fa7f8f0924e0e8",
+   "judged_statement": "",
+   "judged_references": [],
+   "verdict": "failed",
+   "because": "",
+   "override_note": "",
+   "overridden_at": null
+  }
+ ]
+}

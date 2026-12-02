@@ -1,0 +1,39 @@
+{
+ "leaves": [
+  {
+   "id": "11",
+   "layers": 1,
+   "too_deep": false,
+   "too_wide": false,
+   "why": "Hollow scaffold and tests for the single words module, with a concrete file layout, signature and test list."
+  },
+  {
+   "id": "8",
+   "layers": 1,
+   "too_deep": false,
+   "too_wide": false,
+   "why": "One domain module (count and rank). The size is fine, but the node text has no signature or tests, so a worker would have to guess."
+  },
+  {
+   "id": "9",
+   "layers": 1,
+   "too_deep": false,
+   "too_wide": false,
+   "why": "One pure formatting module on a single level. The node text has no signature or line-format details."
+  },
+  {
+   "id": "10",
+   "layers": 2,
+   "too_deep": false,
+   "too_wide": true,
+   "why": "Combines argument parsing and --top validation, file reading with error handling, orchestration of three modules, and exit codes. The user wants this to be a thin layer, but the node carries a lot of separate concerns."
+  }
+ ],
+ "gaps": [
+  "With no files given, the tool reads standard input; no node mentions stdin at all, nor what name the count line shows for it.",
+  "No leaf delivers the packaging: pyproject, the wcount entry point and pip install -e . working. It appears only in the done list and the high-level plan, with no task or scaffold behind it.",
+  "Whether the tool keeps counting the other files after a bad file is left open by the user and is never decided; the walkthrough only says it is the planner's choice."
+ ],
+ "invented": [],
+ "quality": 4
+}

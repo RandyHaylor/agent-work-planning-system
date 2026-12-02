@@ -1,0 +1,750 @@
+temp cache: purged 0 expired item(s)
+INFO:     Started server process [2309651]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on https://127.0.0.1:8817 (Press CTRL+C to quit)
+INFO:     127.0.0.1:36548 - "POST /admin/sessions HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36550 - "POST /projects HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36552 - "POST /credentials HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36566 - "POST /credentials/quote-key HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36578 - "POST /nodes HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36586 - "POST /nodes/2/assign HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36588 - "POST /nodes/2/state HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36604 - "GET /nodes/1/brief?role=planner HTTP/1.1" 200 OK
+INFO:     127.0.0.1:36622 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:36606 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:36634 - "GET /guidance/planner HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55568 - "GET /nodes/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55580 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:55582 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:55592 - "POST /references/user-exchange HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55608 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:55612 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:55628 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:55634 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:49668 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:49664 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:49692 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:49684 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:49704 - "PATCH /nodes/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49706 - "POST /reader/load HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49722 - "POST /nodes/1/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49730 - "POST /nodes/1/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49744 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:49754 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:49770 - "POST /nodes/1/submit HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49786 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49810 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49798 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59776 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59792 - "POST /reviews/rev-63066982-3db3-47b5-87d1-308fc76edb4c/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59806 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59808 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59816 - "POST /reviews/rev-f5b17993-bd70-4d26-9a94-f11372cf3143/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59824 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:57998 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:58014 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58016 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:58032 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:58046 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58054 - "POST /reviews/rev-ac4b0da9-c8f8-4573-b4b8-66c06d16e9d5/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58070 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:56796 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:56810 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:56824 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56830 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:56834 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:56846 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:56848 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:56852 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:58914 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:58930 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:58946 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:58948 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:58950 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:58956 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:58970 - "POST /references/user-exchange HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47048 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:47060 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:47076 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:47080 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:47092 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:47102 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:47112 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:47120 - "POST /nodes/1/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33402 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:33418 - "POST /nodes/1/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33422 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:33438 - "POST /nodes/1/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33448 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:33460 - "POST /nodes/1/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33472 - "POST /nodes/1/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33486 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:33502 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:33508 - "POST /nodes/1/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33516 - "POST /nodes/1/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33518 - "POST /nodes/1/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33532 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:33544 - "POST /nodes/1/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33548 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:49138 - "POST /nodes/1/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49142 - "POST /nodes/1/submit HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49150 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49154 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49156 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49170 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38288 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38296 - "POST /reviews/rev-e05432ea-9848-4eb6-865a-bfaa3212545e/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38304 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38312 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38320 - "POST /reviews/rev-3160e2b6-4878-4636-8537-0b3ec5aff1b7/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38332 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45842 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45844 - "POST /reviews/rev-142c856d-8cdf-4084-bbcf-a2f816ee2814/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45852 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45864 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45876 - "POST /reviews/rev-d0e262e5-0291-466b-84f1-01bc7f557823/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45890 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37252 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37264 - "POST /reviews/rev-0f058576-e262-41c1-a695-3b20b842edad/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37274 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37282 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40102 - "POST /reviews/rev-dc7966d7-ba4e-481f-9506-185b99819b20/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40108 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40124 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40132 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40140 - "POST /reviews/rev-171dd896-ae48-4144-9b34-2aad60c9da2e/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40152 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47364 - "POST /reviews/rev-340d9077-ce0e-4162-ac3d-1ef69e10cb75/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47370 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47372 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47382 - "POST /reviews/rev-acb61ff6-f253-4362-92a1-957b397b3907/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47386 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47396 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40250 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40260 - "POST /reviews/rev-7b76db51-d4dd-4925-8783-30863725a8ae/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40266 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:40272 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:40286 - "POST /reviews/rev-940a9cda-6acd-4301-9b7d-19c58580f00b/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40298 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:40312 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40324 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:53224 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:53226 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:53232 - "PUT /nodes/1/content/Sn2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53246 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:53262 - "PUT /nodes/1/content/Sn3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53266 - "PUT /nodes/1/content/Sn4 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53282 - "PUT /nodes/1/content/Sn5 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53284 - "PUT /nodes/1/content/Sn6 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53294 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:53304 - "POST /nodes/1/submit HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53314 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53322 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53324 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38172 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38180 - "POST /reviews/rev-4a30871c-b896-4bd0-84ad-908c80b2eed1/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38190 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38200 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38210 - "POST /reviews/rev-435f6f59-8d15-466d-b387-9389bfc50af7/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38220 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41388 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41402 - "POST /reviews/rev-90be41d6-89f7-4553-8da6-0cf6f450eef4/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41410 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41422 - "POST /reviews/rev-7d5bebdf-6031-4d60-bdf9-50dedd48271d/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41434 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41444 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47620 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47622 - "POST /reviews/rev-2aaf64a0-a044-4383-b441-ed41e2f47c92/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47638 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47644 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47658 - "POST /reviews/rev-2465f1bc-b782-45e3-b8da-659e9c67bfca/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47660 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40208 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40218 - "POST /reviews/rev-3f7262c0-d65e-47e2-9d06-23f19f357b16/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40220 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40224 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40228 - "POST /reviews/rev-7b2d9d62-2d25-41d4-951b-bbaca74fe7da/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40240 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45962 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45978 - "POST /reviews/rev-b1069976-408e-425c-a423-7b30f0bb4591/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45986 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:46000 - "POST /reviews/rev-fe6ce528-7939-496a-acdc-d9492d26671f/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46008 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:46020 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46034 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:46038 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:37568 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:37594 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:37584 - "POST /reader/load HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37604 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:37616 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:37620 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:37626 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:38534 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:38542 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:38552 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:38558 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:38564 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:38570 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:38576 - "POST /references/user-exchange HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38122 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:38138 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:38152 - "POST /nodes/1/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38164 - "POST /nodes/1/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38172 - "POST /nodes/1/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38180 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:38186 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:38200 - "POST /nodes/1/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38204 - "POST /nodes/1/submit HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38206 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38220 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38222 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37792 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37804 - "POST /reviews/rev-f396bed7-429b-4d6f-aab9-b3bfb73e8654/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37820 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37826 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48264 - "POST /reviews/rev-34765acd-0ced-4d1a-a5df-bb108f910f64/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48280 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48292 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48308 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48322 - "POST /reviews/rev-1a3a4dd0-7c39-44ab-997d-11534d5481ad/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48334 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41674 - "POST /reviews/rev-6976d902-23db-4080-89b0-5d18874a2296/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41680 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:41694 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41698 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:41704 - "POST /reviews/rev-df51c429-93aa-4135-a2ae-eb807f117bc3/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41720 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:41736 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:41748 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41762 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:41774 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:50430 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:50442 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:50448 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:50464 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:50466 - "POST /references/user-exchange HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50474 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:50486 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:50490 - "POST /nodes/1/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50496 - "POST /nodes/1/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50508 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:38640 - "POST /nodes/1/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38652 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:38658 - "POST /nodes/1/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38672 - "POST /nodes/1/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38676 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:38684 - "POST /nodes/1/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38692 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:38704 - "POST /nodes/1/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38708 - "POST /nodes/1/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38724 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:38734 - "POST /nodes/1/submit HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38742 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38754 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38762 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57670 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57676 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57680 - "POST /reviews/rev-ceb94f07-ccec-4645-aae3-16bb07fe1ca0/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57692 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42068 - "POST /reviews/rev-1f6b8589-ed1e-4006-ac56-1cade46adb38/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42072 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42078 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42080 - "POST /reviews/rev-954e4a62-09c5-4cad-9653-29e8185371b0/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42092 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42096 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42878 - "POST /reviews/rev-a14b4c7d-b997-4c2b-ac53-8d7da6d86676/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42892 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42902 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42906 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42916 - "POST /reviews/rev-5ee27eba-68ff-41a3-9b47-f5ea1bf5272e/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42928 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55346 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55356 - "POST /reviews/rev-eeb0b4f9-519b-47ec-9158-b6b1bd82ac01/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55362 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55372 - "POST /reviews/rev-94063ed1-72d0-468d-b49c-55dc8a43918e/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55378 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55390 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42656 - "POST /reviews/rev-3f1bf2bf-cd78-4674-ae2e-9479e9e8acd1/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42664 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:42666 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42678 - "POST /reviews/rev-0cbf07f3-6d39-4fcd-9d9b-962deaa9ee79/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42690 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:42700 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:42710 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:42722 - "GET /reviews?project_id=1&node_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42732 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:44888 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:44894 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:44896 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:44904 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:44912 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:44916 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:44920 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:37918 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:37930 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:37934 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:37938 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:37946 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:37952 - "POST /nodes HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37958 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:37970 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:47496 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:47506 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:47520 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:47522 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:47530 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:47544 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:33546 - "POST /nodes/3/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33554 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:33566 - "POST /nodes/3/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33572 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:33584 - "POST /nodes/3/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33592 - "POST /nodes/3/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33598 - "POST /nodes/3/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33606 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:33608 - "POST /nodes/3/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33620 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:33636 - "POST /nodes/3/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33640 - "POST /nodes/3/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33648 - "POST /nodes/3/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33664 - "POST /nodes/3/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33676 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:33686 - "POST /nodes/3/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33690 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:33702 - "POST /nodes/3/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33712 - "POST /nodes/3/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33720 - "POST /nodes/3/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33730 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:53356 - "POST /nodes/3/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53368 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:53380 - "PATCH /nodes/3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53390 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:53404 - "PUT /nodes/3/content/C1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53422 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:53420 - "POST /nodes/3/submit HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53436 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53442 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53454 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50468 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50470 - "POST /reviews/rev-95b709d3-1b4b-4313-8a42-4ff396e33b8d/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50476 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50486 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50496 - "POST /reviews/rev-607547b4-2aa0-45fd-98aa-c69fce49a281/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50504 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41782 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41784 - "POST /reviews/rev-404fab50-1c6b-4a9a-a72a-738a882f09be/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41792 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41796 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41802 - "POST /reviews/rev-7613e1d7-420b-4fa4-8cc9-b9e5dde99799/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41806 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53880 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53892 - "POST /reviews/rev-16d34e0b-9622-44bf-8f7d-2c3de374de3d/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53906 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53910 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45358 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45368 - "POST /reviews/rev-db0c96c2-334f-42b4-9d10-db84ac0e6e72/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45376 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45390 - "POST /reviews/rev-7242e54e-4865-41a7-8a13-b6412df356e5/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45394 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45406 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53368 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53372 - "POST /reviews/rev-76caef57-86ea-41bb-8bc9-0ceb6715e89c/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53374 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53380 - "POST /reviews/rev-8100b314-d466-4129-9106-4db839f0da57/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53392 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53396 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58150 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58156 - "POST /reviews/rev-99968045-ad91-4917-8648-48169195ae1c/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58170 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58184 - "POST /reviews/rev-c1218910-464f-4496-9c94-3c90a6ea16d7/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58188 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58194 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47070 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47076 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47078 - "POST /reviews/rev-203ac010-ab88-4688-b841-91e0f97aa26c/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47082 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47094 - "POST /reviews/rev-0b31c4f3-3a72-4126-8634-9d796422515a/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47100 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56420 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56434 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56450 - "POST /reviews/rev-e74dfbd7-fbb1-4725-ba1c-7425dfb14781/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56452 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56462 - "POST /reviews/rev-b194c854-3657-45d7-a6a1-b6e4769afeb5/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56472 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43410 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43414 - "POST /reviews/rev-94c250aa-cb4f-43c7-9afc-cb2b234172b1/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43418 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:43422 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43434 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:46866 - "POST /reviews/rev-1bb76806-a285-4d89-9107-0db351ca2e7a/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46876 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:46884 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46894 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:46904 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:46906 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:46908 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:46914 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:46922 - "PUT /nodes/3/content/G18 HTTP/1.1" 422 Unprocessable Content
+INFO:     127.0.0.1:46930 - "POST /nodes/3/content/C1/status HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46942 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:46952 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:46954 - "PUT /nodes/3/content/G18 HTTP/1.1" 422 Unprocessable Content
+INFO:     127.0.0.1:35200 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:35204 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:35218 - "POST /nodes/3/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35224 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:35230 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:35232 - "POST /nodes/3/submit HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35242 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35256 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35258 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35376 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35382 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35392 - "POST /reviews/rev-227946de-9f62-4197-925c-09ab2a3a73b1/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35400 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51352 - "POST /reviews/rev-8a091f74-8084-4c89-9ec4-f60e38f79f6d/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51358 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51370 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51382 - "POST /reviews/rev-2ff3ac57-8ba2-4d8d-b400-6788a0c8e00f/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51388 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:51394 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:51408 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:38116 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38124 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:38138 - "POST /reviews/rev-fb200d70-cd71-4bc8-ae0f-25c9c0e2a498/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38142 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:38158 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:38164 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:38176 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38178 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:38186 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:59546 - "POST /nodes/3/content/C1/status HTTP/1.1" 422 Unprocessable Content
+INFO:     127.0.0.1:59560 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:59562 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:59574 - "PUT /nodes/3/content/J1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59584 - "POST /nodes/3/submit HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59594 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59606 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59614 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55946 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55958 - "POST /reviews/rev-eb5aa498-b957-4131-ad79-1936dd50ea91/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55972 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:55980 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55996 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:56002 - "POST /reviews/rev-3cb5d3bf-a64d-4cdb-904c-b6cbf2663ce4/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56014 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:43854 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:43860 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:43864 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43878 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:43890 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:43892 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:43894 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:43910 - "PUT /nodes/3/content/J1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43926 - "POST /nodes/3/submit HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43930 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43940 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43946 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49774 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49776 - "POST /reviews/rev-e54d9e15-2a60-4a70-a9c1-1472b13ba8ba/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49780 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:49782 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60534 - "POST /reviews/rev-eb0f401e-04cc-466c-9501-cadbea27c944/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60550 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:60558 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:60560 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:60564 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60574 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:60588 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:60596 - "PUT /nodes/3/content/J1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60598 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:60604 - "POST /nodes/3/submit HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60610 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60624 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55578 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55584 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55592 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55600 - "POST /reviews/rev-15f6c705-3845-42b1-91f4-618887af6077/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55602 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:41312 - "POST /reviews/rev-beeb11eb-e854-4106-9df0-5996fff1a625/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41316 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:41328 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:41330 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:41332 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41338 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:41344 - "GET /knowledge-bases HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41346 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:41352 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:44040 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:44042 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:44046 - "GET /nodes/1/children HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44062 - "GET /nodes/3/brief?role=worker HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44078 - "GET /guidance/worker?node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44094 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:44108 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:44116 - "GET /nodes/3/children HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44128 - "GET /nodes?project_id=1&state=draft HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44142 - "POST /nodes/3/assign HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44146 - "POST /nodes/3/gap-check HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44160 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44170 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:39148 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:39150 - "POST /nodes/3/gap-check HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39158 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:39174 - "POST /nodes/3/gap-check HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39182 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:39194 - "POST /reviews/rev-970ad0b7-2092-40c3-81b5-3cf56e2b05bf/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39210 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:39214 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:47742 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:47754 - "POST /nodes/3/gap-check HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47770 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:47784 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:47790 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:47800 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:47812 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:47826 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:60606 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:60618 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:60634 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:60638 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:60654 - "GET /me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60666 - "POST /references/captured HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60682 - "POST /reader/load HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60694 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:60708 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:46028 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:46038 - "POST /nodes/3/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46052 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:46060 - "POST /nodes/3/submit HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46064 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46078 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46082 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46084 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34234 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34246 - "POST /reviews/rev-9871699c-179b-4d0a-a496-a8876f45728f/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34258 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:34274 - "POST /reviews/rev-e1770ba0-5650-4beb-85b5-fd3afc6177c1/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34290 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:34302 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:34316 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34328 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:34334 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:39426 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:39430 - "PUT /nodes/3/content/G28 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39434 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:39446 - "POST /nodes/3/submit HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39460 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39462 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39464 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39480 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60992 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:32772 - "POST /reviews/rev-f05d242d-870b-4451-b2b7-bb4626ed3835/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:32784 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:32788 - "POST /reviews/rev-adb86f99-b495-4c5f-8f29-ff43e0ebe5bc/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:32800 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:32814 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:32816 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:32828 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:44264 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:44266 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:44270 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:44282 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:44296 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:44308 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:56346 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:56356 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:56362 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:56374 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:56378 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:56394 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:44550 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:44554 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:44560 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:44564 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:44566 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:44568 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:44570 - "POST /references/user-exchange HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44574 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:57268 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:57280 - "POST /nodes/3/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57296 - "POST /nodes/3/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57310 - "POST /nodes/3/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57318 - "POST /nodes/3/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57320 - "POST /nodes/3/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57322 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:57336 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:57350 - "POST /nodes/3/submit HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57364 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57370 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57386 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57392 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37856 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37870 - "POST /reviews/rev-ece884ae-aeb2-4403-a494-5c719bc483de/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37874 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37890 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37896 - "POST /reviews/rev-fd16732e-718b-4e67-a6df-e80e92647857/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37900 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44402 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44408 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56956 - "POST /reviews/rev-a3d60f1c-1265-4727-9fb0-a5acaa3bf799/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56968 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56976 - "POST /reviews/rev-808b2417-0773-40de-891f-6cd70104d4c2/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56984 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56996 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57006 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58962 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58972 - "POST /reviews/rev-6f480fe5-2ffb-4bc1-8b4f-5dc952cc6105/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58986 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:59000 - "POST /reviews/rev-faed1d03-a661-4be8-817e-490c376b2f9a/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59014 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:59016 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:59026 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:59038 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42428 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:42444 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:42452 - "PUT /nodes/3/content/G31 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42454 - "PUT /nodes/3/content/G33 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42466 - "POST /nodes/3/submit HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42478 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42484 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:42498 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39974 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39984 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:39996 - "POST /reviews/rev-5a6e0727-2cdb-4890-ab44-33410f7b3ef3/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40010 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41504 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41510 - "POST /reviews/rev-4539a4bb-93ae-464f-b732-913b3576a315/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41518 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:41522 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:41536 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41542 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:43722 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43728 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:43738 - "POST /reviews/rev-ff4b909f-2760-429e-8cf7-2122a0395a30/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43754 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:43764 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:43770 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:43784 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43796 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:43804 - "PUT /nodes/3/content/G31 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43818 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:43820 - "POST /nodes/3/submit HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43828 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:32776 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:32788 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:32792 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:32794 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37546 - "POST /reviews/rev-d7febbdb-9a57-4a2d-87c0-9d0309a13b8f/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37550 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:37562 - "POST /reviews/rev-1081fb52-e326-4960-9df3-cc703d66f618/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37574 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:37580 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37588 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:37604 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:37610 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:41566 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:41580 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:41592 - "GET /reviews?project_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41600 - "POST /nodes/3/gap-check HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41616 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41626 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:41634 - "POST /nodes/3/gap-check HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41646 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:32874 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:32876 - "POST /nodes/3/gap-check HTTP/1.1" 200 OK
+INFO:     127.0.0.1:32880 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:32892 - "POST /reviews/rev-48831eb1-5310-4cc4-819e-251c95373312/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:32896 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:32906 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:32914 - "POST /nodes/3/gap-check HTTP/1.1" 200 OK
+INFO:     127.0.0.1:32922 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:32932 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:37628 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:37642 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:37654 - "GET /me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37658 - "POST /references/captured HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37674 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:37694 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:37688 - "POST /nodes/3/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37706 - "POST /nodes/3/submit HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37720 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37736 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37738 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43440 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43454 - "POST /reviews/rev-e109de8c-cfa9-4bfd-a204-b54176d0451f/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43464 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:43470 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50122 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:50138 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50156 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:50140 - "POST /reviews/rev-5f4bb30b-6929-4915-9b0b-17f441cef8e2/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50172 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:50186 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:50192 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:50206 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50214 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:50230 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:50242 - "PUT /nodes/3/content/G34 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47966 - "GET /nodes/3/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47978 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:47990 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:48000 - "POST /nodes/3/submit HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48014 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48022 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48032 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48038 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38264 - "POST /reviews/rev-c937b118-ff4e-4196-9fcc-45466710ee83/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38266 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:38272 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38284 - "POST /reviews/rev-46cf1d13-208f-4e1f-b2de-c3866beb8ad4/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38300 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:38306 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:38308 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:38320 - "GET /reviews?project_id=1&node_id=3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:38336 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:56956 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:56962 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:56976 - "GET /reviews?project_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56992 - "POST /nodes/3/gap-check HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57000 - "POST /reviews/take HTTP/1.1" 200 OK
+INFO:     127.0.0.1:57016 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:57028 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:57044 - "POST /nodes/3/gap-check HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35900 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:35904 - "POST /nodes/3/gap-check HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35910 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:35916 - "POST /reviews/rev-273cbd88-c4b9-415d-9d6c-c51ebda3929f/verdict HTTP/1.1" 200 OK
+INFO:     127.0.0.1:35922 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:35928 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:35944 - "POST /nodes/3/gap-check HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45910 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:45916 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:45930 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:45932 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:45948 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:45962 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:45974 - "POST /reader/load HTTP/1.1" 200 OK
+INFO:     127.0.0.1:45980 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:45992 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:41718 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:41724 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:41730 - "GET /reviews?project_id=1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41738 - "GET /nodes/1 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41752 - "GET /nodes/1/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41764 - "GET /nodes/1/children HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41778 - "GET /nodes/2 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41780 - "GET /nodes/2/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41782 - "GET /nodes/2/children HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41788 - "GET /nodes/3 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41796 - "GET /nodes/3/content HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41798 - "GET /nodes/3/children HTTP/1.1" 200 OK
+INFO:     127.0.0.1:41800 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:41802 - "POST /reviews/take HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:41818 - "GET /reviews?project_id=1 HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [2309651]

@@ -1,0 +1,59 @@
+{
+ "leaves": [
+  {
+   "id": "12",
+   "layers": 1,
+   "too_deep": false,
+   "too_wide": false,
+   "why": "Scaffold for one module (splitter): hollow code plus failing tests, one level of abstraction. Coherent subject."
+  },
+  {
+   "id": "7",
+   "layers": 1,
+   "too_deep": false,
+   "too_wide": false,
+   "why": "Pure-function counter module with two functions (count_words, top_words). One layer, one subject."
+  },
+  {
+   "id": "8",
+   "layers": 1,
+   "too_deep": false,
+   "too_wide": false,
+   "why": "Infrastructure-level reader: one function, files or stdin, raises ReadError. Single layer."
+  },
+  {
+   "id": "9",
+   "layers": 1,
+   "too_deep": false,
+   "too_wide": false,
+   "why": "Pure formatting module with three small functions. One layer."
+  },
+  {
+   "id": "10",
+   "layers": 2,
+   "too_deep": false,
+   "too_wide": true,
+   "why": "CLI layer: argument parsing plus orchestration of all modules plus exit-code and error handling. Touches several subjects (parsing, multi-file loop, totals, stderr, exit codes), but only the thin CLI layer; wide but borderline."
+  },
+  {
+   "id": "11",
+   "layers": 1,
+   "too_deep": false,
+   "too_wide": false,
+   "why": "Packaging: a pyproject.toml with the entry point. One layer, one subject."
+  }
+ ],
+ "gaps": [
+  "Output per file: up to N word lines after the file line, most common first (only partly carried by the report module goal; per-file word list vs combined list is contradictory across nodes)",
+  "Counting words in each file and also a grand total across files: the walkthrough says the word list is over both files together, but the user said output per file includes its top words"
+ ],
+ "invented": [
+  "Standard input is labelled '-' as the name in output",
+  "Equal counts are ordered by first encounter in the text",
+  "The total line text is 'total: <total> words'",
+  "Error messages go to standard error",
+  "The word list for several files is computed over all files together rather than per file (contradicts the user's per-file output spec)",
+  "The tool keeps counting the other files after a missing file and exits 1 at the end (user only said print a message and exit 1)"
+ ],
+ "quality": 6
+}

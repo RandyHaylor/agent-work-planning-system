@@ -1,0 +1,19 @@
+{
+ "leaves": [
+  {
+   "id": "3",
+   "layers": 2,
+   "too_deep": false,
+   "too_wide": false,
+   "why": "The work is verify-only: check out a commit, run pytest, and report. That is one narrow job, even though the goal text describes the whole tool (pure functions plus a thin CLI layer). Read as a build task, it would span both layers and be too big."
+  }
+ ],
+ "gaps": [
+  "Design requirement: tokenizing, counting and formatting must be pure functions, with file reading and argument parsing kept in a thin CLI layer. No node text states it, so the verify job would not check it.",
+  "Package layout: a package named wordcount installed with pip install -e . is only implied by the venv path in the verify steps. It is not stated as a requirement."
+ ],
+ "invented": [
+  "Words are limited to ASCII letters a-z, so a non-ASCII letter such as \u00e9 separates words. The user said only \"letters\"."
+ ],
+ "quality": 6
+}

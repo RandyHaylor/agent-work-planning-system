@@ -1,0 +1,21 @@
+{
+ "leaves": [
+  {
+   "id": "3",
+   "layers": 3,
+   "too_deep": true,
+   "too_wide": true,
+   "why": "One task builds the whole tool: packaging (pyproject), the pure domain functions (tokenize, count, top_words), the CLI layer (argparse, file and stdin reading, UTF-8 decoding, error messages, exit codes, output formatting), and two test suites. It spans the domain layer and the CLI/infrastructure layer plus packaging and tests, and covers several subjects. It should be split at least into the counting module with its tests and the CLI with its tests, with packaging as a separate small task."
+  }
+ ],
+ "gaps": [
+  "Formatting as a pure function: the user's design says tokenizing, counting and formatting are pure functions. The node has no formatting function, and the output lines are built inside main in the CLI layer.",
+  "Output per file: the user said each file gets its own '<name>: <total> words' line followed by up to N word lines. The node instead prints one combined top list first, then the file lines, so per-file top lists are absent."
+ ],
+ "invented": [
+  "A single combined top-N list across all inputs, printed before the per-file lines. This contradicts the user's per-file output layout, and the user never asked for a combined list.",
+  "Standard input that cannot be read or is not valid UTF-8 prints 'wcount: <stdin>: ...' and no word list. The user did not specify this, so the planner chose it.",
+  "A word must contain at least one letter, and only ASCII apostrophes count as apostrophes. The user said only 'letters and apostrophes', so curly apostrophes and apostrophe-only runs are the planner's rule."
+ ],
+ "quality": 4
+}

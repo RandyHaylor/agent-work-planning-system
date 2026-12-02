@@ -1,0 +1,42 @@
+{
+ "leaves": [
+  {
+   "id": "6",
+   "layers": 1,
+   "too_deep": false,
+   "too_wide": false,
+   "why": "Pure domain logic only: tokenizing, case folding and counting, returned as FileCounts. One layer and one subject."
+  },
+  {
+   "id": "7",
+   "layers": 1,
+   "too_deep": false,
+   "too_wide": false,
+   "why": "Pure formatting functions that turn counts into strings. One layer and one subject."
+  },
+  {
+   "id": "8",
+   "layers": 2,
+   "too_deep": false,
+   "too_wide": false,
+   "why": "Thin CLI layer: argparse, file/stdin reading and the exit code, calling the counting and report functions. It touches the presentation and infrastructure edges but stays thin. It is somewhat broad, though still coherent."
+  },
+  {
+   "id": "9",
+   "layers": 3,
+   "too_deep": false,
+   "too_wide": true,
+   "why": "Combines two subjects, packaging (pyproject, entry point) and the test suite. The tests cover counting, report and CLI, so the task reaches into every module. It should be split into packaging and per-module tests."
+  }
+ ],
+ "gaps": [
+  "Installation with `pip install -e .` is not stated in the packaging node or the definition of done. Only the project.scripts entry is.",
+  "The design requirement that tokenizing is its own pure function, separate from counting, is not carried. The counting node has only count_text."
+ ],
+ "invented": [
+  "Node 8 contradicts itself on error handling. One item says the remaining files are still processed and the exit code is 1 at the end. Another says the tool exits at the first bad file. The user stated no preference, yet a 'captured reply rejecting continuing after an error' is cited. That reply is not in the user's facts.",
+  "Standard input is named \"-\" and is an accepted file argument. The user only said that with no files it reads standard input.",
+  "The Unicode categories Lm, Lt, Lu, Ll and Lo are named as the letter definition. The user said only 'letters'."
+ ],
+ "quality": 6
+}

@@ -1,0 +1,20 @@
+{
+ "leaves": [
+  {
+   "id": "3",
+   "layers": 3,
+   "too_deep": false,
+   "too_wide": true,
+   "why": "One leaf covers the whole project: the tokenizer, counting and top-N, the report formatter, the CLI with argparse, file and stdin reading, error handling and total-line logic, __main__, and three test files. The layers are pure domain functions, the thin CLI/application layer, and file/stdin I/O. Each is kept at its own level, so depth is acceptable. Breadth spans several separate subjects and should be split: words.py, report.py, cli.py with its I/O, and the packaging."
+  }
+ ],
+ "gaps": [
+  "Installation with `pip install -e .` and the command name `wcount` are not carried by the node: there is no pyproject/packaging task and no console-script entry point. Only `python -m wordcount` via __main__.py exists."
+ ],
+ "invented": [
+  "The per-file line is specified as '<name>: <total> words.' with a trailing period, but the user's format is '<name>: <total> words' with no period.",
+  "The total line wording 'total: <N> words.' is not given by the user. The user only asked for a total line at the end.",
+  "Skipping a failed input and continuing with the others, and printing 'total: 0 words.' when every file fails, go beyond the user's 'print a message and exit with code 1'."
+ ],
+ "quality": 5
+}
