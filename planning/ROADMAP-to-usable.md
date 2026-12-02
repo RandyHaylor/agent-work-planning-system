@@ -161,6 +161,15 @@ Source: `/home/aikenyon/ai_skills_agents_resources/recursive-learning-harness/re
 - **Questions triaged level by level up the tree.** User: "No".
 - **Automated self-improvement loop.** User: "No".
 
+## 13. From the review walkthrough (2026-12-02)
+1. **Fix the KB proposal reply.** It says the planner "turns it into GSN elements"; it should say the planner or admin merges it into the KB.
+2. **KB defaults and per-node whitelist.** User: "ensuring that the planner has the responsibility of setting default exposed (to workers) kbs in a project, and can specify a custom white list on a node so workers see only the kb's explicitly listed (can be default plus more or a mix of default and non default)". Writes stay as built (user: "Yes, keep as built"), and so do reads.
+3. **Re-run the A/B tests with the user's definitions.** The first round tested agent proxies.
+   - **2D scope.** User: "a 2d look means broad in terms of scope in current level of abstraction/app layers/etc and what it touches subject wise, but the depth means how many layers/levels of abstraction does it involve? is it going from ui to app interface to server to module interface to tool interface all in one task? that's way too much."
+   - **Checklist and task-type rules.** Use the user's real ai-prompt-builder presets. User: "i have presets in the ai prompt builder repo, an agent imagined list isn't really a good test because of course an agent is going to imagine a checklist similar to actions an agent would take".
+4. **Recursive mode.** User: "the recursive mode test does depend on the role preset (custom on the fly rules for task/agent type), so once that's in place do the recursive check WITH that active." Questions are not passed up through parent nodes (the user said "No" to that).
+5. **Solution wording.** Check it in the next live run, and also run a short dedicated probe.
+
 ## Rules for every step
 - Requirements are the user's words. Inferences are marked as interpretations.
 - Nothing is removed unless it was asked for.
