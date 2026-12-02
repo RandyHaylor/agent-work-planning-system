@@ -223,6 +223,22 @@ COMMANDS: tuple[CommandSpec, ...] = (
         KB_ID, Arg("--project", "project_id", "int", required=True)), fixed={"exposed": True}),
     CommandSpec(("kb", "unexpose"), TARGET_API, "set_knowledge_base_exposure", (
         KB_ID, Arg("--project", "project_id", "int", required=True)), fixed={"exposed": False}),
+    # Which KBs workers see (roadmap step 13): the project's planner (or the admin) sets the worker defaults and a
+    # node's whitelist; a worker sees its node's whitelist, else the defaults
+    CommandSpec(("kb", "default"), TARGET_API, "set_knowledge_base_worker_default", (
+        KB_ID, Arg("--project", "project_id", "int", required=True)), fixed={"on": True},
+        help="the project's workers see this KB by default (the project's planner or the admin)"),
+    CommandSpec(("kb", "undefault"), TARGET_API, "set_knowledge_base_worker_default", (
+        KB_ID, Arg("--project", "project_id", "int", required=True)), fixed={"on": False},
+        help="the project's workers no longer see this KB by default"),
+    CommandSpec(("kb", "whitelist"), TARGET_API, "set_node_knowledge_base_whitelist", (
+        NODE_ID, Arg("--kbs", "kb_ids", "ints", required=True,
+                     help="the only KBs workers on this node see (defaults or not); replaces the node's whitelist")),
+        help="set a node's KB whitelist (the project's planner or the admin)"),
+    CommandSpec(("kb", "unwhitelist"), TARGET_API, "set_node_knowledge_base_whitelist", (NODE_ID,),
+                fixed={"kb_ids": []}, help="remove a node's KB whitelist: its workers see the project defaults"),
+    CommandSpec(("kb", "node"), TARGET_API, "node_knowledge_base_whitelist", (NODE_ID,),
+                help="a node's KB whitelist and the KBs a worker on it sees"),
     CommandSpec(("kb", "toc"), TARGET_API, "knowledge_base_toc", (KB_ID,)),
     CommandSpec(("kb", "read"), TARGET_API, "knowledge_base_page", (KB_ID, Arg("page", "page_id", "int"))),
     CommandSpec(("kb", "search"), TARGET_API, "search_knowledge_base", (KB_ID, Arg("terms", "terms"))),

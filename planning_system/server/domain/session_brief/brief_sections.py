@@ -111,21 +111,37 @@ def level_position(level_label: str, level_names) -> str:
     return ""
 
 
-def knowledge_base_lines(knowledge_bases, node_id: int, planner: bool) -> list[str]:
-    """The knowledge bases exposed to the project, named only (roadmap step 12: a table of contents to drill into,
-    never dumped into context); [] when there are none."""
+def knowledge_base_lines(knowledge_bases, node_id: int, planner: bool, project_id: int = 0) -> list[str]:
+    """The knowledge bases the reader may use, named only (roadmap step 12: a table of contents to drill into, never
+    dumped into context). A worker: [] when it sees none. A planner: always the duty of choosing what workers see
+    (roadmap step 13)."""
+    if planner:
+        return [KB_DUTY.format(project=project_id, node=node_id), *_kb_section(knowledge_bases, node_id, planner)]
+    return _kb_section(knowledge_bases, node_id, planner)
+
+
+KB_DUTY = ("WHICH KNOWLEDGE BASES WORKERS SEE is your responsibility: set the project's worker defaults (`planning kb "
+           "default <kb> --project {project}`, `planning kb undefault <kb> --project {project}`), and where a task "
+           "needs other ones, a whitelist on its node: its workers then see only the KBs listed, defaults or not "
+           "(`planning kb whitelist <node> --kbs <kb> <kb>`, `planning kb unwhitelist <node>`, `planning kb node "
+           "<node>` shows what a worker there sees). `planning kb list` lists every KB.")
+
+
+def _kb_section(knowledge_bases, node_id: int, planner: bool) -> list[str]:
     if not knowledge_bases:
-        return []
+        return [""] if planner else []
     write = ("merge the workers' proposals (`planning kb proposals --project <id>`, then `planning kb merge <node> "
              "<item>` or `planning kb reject <node> <item> --note ...`) or write a page yourself (`planning kb write "
              "<kb> --title ... --summary \"<one line>\" --text ...`)" if planner else
              f"propose it: `planning kb propose <kb> --node {node_id} --title ... --summary \"<one line>\" --text ...` "
              "(add `--page <page>` to replace a page)")
-    return ["KNOWLEDGE BASES exposed to this project (notes kept across tasks; read only what you need): "
+    heading = "KNOWLEDGE BASES of this project" if planner else "KNOWLEDGE BASES you can use"
+    return [heading + " (notes kept across tasks; read only what you need): "
             "`planning kb toc <kb>` lists its pages (title and one-line summary), `planning kb read <kb> <page>` "
             "reads one, `planning kb search <kb> \"terms\"` searches them; a page's reference id works with "
             "`planning lines` and `planning cite`. Durable information worth keeping for later work: " + write + ".",
-            *(f'- KB {kb.id} "{kb.title}": {one_line(kb.summary, SUMMARY_CHARS)}' for kb in knowledge_bases),
+            *(f'- KB {kb.id} "{kb.title}": {one_line(kb.summary, SUMMARY_CHARS)}'
+              + "".join(f" [{mark}]" for mark in kb.marks) for kb in knowledge_bases),
             ""]
 
 

@@ -106,7 +106,7 @@ class PlannerBrief:
             "A failed review's reason is what to fix before you submit again:",
             *review_history_lines(facts.review_history),
             "",
-            *knowledge_base_lines(facts.knowledge_bases, node.id, planner=True),
+            *knowledge_base_lines(facts.knowledge_bases, node.id, planner=True, project_id=facts.project.id),
             *COMMANDS,
             "- " + GSN_MODEL,
             "- " + REVIEWED,

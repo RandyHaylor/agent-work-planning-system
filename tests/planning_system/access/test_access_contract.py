@@ -166,14 +166,15 @@ def test_can_review_admin_planner_or_worker_on_an_in_progress_review_task(policy
     assert not policy.can_review(QUOTE, PROJECT, None)
 
 
-def test_knowledge_bases_read_by_planners_and_by_workers_of_a_project_it_is_exposed_to(policy):
-    """Roadmap step 12. Access spec: "admin; planner; worker only for KBs assigned to it" (assigned = exposed to its
-    project, which the admin decides)."""
-    exposed, other = KnowledgeBaseFacts(9, frozenset({PROJECT})), KnowledgeBaseFacts(10, frozenset({OTHER_PROJECT}))
-    assert policy.can_read_knowledge_base(PLANNER, other) and policy.can_read_knowledge_base(ADMIN, other)
-    assert policy.can_read_knowledge_base(WORKER, exposed)
-    assert not policy.can_read_knowledge_base(WORKER, other)
-    assert not policy.can_read_knowledge_base(QUOTE, exposed)
+def test_knowledge_bases_read_by_planners_and_by_a_worker_only_when_shown_to_its_node(policy):
+    """Roadmap step 13 item 2: a worker sees its node's whitelist, else the project's worker defaults (the facts say
+    which); exposure to its project alone is not enough. Planners and the admin read every KB."""
+    shown = KnowledgeBaseFacts(9, frozenset(), shown_to_worker=True)
+    exposed_only = KnowledgeBaseFacts(10, frozenset({PROJECT}))
+    assert policy.can_read_knowledge_base(PLANNER, exposed_only) and policy.can_read_knowledge_base(ADMIN, shown)
+    assert policy.can_read_knowledge_base(WORKER, shown)
+    assert not policy.can_read_knowledge_base(WORKER, exposed_only)
+    assert not policy.can_read_knowledge_base(QUOTE, shown)
 
 
 def test_knowledge_bases_written_by_admin_or_the_planner_of_a_project_it_is_exposed_to(policy):

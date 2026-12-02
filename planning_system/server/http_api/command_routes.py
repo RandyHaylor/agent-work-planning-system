@@ -408,6 +408,15 @@ class ExposureBody(BaseModel):
     exposed: bool = True
 
 
+class WorkerDefaultBody(BaseModel):
+    project_id: int
+    on: bool = True
+
+
+class WhitelistBody(BaseModel):
+    kb_ids: list[int] = []
+
+
 class PageBody(BaseModel):
     title: str
     summary: str                              # one line, shown in the table of contents
@@ -448,6 +457,22 @@ def list_knowledge_bases(principal: Principal = Who, runner=Runner):
 @router.post("/knowledge-bases/{kb_id}/exposure")
 def set_knowledge_base_exposure(kb_id: int, body: ExposureBody, principal: Principal = Who, runner=Runner):
     return _run(runner, C.SetKnowledgeBaseExposure(kb_id, body.project_id, body.exposed), principal)
+
+
+@router.post("/knowledge-bases/{kb_id}/worker-default")
+def set_knowledge_base_worker_default(kb_id: int, body: WorkerDefaultBody, principal: Principal = Who,
+                                      runner=Runner):
+    return _run(runner, C.SetKnowledgeBaseWorkerDefault(kb_id, body.project_id, body.on), principal)
+
+
+@router.put("/nodes/{node_id}/kb-whitelist")
+def set_node_knowledge_base_whitelist(node_id: int, body: WhitelistBody, principal: Principal = Who, runner=Runner):
+    return _run(runner, C.SetNodeKnowledgeBaseWhitelist(node_id, tuple(body.kb_ids)), principal)
+
+
+@router.get("/nodes/{node_id}/kb-whitelist")
+def get_node_knowledge_base_whitelist(node_id: int, principal: Principal = Who, runner=Runner):
+    return _run(runner, C.GetNodeKnowledgeBaseWhitelist(node_id), principal)
 
 
 @router.get("/knowledge-bases/{kb_id}/toc")

@@ -84,8 +84,8 @@ class ProposeKnowledgeBaseEntry(WriteCommand):
         if writes_elements(principal):
             raise Invalid("planners and the admin write knowledge base pages themselves: planning kb write "
                           "(or merge a worker's proposal: planning kb merge)")
-        if not services.policy.can_read_knowledge_base(principal, knowledge_base_facts(services, self.kb_id)):
-            raise Forbidden(f"knowledge base {self.kb_id} is not exposed to your project")
+        if not services.policy.can_read_knowledge_base(principal, knowledge_base_facts(services, self.kb_id, principal)):
+            raise Forbidden(f"knowledge base {self.kb_id} is not shown to your task (`planning kb list` lists the ones you see)")
         if not self.title.strip() or not self.summary.strip() or "\n" in self.summary.strip():
             raise Invalid("a proposal needs a title and a one-line summary (--title, --summary)")
         if self.page_id is not None:
@@ -180,7 +180,7 @@ def _open_proposal(services, node_id: int, item: str) -> KnowledgeBaseProposal:
 
 
 def _require_write(services, principal, kb_id: int) -> None:
-    if not services.policy.can_write_knowledge_base(principal, knowledge_base_facts(services, kb_id)):
+    if not services.policy.can_write_knowledge_base(principal, knowledge_base_facts(services, kb_id, principal)):
         raise Forbidden(f"knowledge base {kb_id} is not exposed to your project; the admin can merge it")
 
 

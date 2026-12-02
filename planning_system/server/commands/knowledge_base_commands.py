@@ -2,17 +2,18 @@
 separate from projects; the admin creates them and exposes them to projects. Agents read one by its table of contents
 (titles and one-line summaries) and drill down: a page, or the reader's commands on a page's reference id. Search runs
 the reader's search over the KB's pages. Pages are written by the admin, or the planner of a project the KB is
-exposed to (user: "Planner, admin can too")."""
+exposed to (user: "Planner, admin can too"). Which KBs a worker sees is the planner's call (roadmap step 13): the
+project's worker defaults, or the whitelist on the worker's node."""
 from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Any, Optional
 
 from planning_system.contract import Invalid, Principal
-from planning_system.server.domain.access import KnowledgeBaseFacts
-
 from .command import ReadCommand, WriteCommand
-from .permissions import Authenticated, CanReadKnowledgeBase, CanWriteKnowledgeBase, Permission, RoleIs
+from .permissions import (Authenticated, CanEditArgument, CanEditNode, CanReadKnowledgeBase, CanWriteKnowledgeBase,
+                          Permission, RoleIs)
+from .request_authorizer import knowledge_base_facts
 
 
 @dataclass(frozen=True)
@@ -36,7 +37,7 @@ class ListKnowledgeBases(ReadCommand):
 
     def run(self, services, principal: Optional[Principal]) -> Any:
         return [kb for kb in services.knowledge_bases.list() if services.policy.can_read_knowledge_base(
-            principal, KnowledgeBaseFacts(kb.id, frozenset(kb.exposed_project_ids)))]
+            principal, knowledge_base_facts(services, kb.id, principal))]
 
 
 @dataclass(frozen=True)
@@ -49,10 +50,64 @@ class SetKnowledgeBaseExposure(WriteCommand):
         return RoleIs(("admin",))
 
     def run(self, services, principal: Optional[Principal]) -> Any:
-        project = services.tree.get(self.project_id)
-        if project.parent_id is not None:
-            raise Invalid(f"node {self.project_id} is not a project: knowledge bases are exposed to projects")
+        _require_project(services, self.project_id)
         return services.knowledge_bases.set_exposed(self.kb_id, self.project_id, self.exposed)
+
+
+@dataclass(frozen=True)
+class SetKnowledgeBaseWorkerDefault(WriteCommand):
+    """The project's planner (or the admin) decides which KBs the project's workers see by default (user: "the
+    planner has the responsibility of setting default exposed (to workers) kbs in a project")."""
+    kb_id: int
+    project_id: int
+    on: bool = True
+
+    def required_permission(self) -> Permission:
+        return CanEditArgument(self.project_id)
+
+    def run(self, services, principal: Optional[Principal]) -> Any:
+        _require_project(services, self.project_id)
+        return services.knowledge_bases.set_worker_default(self.kb_id, self.project_id, self.on)
+
+
+@dataclass(frozen=True)
+class SetNodeKnowledgeBaseWhitelist(WriteCommand):
+    """A node's own whitelist: its workers see only these KBs, defaults or not (user: "a custom white list on a node
+    so workers see only the kb's explicitly listed"). Empty removes it (the workers see the project defaults)."""
+    node_id: int
+    kb_ids: tuple = ()
+
+    def required_permission(self) -> Permission:
+        return CanEditNode(self.node_id)
+
+    def run(self, services, principal: Optional[Principal]) -> Any:
+        services.knowledge_bases.set_node_whitelist(self.node_id, self.kb_ids)
+        return node_knowledge_bases(services, self.node_id)
+
+
+@dataclass(frozen=True)
+class GetNodeKnowledgeBaseWhitelist(ReadCommand):
+    node_id: int
+
+    def required_permission(self) -> Permission:
+        return CanEditNode(self.node_id)
+
+    def run(self, services, principal: Optional[Principal]) -> Any:
+        return node_knowledge_bases(services, self.node_id)
+
+
+def node_knowledge_bases(services, node_id: int) -> dict:
+    """The node's whitelist (None: it has none) and the KBs a worker on it sees."""
+    ancestors = services.tree.ancestors(node_id)
+    project_id = ancestors[0].id if ancestors else services.tree.get(node_id).id
+    whitelist = [kb.id for kb in services.knowledge_bases.node_whitelist(node_id)]
+    return {"node_id": node_id, "whitelist": whitelist or None,
+            "worker_sees": [kb.id for kb in services.knowledge_bases.for_worker(project_id, node_id)]}
+
+
+def _require_project(services, project_id: int) -> None:
+    if services.tree.get(project_id).parent_id is not None:
+        raise Invalid(f"node {project_id} is not a project: knowledge bases are exposed to projects")
 
 
 @dataclass(frozen=True)

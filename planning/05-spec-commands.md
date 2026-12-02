@@ -96,6 +96,9 @@ Permission check runs inside the transaction, because it needs tree facts read t
 | POST /knowledge-bases | CreateKnowledgeBase (admin; 05-spec-gap-check-resume-kb.md section 3) | WRITE |
 | GET /knowledge-bases | ListKnowledgeBases | READ |
 | POST /knowledge-bases/{id}/exposure | SetKnowledgeBaseExposure (admin) | WRITE |
+| POST /knowledge-bases/{id}/worker-default | SetKnowledgeBaseWorkerDefault (the project's planner or admin; roadmap step 13) | WRITE |
+| PUT /nodes/{id}/kb-whitelist | SetNodeKnowledgeBaseWhitelist (the project's planner or admin; `[]` removes it) | WRITE |
+| GET /nodes/{id}/kb-whitelist | GetNodeKnowledgeBaseWhitelist (the node's whitelist and what a worker there sees) | READ |
 | GET /knowledge-bases/{id}/toc | GetKnowledgeBaseToc | READ |
 | GET /knowledge-bases/{id}/pages/{page} | GetKnowledgeBasePage | READ |
 | POST /knowledge-bases/{id}/pages | WriteKnowledgeBasePage | WRITE |

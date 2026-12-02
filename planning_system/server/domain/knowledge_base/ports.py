@@ -21,6 +21,13 @@ class KnowledgeBaseStoragePort(ABC):
     def set_exposed(self, kb_id: int, project_id: int, exposed: bool) -> None: ...
 
     @abstractmethod
+    def set_worker_default(self, kb_id: int, project_id: int, on: bool) -> None: ...
+
+    @abstractmethod
+    def set_node_whitelist(self, node_id: int, kb_ids: list[int]) -> None:
+        """Replaces the node's whitelist; [] removes it."""
+
+    @abstractmethod
     def add_page(self, kb_id: int, parent_id: Optional[int], title: str, summary: str, reference_id: str,
                  updated_at: datetime) -> Page: ...
 

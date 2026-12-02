@@ -65,7 +65,7 @@ class DomainServicesFactory(ServicesFactory):
         issuer = CredentialIssuerService(stores.credentials, s.policy)
         knowledge_bases = KnowledgeBaseService(stores.knowledge_bases, references, s.clock)
         # a worker brief reads no review history
-        worker_briefs = SessionBriefWriter(tree, references, None, knowledge_bases.exposed_to)
+        worker_briefs = SessionBriefWriter(tree, references, None, knowledge_bases)
         verified = verified_argument(stores.argument_links, stores.element_citations, references, tree,
                                      lambda **wiring: ReviewLedgerService(
                                          stores.reviews, references, tree, s.clock, lease=s.review_lease,
@@ -82,7 +82,7 @@ class DomainServicesFactory(ServicesFactory):
             reader=ReaderService(temp_cache, references, ingestion, s.scanner_config, s.json_reader),
             related=RelatedReferenceFinder(stores.references),
             halt=HaltSwitchService(stores.halts, s.clock) if stores.halts is not None else None,
-            briefs=SessionBriefWriter(tree, references, verified.verification, knowledge_bases.exposed_to),
+            briefs=SessionBriefWriter(tree, references, verified.verification, knowledge_bases),
             knowledge_bases=knowledge_bases)
 
 

@@ -29,6 +29,28 @@ class KnowledgeBases(ABC):
     def exposed_to(self, project_id: int) -> list[KnowledgeBase]: ...
 
     @abstractmethod
+    def set_worker_default(self, kb_id: int, project_id: int, on: bool) -> KnowledgeBase:
+        """Whether the project's workers see this KB by default (roadmap step 13). NotFound when unknown."""
+
+    @abstractmethod
+    def set_node_whitelist(self, node_id: int, kb_ids) -> list[KnowledgeBase]:
+        """Replaces the node's whitelist (empty: none, its workers see the project defaults); returns it.
+        NotFound when a KB is unknown."""
+
+    @abstractmethod
+    def node_whitelist(self, node_id: int) -> list[KnowledgeBase]:
+        """The node's whitelist, oldest KB first; [] when it has none."""
+
+    @abstractmethod
+    def for_worker(self, project_id: int, node_id: int) -> list[KnowledgeBase]:
+        """What a worker on the node sees: the node's whitelist if it has one, else the project's worker defaults."""
+
+    @abstractmethod
+    def for_planner(self, project_id: int, node_id: int) -> list[KnowledgeBase]:
+        """What a planner's brief on the node names: KBs exposed to or defaulted in the project, or whitelisted on
+        the node."""
+
+    @abstractmethod
     def toc(self, kb_id: int) -> Toc:
         """Titles and summaries only, nested, oldest first."""
 

@@ -50,10 +50,11 @@ class RulePermissionPolicy(PermissionPolicy):
         return _is_admin(p) or (p.agent_id is not None and p.agent_id == entry.owner)
 
     def can_read_knowledge_base(self, p, kb):
-        """Admin; any planner (access spec); a worker only a KB exposed to its project (roadmap step 12)."""
+        """Admin; any planner (access spec); a worker only a KB its node shows: the node's whitelist, else the
+        project's worker defaults (roadmap step 13)."""
         if p.role in (ADMIN, PLANNER):
             return True
-        return p.role == WORKER and p.project_id is not None and p.project_id in kb.exposed_project_ids
+        return p.role == WORKER and kb.shown_to_worker
 
     def can_write_knowledge_base(self, p, kb):
         """Admin any KB; a planner the KBs exposed to its project (user: "Planner, admin can too")."""

@@ -50,6 +50,8 @@ class TempEntryFacts:
 class KnowledgeBaseFacts:
     kb_id: int
     exposed_project_ids: frozenset = frozenset()    # the projects the admin exposed it to (roadmap step 12)
+    shown_to_worker: bool = False                   # the asking worker's node shows it: the node's whitelist, else
+    # the project's worker defaults (roadmap step 13)
 
 
 @dataclass(frozen=True)

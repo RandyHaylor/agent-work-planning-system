@@ -23,19 +23,69 @@ def world(request):
     task = s.tree.create(project.id, "T", "build", "t")
     other = s.tree.create(None, "Q", "what we're doing", "q")
     other_task = s.tree.create(other.id, "U", "build", "u")
-    return dict(run=run, s=s, project=project, task=task,
+    task2 = s.tree.create(task.id, "T2", "build more", "t2")    # a child: a whitelist on task is not inherited
+    return dict(run=run, s=s, project=project, task=task, task2=task2,
                 planner=Principal("pl", "planner", project.id, project.id),
                 worker=Principal("wk", "worker", project.id, task.id),
+                worker2=Principal("wk2", "worker", project.id, task2.id),
                 other_planner=Principal("pq", "planner", other.id, other.id),
                 other_worker=Principal("wq", "worker", other.id, other_task.id))
 
 
-def _kb(world, exposed=True):
+def _kb(world, exposed=True, title="Maze game"):
+    """exposed: the admin exposes it to the project and the planner makes it a worker default."""
     run = world["run"]
-    kb = run(C.CreateKnowledgeBase("Maze game", "What we learned building maze games."), ADMIN)
+    kb = run(C.CreateKnowledgeBase(title, "What we learned building maze games."), ADMIN)
     if exposed:
         run(C.SetKnowledgeBaseExposure(kb.id, world["project"].id), ADMIN)
+        run(C.SetKnowledgeBaseWorkerDefault(kb.id, world["project"].id), world["planner"])
     return kb
+
+
+def test_the_projects_planner_or_the_admin_sets_its_worker_default_kbs(world):
+    run = world["run"]
+    kb = _kb(world, exposed=False)
+    for who in ("worker", "other_planner"):
+        with pytest.raises(Forbidden):
+            run(C.SetKnowledgeBaseWorkerDefault(kb.id, world["project"].id), world[who])
+    with pytest.raises(Invalid):
+        run(C.SetKnowledgeBaseWorkerDefault(kb.id, world["task"].id), world["planner"])
+    assert run(C.ListKnowledgeBases(), world["worker"]) == []
+    set_on = run(C.SetKnowledgeBaseWorkerDefault(kb.id, world["project"].id), world["planner"])
+    assert set_on.worker_default_project_ids == frozenset({world["project"].id})
+    assert [k.id for k in run(C.ListKnowledgeBases(), world["worker"])] == [kb.id]
+    run(C.SetKnowledgeBaseWorkerDefault(kb.id, world["project"].id, False), ADMIN)
+    assert run(C.ListKnowledgeBases(), world["worker"]) == []
+
+
+def test_a_node_whitelist_shows_its_workers_only_the_listed_kbs_defaults_or_not(world):
+    """User: "can specify a custom white list on a node so workers see only the kb's explicitly listed (can be
+    default plus more or a mix of default and non default)"."""
+    run = world["run"]
+    default, dropped = _kb(world, title="Default"), _kb(world, title="Dropped default")
+    extra = _kb(world, exposed=False, title="Extra")
+    page = run(C.WriteKnowledgeBasePage(dropped.id, "Walls", "Wall colour.", "Blue."), ADMIN)
+    with pytest.raises(Forbidden):
+        run(C.SetNodeKnowledgeBaseWhitelist(world["task"].id, (extra.id,)), world["worker"])
+    with pytest.raises(Forbidden):
+        run(C.SetNodeKnowledgeBaseWhitelist(world["task"].id, (extra.id,)), world["other_planner"])
+    shown = run(C.SetNodeKnowledgeBaseWhitelist(world["task"].id, (extra.id, default.id)), world["planner"])
+    assert shown["whitelist"] == [default.id, extra.id] and shown["worker_sees"] == [default.id, extra.id]
+    assert [k.id for k in run(C.ListKnowledgeBases(), world["worker"])] == [default.id, extra.id]
+    assert [k.id for k in run(C.ListKnowledgeBases(), world["worker2"])] == [default.id, dropped.id]
+    run(C.GetKnowledgeBaseToc(extra.id), world["worker"])
+    for command in (C.GetKnowledgeBaseToc(dropped.id), C.SearchKnowledgeBase(dropped.id, "Blue"),
+                    C.GetKnowledgeBasePage(dropped.id, page.id), C.ReaderLines(page.reference_id, 1, 1),
+                    C.ProposeKnowledgeBaseEntry(dropped.id, world["task"].id, "W", "S.", "x")):
+        with pytest.raises(Forbidden):
+            run(command, world["worker"])
+    run(C.ProposeKnowledgeBaseEntry(extra.id, world["task"].id, "W", "S.", "x"), world["worker"])
+    assert run(C.GetNodeKnowledgeBaseWhitelist(world["task2"].id), world["planner"]) == \
+        {"node_id": world["task2"].id, "whitelist": None, "worker_sees": [default.id, dropped.id]}
+    run(C.SetNodeKnowledgeBaseWhitelist(world["task"].id, ()), ADMIN)
+    assert [k.id for k in run(C.ListKnowledgeBases(), world["worker"])] == [default.id, dropped.id]
+    planner_view = [k.id for k in run(C.ListKnowledgeBases(), world["planner"])]
+    assert planner_view == [default.id, dropped.id, extra.id]                   # planner reads stay as built
 
 
 def test_only_the_admin_creates_and_exposes_and_only_to_a_project(world):
@@ -146,3 +196,19 @@ def test_briefs_name_the_exposed_kbs_only_never_their_pages(world):
         assert f'KB {kb.id} "Maze game": What we learned building maze games.' in text
         assert "planning kb toc" in text and "SECRET PAGE BODY" not in text and "Walls" not in text
     assert f"planning kb propose <kb> --node {world['task'].id}" in worker and "planning kb merge" in planner
+
+
+def test_the_worker_brief_lists_only_what_that_worker_sees_and_the_planner_brief_names_its_duty(world):
+    run = world["run"]
+    default, extra = _kb(world, title="Default"), _kb(world, exposed=False, title="Extra")
+    run(C.SetNodeKnowledgeBaseWhitelist(world["task"].id, (extra.id,)), world["planner"])
+    worker = run(C.GetSessionBrief(world["task"].id, "worker"), world["worker"]).text
+    worker2 = run(C.GetSessionBrief(world["task2"].id, "worker"), world["worker2"]).text
+    assert f'KB {extra.id} "Extra"' in worker and f'KB {default.id} "Default"' not in worker
+    assert f'KB {default.id} "Default"' in worker2 and f'KB {extra.id} "Extra"' not in worker2
+    planner = run(C.GetSessionBrief(world["project"].id, "planner"), world["planner"]).text
+    assert f'KB {default.id} "Default": What we learned building maze games. [worker default]' in planner
+    assert "your responsibility" in planner and "planning kb default" in planner
+    assert "planning kb whitelist" in planner and f'KB {extra.id} "Extra"' not in planner
+    task_view = run(C.GetSessionBrief(world["task"].id, "planner"), world["planner"]).text
+    assert f'KB {extra.id} "Extra": What we learned building maze games. [whitelisted on this node]' in task_view

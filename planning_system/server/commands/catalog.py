@@ -17,8 +17,9 @@ from .get_current_principal import GetCurrentPrincipal
 from .get_node import GetNode
 from .get_reference import GetReference
 from .knowledge_base_commands import (CreateKnowledgeBase, GetKnowledgeBasePage, GetKnowledgeBaseToc,
-                                      ListKnowledgeBases, SearchKnowledgeBase, SetKnowledgeBaseExposure,
-                                      WriteKnowledgeBasePage)
+                                      GetNodeKnowledgeBaseWhitelist, ListKnowledgeBases, SearchKnowledgeBase,
+                                      SetKnowledgeBaseExposure, SetKnowledgeBaseWorkerDefault,
+                                      SetNodeKnowledgeBaseWhitelist, WriteKnowledgeBasePage)
 from .knowledge_base_proposals import (ListKnowledgeBaseProposals, MergeKnowledgeBaseProposal,
                                        ProposeKnowledgeBaseEntry, RejectKnowledgeBaseProposal)
 from .list_ancestors import ListAncestors
@@ -101,6 +102,9 @@ CORE_ROUTES = {
     ("POST", "/knowledge-bases"): CreateKnowledgeBase,
     ("GET", "/knowledge-bases"): ListKnowledgeBases,
     ("POST", "/knowledge-bases/{kb_id}/exposure"): SetKnowledgeBaseExposure,
+    ("POST", "/knowledge-bases/{kb_id}/worker-default"): SetKnowledgeBaseWorkerDefault,
+    ("PUT", "/nodes/{node_id}/kb-whitelist"): SetNodeKnowledgeBaseWhitelist,
+    ("GET", "/nodes/{node_id}/kb-whitelist"): GetNodeKnowledgeBaseWhitelist,
     ("GET", "/knowledge-bases/{kb_id}/toc"): GetKnowledgeBaseToc,
     ("GET", "/knowledge-bases/{kb_id}/pages/{page_id}"): GetKnowledgeBasePage,
     ("POST", "/knowledge-bases/{kb_id}/pages"): WriteKnowledgeBasePage,

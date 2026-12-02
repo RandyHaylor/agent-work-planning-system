@@ -133,6 +133,17 @@ class PlanningApiClientInterface(ABC):
         """POST /knowledge-bases/{id}/exposure (admin)."""
 
     @abstractmethod
+    def set_knowledge_base_worker_default(self, kb_id: int, project_id: int, on: bool = True) -> dict:
+        """POST /knowledge-bases/{id}/worker-default (the project's planner or the admin)."""
+
+    @abstractmethod
+    def set_node_knowledge_base_whitelist(self, node_id: int, kb_ids: list) -> dict:
+        """PUT /nodes/{id}/kb-whitelist ([] removes it)."""
+
+    @abstractmethod
+    def node_knowledge_base_whitelist(self, node_id: int) -> dict: ...       # GET /nodes/{id}/kb-whitelist
+
+    @abstractmethod
     def knowledge_base_toc(self, kb_id: int) -> dict: ...                       # GET /knowledge-bases/{id}/toc
 
     @abstractmethod

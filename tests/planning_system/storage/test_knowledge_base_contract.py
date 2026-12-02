@@ -83,3 +83,33 @@ def test_bad_pages_are_refused(service):
         service.page(kb.id, page.id)
     with pytest.raises(Invalid):
         service.create("", "s")
+
+
+def test_a_worker_sees_its_nodes_whitelist_or_else_the_projects_worker_defaults(service, projects):
+    """Roadmap step 13 item 2. User: "ensuring that the planner has the responsibility of setting default exposed (to
+    workers) kbs in a project, and can specify a custom white list on a node so workers see only the kb's explicitly
+    listed (can be default plus more or a mix of default and non default)"."""
+    project, node, other_node = projects[0], 50, 51
+    a, b, c = (service.create(t, "s.") for t in ("A", "B", "C"))
+    service.set_exposed(c.id, project, True)
+    assert service.for_worker(project, node) == []             # the admin's exposure alone shows workers nothing
+    assert service.set_worker_default(a.id, project, True).worker_default_project_ids == frozenset({project})
+    assert [k.id for k in service.for_worker(project, node)] == [a.id]
+    assert [k.id for k in service.for_worker(projects[1], node)] == []
+    assert [k.id for k in service.set_node_whitelist(node, [b.id, a.id])] == [a.id, b.id]
+    assert [k.id for k in service.node_whitelist(node)] == [a.id, b.id]
+    assert service.get(b.id).whitelist_node_ids == frozenset({node})
+    assert [k.id for k in service.for_worker(project, node)] == [a.id, b.id]
+    service.set_node_whitelist(node, [b.id])                    # replaces: a default left out is not seen
+    assert [k.id for k in service.for_worker(project, node)] == [b.id]
+    assert [k.id for k in service.for_worker(project, other_node)] == [a.id]
+    assert [k.id for k in service.for_planner(project, other_node)] == [a.id, c.id]
+    assert [k.id for k in service.for_planner(project, node)] == [a.id, b.id, c.id]
+    service.set_node_whitelist(node, [])                        # cleared: back to the defaults
+    assert service.node_whitelist(node) == [] and [k.id for k in service.for_worker(project, node)] == [a.id]
+    service.set_worker_default(a.id, project, False)
+    assert service.for_worker(project, node) == []
+    with pytest.raises(NotFound):
+        service.set_node_whitelist(node, [999])
+    with pytest.raises(NotFound):
+        service.set_worker_default(999, project, True)

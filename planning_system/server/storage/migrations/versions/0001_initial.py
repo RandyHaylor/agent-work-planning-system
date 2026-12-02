@@ -184,6 +184,18 @@ def upgrade() -> None:
     sa.ForeignKeyConstraint(['kb_id'], ['knowledge_bases.id'], ),
     sa.PrimaryKeyConstraint('kb_id', 'project_id')
     )
+    op.create_table('knowledge_base_worker_defaults',
+    sa.Column('kb_id', sa.BigInteger(), nullable=False),
+    sa.Column('project_id', sa.BigInteger(), nullable=False),
+    sa.ForeignKeyConstraint(['kb_id'], ['knowledge_bases.id'], ),
+    sa.PrimaryKeyConstraint('kb_id', 'project_id')
+    )
+    op.create_table('knowledge_base_node_whitelists',
+    sa.Column('kb_id', sa.BigInteger(), nullable=False),
+    sa.Column('node_id', sa.BigInteger(), nullable=False),
+    sa.ForeignKeyConstraint(['kb_id'], ['knowledge_bases.id'], ),
+    sa.PrimaryKeyConstraint('kb_id', 'node_id')
+    )
     op.create_table('knowledge_base_pages',
     sa.Column('id', sa.BigInteger(), sa.Identity(always=False), nullable=False),
     sa.Column('kb_id', sa.BigInteger(), nullable=False),
@@ -214,6 +226,8 @@ def downgrade() -> None:
     op.drop_table('node_dependencies')
     op.drop_index(op.f('ix_knowledge_base_pages_kb_id'), table_name='knowledge_base_pages')
     op.drop_table('knowledge_base_pages')
+    op.drop_table('knowledge_base_node_whitelists')
+    op.drop_table('knowledge_base_worker_defaults')
     op.drop_table('knowledge_base_exposures')
     op.drop_table('knowledge_bases')
     op.drop_table('node_content')

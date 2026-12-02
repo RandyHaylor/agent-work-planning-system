@@ -44,10 +44,11 @@ class ContentLine:
 
 @dataclass(frozen=True)
 class KnowledgeBaseLine:
-    """A knowledge base exposed to the project: named in a brief, never its content (roadmap step 12)."""
+    """A knowledge base the brief's reader may use: named in a brief, never its content (roadmap step 12)."""
     id: int
     title: str
     summary: str
+    marks: tuple = ()                # planner brief only: "worker default", "whitelisted on this node" (step 13)
 
 
 @dataclass(frozen=True)

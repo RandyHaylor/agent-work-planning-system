@@ -30,6 +30,17 @@ class InMemoryKnowledgeBaseStore(KnowledgeBaseStoragePort):
         projects = kb.exposed_project_ids | {project_id} if exposed else kb.exposed_project_ids - {project_id}
         self._kbs[kb_id] = dataclasses.replace(kb, exposed_project_ids=frozenset(projects))
 
+    def set_worker_default(self, kb_id, project_id, on):
+        kb = self._kbs[kb_id]
+        ids = kb.worker_default_project_ids
+        self._kbs[kb_id] = dataclasses.replace(
+            kb, worker_default_project_ids=frozenset(ids | {project_id} if on else ids - {project_id}))
+
+    def set_node_whitelist(self, node_id, kb_ids):
+        for kb_id, kb in list(self._kbs.items()):
+            nodes = kb.whitelist_node_ids - {node_id} | ({node_id} if kb_id in kb_ids else set())
+            self._kbs[kb_id] = dataclasses.replace(kb, whitelist_node_ids=frozenset(nodes))
+
     def add_page(self, kb_id, parent_id, title, summary, reference_id, updated_at):
         page = Page(next(self._page_ids), kb_id, parent_id, title, summary, reference_id, updated_at)
         self._pages[page.id] = page

@@ -41,6 +41,27 @@ class KnowledgeBaseService(KnowledgeBases):
     def exposed_to(self, project_id):
         return [kb for kb in self.list() if project_id in kb.exposed_project_ids]
 
+    def set_worker_default(self, kb_id, project_id, on):
+        self.get(kb_id)
+        self._storage.set_worker_default(kb_id, project_id, on)
+        return self.get(kb_id)
+
+    def set_node_whitelist(self, node_id, kb_ids):
+        ids = sorted({self.get(int(kb_id)).id for kb_id in kb_ids})
+        self._storage.set_node_whitelist(node_id, ids)
+        return self.node_whitelist(node_id)
+
+    def node_whitelist(self, node_id):
+        return [kb for kb in self.list() if node_id in kb.whitelist_node_ids]
+
+    def for_worker(self, project_id, node_id):
+        return self.node_whitelist(node_id) or [kb for kb in self.list()
+                                                if project_id in kb.worker_default_project_ids]
+
+    def for_planner(self, project_id, node_id):
+        return [kb for kb in self.list() if project_id in kb.exposed_project_ids
+                or project_id in kb.worker_default_project_ids or node_id in kb.whitelist_node_ids]
+
     def toc(self, kb_id):
         kb = self.get(kb_id)
         pages = self._storage.pages(kb_id)

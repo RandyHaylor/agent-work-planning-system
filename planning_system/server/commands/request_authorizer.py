@@ -24,9 +24,12 @@ class RequestAuthorizerInterface(ABC):
         principal None passes only NoPrincipalNeeded."""
 
 
-def knowledge_base_facts(services: Services, kb_id: int) -> KnowledgeBaseFacts:
+def knowledge_base_facts(services: Services, kb_id: int, principal) -> KnowledgeBaseFacts:
+    """shown_to_worker: a worker's own node shows the KB (its whitelist, else the project's worker defaults)."""
     kb = services.knowledge_bases.get(kb_id)
-    return KnowledgeBaseFacts(kb.id, frozenset(kb.exposed_project_ids))
+    shown = principal.role == WORKER and principal.scope_node_id is not None and kb.id in {
+        k.id for k in services.knowledge_bases.for_worker(principal.project_id, principal.scope_node_id)}
+    return KnowledgeBaseFacts(kb.id, frozenset(kb.exposed_project_ids), shown)
 
 
 class TreeFacts:
@@ -74,9 +77,9 @@ class RequestAuthorizer(RequestAuthorizerInterface):
             P.CanEditArgument: lambda p, perm, s: s.policy.can_edit_argument(
                 p, TreeFacts(s).of(perm.node_id).project_id),
             P.CanReadKnowledgeBase: lambda p, perm, s: s.policy.can_read_knowledge_base(
-                p, knowledge_base_facts(s, perm.kb_id)),
+                p, knowledge_base_facts(s, perm.kb_id, p)),
             P.CanWriteKnowledgeBase: lambda p, perm, s: s.policy.can_write_knowledge_base(
-                p, knowledge_base_facts(s, perm.kb_id)),
+                p, knowledge_base_facts(s, perm.kb_id, p)),
         }
 
     def check(self, principal, permission, services):
@@ -156,7 +159,7 @@ class RequestAuthorizer(RequestAuthorizerInterface):
         if p.agent_id is not None and ref.owner == p.agent_id:
             return True                           # the agent that cited it into references
         if ref.origin == ORIGIN_KNOWLEDGE_BASE and ref.metadata.get("kb_id"):   # a KB page's text (roadmap step 12)
-            if s.policy.can_read_knowledge_base(p, knowledge_base_facts(s, int(ref.metadata["kb_id"]))):
+            if s.policy.can_read_knowledge_base(p, knowledge_base_facts(s, int(ref.metadata["kb_id"]), p)):
                 return True
         facts = TreeFacts(s)
         citing = [facts.of_node(node) for node in s.tree.citing_nodes(ref.id)]

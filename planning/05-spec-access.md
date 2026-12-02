@@ -18,7 +18,7 @@ class PermissionPolicy:              # pure rules; callers pass in the tree fact
         # admin: all; planner: its project; worker: its task + ancestors' context summaries only
     def can_read_reference(self, p, ref, nodes_citing_it) -> bool
     def can_read_temp_entry(self, p, entry) -> bool            # owner or admin
-    def can_read_knowledge_base(self, p, kb) -> bool           # admin; planner; worker only for KBs exposed to its project (roadmap step 12, #164)
+    def can_read_knowledge_base(self, p, kb) -> bool           # admin; planner; worker only for KBs its node shows: the node's whitelist, else the project's worker defaults set by its planner or the admin (roadmap step 13, #170)
     def can_write_knowledge_base(self, p, kb) -> bool          # admin; the planner of a project the KB is exposed to (#164)
     # tree writes
     def can_create_node(self, p, parent) -> bool                # planner in its project, admin

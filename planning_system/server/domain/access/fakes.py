@@ -28,7 +28,7 @@ class TablePermissionPolicy(PermissionPolicy):
     def can_read_knowledge_base(self, p, kb):
         if p.role in (ADMIN, PLANNER):
             return True
-        return p.role == WORKER and p.project_id in kb.exposed_project_ids
+        return p.role == WORKER and kb.shown_to_worker
 
     def can_write_knowledge_base(self, p, kb):
         return p.role == ADMIN or (p.role == PLANNER and p.project_id in kb.exposed_project_ids)

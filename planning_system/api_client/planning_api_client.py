@@ -141,6 +141,15 @@ class PlanningApiClient(PlanningApiClientInterface):
     def set_knowledge_base_exposure(self, kb_id, project_id, exposed=True):
         return self._call("POST", f"/knowledge-bases/{kb_id}/exposure", {"project_id": project_id, "exposed": exposed})
 
+    def set_knowledge_base_worker_default(self, kb_id, project_id, on=True):
+        return self._call("POST", f"/knowledge-bases/{kb_id}/worker-default", {"project_id": project_id, "on": on})
+
+    def set_node_knowledge_base_whitelist(self, node_id, kb_ids):
+        return self._call("PUT", f"/nodes/{node_id}/kb-whitelist", {"kb_ids": list(kb_ids)})
+
+    def node_knowledge_base_whitelist(self, node_id):
+        return self._call("GET", f"/nodes/{node_id}/kb-whitelist")
+
     def knowledge_base_toc(self, kb_id):
         return self._call("GET", f"/knowledge-bases/{kb_id}/toc")
 

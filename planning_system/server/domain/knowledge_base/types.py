@@ -14,7 +14,9 @@ class KnowledgeBase:
     id: KbId
     title: str
     summary: str
-    exposed_project_ids: frozenset = frozenset()    # the projects the admin exposed it to
+    exposed_project_ids: frozenset = frozenset()    # the projects the admin exposed it to (planner writes)
+    worker_default_project_ids: frozenset = frozenset()   # projects whose workers see it by default (step 13)
+    whitelist_node_ids: frozenset = frozenset()     # nodes whose whitelist lists it (step 13)
 
 
 @dataclass(frozen=True)
