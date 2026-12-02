@@ -105,6 +105,7 @@ def upgrade() -> None:
     sa.Column('assignee', sa.Text(), nullable=True),
     sa.Column('branch', sa.Text(), nullable=True),
     sa.Column('goal_statement', sa.Text(), server_default='', nullable=False),
+    sa.Column('preset', sa.Text(), nullable=True),
     sa.ForeignKeyConstraint(['parent_id'], ['nodes.id'], ),
     sa.PrimaryKeyConstraint('id')
     )

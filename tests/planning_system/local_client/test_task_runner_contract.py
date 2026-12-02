@@ -59,14 +59,16 @@ def test_token_only_in_environment_and_prompt_is_brief_then_guidance(build_runne
     prompt = _wait_for_prompt(handle)
     assert handle.spec.environment["PLANNING_TOKEN"] == WORKER_TOKEN
     assert WORKER_TOKEN not in prompt
-    assert prompt == "brief for worker on Build the thing\n\nworker guidance"   # brief first, then guidance
+    # brief first, then the guidance composed from the task node's preset (build log #171)
+    assert prompt == f"brief for worker on Build the thing\n\nworker guidance for node {task_node['id']}"
     assert not any(r.path == f"/nodes/{task_node['id']}/context" for r in server.requests)   # no JSON dump
 
 
 def test_planner_role_gets_the_planner_brief_and_guidance(build_runner, server, task_node):
     adapter = FakeAiCliAdapter()
     build_runner(adapter).start_task(_request(task_node, role="planner", agent="devmgr-1"))
-    assert _wait_for_prompt(adapter.sessions[0]) == "brief for planner on Build the thing\n\nplanner guidance"
+    assert _wait_for_prompt(adapter.sessions[0]) == \
+        f"brief for planner on Build the thing\n\nplanner guidance for node {task_node['id']}"
     assert any(r.path == f"/nodes/{task_node['id']}/brief" for r in server.requests)
     assert any(r.path == "/guidance/planner" for r in server.requests)
 

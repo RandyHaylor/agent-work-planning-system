@@ -2,6 +2,7 @@
 recording CommandRunner and the authentication fake. Routing is real thin code, so these run now."""
 import inspect
 import json
+from datetime import datetime, timezone
 import stat
 from unittest import mock
 
@@ -17,6 +18,8 @@ from planning_system.configuration import ConfigSection
 from planning_system.contract import Forbidden, Invalid, NotFound, Principal
 from planning_system.prompt_builder.guidance_interface import GuidanceService
 from planning_system.prompt_builder.guidance_types import RoleGuidance
+from planning_system.prompt_builder.task_presets import PresetChoice
+from planning_system.server.domain.project_tree import Node
 from planning_system.server import commands as C
 from planning_system.server.commands.catalog import ROUTES
 from planning_system.server.commands.fakes import RecordingCommandRunner
@@ -40,8 +43,14 @@ ROUTERS = [
 
 
 class StubGuidance(GuidanceService):
-    def guidance_for(self, role):
+    def guidance_for(self, role, node_preset=None, labels=()):
         return RoleGuidance(role=role, template=role.title(), text=f"{role} text")
+
+    def preset_choice(self, role, node_preset=None, labels=()):
+        return PresetChoice(node_preset or "Careful developer", "node" if node_preset else "default", "stub")
+
+    def preset_names(self):
+        return ("Tech spike", "Bug fix")
 
     def templates(self):
         return {"rolePresets": {}, "presets": []}
@@ -55,6 +64,8 @@ class StubGuidance(GuidanceService):
 
 SAMPLE_RESULTS = {
     C.GetSessionBrief: SessionBrief(5, "worker", "You are the WORKER"),
+    C.GetNode: Node(5, 1, 0, "T", "build", "assigned", frozenset({"tech spike"}), "s",
+                    datetime(2026, 12, 2, tzinfo=timezone.utc), None, None, None, preset="Bug fix"),
     C.RotateCredential: IssuedCredential("tok", "cred-1", Principal("a", "worker")),
     C.AssembleNodeContext: AssembledContext(5, "text", (1, 5)),
     C.CiteCacheItem: Citation("tmp-1", 1, 2),
@@ -101,6 +112,8 @@ CASES = [
     ("GET", "/nodes/5/ancestors", None, None, C.ListAncestors(5)),
     ("GET", "/nodes/5/ready-children", None, None, C.ListReadyChildren(5)),
     ("PATCH", "/nodes/5", {"title": "new", "branch": "b"}, None, C.UpdateNode(5, {"title": "new", "branch": "b"})),
+    ("PATCH", "/nodes/5", {"preset": "bug fix"}, None,                                    # build log #171
+     C.UpdateNode(5, {"preset": "bug fix"}, ("Tech spike", "Bug fix"))),
     ("POST", "/nodes/5/move", {"new_parent_id": 2, "position": 1}, None, C.MoveNode(5, 2, 1)),
     ("POST", "/nodes/5/state", {"state": "done"}, None, C.SetNodeState(5, "done")),
     ("POST", "/nodes/5/assign", {"agent_id": "a", "branch": "b"}, None, C.AssignTask(5, "a", "b")),
@@ -256,7 +269,8 @@ def test_1b_app_serves_exactly_the_catalog_routes_plus_guidance(server):
     client, _, _ = server
     served = {(m, r.path) for r in client.app.routes if hasattr(r, "methods") and not r.path.startswith(
         ("/docs", "/openapi", "/redoc")) for m in r.methods if m != "HEAD"}
-    guidance = {("GET", "/guidance/templates"), ("GET", "/guidance/rules"), ("GET", "/guidance/{role}")}
+    guidance = {("GET", "/guidance/templates"), ("GET", "/guidance/rules"), ("GET", "/guidance/{role}"),
+                ("GET", "/guidance/{role}/preset")}
     assert served == set(ROUTES) | guidance
 
 
@@ -350,7 +364,7 @@ SAMPLE_ARGS = {
     "reader_toc": ("r",),
     "reader_get": ("r",), "reader_search": ("q",), "reader_json": ("r", ["--keys"]), "reader_lines": ("r", 1, 2),
     "reader_cite": ("r", 1, 2), "get_reference": (9,), "reference_lines": (9,), "render_citation": ("c",),
-    "store_user_exchange": ("s", "m", "p", "2026-11-30T17:00:00+00:00"), "store_captured_evidence": ("command_run", "ok", {}, "w"), "guidance": ("worker",), "guidance_templates": (),
+    "store_user_exchange": ("s", "m", "p", "2026-11-30T17:00:00+00:00"), "store_captured_evidence": ("command_run", "ok", {}, "w"), "guidance": ("worker", 5), "guidance_templates": (), "preset_choice": (5,),
     "guidance_rules": (), "search_references": ("cache",),
     "submit_node": (5,), "argument_show": (1,), "argument_link": (1, "S1", "N5", "SupportedBy"),
     "argument_unlink": (1, "S1", "N5", "SupportedBy"),

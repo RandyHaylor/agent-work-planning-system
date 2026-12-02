@@ -145,6 +145,12 @@ Knowledge bases (roadmap step 12) are separate from projects, not a level: notes
 
 `planning guidance planner|worker|admin|templates|rules`; `planning guidance-editor` opens the prompt-builder website to edit roles (presets) and rules.
 
+**Task presets** (roadmap step 13, build log #171): a worker's (or dev manager's) rules come from its task node's preset, one of the user's prompt-builder presets (`planning guidance templates` lists them with a one-line description each; the planner's guidance ends with the same list).
+- Set or clear: `planning nodes update NODE --preset "Tech spike"` / `--preset ""` (planner or admin; an unknown name is refused with the list).
+- Show: `planning nodes preset NODE [--role worker|dev_manager]`: the preset, whether the node names it or it is the default, and why.
+- Default with none set (`prompt_builder/data/task-preset-defaults.json`): label `tech spike` -> Tech spike, `review` -> Comprehensive code review, `requirement request` -> Research, any other task -> Careful developer; a dev manager -> Dev manager; planner and admin always get Planner.
+- The composed rules are the preset's rules plus the role's own system rules (registering references, GSN claims) it lacks; a task preset's sample request text is left out. `planning task start` uses them; `planning guidance worker --node NODE` prints the same text.
+
 ## Tests and live checks
 
 - `uv run --extra test python -m pytest -q tests/planning_system planning_system/prompt_builder/tests planning_system/fastreader/test` (storage tests use throwaway Postgres databases); `uv run --extra test lint-imports`.

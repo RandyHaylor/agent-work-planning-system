@@ -89,7 +89,7 @@ def test_a_session_too_old_starts_fresh_from_the_node_the_worktree_and_the_commi
     prompt = _prompt(handle)
     assert prompt.startswith("brief for worker on Build the thing")
     assert "abc123 add maze generator" in prompt and "The maze is 20 by 20 cells." in prompt
-    assert prompt.endswith("worker guidance")
+    assert prompt.endswith(f"worker guidance for node {task_node['id']}")
 
 
 def test_an_unavailable_session_starts_fresh(api, server, settings, task_node, tmp_path):
@@ -109,7 +109,8 @@ def test_no_answered_escalation_is_a_plain_fresh_start(api, server, settings, ta
     _previous(registry, task_node)
     runner.start_task(_request(task_node))
     assert adapter.sessions[0].spec.resume_session_id is None
-    assert _prompt(adapter.sessions[0]) == "brief for worker on Build the thing\n\nworker guidance"
+    assert _prompt(adapter.sessions[0]) == \
+        f"brief for worker on Build the thing\n\nworker guidance for node {task_node['id']}"
 
 
 def test_a_still_running_session_is_never_resumed(api, server, settings, task_node, tmp_path):

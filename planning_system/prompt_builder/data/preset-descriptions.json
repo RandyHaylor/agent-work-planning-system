@@ -1,0 +1,23 @@
+{
+  "format": "planning-system/preset-descriptions@1",
+  "description": "One line per preset, shown to the planner when it chooses a task's preset. Each is the preset's own words: the README's preset table, or the first paragraph of the preset's custom text. Planner and Worker have neither; theirs say what they are in this system (build log #171).",
+  "descriptions": {
+    "Careful developer": "researches, plans, scaffolds, tests first, documents",
+    "Quick developer": "builds fast, researches only when needed, tests what it made",
+    "Careful dev manager": "plans and delegates: sprint features, parallel work, stacked PRs",
+    "Research": "Research this and change nothing. Use official sources, cite every finding, and keep apart what is established, what is likely and what is unknown.",
+    "Tech spike": "Tech spike: prove one thing works with the smallest, fastest throwaway code. State the question first, show the proof, and ask me to check anything you can't judge yourself. End with: works / doesn't / partly, the proof, and what the real build must know.",
+    "Bug fix": "Fix this bug. Reproduce it first, find the cause with evidence, fix the cause (not the symptom), and add a test that fails without the fix. Change nothing else.",
+    "PR / diff review": "Review this pull request and change nothing. List each issue with file and line, most severe first.",
+    "Comprehensive code review": "Review this and change nothing. Check each requirement yourself and report met or not met with evidence, then list defects by severity with file and line.",
+    "Small one-off": "a tiny, well-defined job",
+    "Document writer": "writing work: draft a document, proofread text, review a policy for gaps and risks",
+    "Op-Ed Writer": "writing work: draft a document, proofread text, review a policy for gaps and risks",
+    "Speech writer": "writing work: draft a document, proofread text, review a policy for gaps and risks",
+    "Proofreader": "Proofread: fix spelling, grammar, punctuation and consistency (names, terms, numbers). Change nothing else.",
+    "Policy reviewer": "Review the policy as written and change nothing. Find gaps, ambiguities, contradictions and risks; for each, quote the passage, say why it matters and suggest a fix. Note that this is not legal advice.",
+    "Planner": "this system's planner rules (the planner's own preset)",
+    "Dev manager": "You are a dev manager: a planner for one large task, spawned by the planner \"so it can remain higher level and not run out of context\". Your scope is that task and the nodes under it.",
+    "Worker": "this system's default worker rules: Careful developer plus registering references and GSN claims"
+  }
+}

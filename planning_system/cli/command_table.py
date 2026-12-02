@@ -17,7 +17,9 @@ ITEM = Arg("item", "item", help="the one item: an element id (G1, Sn2), or a pro
                                 "`item` in `planning content list`")
 
 KB_ID = Arg("kb", "kb_id", "int", help="the knowledge base id (`planning kb list`)")
-KB_SUMMARY = "one line, shown in the knowledge base's table of contents"
+PRESET_HELP = ("the preset its worker's rules come from (`planning guidance templates` lists them); \"\" = the "
+               "default from its labels")
+KB_SUMMARY ="one line, shown in the knowledge base's table of contents"
 
 COMMANDS: tuple[CommandSpec, ...] = (
     # Identity and credentials
@@ -64,7 +66,11 @@ COMMANDS: tuple[CommandSpec, ...] = (
     CommandSpec(("nodes", "ready"), TARGET_API, "ready_children", (NODE_ID,)),
     CommandSpec(("nodes", "update"), TARGET_API, "update_node", (
         NODE_ID, Arg("--title", "title"), Arg("--goal", "goal_statement"), Arg("--summary", "context_summary"),
-        Arg("--labels", "labels", "strs"), Arg("--depends-on", "depends_on", "ints")), mapper="drop_unset"),
+        Arg("--labels", "labels", "strs"), Arg("--depends-on", "depends_on", "ints"),
+        Arg("--preset", "preset", help=PRESET_HELP)), mapper="drop_unset"),
+    # build log #171: which preset a session on the node gets, and why
+    CommandSpec(("nodes", "preset"), TARGET_API, "preset_choice", (
+        NODE_ID, Arg("--role", "role", default="worker", help="worker (default) or dev_manager"))),
     # draft, then submit (build log #124): every draft part of the node goes up for review once
     CommandSpec(("nodes", "submit"), TARGET_API, "submit_node", (NODE_ID,)),
     CommandSpec(("nodes", "move"), TARGET_API, "move_node", (
@@ -260,7 +266,9 @@ COMMANDS: tuple[CommandSpec, ...] = (
     CommandSpec(("kb", "reject"), TARGET_API, "reject_knowledge_base_proposal", (
         NODE_ID, ITEM, Arg("--note", "note", required=True, help="why it is not merged"))),
     # Guidance (one subcommand per role, so the cli never branches on a role)
-    *(CommandSpec(("guidance", role), TARGET_API, "guidance", fixed={"role": role}) for role in GUIDANCE_ROLES),
+    *(CommandSpec(("guidance", role), TARGET_API, "guidance", (
+        Arg("--node", "node_id", "int", help="compose from this node's preset (build log #171)"),),
+        fixed={"role": role}) for role in GUIDANCE_ROLES),
     CommandSpec(("guidance", "templates"), TARGET_API, "guidance_templates"),
     CommandSpec(("guidance", "rules"), TARGET_API, "guidance_rules"),
     CommandSpec(("guidance-editor",), TARGET_GUIDANCE_EDITOR, authenticated=False),

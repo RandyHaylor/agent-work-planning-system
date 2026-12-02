@@ -259,8 +259,12 @@ class FakePlanningServer:
             ("POST", f"/reviews/{rid}/override", True, self._override_review),
             ("GET", "/guidance/templates", True, lambda p, b, q: ["Planner", "Worker"]),
             ("GET", "/guidance/rules", True, lambda p, b, q: []),
+            ("GET", f"/guidance/{rid}/preset", True, lambda p, b, q, role: {
+                "node_id": int(q["node_id"]), "role": role, "preset": "Careful developer", "source": "default",
+                "reason": "fake"}),
             ("GET", f"/guidance/{rid}", True, lambda p, b, q, role: {
-                "role": role, "template": role.title(), "text": f"{role} guidance"}),
+                "role": role, "template": role.title(),
+                "text": f"{role} guidance" + (f" for node {q['node_id']}" if (q or {}).get("node_id") else "")}),
         ]
 
     def _admin_session(self, principal, body, query):
@@ -736,8 +740,11 @@ class FakePlanningApiClient(PlanningApiClientInterface):
     def halt_status(self):
         return self._call("GET", "/admin/halt")
 
-    def guidance(self, role):
-        return self._call("GET", f"/guidance/{role}")
+    def guidance(self, role, node_id=None):
+        return self._call("GET", f"/guidance/{role}", params=None if node_id is None else {"node_id": node_id})
+
+    def preset_choice(self, node_id, role="worker"):
+        return self._call("GET", f"/guidance/{role}/preset", params={"node_id": node_id})
 
     def guidance_templates(self):
         return self._call("GET", "/guidance/templates")

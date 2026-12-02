@@ -48,7 +48,26 @@ def client(request, preset_folder):
     app.include_router(guidance_routes.router)
     app.dependency_overrides[http_dependencies.current_principal] = lambda: Principal(agent_id="a1", role="planner")
     app.dependency_overrides[http_dependencies.guidance_service] = lambda: service
+    app.dependency_overrides[http_dependencies.command_runner] = lambda: NodeRunner()
     return TestClient(app)
+
+
+class NodeRunner:
+    """Answers GetNode with node 9: a tech spike that names no preset, or node 10 naming Bug fix."""
+
+    def run(self, command, principal):
+        from types import SimpleNamespace
+        presets = {9: None, 10: "Bug fix"}
+        return SimpleNamespace(id=command.node_id, preset=presets[command.node_id], labels=frozenset({"tech spike"}))
+
+
+def test_guidance_for_a_node_uses_its_preset_or_its_labels(client):
+    spike = client.get("/guidance/worker", params={"node_id": 9}).json()
+    assert (spike["template"], spike["preset_source"]) == ("Tech spike", "default")
+    named = client.get("/guidance/worker", params={"node_id": 10}).json()
+    assert (named["template"], named["preset_source"]) == ("Bug fix", "node")
+    shown = client.get("/guidance/worker/preset", params={"node_id": 9}).json()
+    assert shown["preset"] == "Tech spike" and shown["labels"] == ["tech spike"] and shown["node_preset"] is None
 
 
 def composed(preset_name: str) -> str:
@@ -60,11 +79,12 @@ def injections_for(role: str) -> list[str]:
     return [i["text"] for i in INJECTIONS if role in i["applies_to"]]
 
 
-def test_1_worker_gets_worker_preset_after_its_injections(client):
+def test_1_worker_on_a_build_task_gets_careful_developer_after_its_injections(client):
     body = client.get("/guidance/worker").json()
     assert body["role"] == "worker"
-    assert body["template"] == "Worker"  # build log #21 (spec said "Careful developer")
-    assert body["text"] == "\n\n".join(injections_for("worker") + [composed("Worker")])
+    assert body["template"] == "Careful developer"  # build log #171: the task's preset, default for a build task
+    assert body["preset_source"] == "default"
+    assert body["text"].startswith("\n\n".join(injections_for("worker")))
     assert "CSV" not in body["text"]
 
 
@@ -96,18 +116,26 @@ def test_5_user_preset_mapped_to_role_is_served_without_restart(preset_folder):
     catalog = RuleCatalog(user_folder=preset_folder)
     catalog.save_user_preset({"entries": [], "customText": {"text": "my own rules", "placement": "end",
                                                             "enabled": True}}, "Mine")
-    service = FakeGuidanceService(preset_folder, {"worker": "Mine"}, [])
-    assert service.guidance_for("worker").text == "my own rules"
+    service = FakeGuidanceService(preset_folder, {"planner": "Mine"}, [])
+    assert service.guidance_for("planner").text.startswith("my own rules")
 
 
 def test_5_real_user_preset_mapped_to_role_is_served_without_restart(preset_folder, tmp_path):
     role_map_file = tmp_path / "role-presets.json"
-    role_map_file.write_text(json.dumps({"rolePresets": {"worker": "Mine"}}))
+    role_map_file.write_text(json.dumps({"rolePresets": {"planner": "Mine"}}))
     service = GuidanceComposer(RuleCatalog(user_folder=preset_folder), RolePresetMap(role_map_file),
                                SessionInjections())
     RuleCatalog(user_folder=preset_folder).save_user_preset(
         {"entries": [], "customText": {"text": "my own rules", "placement": "end", "enabled": True}}, "Mine")
-    assert service.guidance_for("worker").text.endswith("my own rules")
+    assert "my own rules" in service.guidance_for("planner").text
+
+
+def test_5_user_preset_named_by_a_node_is_served_without_restart(preset_folder):
+    RuleCatalog(user_folder=preset_folder).save_user_preset(
+        {"entries": [{"categoryId": "scope", "optionId": "strict-scope", "enabled": True, "editedText": None}],
+         "customText": {"text": "", "placement": "end", "enabled": True}}, "Mine")
+    service = GuidanceComposer(RuleCatalog(user_folder=preset_folder), RolePresetMap(), SessionInjections())
+    assert service.guidance_for("worker", "Mine").template == "Mine"
 
 
 def test_templates_and_rules_routes(client):

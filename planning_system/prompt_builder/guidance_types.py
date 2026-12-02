@@ -12,6 +12,8 @@ class RoleGuidance:
     role: GuidanceRole
     template: str  # the preset name, e.g. "Planner"
     text: str  # injections for the role, then the preset's rules, ready to hand to an agent
+    preset_source: str = "default"  # "node": the node names the preset; "default": from the role and labels
+    preset_reason: str = ""         # why this preset (task_presets.PresetChoice.reason)
 
 
 @dataclass(frozen=True)

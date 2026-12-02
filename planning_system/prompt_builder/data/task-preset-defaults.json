@@ -1,0 +1,15 @@
+{
+  "format": "planning-system/task-preset-defaults@1",
+  "description": "Which preset a session's rules come from when its node names none. Only the roles listed in rolesThatTakeANodePreset use a node's preset; every other role gets its role preset (role-presets.json). For those roles, the first labelDefaults entry whose label the node carries wins; otherwise fallback; a role with no fallback gets its role preset. Build log #171: every default here is an agent interpretation.",
+  "rolesThatTakeANodePreset": ["worker", "dev_manager"],
+  "labelDefaults": {
+    "worker": [
+      {"label": "tech spike", "preset": "Tech spike"},
+      {"label": "review", "preset": "Comprehensive code review"},
+      {"label": "requirement request", "preset": "Research"}
+    ]
+  },
+  "fallback": {
+    "worker": "Careful developer"
+  }
+}

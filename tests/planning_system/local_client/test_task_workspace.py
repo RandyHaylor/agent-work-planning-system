@@ -77,7 +77,7 @@ class _Api:
     def brief(self, node_id, role):
         return {"text": f"brief for {role}"}
 
-    def guidance(self, role):
+    def guidance(self, role, node_id=None):
         return {"text": f"{role} guidance"}
 
 

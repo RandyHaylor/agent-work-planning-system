@@ -59,11 +59,12 @@ class TaskSessionLauncher:
     def _start_prompt(self, request: TaskStartRequest, workspace: TaskWorkspace, earlier_work: str = "") -> str:
         """The server's short brief first, then (a worker in its worktree) where it may write, then (a fresh start
         after an answered escalation) the earlier work and the answer, then the role's preset-composed guidance
-        (build log #72); no JSON."""
+        (build log #72), composed from the node's preset (build log #171); no JSON."""
         brief = self._api.brief(request.node_id, request.role)["text"]
         middle = f"{workspace_instructions(workspace)}\n\n" if workspace.scratch else ""
         earlier = f"{earlier_work}\n\n" if earlier_work else ""
-        return f"{brief}\n\n{middle}{earlier}{self._api.guidance(request.role)['text']}"
+        guidance = self._api.guidance(request.role, request.node_id)["text"]
+        return f"{brief}\n\n{middle}{earlier}{guidance}"
 
     def _session_environment(self, request: TaskStartRequest, workspace: TaskWorkspace) -> dict[str, str]:
         """The task token goes only here, never into the prompt."""

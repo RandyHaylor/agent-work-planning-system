@@ -105,6 +105,48 @@ Reads only; the catalog is re-read per request so edits on the website show up a
 
 `planning guidance-editor` (cli) runs `GuidanceEditor.launch()` on the machine where the server's files are (localhost for this build) and prints the URL; the planner gives it to the user. The site is the copied one, bound to 127.0.0.1, unchanged; its "Send to local AI agent" button stays off (no send file).
 
+## Task presets: the rules come from the node's task type (roadmap step 13, build log #171)
+
+User (2026-12-02): "the recursive mode test does depend on the role preset (custom on the fly rules for task/agent type)". A worker's (or dev manager's) rules come from the preset that matches its task, chosen per node, not one fixed preset per role. The user's presets are used verbatim; none is added or edited.
+
+- **The node names its preset.** `Node.preset: Optional[str]` (a preset name; None = the default). The planner sets it when it writes a task: `planning nodes update NODE --preset "Tech spike"` (`--preset ""` clears it). An unknown name is refused (400) with the list of names.
+- **Which roles take a node's preset:** `worker` and `dev_manager` (the roles a planner starts on a task). `planner` and `admin` always get their role preset.
+- **Default when the node names none** (`data/task-preset-defaults.json`; first matching label wins):
+
+  | Role | Node labels | Preset |
+  |---|---|---|
+  | worker | `tech spike` | Tech spike |
+  | worker | `review` | Comprehensive code review |
+  | worker | `requirement request` | Research |
+  | worker | none of these (a build task) | Careful developer |
+  | dev_manager | any | Dev manager (its role preset) |
+  | planner, admin | any | Planner (their role preset) |
+
+- **Composition.** Injections for the role, then the chosen preset's rules plus the role preset's own system rules (the `planning-*` categories, e.g. registering references and GSN claims) that the chosen preset lacks. A task preset's custom text is left out (it is the preset's sample request; build log #21: sample task text is not served to workers). When the chosen preset is the role preset, it is composed exactly as before.
+- **The planner is told the choice.** Guidance for `planner`, `admin` and `dev_manager` ends with a block listing every preset with its one-line description (`data/preset-descriptions.json`: each the preset's own words, from the README table or the first paragraph of its custom text) and the command to set one.
+
+```python
+@dataclass(frozen=True)
+class PresetChoice:
+    preset: str              # the preset name
+    source: str              # "node" (the node names it) | "default"
+    reason: str              # why, e.g. "default for a worker on a node labelled 'tech spike'"
+
+class GuidanceService:
+    def guidance_for(self, role, node_preset: Optional[str] = None, labels: Iterable[str] = ()) -> RoleGuidance
+        # RoleGuidance gains preset_source and preset_reason
+    def preset_choice(self, role, node_preset=None, labels=()) -> PresetChoice
+    def preset_names(self) -> tuple[str, ...]
+```
+
+| Route | Returns |
+|---|---|
+| `GET /guidance/{role}?node_id=N` | the role's guidance composed from node N's preset (explicit or default) |
+| `GET /guidance/{role}/preset?node_id=N` | `{node_id, role, node_preset, labels, preset, source, reason}` (`planning nodes preset NODE [--role R]`) |
+| `PATCH /nodes/{id}` with `preset` | sets or clears (`""`) the node's preset; unknown name: 400 |
+
+`planning task start` composes a worker's start prompt with `GET /guidance/{role}?node_id=<its node>`; `planning guidance worker --node N` shows the same text.
+
 ## External integration tests (mock up front)
 
 1. `GET /guidance/worker` returns template "Careful developer" and the text of its enabled rules under their headings, preceded by every injection whose `applies_to` lists `worker`.

@@ -1,19 +1,22 @@
 """Fakes of the prompt_builder interfaces (build log #11). Consumers test against these.
 
 The fake guidance service takes its role map and injections in memory and composes with
-the copied tool's catalog, so it behaves like the real one without the file readers.
+the copied tool's catalog and the shipped task-preset files, so it behaves like the real one
+without the role-map and injection file readers.
 """
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Iterable, Optional
 
 from planning_system.errors import NotFound
-from .ai_prompt_builder import ruleset
 from .ai_prompt_builder.local_web_server import RuleBuilderSession, start_server
 from .ai_prompt_builder.rule_catalog import RuleCatalog
 from .guidance_interface import GuidanceEditorLauncher, GuidanceService
 from .guidance_types import EditorSession, GuidanceRole, RoleGuidance
 from .planning_levels import planning_level_names
+from .role_guidance import TaskGuidanceAssembler
+from .task_presets import PresetChoice, PresetDescriptions, TaskPresetDefaults
 
 
 class FakeGuidanceService(GuidanceService):
@@ -21,23 +24,31 @@ class FakeGuidanceService(GuidanceService):
         self.preset_folder = Path(preset_folder)
         self.role_presets = dict(role_presets)
         self.injections = list(injections)  # [{"applies_to": [...], "text": "..."}]
+        self.assembler = TaskGuidanceAssembler(TaskPresetDefaults(), PresetDescriptions())
 
     def _catalog(self) -> RuleCatalog:
         return RuleCatalog(user_folder=self.preset_folder)
 
-    def guidance_for(self, role: GuidanceRole) -> RoleGuidance:
+    def _role_preset(self, role: GuidanceRole) -> str:
         if role not in self.role_presets:
             raise NotFound(f"no guidance role '{role}'")
-        catalog = self._catalog()
-        preset = catalog.find_preset(self.role_presets[role])
-        if preset is None:
-            raise NotFound(f"no preset '{self.role_presets[role]}'")
-        rules_text = ruleset.compose_prompt_text(catalog, ruleset.new_ruleset(catalog, preset))
+        return self.role_presets[role]
+
+    def guidance_for(self, role: GuidanceRole, node_preset: Optional[str] = None,
+                     labels: Iterable[str] = ()) -> RoleGuidance:
         blocks = [i["text"] for i in self.injections if role in i["applies_to"]]
-        return RoleGuidance(role=role, template=preset["name"], text="\n\n".join(blocks + [rules_text]))
+        return self.assembler.guidance(self._catalog(), role, self._role_preset(role), blocks, node_preset, labels)
+
+    def preset_choice(self, role: GuidanceRole, node_preset: Optional[str] = None,
+                      labels: Iterable[str] = ()) -> PresetChoice:
+        return self.assembler.choice(self._catalog(), role, self._role_preset(role), node_preset, labels)
+
+    def preset_names(self) -> tuple[str, ...]:
+        return tuple(p["name"] for p in self._catalog().list_presets())
 
     def templates(self) -> dict:
-        return {"rolePresets": dict(self.role_presets), "presets": self._catalog().list_presets()}
+        return {"rolePresets": dict(self.role_presets), "presets": self._catalog().list_presets(),
+                "descriptions": self.assembler.descriptions.all()}
 
     def rules(self) -> list:
         return self._catalog().list_categories()

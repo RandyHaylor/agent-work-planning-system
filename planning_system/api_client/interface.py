@@ -285,7 +285,10 @@ class PlanningApiClientInterface(ABC):
 
     # guidance
     @abstractmethod
-    def guidance(self, role: str) -> dict: ...                         # GET /guidance/{role}
+    def guidance(self, role: str, node_id: Optional[int] = None) -> dict: ...   # GET /guidance/{role}[?node_id]
+
+    @abstractmethod
+    def preset_choice(self, node_id: int, role: str = "worker") -> dict: ...    # GET /guidance/{role}/preset?node_id
 
     @abstractmethod
     def guidance_templates(self) -> Json: ...                          # GET /guidance/templates

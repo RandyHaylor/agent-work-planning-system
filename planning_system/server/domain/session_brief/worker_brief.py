@@ -57,5 +57,5 @@ class WorkerBrief:
             "- " + FAILED_REVIEW,
             "- " + EVIDENCE,
             "- " + WORK_EVIDENCE,
-            "Rules for writing content: `planning guidance worker`",
+            f"Rules for this task (from its preset): `planning guidance worker --node {task.id}`",
         ])

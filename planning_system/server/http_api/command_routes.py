@@ -72,6 +72,7 @@ class NodePatch(BaseModel):
     labels: Optional[list[str]] = None
     depends_on: Optional[list[int]] = None
     branch: Optional[str] = None
+    preset: Optional[str] = None              # the worker's rules preset; "" = back to the default (#171)
 
 
 class MoveBody(BaseModel):
@@ -259,8 +260,11 @@ def list_ready_children(node_id: int, principal: Principal = Who, runner=Runner)
 
 
 @router.patch("/nodes/{node_id}")
-def update_node(node_id: int, body: NodePatch, principal: Principal = Who, runner=Runner):
-    return _run(runner, C.UpdateNode(node_id, body.model_dump(exclude_unset=True)), principal)
+def update_node(node_id: int, body: NodePatch, principal: Principal = Who, runner=Runner,
+                guidance: GuidanceService = Depends(guidance_service)):
+    fields = body.model_dump(exclude_unset=True)
+    known = tuple(guidance.preset_names()) if "preset" in fields else ()
+    return _run(runner, C.UpdateNode(node_id, fields, known), principal)
 
 
 @router.post("/nodes/{node_id}/move")

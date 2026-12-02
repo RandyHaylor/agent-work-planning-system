@@ -30,6 +30,7 @@ NODES = Table(
     Column("assignee", Text, nullable=True),
     Column("branch", Text, nullable=True),
     Column("goal_statement", Text, nullable=False, server_default=""),   # the node's GSN Goal (build log #124)
+    Column("preset", Text, nullable=True),          # the worker's rules preset; null = default (build log #171)
 )
 
 NODE_DEPENDENCIES = Table(
@@ -89,7 +90,7 @@ class PostgresTreeStore(TreeStoragePort):
                    level_label=node.level_label, state=node.state, labels=sorted(node.labels),
                    context_summary=node.context_summary, last_verified=node.last_verified,
                    depends_on_explicit=node.depends_on is not None, assignee=node.assignee,
-                   branch=node.branch, goal_statement=node.goal_statement)
+                   branch=node.branch, goal_statement=node.goal_statement, preset=node.preset)
         statement = insert(NODES).values(**row)
         self._conn.execute(statement.on_conflict_do_update(
             index_elements=[NODES.c.id], set_={k: statement.excluded[k] for k in row if k != "id"}))
@@ -137,4 +138,5 @@ class PostgresTreeStore(TreeStoragePort):
                      level_label=r.level_label, state=r.state, labels=frozenset(r.labels),
                      context_summary=r.context_summary, last_verified=r.last_verified,
                      depends_on=tuple(deps.get(r.id, ())) if r.depends_on_explicit else None,
-                     assignee=r.assignee, branch=r.branch, goal_statement=r.goal_statement) for r in rows]
+                     assignee=r.assignee, branch=r.branch, goal_statement=r.goal_statement, preset=r.preset)
+                for r in rows]

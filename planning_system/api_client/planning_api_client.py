@@ -281,8 +281,11 @@ class PlanningApiClient(PlanningApiClientInterface):
         return self._call("GET", "/admin/halt")
 
     # guidance
-    def guidance(self, role):
-        return self._call("GET", f"/guidance/{role}")
+    def guidance(self, role, node_id=None):
+        return self._call("GET", f"/guidance/{role}", params=None if node_id is None else {"node_id": node_id})
+
+    def preset_choice(self, node_id, role="worker"):
+        return self._call("GET", f"/guidance/{role}/preset", params={"node_id": node_id})
 
     def guidance_templates(self):
         return self._call("GET", "/guidance/templates")

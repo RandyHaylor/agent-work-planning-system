@@ -45,6 +45,9 @@ COMMANDS = (
     "`planning task start <node> --agent <id> --token-file <work dir>/tokens/<id>.token --dir <work dir>/repo`. Each task gets its own branch, "
     "task/<node id>-<title slug> (the assign reply and `planning nodes get <node>` show it; `--branch <b>` picks "
     "another); its worker commits there and doesn't merge: you merge each finished task's branch into main.",
+    "- Each task's worker gets the rules of the task node's preset: set it when you write the task (`planning nodes "
+    "update <node> --preset \"Tech spike\"`); with none set it follows the node's labels. The presets and what each "
+    "is for are listed at the end of your rules; `planning nodes preset <node>` shows which one a worker gets.",
     "- Gap check: `task start` runs a worker only after a reviewer has judged that the work can be done from the "
     "task node alone (what its worker is shown). If it lists gaps, the start is refused with the list: fill each "
     "one on the task node (elements with references, its summary or goal), then run `task start` again.",

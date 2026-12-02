@@ -20,7 +20,7 @@ LINEAR_LEVELS = 4   # levels 1-4 form a straight line; branching starts at level
 
 # fields update() may change; state, assignee, parent and position have their own operations
 EDITABLE_FIELDS = frozenset({"title", "goal_statement", "level_label", "context_summary", "labels", "depends_on",
-                             "branch"})
+                             "branch", "preset"})
 
 
 @dataclass(frozen=True)
@@ -38,6 +38,7 @@ class Node:
     assignee: Optional[AgentId]      # key into agent_registry
     branch: Optional[str]            # which branch the task's work is on
     goal_statement: str = ""         # the node's GSN Goal: the full claim, reviewed (the title stays brief)
+    preset: Optional[str] = None     # the prompt_builder preset its worker's rules come from; None = default (#171)
 
 
 @dataclass(frozen=True)
