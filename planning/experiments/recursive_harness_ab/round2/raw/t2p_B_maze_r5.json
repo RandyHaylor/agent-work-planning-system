@@ -1,0 +1,672 @@
+[
+ {
+  "type": "system",
+  "subtype": "init",
+  "cwd": "/tmp/rh-ab2",
+  "session_id": "7f49779a-2de6-44d9-b8d4-2c12c13f5e5b",
+  "tools": [],
+  "mcp_servers": [],
+  "model": "claude-haiku-5-5",
+  "permissionMode": "default",
+  "slash_commands": [
+   "deep-research",
+   "design",
+   "design-sync",
+   "dataviz",
+   "update-config",
+   "verify",
+   "debug",
+   "code-review",
+   "simplify",
+   "batch",
+   "fewer-permission-prompts",
+   "doctor",
+   "claude-approvals",
+   "loop",
+   "schedule",
+   "claude-api",
+   "workflow-authoring",
+   "run",
+   "run-skill-generator",
+   "plugin-authoring",
+   "advisor",
+   "agents",
+   "auto-mode-setup",
+   "autocompact",
+   "clear",
+   "color",
+   "compact",
+   "config",
+   "output-style",
+   "context",
+   "effort",
+   "fast",
+   "focus",
+   "heapdump",
+   "init",
+   "mcp",
+   "import",
+   "model",
+   "__remote-workflow",
+   "workflow-launch-exec",
+   "reload-plugins",
+   "reload-skills",
+   "rename",
+   "ultrareview",
+   "security-review",
+   "usage-credits",
+   "extra-usage",
+   "usage",
+   "insights",
+   "recap",
+   "skill-doctor",
+   "goal",
+   "design-consent",
+   "design-revoke",
+   "list-agents",
+   "team-onboarding"
+  ],
+  "terminal_slash_commands": [
+   "doctor",
+   "color",
+   "focus",
+   "reload-plugins"
+  ],
+  "apiKeySource": "none",
+  "claude_code_version": "2.1.334",
+  "output_style": "default",
+  "agents": [
+   "claude",
+   "Explore",
+   "general-purpose",
+   "Plan",
+   "statusline-setup",
+   "web-fetch"
+  ],
+  "skills": [
+   "deep-research",
+   "design",
+   "design-sync",
+   "dataviz",
+   "update-config",
+   "verify",
+   "debug",
+   "code-review",
+   "simplify",
+   "batch",
+   "fewer-permission-prompts",
+   "doctor",
+   "claude-approvals",
+   "loop",
+   "schedule",
+   "claude-api",
+   "workflow-authoring",
+   "run",
+   "run-skill-generator",
+   "plugin-authoring"
+  ],
+  "plugins": [
+   {
+    "name": "cc-plugin-sec-default",
+    "path": "builtin",
+    "source": "cc-plugin-sec-default@builtin"
+   },
+   {
+    "name": "cc-plugin-agents-md",
+    "path": "builtin",
+    "source": "cc-plugin-agents-md@builtin"
+   },
+   {
+    "name": "cc-plugin-telemetry",
+    "path": "builtin",
+    "source": "cc-plugin-telemetry@builtin"
+   },
+   {
+    "name": "cc-plugin-privacy",
+    "path": "builtin",
+    "source": "cc-plugin-privacy@builtin"
+   },
+   {
+    "name": "cc-plugin-plugin-authoring",
+    "path": "builtin",
+    "source": "cc-plugin-plugin-authoring@builtin"
+   },
+   {
+    "name": "cc-plugin-verbs",
+    "path": "builtin",
+    "source": "cc-plugin-verbs@builtin"
+   }
+  ],
+  "capabilities": [
+   "interrupt_receipt_v1",
+   "interrupt_cancel_queued_v1",
+   "interrupt_send_now_v1",
+   "interrupt_requeue_taken_v1",
+   "msg_lifecycle_v1",
+   "request_marker_lists_v1",
+   "ask_user_question_unanswered_v1",
+   "sdk_mcp_tools_list_changed",
+   "sdk_mcp_manifests",
+   "mcp_read_resource_v1",
+   "mcp_tool_ui_meta_v1",
+   "ui_surface_v1",
+   "mcp_call_result_not_for_model_v1",
+   "mcp_call_soft_error_result_v1",
+   "mcp_call_check_permissions_v1",
+   "voice_call_talk_line_v1",
+   "withdrawn_files_note_v2",
+   "withdrawn_tools_v1",
+   "ui_pane_widget_v1",
+   "reload_plugins_refuse_if_busy_v1",
+   "get_usage_detached_v1",
+   "silent_resend_files_v1"
+  ],
+  "analytics_disabled": false,
+  "product_feedback_disabled": false,
+  "served_by_anthropic": true,
+  "uuid": "f22b40bc-5c8d-4a40-ae07-8fb4923db9fc",
+  "sandbox_enabled": false,
+  "memory_paths": {
+   "auto": "/home/aikenyon/.claude/projects/-tmp-rh-ab2/memory/"
+  },
+  "original_cwd": "/tmp/rh-ab2",
+  "additional_directories": [],
+  "messaging_socket_path": "/run/user/1000/cc-socks/2211106.sock",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "per_turn_effort_active": true,
+  "ultrathink_available": false,
+  "ultrathink_typed_raises": false,
+  "view_mode": "default"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 50,
+  "estimated_tokens_delta": 50,
+  "session_id": "7f49779a-2de6-44d9-b8d4-2c12c13f5e5b",
+  "uuid": "3f624a9b-6097-4a33-b1c4-97871b431f0c"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 250,
+  "estimated_tokens_delta": 200,
+  "session_id": "7f49779a-2de6-44d9-b8d4-2c12c13f5e5b",
+  "uuid": "f7b4c988-e033-4080-a8d5-10cd0d3d625c"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 550,
+  "estimated_tokens_delta": 300,
+  "session_id": "7f49779a-2de6-44d9-b8d4-2c12c13f5e5b",
+  "uuid": "46642794-8b96-4ded-87d1-512e9470ffe9"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 750,
+  "estimated_tokens_delta": 200,
+  "session_id": "7f49779a-2de6-44d9-b8d4-2c12c13f5e5b",
+  "uuid": "2cd08932-cf33-4242-8175-158457761594"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 950,
+  "estimated_tokens_delta": 200,
+  "session_id": "7f49779a-2de6-44d9-b8d4-2c12c13f5e5b",
+  "uuid": "f9c7950b-d40d-48fa-a8ed-f3fe040ec039"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 1200,
+  "estimated_tokens_delta": 250,
+  "session_id": "7f49779a-2de6-44d9-b8d4-2c12c13f5e5b",
+  "uuid": "14e0ca35-44c1-426e-b94a-08037fa52350"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 1450,
+  "estimated_tokens_delta": 250,
+  "session_id": "7f49779a-2de6-44d9-b8d4-2c12c13f5e5b",
+  "uuid": "33e2e6a6-9417-447e-8158-75bc2e4d5e50"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 1750,
+  "estimated_tokens_delta": 300,
+  "session_id": "7f49779a-2de6-44d9-b8d4-2c12c13f5e5b",
+  "uuid": "e87fe6c5-659c-4b13-827a-77980aa37a72"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 2050,
+  "estimated_tokens_delta": 300,
+  "session_id": "7f49779a-2de6-44d9-b8d4-2c12c13f5e5b",
+  "uuid": "d3bdb0fc-2d6d-48b0-87fd-4b3a9f62ce94"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 2300,
+  "estimated_tokens_delta": 250,
+  "session_id": "7f49779a-2de6-44d9-b8d4-2c12c13f5e5b",
+  "uuid": "b9b4c966-7bd9-4970-9c66-2d5f780012b3"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 2550,
+  "estimated_tokens_delta": 250,
+  "session_id": "7f49779a-2de6-44d9-b8d4-2c12c13f5e5b",
+  "uuid": "8b7dcaa3-8037-49ee-81d7-c7f01644c721"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 2850,
+  "estimated_tokens_delta": 300,
+  "session_id": "7f49779a-2de6-44d9-b8d4-2c12c13f5e5b",
+  "uuid": "d8507500-029e-406e-ab05-625e4b21d031"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 3050,
+  "estimated_tokens_delta": 200,
+  "session_id": "7f49779a-2de6-44d9-b8d4-2c12c13f5e5b",
+  "uuid": "c34c6305-5812-46db-9dd1-1839a46bf897"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 3300,
+  "estimated_tokens_delta": 250,
+  "session_id": "7f49779a-2de6-44d9-b8d4-2c12c13f5e5b",
+  "uuid": "dae12579-7f73-4247-8e7b-a4812500c9b4"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 3500,
+  "estimated_tokens_delta": 200,
+  "session_id": "7f49779a-2de6-44d9-b8d4-2c12c13f5e5b",
+  "uuid": "fa9cf7e2-0245-43d6-aeca-410cd6e559d6"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 3800,
+  "estimated_tokens_delta": 300,
+  "session_id": "7f49779a-2de6-44d9-b8d4-2c12c13f5e5b",
+  "uuid": "ebe796be-f53a-4e86-9599-f1a602fbb07c"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 4050,
+  "estimated_tokens_delta": 250,
+  "session_id": "7f49779a-2de6-44d9-b8d4-2c12c13f5e5b",
+  "uuid": "8b90ea91-c120-4556-8f2f-c226b4ac6ef3"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 4350,
+  "estimated_tokens_delta": 300,
+  "session_id": "7f49779a-2de6-44d9-b8d4-2c12c13f5e5b",
+  "uuid": "486482f8-057f-4ae5-83a2-395cfcf8cf9b"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 4650,
+  "estimated_tokens_delta": 300,
+  "session_id": "7f49779a-2de6-44d9-b8d4-2c12c13f5e5b",
+  "uuid": "10454a13-5c35-4563-8f4d-d1cf5b5cde04"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 4900,
+  "estimated_tokens_delta": 250,
+  "session_id": "7f49779a-2de6-44d9-b8d4-2c12c13f5e5b",
+  "uuid": "8ff6e16a-f0bb-4867-a0f9-cdceb86d5c11"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 5100,
+  "estimated_tokens_delta": 200,
+  "session_id": "7f49779a-2de6-44d9-b8d4-2c12c13f5e5b",
+  "uuid": "8b525309-350c-4e5b-8420-4d13eca7e426"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 5350,
+  "estimated_tokens_delta": 250,
+  "session_id": "7f49779a-2de6-44d9-b8d4-2c12c13f5e5b",
+  "uuid": "ac613f9e-83f1-4906-9127-a80ded073079"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 5600,
+  "estimated_tokens_delta": 250,
+  "session_id": "7f49779a-2de6-44d9-b8d4-2c12c13f5e5b",
+  "uuid": "bee238e8-4fde-4d2a-8fe1-e33be3383a02"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 5900,
+  "estimated_tokens_delta": 300,
+  "session_id": "7f49779a-2de6-44d9-b8d4-2c12c13f5e5b",
+  "uuid": "d9c437df-cfd0-4824-aa63-50a8258ba8b9"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 6200,
+  "estimated_tokens_delta": 300,
+  "session_id": "7f49779a-2de6-44d9-b8d4-2c12c13f5e5b",
+  "uuid": "2b196dfd-8636-4161-8734-5ba154913600"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 6400,
+  "estimated_tokens_delta": 200,
+  "session_id": "7f49779a-2de6-44d9-b8d4-2c12c13f5e5b",
+  "uuid": "4baa82d9-d5cf-4624-bc95-7c206c6a7967"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 6650,
+  "estimated_tokens_delta": 250,
+  "session_id": "7f49779a-2de6-44d9-b8d4-2c12c13f5e5b",
+  "uuid": "4fe36a58-af37-4d5f-9266-c7125b4a7654"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 6900,
+  "estimated_tokens_delta": 250,
+  "session_id": "7f49779a-2de6-44d9-b8d4-2c12c13f5e5b",
+  "uuid": "0215fc45-68a9-49c6-afab-f9148694d80d"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 7150,
+  "estimated_tokens_delta": 250,
+  "session_id": "7f49779a-2de6-44d9-b8d4-2c12c13f5e5b",
+  "uuid": "b43dabd6-c31a-47f7-bd2d-91e6a1ebe572"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 7500,
+  "estimated_tokens_delta": 350,
+  "session_id": "7f49779a-2de6-44d9-b8d4-2c12c13f5e5b",
+  "uuid": "e132dec7-a384-472a-a106-d90345213363"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 7800,
+  "estimated_tokens_delta": 300,
+  "session_id": "7f49779a-2de6-44d9-b8d4-2c12c13f5e5b",
+  "uuid": "6ff1e7be-4a33-4f4c-8d97-5de49bba32bf"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 8100,
+  "estimated_tokens_delta": 300,
+  "session_id": "7f49779a-2de6-44d9-b8d4-2c12c13f5e5b",
+  "uuid": "d6b86ebb-8fe3-429b-880a-8e859206fbd0"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 8400,
+  "estimated_tokens_delta": 300,
+  "session_id": "7f49779a-2de6-44d9-b8d4-2c12c13f5e5b",
+  "uuid": "e6b79d9a-b022-4aa7-8c3d-8d9d78a3d6fd"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 8700,
+  "estimated_tokens_delta": 300,
+  "session_id": "7f49779a-2de6-44d9-b8d4-2c12c13f5e5b",
+  "uuid": "a9ba50cf-f8cf-4a23-88ae-b2eeb8c0d575"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 8950,
+  "estimated_tokens_delta": 250,
+  "session_id": "7f49779a-2de6-44d9-b8d4-2c12c13f5e5b",
+  "uuid": "28ba37ce-749b-4980-aa16-1f72ce5baef3"
+ },
+ {
+  "type": "assistant",
+  "message": {
+   "model": "claude-haiku-5-5",
+   "id": "msg_011ChdPMkNnCng9goakKYt8M",
+   "type": "message",
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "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"
+    }
+   ],
+   "container": null,
+   "stop_reason": null,
+   "stop_sequence": null,
+   "stop_details": null,
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 8367,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 7,
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "input_transformations": [],
+   "diagnostics": null,
+   "context_management": null
+  },
+  "parent_tool_use_id": null,
+  "session_id": "7f49779a-2de6-44d9-b8d4-2c12c13f5e5b",
+  "uuid": "1978e834-dc81-4d97-a043-a66b9e2407cb",
+  "timestamp": "2026-12-02T18:39:36.924Z",
+  "request_id": "req_011ChdPMkELXtjV2JG6ERXHc",
+  "thinking_duration_ms": 41040,
+  "thinking_display": "updates"
+ },
+ {
+  "type": "assistant",
+  "message": {
+   "model": "claude-haiku-5-5",
+   "id": "msg_011ChdPMkNnCng9goakKYt8M",
+   "type": "message",
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "```json\n[\n  {\n    \"id\": \"T1\",\n    \"level\": 6,\n    \"title\": \"Maze generator test scaffold (src/maze.js)\",\n    \"goal\": \"Commit the hollow src/maze.js (real exported signature and data shapes, bodies not implemented) and its tests to the maze-app repo. The tests must fail until T6 builds the module.\",\n    \"contents\": [\n      \"Repo: public GitHub repo `maze-app`, served by GitHub Pages from `main`. Commit to this task's branch.\",\n      \"Plain JavaScript ES modules. Tests use Node's built-in test runner (`node --test`).\",\n      \"Module file: src/maze.js. Test file: test/maze.test.js. ASSUMPTION: test path is not in the approved spec.\",\n      \"Export generateMaze(width, height, rng), returning {width, height, cells}.\",\n      \"Each cell is {north, south, east, west}, each a boolean. true = wall.\",\n      \"Start cell is (0,0). Exit cell is (width-1, height-1).\",\n      \"Every generated maze must be solvable: a path exists from start to exit.\",\n      \"Algorithm: recursive backtracker over the grid. The level-3 spike showed it yields a perfect 10x10 maze.\",\n      \"Level 6: every function body throws Error('not implemented'). The tests are written first and must fail.\",\n      \"OPEN, not in approved spec, must be resolved before this task starts: layout of cells (cells[y][x] or flat array); which direction north/south/east/west means in (x,y); type of rng; error behavior for invalid width or height.\"\n    ],\n    \"interfaces\": \"File: src/maze.js\\nexport function generateMaze(width, height, rng) -> { width: number, height: number, cells: <layout OPEN> }\\nCell shape: { north: boolean, south: boolean, east: boolean, west: boolean }  (true = wall)\\nStart: (0,0). Exit: (width-1, height-1).\\nErrors: OPEN\",\n    \"test_command\": \"node --test test/maze.test.js\",\n    \"depends_on\": []\n  },\n  {\n    \"id\": \"T2\",\n    \"level\": 6,\n    \"title\": \"Player state test scaffold (src/player.js)\",\n    \"goal\": \"Commit the hollow src/player.js (real exported signatures and data shapes, bodies not implemented) and its tests. The tests must fail until T7 builds the module.\",\n    \"contents\": [\n      \"Repo: public GitHub repo `maze-app`, served by GitHub Pages from `main`. Commit to this task's branch.\",\n      \"Plain JavaScript ES modules. Tests use Node's built-in test runner (`node --test`).\",\n      \"Module file: src/player.js. Test file: test/player.test.js. ASSUMPTION: test path is not in the approved spec.\",\n      \"PlayerState: position {x, y} in cells; yaw and pitch in radians.\",\n      \"turn(state, dYaw, dPitch) returns a new state. Pitch is clamped to [-pi/3, pi/3].\",\n      \"walk(state, maze) returns a new state. It moves one cell forward unless a wall blocks the move.\",\n      \"Level 6: every function body throws Error('not implemented'). The tests are written first and must fail.\",\n      \"OPEN, not in approved spec: how yaw maps to a cardinal direction for 'forward'; whether dYaw and dPitch are increments; the constructor or initial PlayerState; whether inputs are mutated; error behavior.\"\n    ],\n    \"interfaces\": \"File: src/player.js\\nPlayerState = { position: { x: number, y: number }, yaw: number, pitch: number }  (position in cells; yaw, pitch in radians)\\nexport function turn(state, dYaw, dPitch) -> PlayerState  (pitch clamped to [-Math.PI/3, Math.PI/3])\\nexport function walk(state, maze) -> PlayerState  (maze: shape from src/maze.js generateMaze; moves one cell forward unless a wall blocks)\\nErrors: OPEN\",\n    \"test_command\": \"node --test test/player.test.js\",\n    \"depends_on\": []\n  },\n  {\n    \"id\": \"T3\",\n    \"level\": 6,\n    \"title\": \"Input controls test scaffold (src/input.js)\",\n    \"goal\": \"Commit the hollow src/input.js (real exported signature and command type, bodies not implemented) and its tests. The tests must fail until T8 builds the module.\",\n    \"contents\": [\n      \"Repo: public GitHub repo `maze-app`, served by GitHub Pages from `main`. Commit to this task's branch.\",\n      \"Plain JavaScript ES modules. Tests use Node's built-in test runner (`node --test`).\",\n      \"Module file: src/input.js. Test file: test/input.test.js. ASSUMPTION: test path is not in the approved spec.\",\n      \"Commands are exactly: turnLeft | turnRight | tiltUp | tiltDown | walk.\",\n      \"Keys: ArrowLeft, ArrowRight, ArrowUp, ArrowDown, W. On-screen buttons also map to commands.\",\n      \"bindInput(target, onCommand) calls onCommand with a command string for each input.\",\n      \"Keyboard is used on desktop. On-screen buttons are used on phones.\",\n      \"Level 6: bodies throw Error('not implemented'). The tests are written first and must fail.\",\n      \"OPEN, not in approved spec, must be resolved before this task starts: which command each key and button maps to (5 keys and 5 commands); what target is (DOM element or window); the return value of bindInput; whether on-screen buttons are created here or bound to existing elements.\"\n    ],\n    \"interfaces\": \"File: src/input.js\\nCommand type: 'turnLeft' | 'turnRight' | 'tiltUp' | 'tiltDown' | 'walk'\\nexport function bindInput(target, onCommand) -> <return OPEN>\\n  onCommand(command: Command) is called once per input\\n  target: <type OPEN>\\nKey inputs: ArrowLeft, ArrowRight, ArrowUp, ArrowDown, W\\nKey and button to command mapping: OPEN\\nErrors: OPEN\",\n    \"test_command\": \"node --test test/input.test.js\",\n    \"depends_on\": []\n  },\n  {\n    \"id\": \"T4\",\n    \"level\": 6,\n    \"title\": \"Scene renderer test scaffold (src/render.js)\",\n    \"goal\": \"Commit the hollow src/render.js (real exported signatures, bodies not implemented) and its construction test. The test must fail until T9 builds the module.\",\n    \"contents\": [\n      \"Repo: public GitHub repo `maze-app`, served by GitHub Pages from `main`. Commit to this task's branch.\",\n      \"Plain JavaScript ES modules. Tests use Node's built-in test runner (`node --test`).\",\n      \"Module file: src/render.js. Test file: test/render.test.js. ASSUMPTION: test path is not in the approved spec.\",\n      \"Three.js r160 is loaded from a CDN as an ES module (level-3 spike, docs cited).\",\n      \"The module builds Three.js meshes from a maze (shape from src/maze.js generateMaze).\",\n      \"updateCamera(camera, playerState) positions the camera from a PlayerState (src/player.js).\",\n      \"Not unit-tested beyond construction. The test checks construction only.\",\n      \"Level 6: bodies throw Error('not implemented'). The construction test is written first and must fail.\",\n      \"OPEN, not in approved spec: name and return value of the mesh builder function (the spec names only updateCamera); how cell coordinates map to world units; return value of updateCamera; the CDN URL; how Three.js is imported when tests run in Node.\"\n    ],\n    \"interfaces\": \"File: src/render.js\\nexport function <mesh builder name: OPEN>(maze) -> <return OPEN>  (maze: shape from src/maze.js generateMaze)\\nexport function updateCamera(camera, playerState) -> <return OPEN>  (playerState: PlayerState from src/player.js)\\nThree.js: r160, ES module from CDN (URL OPEN)\\nErrors: OPEN\",\n    \"test_command\": \"node --test test/render.test.js\",\n    \"depends_on\": []\n  },\n  {\n    \"id\": \"T5\",\n    \"level\": 6,\n    \"title\": \"App main wiring test scaffold (index.html, src/main.js)\",\n    \"goal\": \"Commit the hollow index.html and src/main.js, with real imports of the four modules and bodies not implemented. Commit the tests too. The tests must fail until T10 builds the wiring.\",\n    \"contents\": [\n      \"Repo: public GitHub repo `maze-app`, served by GitHub Pages from `main`. Commit to this task's branch.\",\n      \"Static web page with no server. Plain JavaScript ES modules.\",\n      \"Files: index.html and src/main.js. Test file: test/main.test.js. ASSUMPTION: test path is not in the approved spec.\",\n      \"src/main.js wires the generator (src/maze.js), state (src/player.js), input (src/input.js) and renderer (src/render.js).\",\n      \"A 10x10 maze is generated on page load: generateMaze(10, 10, rng).\",\n      \"Keyboard arrows are used on desktop. On-screen buttons are used on phones. The app must work on phones.\",\n      \"When the player reaches the exit cell (width-1, height-1), the message 'You escaped' is shown.\",\n      \"Imports of T1 to T4 (level 6) must resolve, so this task depends on them.\",\n      \"Level 6: bodies are not implemented. Tests are written first and must fail.\",\n      \"OPEN, not in approved spec: source of rng; initial PlayerState; on-screen button markup and placement; how the 'You escaped' message is displayed; how a browser or DOM check runs in Node (no command is approved).\"\n    ],\n    \"interfaces\": \"File: index.html (static page, no server)\\nFile: src/main.js (entry point)\\nImports: generateMaze from src/maze.js; PlayerState functions from src/player.js; bindInput from src/input.js; render functions from src/render.js\\nMaze size: 10 x 10\\nEnd message: 'You escaped'\\nExports: OPEN (spec names none)\\nErrors: OPEN\",\n    \"test_command\": \"OPEN: no approved command. Proposed for approval: node --test test/main.test.js (DOM-free wiring check only)\",\n    \"depends_on\": [\"T1\", \"T2\", \"T3\", \"T4\"]\n  },\n  {\n    \"id\": \"T6\",\n    \"level\": 7,\n    \"title\": \"Build maze generator (src/maze.js)\",\n    \"goal\": \"Make the level-6 tests in test/maze.test.js pass by implementing the bodies in src/maze.js.\",\n    \"contents\": [\n      \"Repo: public GitHub repo `maze-app`, served by GitHub Pages from `main`. Commit to this task's branch.\",\n      \"Plain JavaScript ES modules. Run tests with Node's built-in test runner.\",\n      \"Module file: src/maze.js. Test file: test/maze.test.js. ASSUMPTION: test path is not in the approved spec.\",\n      \"Imports: none. This is pure logic.\",\n      \"Keep the exported interface exactly as committed in level 6. If a structure is missing or cannot be built to spec, stop and report it as a design change. Do not change the interface.\",\n      \"generateMaze(width, height, rng) returns {width, height, cells}. Each cell is {north, south, east, west}, booleans, true = wall.\",\n      \"Start (0,0). Exit (width-1, height-1). Every generated maze must be solvable.\",\n      \"Algorithm: recursive backtracker (level-3 spike).\",\n      \"Resolve the OPEN items recorded in T1 before starting. Otherwise they are blocking.\"\n    ],\n    \"interfaces\": \"File: src/maze.js\\nexport function generateMaze(width, height, rng) -> { width: number, height: number, cells: <layout OPEN> }\\nCell shape: { north: boolean, south: boolean, east: boolean, west: boolean }  (true = wall)\\nStart: (0,0). Exit: (width-1, height-1).\\nErrors: OPEN\",\n    \"test_command\": \"node --test test/maze.test.js\",\n    \"depends_on\": [\"T1\"]\n  },\n  {\n    \"id\": \"T7\",\n    \"level\": 7,\n    \"title\": \"Build player state (src/player.js)\",\n    \"goal\": \"Make the level-6 tests in test/player.test.js pass by implementing the bodies in src/player.js.\",\n    \"contents\": [\n      \"Repo: public GitHub repo `maze-app`, served by GitHub Pages from `main`. Commit to this task's branch.\",\n      \"Plain JavaScript ES modules. Run tests with Node's built-in test runner.\",\n      \"Module file: src/player.js. Test file: test/player.test.js. ASSUMPTION: test path is not in the approved spec.\",\n      \"Imports: none. The maze argument uses the shape from src/maze.js (type only).\",\n      \"Keep the exported interface exactly as committed in level 6. If a structure is missing or cannot be built to spec, stop and report it as a design change. Do not change the interface.\",\n      \"PlayerState: position {x, y} in cells; yaw and pitch in radians.\",\n      \"turn(state, dYaw, dPitch) returns a new state. Pitch is clamped to [-pi/3, pi/3].\",\n      \"walk(state, maze) returns a new state. It moves one cell forward unless a wall blocks the move.\",\n      \"Resolve the OPEN items recorded in T2 before starting. Otherwise they are blocking.\"\n    ],\n    \"interfaces\": \"File: src/player.js\\nPlayerState = { position: { x: number, y: number }, yaw: number, pitch: number }  (position in cells; yaw, pitch in radians)\\nexport function turn(state, dYaw, dPitch) -> PlayerState  (pitch clamped to [-Math.PI/3, Math.PI/3])\\nexport function walk(state, maze) -> PlayerState  (maze: shape from src/maze.js generateMaze)\\nErrors: OPEN\",\n    \"test_command\": \"node --test test/player.test.js\",\n    \"depends_on\": [\"T2\"]\n  },\n  {\n    \"id\": \"T8\",\n    \"level\": 7,\n    \"title\": \"Build input controls (src/input.js)\",\n    \"goal\": \"Make the level-6 tests in test/input.test.js pass by implementing the bodies in src/input.js.\",\n    \"contents\": [\n      \"Repo: public GitHub repo `maze-app`, served by GitHub Pages from `main`. Commit to this task's branch.\",\n      \"Plain JavaScript ES modules. Run tests with Node's built-in test runner.\",\n      \"Module file: src/input.js. Test file: test/input.test.js. ASSUMPTION: test path is not in the approved spec.\",\n      \"Imports: none.\",\n      \"Keep the exported interface exactly as committed in level 6. If a structure is missing or cannot be built to spec, stop and report it as a design change. Do not change the interface.\",\n      \"Commands are exactly: turnLeft | turnRight | tiltUp | tiltDown | walk.\",\n      \"Keys: ArrowLeft, ArrowRight, ArrowUp, ArrowDown, W. On-screen buttons also map to commands.\",\n      \"bindInput(target, onCommand) calls onCommand with a command string for each input.\",\n      \"Resolve the OPEN items recorded in T3 before starting. Otherwise they are blocking.\"\n    ],\n    \"interfaces\": \"File: src/input.js\\nCommand type: 'turnLeft' | 'turnRight' | 'tiltUp' | 'tiltDown' | 'walk'\\nexport function bindInput(target, onCommand) -> <return OPEN>\\n  onCommand(command: Command) is called once per input\\n  target: <type OPEN>\\nKey inputs: ArrowLeft, ArrowRight, ArrowUp, ArrowDown, W\\nKey and button to command mapping: OPEN\\nErrors: OPEN\",\n    \"test_command\": \"node --test test/input.test.js\",\n    \"depends_on\": [\"T3\"]\n  },\n  {\n    \"id\": \"T9\",\n    \"level\": 7,\n    \"title\": \"Build scene renderer (src/render.js)\",\n    \"goal\": \"Make the level-6 construction test in test/render.test.js pass by implementing the bodies in src/render.js.\",\n    \"contents\": [\n      \"Repo: public GitHub repo `maze-app`, served by GitHub Pages from `main`. Commit to this task's branch.\",\n      \"Plain JavaScript ES modules. Run tests with Node's built-in test runner.\",\n      \"Module file: src/render.js. Test file: test/render.test.js. ASSUMPTION: test path is not in the approved spec.\",\n      \"Imports: Three.js r160 as an ES module from a CDN (level-3 spike, docs cited). The maze shape comes from src/maze.js; the PlayerState shape comes from src/player.js.\",\n      \"Keep the exported interface exactly as committed in level 6. If a structure is missing or cannot be built to spec, stop and report it as a design change. Do not change the interface.\",\n      \"The module builds Three.js meshes from a maze.\",\n      \"updateCamera(camera, playerState) positions the camera from a PlayerState.\",\n      \"Not unit-tested beyond construction.\",\n      \"Resolve the OPEN items recorded in T4 before starting. Otherwise they are blocking.\"\n    ],\n    \"interfaces\": \"File: src/render.js\\nexport function <mesh builder name: OPEN>(maze) -> <return OPEN>  (maze: shape from src/maze.js generateMaze)\\nexport function updateCamera(camera, playerState) -> <return OPEN>  (playerState: PlayerState from src/player.js)\\nThree.js: r160, ES module from CDN (URL OPEN)\\nErrors: OPEN\",\n    \"test_command\": \"node --test test/render.test.js\",\n    \"depends_on\": [\"T4\"]\n  },\n  {\n    \"id\": \"T10\",\n    \"level\": 7,\n    \"title\": \"Build app main wiring (index.html, src/main.js)\",\n    \"goal\": \"Make the level-6 tests in test/main.test.js pass by implementing the wiring in index.html and src/main.js. The joined app must run as a static page.\",\n    \"contents\": [\n      \"Repo: public GitHub repo `maze-app`, served by GitHub Pages from `main`. Commit to this task's branch.\",\n      \"Static web page with no server. Plain JavaScript ES modules.\",\n      \"Files: index.html and src/main.js. Test file: test/main.test.js. ASSUMPTION: test path is not in the approved spec.\",\n      \"Imports: generateMaze from src/maze.js; PlayerState functions from src/player.js; bindInput from src/input.js; render functions from src/render.js.\",\n      \"Keep the exported interface exactly as committed in level 6. If a structure is missing or cannot be built to spec, stop and report it as a design change. Do not change the interface.\",\n      \"A 10x10 maze is generated on page load: generateMaze(10, 10, rng).\",\n      \"Keyboard arrows are used on desktop. On-screen buttons are used on phones.\",\n      \"When the player reaches the exit cell (width-1, height-1), the message 'You escaped' is shown.\",\n      \"Joining task: this task also depends on T6 to T9 so the wiring runs against the real modules.\",\n      \"Resolve the OPEN items recorded in T5 before starting. Otherwise they are blocking.\"\n    ],\n    \"interfaces\": \"File: index.html (static page, no server)\\nFile: src/main.js (entry point)\\nImports: generateMaze (src/maze.js); PlayerState functions (src/player.js); bindInput (src/input.js); render functions (src/render.js)\\nMaze size: 10 x 10\\nEnd message: 'You escaped'\\nExports: OPEN (spec names none)\\nErrors: OPEN\",\n    \"test_command\": \"OPEN: no approved command. Proposed for approval: node --test test/main.test.js (DOM-free wiring check only)\",\n    \"depends_on\": [\"T5\", \"T6\", \"T7\", \"T8\", \"T9\"]\n  }\n]\n```"
+    }
+   ],
+   "container": null,
+   "stop_reason": null,
+   "stop_sequence": null,
+   "stop_details": null,
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 0,
+    "cache_read_input_tokens": 8367,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 0
+    },
+    "output_tokens": 7,
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "input_transformations": [],
+   "diagnostics": null,
+   "context_management": null
+  },
+  "parent_tool_use_id": null,
+  "session_id": "7f49779a-2de6-44d9-b8d4-2c12c13f5e5b",
+  "uuid": "73fda1f1-a105-4fc8-bae4-21831ec8b5e7",
+  "timestamp": "2026-12-02T18:39:57.639Z",
+  "request_id": "req_011ChdPMkELXtjV2JG6ERXHc"
+ },
+ {
+  "type": "rate_limit_event",
+  "rate_limit_info": {
+   "status": "allowed",
+   "resetsAt": 1796238000,
+   "rateLimitType": "five_hour",
+   "overageStatus": "rejected",
+   "overageDisabledReason": "out_of_credits",
+   "isUsingOverage": false,
+   "unifiedWindows": {
+    "five_hour": {
+     "utilization": 0.61,
+     "resetsAt": 1796238000,
+     "status": "allowed"
+    },
+    "seven_day": {
+     "utilization": 0.74,
+     "resetsAt": 1796259600,
+     "status": "allowed"
+    }
+   }
+  },
+  "uuid": "6c6a1b40-e40b-43da-82e9-d98d3874227f",
+  "session_id": "7f49779a-2de6-44d9-b8d4-2c12c13f5e5b"
+ },
+ {
+  "duration_api_ms": 62232,
+  "stop_reason": "end_turn",
+  "session_id": "7f49779a-2de6-44d9-b8d4-2c12c13f5e5b",
+  "total_cost_usd": 0.00804287,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 8367,
+   "output_tokens": 15918,
+   "output_tokens_details": {
+    "thinking_tokens": 9057
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 0,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 15918,
+     "cache_read_input_tokens": 8367,
+     "cache_creation_input_tokens": 0,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 0
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-haiku-5-5": {
+    "inputTokens": 2,
+    "outputTokens": 15918,
+    "cacheReadInputTokens": 8367,
+    "cacheCreationInputTokens": 0,
+    "webSearchRequests": 0,
+    "costUSD": 0.00804287,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 9057,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 0,
+    "canonicalModel": "claude-haiku-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "```json\n[\n  {\n    \"id\": \"T1\",\n    \"level\": 6,\n    \"title\": \"Maze generator test scaffold (src/maze.js)\",\n    \"goal\": \"Commit the hollow src/maze.js (real exported signature and data shapes, bodies not implemented) and its tests to the maze-app repo. The tests must fail until T6 builds the module.\",\n    \"contents\": [\n      \"Repo: public GitHub repo `maze-app`, served by GitHub Pages from `main`. Commit to this task's branch.\",\n      \"Plain JavaScript ES modules. Tests use Node's built-in test runner (`node --test`).\",\n      \"Module file: src/maze.js. Test file: test/maze.test.js. ASSUMPTION: test path is not in the approved spec.\",\n      \"Export generateMaze(width, height, rng), returning {width, height, cells}.\",\n      \"Each cell is {north, south, east, west}, each a boolean. true = wall.\",\n      \"Start cell is (0,0). Exit cell is (width-1, height-1).\",\n      \"Every generated maze must be solvable: a path exists from start to exit.\",\n      \"Algorithm: recursive backtracker over the grid. The level-3 spike showed it yields a perfect 10x10 maze.\",\n      \"Level 6: every function body throws Error('not implemented'). The tests are written first and must fail.\",\n      \"OPEN, not in approved spec, must be resolved before this task starts: layout of cells (cells[y][x] or flat array); which direction north/south/east/west means in (x,y); type of rng; error behavior for invalid width or height.\"\n    ],\n    \"interfaces\": \"File: src/maze.js\\nexport function generateMaze(width, height, rng) -> { width: number, height: number, cells: <layout OPEN> }\\nCell shape: { north: boolean, south: boolean, east: boolean, west: boolean }  (true = wall)\\nStart: (0,0). Exit: (width-1, height-1).\\nErrors: OPEN\",\n    \"test_command\": \"node --test test/maze.test.js\",\n    \"depends_on\": []\n  },\n  {\n    \"id\": \"T2\",\n    \"level\": 6,\n    \"title\": \"Player state test scaffold (src/player.js)\",\n    \"goal\": \"Commit the hollow src/player.js (real exported signatures and data shapes, bodies not implemented) and its tests. The tests must fail until T7 builds the module.\",\n    \"contents\": [\n      \"Repo: public GitHub repo `maze-app`, served by GitHub Pages from `main`. Commit to this task's branch.\",\n      \"Plain JavaScript ES modules. Tests use Node's built-in test runner (`node --test`).\",\n      \"Module file: src/player.js. Test file: test/player.test.js. ASSUMPTION: test path is not in the approved spec.\",\n      \"PlayerState: position {x, y} in cells; yaw and pitch in radians.\",\n      \"turn(state, dYaw, dPitch) returns a new state. Pitch is clamped to [-pi/3, pi/3].\",\n      \"walk(state, maze) returns a new state. It moves one cell forward unless a wall blocks the move.\",\n      \"Level 6: every function body throws Error('not implemented'). The tests are written first and must fail.\",\n      \"OPEN, not in approved spec: how yaw maps to a cardinal direction for 'forward'; whether dYaw and dPitch are increments; the constructor or initial PlayerState; whether inputs are mutated; error behavior.\"\n    ],\n    \"interfaces\": \"File: src/player.js\\nPlayerState = { position: { x: number, y: number }, yaw: number, pitch: number }  (position in cells; yaw, pitch in radians)\\nexport function turn(state, dYaw, dPitch) -> PlayerState  (pitch clamped to [-Math.PI/3, Math.PI/3])\\nexport function walk(state, maze) -> PlayerState  (maze: shape from src/maze.js generateMaze; moves one cell forward unless a wall blocks)\\nErrors: OPEN\",\n    \"test_command\": \"node --test test/player.test.js\",\n    \"depends_on\": []\n  },\n  {\n    \"id\": \"T3\",\n    \"level\": 6,\n    \"title\": \"Input controls test scaffold (src/input.js)\",\n    \"goal\": \"Commit the hollow src/input.js (real exported signature and command type, bodies not implemented) and its tests. The tests must fail until T8 builds the module.\",\n    \"contents\": [\n      \"Repo: public GitHub repo `maze-app`, served by GitHub Pages from `main`. Commit to this task's branch.\",\n      \"Plain JavaScript ES modules. Tests use Node's built-in test runner (`node --test`).\",\n      \"Module file: src/input.js. Test file: test/input.test.js. ASSUMPTION: test path is not in the approved spec.\",\n      \"Commands are exactly: turnLeft | turnRight | tiltUp | tiltDown | walk.\",\n      \"Keys: ArrowLeft, ArrowRight, ArrowUp, ArrowDown, W. On-screen buttons also map to commands.\",\n      \"bindInput(target, onCommand) calls onCommand with a command string for each input.\",\n      \"Keyboard is used on desktop. On-screen buttons are used on phones.\",\n      \"Level 6: bodies throw Error('not implemented'). The tests are written first and must fail.\",\n      \"OPEN, not in approved spec, must be resolved before this task starts: which command each key and button maps to (5 keys and 5 commands); what target is (DOM element or window); the return value of bindInput; whether on-screen buttons are created here or bound to existing elements.\"\n    ],\n    \"interfaces\": \"File: src/input.js\\nCommand type: 'turnLeft' | 'turnRight' | 'tiltUp' | 'tiltDown' | 'walk'\\nexport function bindInput(target, onCommand) -> <return OPEN>\\n  onCommand(command: Command) is called once per input\\n  target: <type OPEN>\\nKey inputs: ArrowLeft, ArrowRight, ArrowUp, ArrowDown, W\\nKey and button to command mapping: OPEN\\nErrors: OPEN\",\n    \"test_command\": \"node --test test/input.test.js\",\n    \"depends_on\": []\n  },\n  {\n    \"id\": \"T4\",\n    \"level\": 6,\n    \"title\": \"Scene renderer test scaffold (src/render.js)\",\n    \"goal\": \"Commit the hollow src/render.js (real exported signatures, bodies not implemented) and its construction test. The test must fail until T9 builds the module.\",\n    \"contents\": [\n      \"Repo: public GitHub repo `maze-app`, served by GitHub Pages from `main`. Commit to this task's branch.\",\n      \"Plain JavaScript ES modules. Tests use Node's built-in test runner (`node --test`).\",\n      \"Module file: src/render.js. Test file: test/render.test.js. ASSUMPTION: test path is not in the approved spec.\",\n      \"Three.js r160 is loaded from a CDN as an ES module (level-3 spike, docs cited).\",\n      \"The module builds Three.js meshes from a maze (shape from src/maze.js generateMaze).\",\n      \"updateCamera(camera, playerState) positions the camera from a PlayerState (src/player.js).\",\n      \"Not unit-tested beyond construction. The test checks construction only.\",\n      \"Level 6: bodies throw Error('not implemented'). The construction test is written first and must fail.\",\n      \"OPEN, not in approved spec: name and return value of the mesh builder function (the spec names only updateCamera); how cell coordinates map to world units; return value of updateCamera; the CDN URL; how Three.js is imported when tests run in Node.\"\n    ],\n    \"interfaces\": \"File: src/render.js\\nexport function <mesh builder name: OPEN>(maze) -> <return OPEN>  (maze: shape from src/maze.js generateMaze)\\nexport function updateCamera(camera, playerState) -> <return OPEN>  (playerState: PlayerState from src/player.js)\\nThree.js: r160, ES module from CDN (URL OPEN)\\nErrors: OPEN\",\n    \"test_command\": \"node --test test/render.test.js\",\n    \"depends_on\": []\n  },\n  {\n    \"id\": \"T5\",\n    \"level\": 6,\n    \"title\": \"App main wiring test scaffold (index.html, src/main.js)\",\n    \"goal\": \"Commit the hollow index.html and src/main.js, with real imports of the four modules and bodies not implemented. Commit the tests too. The tests must fail until T10 builds the wiring.\",\n    \"contents\": [\n      \"Repo: public GitHub repo `maze-app`, served by GitHub Pages from `main`. Commit to this task's branch.\",\n      \"Static web page with no server. Plain JavaScript ES modules.\",\n      \"Files: index.html and src/main.js. Test file: test/main.test.js. ASSUMPTION: test path is not in the approved spec.\",\n      \"src/main.js wires the generator (src/maze.js), state (src/player.js), input (src/input.js) and renderer (src/render.js).\",\n      \"A 10x10 maze is generated on page load: generateMaze(10, 10, rng).\",\n      \"Keyboard arrows are used on desktop. On-screen buttons are used on phones. The app must work on phones.\",\n      \"When the player reaches the exit cell (width-1, height-1), the message 'You escaped' is shown.\",\n      \"Imports of T1 to T4 (level 6) must resolve, so this task depends on them.\",\n      \"Level 6: bodies are not implemented. Tests are written first and must fail.\",\n      \"OPEN, not in approved spec: source of rng; initial PlayerState; on-screen button markup and placement; how the 'You escaped' message is displayed; how a browser or DOM check runs in Node (no command is approved).\"\n    ],\n    \"interfaces\": \"File: index.html (static page, no server)\\nFile: src/main.js (entry point)\\nImports: generateMaze from src/maze.js; PlayerState functions from src/player.js; bindInput from src/input.js; render functions from src/render.js\\nMaze size: 10 x 10\\nEnd message: 'You escaped'\\nExports: OPEN (spec names none)\\nErrors: OPEN\",\n    \"test_command\": \"OPEN: no approved command. Proposed for approval: node --test test/main.test.js (DOM-free wiring check only)\",\n    \"depends_on\": [\"T1\", \"T2\", \"T3\", \"T4\"]\n  },\n  {\n    \"id\": \"T6\",\n    \"level\": 7,\n    \"title\": \"Build maze generator (src/maze.js)\",\n    \"goal\": \"Make the level-6 tests in test/maze.test.js pass by implementing the bodies in src/maze.js.\",\n    \"contents\": [\n      \"Repo: public GitHub repo `maze-app`, served by GitHub Pages from `main`. Commit to this task's branch.\",\n      \"Plain JavaScript ES modules. Run tests with Node's built-in test runner.\",\n      \"Module file: src/maze.js. Test file: test/maze.test.js. ASSUMPTION: test path is not in the approved spec.\",\n      \"Imports: none. This is pure logic.\",\n      \"Keep the exported interface exactly as committed in level 6. If a structure is missing or cannot be built to spec, stop and report it as a design change. Do not change the interface.\",\n      \"generateMaze(width, height, rng) returns {width, height, cells}. Each cell is {north, south, east, west}, booleans, true = wall.\",\n      \"Start (0,0). Exit (width-1, height-1). Every generated maze must be solvable.\",\n      \"Algorithm: recursive backtracker (level-3 spike).\",\n      \"Resolve the OPEN items recorded in T1 before starting. Otherwise they are blocking.\"\n    ],\n    \"interfaces\": \"File: src/maze.js\\nexport function generateMaze(width, height, rng) -> { width: number, height: number, cells: <layout OPEN> }\\nCell shape: { north: boolean, south: boolean, east: boolean, west: boolean }  (true = wall)\\nStart: (0,0). Exit: (width-1, height-1).\\nErrors: OPEN\",\n    \"test_command\": \"node --test test/maze.test.js\",\n    \"depends_on\": [\"T1\"]\n  },\n  {\n    \"id\": \"T7\",\n    \"level\": 7,\n    \"title\": \"Build player state (src/player.js)\",\n    \"goal\": \"Make the level-6 tests in test/player.test.js pass by implementing the bodies in src/player.js.\",\n    \"contents\": [\n      \"Repo: public GitHub repo `maze-app`, served by GitHub Pages from `main`. Commit to this task's branch.\",\n      \"Plain JavaScript ES modules. Run tests with Node's built-in test runner.\",\n      \"Module file: src/player.js. Test file: test/player.test.js. ASSUMPTION: test path is not in the approved spec.\",\n      \"Imports: none. The maze argument uses the shape from src/maze.js (type only).\",\n      \"Keep the exported interface exactly as committed in level 6. If a structure is missing or cannot be built to spec, stop and report it as a design change. Do not change the interface.\",\n      \"PlayerState: position {x, y} in cells; yaw and pitch in radians.\",\n      \"turn(state, dYaw, dPitch) returns a new state. Pitch is clamped to [-pi/3, pi/3].\",\n      \"walk(state, maze) returns a new state. It moves one cell forward unless a wall blocks the move.\",\n      \"Resolve the OPEN items recorded in T2 before starting. Otherwise they are blocking.\"\n    ],\n    \"interfaces\": \"File: src/player.js\\nPlayerState = { position: { x: number, y: number }, yaw: number, pitch: number }  (position in cells; yaw, pitch in radians)\\nexport function turn(state, dYaw, dPitch) -> PlayerState  (pitch clamped to [-Math.PI/3, Math.PI/3])\\nexport function walk(state, maze) -> PlayerState  (maze: shape from src/maze.js generateMaze)\\nErrors: OPEN\",\n    \"test_command\": \"node --test test/player.test.js\",\n    \"depends_on\": [\"T2\"]\n  },\n  {\n    \"id\": \"T8\",\n    \"level\": 7,\n    \"title\": \"Build input controls (src/input.js)\",\n    \"goal\": \"Make the level-6 tests in test/input.test.js pass by implementing the bodies in src/input.js.\",\n    \"contents\": [\n      \"Repo: public GitHub repo `maze-app`, served by GitHub Pages from `main`. Commit to this task's branch.\",\n      \"Plain JavaScript ES modules. Run tests with Node's built-in test runner.\",\n      \"Module file: src/input.js. Test file: test/input.test.js. ASSUMPTION: test path is not in the approved spec.\",\n      \"Imports: none.\",\n      \"Keep the exported interface exactly as committed in level 6. If a structure is missing or cannot be built to spec, stop and report it as a design change. Do not change the interface.\",\n      \"Commands are exactly: turnLeft | turnRight | tiltUp | tiltDown | walk.\",\n      \"Keys: ArrowLeft, ArrowRight, ArrowUp, ArrowDown, W. On-screen buttons also map to commands.\",\n      \"bindInput(target, onCommand) calls onCommand with a command string for each input.\",\n      \"Resolve the OPEN items recorded in T3 before starting. Otherwise they are blocking.\"\n    ],\n    \"interfaces\": \"File: src/input.js\\nCommand type: 'turnLeft' | 'turnRight' | 'tiltUp' | 'tiltDown' | 'walk'\\nexport function bindInput(target, onCommand) -> <return OPEN>\\n  onCommand(command: Command) is called once per input\\n  target: <type OPEN>\\nKey inputs: ArrowLeft, ArrowRight, ArrowUp, ArrowDown, W\\nKey and button to command mapping: OPEN\\nErrors: OPEN\",\n    \"test_command\": \"node --test test/input.test.js\",\n    \"depends_on\": [\"T3\"]\n  },\n  {\n    \"id\": \"T9\",\n    \"level\": 7,\n    \"title\": \"Build scene renderer (src/render.js)\",\n    \"goal\": \"Make the level-6 construction test in test/render.test.js pass by implementing the bodies in src/render.js.\",\n    \"contents\": [\n      \"Repo: public GitHub repo `maze-app`, served by GitHub Pages from `main`. Commit to this task's branch.\",\n      \"Plain JavaScript ES modules. Run tests with Node's built-in test runner.\",\n      \"Module file: src/render.js. Test file: test/render.test.js. ASSUMPTION: test path is not in the approved spec.\",\n      \"Imports: Three.js r160 as an ES module from a CDN (level-3 spike, docs cited). The maze shape comes from src/maze.js; the PlayerState shape comes from src/player.js.\",\n      \"Keep the exported interface exactly as committed in level 6. If a structure is missing or cannot be built to spec, stop and report it as a design change. Do not change the interface.\",\n      \"The module builds Three.js meshes from a maze.\",\n      \"updateCamera(camera, playerState) positions the camera from a PlayerState.\",\n      \"Not unit-tested beyond construction.\",\n      \"Resolve the OPEN items recorded in T4 before starting. Otherwise they are blocking.\"\n    ],\n    \"interfaces\": \"File: src/render.js\\nexport function <mesh builder name: OPEN>(maze) -> <return OPEN>  (maze: shape from src/maze.js generateMaze)\\nexport function updateCamera(camera, playerState) -> <return OPEN>  (playerState: PlayerState from src/player.js)\\nThree.js: r160, ES module from CDN (URL OPEN)\\nErrors: OPEN\",\n    \"test_command\": \"node --test test/render.test.js\",\n    \"depends_on\": [\"T4\"]\n  },\n  {\n    \"id\": \"T10\",\n    \"level\": 7,\n    \"title\": \"Build app main wiring (index.html, src/main.js)\",\n    \"goal\": \"Make the level-6 tests in test/main.test.js pass by implementing the wiring in index.html and src/main.js. The joined app must run as a static page.\",\n    \"contents\": [\n      \"Repo: public GitHub repo `maze-app`, served by GitHub Pages from `main`. Commit to this task's branch.\",\n      \"Static web page with no server. Plain JavaScript ES modules.\",\n      \"Files: index.html and src/main.js. Test file: test/main.test.js. ASSUMPTION: test path is not in the approved spec.\",\n      \"Imports: generateMaze from src/maze.js; PlayerState functions from src/player.js; bindInput from src/input.js; render functions from src/render.js.\",\n      \"Keep the exported interface exactly as committed in level 6. If a structure is missing or cannot be built to spec, stop and report it as a design change. Do not change the interface.\",\n      \"A 10x10 maze is generated on page load: generateMaze(10, 10, rng).\",\n      \"Keyboard arrows are used on desktop. On-screen buttons are used on phones.\",\n      \"When the player reaches the exit cell (width-1, height-1), the message 'You escaped' is shown.\",\n      \"Joining task: this task also depends on T6 to T9 so the wiring runs against the real modules.\",\n      \"Resolve the OPEN items recorded in T5 before starting. Otherwise they are blocking.\"\n    ],\n    \"interfaces\": \"File: index.html (static page, no server)\\nFile: src/main.js (entry point)\\nImports: generateMaze (src/maze.js); PlayerState functions (src/player.js); bindInput (src/input.js); render functions (src/render.js)\\nMaze size: 10 x 10\\nEnd message: 'You escaped'\\nExports: OPEN (spec names none)\\nErrors: OPEN\",\n    \"test_command\": \"OPEN: no approved command. Proposed for approval: node --test test/main.test.js (DOM-free wiring check only)\",\n    \"depends_on\": [\"T5\", \"T6\", \"T7\", \"T8\", \"T9\"]\n  }\n]\n```",
+  "ttft_ms": 41552,
+  "type": "result",
+  "duration_ms": 62306,
+  "uuid": "7b43db85-3af5-4137-b9fa-af460558b5fd",
+  "ttft_stream_ms": 511,
+  "time_to_request_ms": 79,
+  "first_content_frame_ms": 511,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2026-12-16T09:34:09.054Z"
+ }
+]

@@ -1,0 +1,648 @@
+[
+ {
+  "type": "system",
+  "subtype": "init",
+  "cwd": "/tmp/rh-ab2",
+  "session_id": "d7925211-23dc-486f-9dec-3724de781751",
+  "tools": [],
+  "mcp_servers": [],
+  "model": "claude-haiku-5-5",
+  "permissionMode": "default",
+  "slash_commands": [
+   "deep-research",
+   "design",
+   "design-sync",
+   "dataviz",
+   "update-config",
+   "verify",
+   "debug",
+   "code-review",
+   "simplify",
+   "batch",
+   "fewer-permission-prompts",
+   "doctor",
+   "claude-approvals",
+   "loop",
+   "schedule",
+   "claude-api",
+   "workflow-authoring",
+   "run",
+   "run-skill-generator",
+   "plugin-authoring",
+   "advisor",
+   "agents",
+   "auto-mode-setup",
+   "autocompact",
+   "clear",
+   "color",
+   "compact",
+   "config",
+   "output-style",
+   "context",
+   "effort",
+   "fast",
+   "focus",
+   "heapdump",
+   "init",
+   "mcp",
+   "import",
+   "model",
+   "__remote-workflow",
+   "workflow-launch-exec",
+   "reload-plugins",
+   "reload-skills",
+   "rename",
+   "ultrareview",
+   "security-review",
+   "usage-credits",
+   "extra-usage",
+   "usage",
+   "insights",
+   "recap",
+   "skill-doctor",
+   "goal",
+   "design-consent",
+   "design-revoke",
+   "list-agents",
+   "team-onboarding"
+  ],
+  "terminal_slash_commands": [
+   "doctor",
+   "color",
+   "focus",
+   "reload-plugins"
+  ],
+  "apiKeySource": "none",
+  "claude_code_version": "2.1.334",
+  "output_style": "default",
+  "agents": [
+   "claude",
+   "Explore",
+   "general-purpose",
+   "Plan",
+   "statusline-setup",
+   "web-fetch"
+  ],
+  "skills": [
+   "deep-research",
+   "design",
+   "design-sync",
+   "dataviz",
+   "update-config",
+   "verify",
+   "debug",
+   "code-review",
+   "simplify",
+   "batch",
+   "fewer-permission-prompts",
+   "doctor",
+   "claude-approvals",
+   "loop",
+   "schedule",
+   "claude-api",
+   "workflow-authoring",
+   "run",
+   "run-skill-generator",
+   "plugin-authoring"
+  ],
+  "plugins": [
+   {
+    "name": "cc-plugin-sec-default",
+    "path": "builtin",
+    "source": "cc-plugin-sec-default@builtin"
+   },
+   {
+    "name": "cc-plugin-agents-md",
+    "path": "builtin",
+    "source": "cc-plugin-agents-md@builtin"
+   },
+   {
+    "name": "cc-plugin-telemetry",
+    "path": "builtin",
+    "source": "cc-plugin-telemetry@builtin"
+   },
+   {
+    "name": "cc-plugin-privacy",
+    "path": "builtin",
+    "source": "cc-plugin-privacy@builtin"
+   },
+   {
+    "name": "cc-plugin-plugin-authoring",
+    "path": "builtin",
+    "source": "cc-plugin-plugin-authoring@builtin"
+   },
+   {
+    "name": "cc-plugin-verbs",
+    "path": "builtin",
+    "source": "cc-plugin-verbs@builtin"
+   }
+  ],
+  "capabilities": [
+   "interrupt_receipt_v1",
+   "interrupt_cancel_queued_v1",
+   "interrupt_send_now_v1",
+   "interrupt_requeue_taken_v1",
+   "msg_lifecycle_v1",
+   "request_marker_lists_v1",
+   "ask_user_question_unanswered_v1",
+   "sdk_mcp_tools_list_changed",
+   "sdk_mcp_manifests",
+   "mcp_read_resource_v1",
+   "mcp_tool_ui_meta_v1",
+   "ui_surface_v1",
+   "mcp_call_result_not_for_model_v1",
+   "mcp_call_soft_error_result_v1",
+   "mcp_call_check_permissions_v1",
+   "voice_call_talk_line_v1",
+   "withdrawn_files_note_v2",
+   "withdrawn_tools_v1",
+   "ui_pane_widget_v1",
+   "reload_plugins_refuse_if_busy_v1",
+   "get_usage_detached_v1",
+   "silent_resend_files_v1"
+  ],
+  "analytics_disabled": false,
+  "product_feedback_disabled": false,
+  "served_by_anthropic": true,
+  "uuid": "d4a3aace-af09-4f4f-970c-98412d37dad0",
+  "sandbox_enabled": false,
+  "memory_paths": {
+   "auto": "/home/aikenyon/.claude/projects/-tmp-rh-ab2/memory/"
+  },
+  "original_cwd": "/tmp/rh-ab2",
+  "additional_directories": [],
+  "messaging_socket_path": "/run/user/1000/cc-socks/2213603.sock",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "per_turn_effort_active": true,
+  "ultrathink_available": false,
+  "ultrathink_typed_raises": false,
+  "view_mode": "default"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 50,
+  "estimated_tokens_delta": 50,
+  "session_id": "d7925211-23dc-486f-9dec-3724de781751",
+  "uuid": "9dc88c98-af2e-46c6-a0aa-04c0cf8fde67"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 250,
+  "estimated_tokens_delta": 200,
+  "session_id": "d7925211-23dc-486f-9dec-3724de781751",
+  "uuid": "5e714e24-76a6-4841-901d-8c44838a0e6d"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 450,
+  "estimated_tokens_delta": 200,
+  "session_id": "d7925211-23dc-486f-9dec-3724de781751",
+  "uuid": "275d6c4c-755e-48ed-85cd-224881b0d3db"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 700,
+  "estimated_tokens_delta": 250,
+  "session_id": "d7925211-23dc-486f-9dec-3724de781751",
+  "uuid": "b147d9c8-e8e0-48a3-b852-4e1665201453"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 900,
+  "estimated_tokens_delta": 200,
+  "session_id": "d7925211-23dc-486f-9dec-3724de781751",
+  "uuid": "38d470a7-17d4-47e2-b513-724d3cf56230"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 1150,
+  "estimated_tokens_delta": 250,
+  "session_id": "d7925211-23dc-486f-9dec-3724de781751",
+  "uuid": "dcb28925-c38a-4796-bc8f-642d5a8a35c2"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 1350,
+  "estimated_tokens_delta": 200,
+  "session_id": "d7925211-23dc-486f-9dec-3724de781751",
+  "uuid": "482a4c04-1401-4ca7-860a-21c995525a9f"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 1600,
+  "estimated_tokens_delta": 250,
+  "session_id": "d7925211-23dc-486f-9dec-3724de781751",
+  "uuid": "f6388236-9d57-425b-abb3-b3375712d84f"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 1900,
+  "estimated_tokens_delta": 300,
+  "session_id": "d7925211-23dc-486f-9dec-3724de781751",
+  "uuid": "b2bdebd3-c5b3-4475-9213-7ae6d4ee948d"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 2100,
+  "estimated_tokens_delta": 200,
+  "session_id": "d7925211-23dc-486f-9dec-3724de781751",
+  "uuid": "f985ce13-d376-4dd3-8ad7-31b1a68e6ec4"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 2350,
+  "estimated_tokens_delta": 250,
+  "session_id": "d7925211-23dc-486f-9dec-3724de781751",
+  "uuid": "2e5667c0-e5da-4eb6-912d-189c3ed88609"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 2550,
+  "estimated_tokens_delta": 200,
+  "session_id": "d7925211-23dc-486f-9dec-3724de781751",
+  "uuid": "d464ea95-d6b1-42ff-a121-0978df89f348"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 2700,
+  "estimated_tokens_delta": 150,
+  "session_id": "d7925211-23dc-486f-9dec-3724de781751",
+  "uuid": "79ca6b64-d53f-4276-b64a-b1442f2a3233"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 2900,
+  "estimated_tokens_delta": 200,
+  "session_id": "d7925211-23dc-486f-9dec-3724de781751",
+  "uuid": "6f01dd0c-913e-46ec-8adf-0fc74a20b4f0"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 3100,
+  "estimated_tokens_delta": 200,
+  "session_id": "d7925211-23dc-486f-9dec-3724de781751",
+  "uuid": "123f6076-ca04-490d-bc9b-5bd077a7e73a"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 3400,
+  "estimated_tokens_delta": 300,
+  "session_id": "d7925211-23dc-486f-9dec-3724de781751",
+  "uuid": "03560fba-c579-4608-83e4-addc51dbc151"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 3700,
+  "estimated_tokens_delta": 300,
+  "session_id": "d7925211-23dc-486f-9dec-3724de781751",
+  "uuid": "71832051-0566-4ab7-b23f-9fbb847a9d04"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 3900,
+  "estimated_tokens_delta": 200,
+  "session_id": "d7925211-23dc-486f-9dec-3724de781751",
+  "uuid": "bf61cf01-741d-4c4a-b620-d07be67b1562"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 4100,
+  "estimated_tokens_delta": 200,
+  "session_id": "d7925211-23dc-486f-9dec-3724de781751",
+  "uuid": "7589b0fe-eef1-4d50-b6bb-89493345537e"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 4300,
+  "estimated_tokens_delta": 200,
+  "session_id": "d7925211-23dc-486f-9dec-3724de781751",
+  "uuid": "89569c20-a6ce-4876-b830-d78e365d19bf"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 4600,
+  "estimated_tokens_delta": 300,
+  "session_id": "d7925211-23dc-486f-9dec-3724de781751",
+  "uuid": "a99a55a8-fedf-4a81-8d66-e2b51da8812a"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 4850,
+  "estimated_tokens_delta": 250,
+  "session_id": "d7925211-23dc-486f-9dec-3724de781751",
+  "uuid": "90d9faba-90ff-4a4b-a8d8-d5cc0d6dbe4f"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 5000,
+  "estimated_tokens_delta": 150,
+  "session_id": "d7925211-23dc-486f-9dec-3724de781751",
+  "uuid": "34d18073-fdfa-4fbb-8b1f-d00c152dede5"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 5250,
+  "estimated_tokens_delta": 250,
+  "session_id": "d7925211-23dc-486f-9dec-3724de781751",
+  "uuid": "c45857b9-b293-43cc-b5f8-074539484aab"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 5550,
+  "estimated_tokens_delta": 300,
+  "session_id": "d7925211-23dc-486f-9dec-3724de781751",
+  "uuid": "c8a369bf-f49f-43db-a299-a504ec864ca8"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 5850,
+  "estimated_tokens_delta": 300,
+  "session_id": "d7925211-23dc-486f-9dec-3724de781751",
+  "uuid": "c8c13a3e-03db-40fa-a2b7-6c984260f17e"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 6200,
+  "estimated_tokens_delta": 350,
+  "session_id": "d7925211-23dc-486f-9dec-3724de781751",
+  "uuid": "755ad254-fddf-4d2b-9b39-f0101cc98ea7"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 6450,
+  "estimated_tokens_delta": 250,
+  "session_id": "d7925211-23dc-486f-9dec-3724de781751",
+  "uuid": "163d3524-beab-4a93-aed8-02dad84f7143"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 6700,
+  "estimated_tokens_delta": 250,
+  "session_id": "d7925211-23dc-486f-9dec-3724de781751",
+  "uuid": "d75fe5e4-3537-46e8-91fd-335250f0ba37"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 6950,
+  "estimated_tokens_delta": 250,
+  "session_id": "d7925211-23dc-486f-9dec-3724de781751",
+  "uuid": "972c579b-3225-48db-a5ef-b188973d5965"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 7200,
+  "estimated_tokens_delta": 250,
+  "session_id": "d7925211-23dc-486f-9dec-3724de781751",
+  "uuid": "640d8c5d-a444-467d-9d6f-4ffe33a4e00f"
+ },
+ {
+  "type": "system",
+  "subtype": "thinking_tokens",
+  "estimated_tokens": 7450,
+  "estimated_tokens_delta": 250,
+  "session_id": "d7925211-23dc-486f-9dec-3724de781751",
+  "uuid": "945866f2-6e39-41ba-a45c-009370ac7282"
+ },
+ {
+  "type": "assistant",
+  "message": {
+   "model": "claude-haiku-5-5",
+   "id": "msg_011ChdPQxNgYUqsZtBxMk8QQ",
+   "type": "message",
+   "role": "assistant",
+   "content": [
+    {
+     "type": "thinking",
+     "thinking": "",
+     "signature": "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"
+    }
+   ],
+   "container": null,
+   "stop_reason": null,
+   "stop_sequence": null,
+   "stop_details": null,
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 4955,
+    "cache_read_input_tokens": 3233,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 4955
+    },
+    "output_tokens": 2,
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "input_transformations": [],
+   "diagnostics": null,
+   "context_management": null
+  },
+  "parent_tool_use_id": null,
+  "session_id": "d7925211-23dc-486f-9dec-3724de781751",
+  "uuid": "4135c7ec-a629-476e-95d6-83c124df594c",
+  "timestamp": "2026-12-02T18:40:15.232Z",
+  "request_id": "req_011ChdPQxEFJsn24Y956nESW",
+  "thinking_duration_ms": 35839,
+  "thinking_display": "updates"
+ },
+ {
+  "type": "assistant",
+  "message": {
+   "model": "claude-haiku-5-5",
+   "id": "msg_011ChdPQxNgYUqsZtBxMk8QQ",
+   "type": "message",
+   "role": "assistant",
+   "content": [
+    {
+     "type": "text",
+     "text": "[\n{\"id\": \"T1\", \"level\": 6, \"title\": \"tokenizer: hollow module and interface tests\", \"goal\": \"Commit wordcount/tokenize.py with its public interface as real types and a body that is not implemented yet, plus interface tests that fail until the module is built.\", \"contents\": [\"Module file: wordcount/tokenize.py. Test file: tests/test_tokenize.py. These paths are the planner's assumption; the user did not state them.\", \"Project: Python 3.11, standard library only, pytest for tests. Commit to this task's own branch.\", \"Spec (approved): tokenize(text: str) -> list[str]. A word is [A-Za-z']+, lowercased. Digits are separators.\", \"Hollow stage: the function exists with the signature below and its body raises NotImplementedError. Do not implement the body.\", \"Write interface-level tests for tokenize. They must fail now because the body is not implemented.\"], \"interfaces\": \"wordcount/tokenize.py:\\ndef tokenize(text: str) -> list[str]:  # body: raise NotImplementedError\\nErrors: none specified.\", \"test_command\": \"python -m pytest tests/test_tokenize.py -q\", \"depends_on\": []},\n\n{\"id\": \"T2\", \"level\": 7, \"title\": \"tokenizer: implement to pass interface tests\", \"goal\": \"Make the tokenize tests pass by implementing tokenize in wordcount/tokenize.py.\", \"contents\": [\"Spec (approved): tokenize(text: str) -> list[str]. A word is [A-Za-z']+, lowercased. Digits are separators.\", \"Use the regex [A-Za-z']+ on the text, then lowercase each match. Return the matches in order of appearance.\", \"Keep the signature exactly as in the hollow module from T1. Do not change it.\", \"Pure function: no file or network access.\", \"Done when tests/test_tokenize.py passes. Do not touch other modules or their tests. Commit to this task's own branch.\"], \"interfaces\": \"wordcount/tokenize.py:\\ndef tokenize(text: str) -> list[str]\\nErrors: none specified.\", \"test_command\": \"python -m pytest tests/test_tokenize.py -q\", \"depends_on\": [\"T1\"]},\n\n{\"id\": \"T3\", \"level\": 6, \"title\": \"counter: hollow module and interface tests\", \"goal\": \"Commit wordcount/count.py with its public interface and data shapes as real types and bodies that are not implemented yet, plus interface tests that fail until the module is built.\", \"contents\": [\"Module file: wordcount/count.py. Test file: tests/test_count.py. These paths are the planner's assumption; the user did not state them.\", \"Project: Python 3.11, standard library only, pytest for tests. Commit to this task's own branch.\", \"Spec (approved): count_words(tokens) -> WordStats. WordStats = {total: int, frequencies: Counter[str]}. merge(stats_list) -> WordStats.\", \"Shape used for WordStats: a TypedDict with fields total (int) and frequencies (collections.Counter[str]).\", \"Hollow stage: both functions exist with the signatures below and their bodies raise NotImplementedError. Do not implement the bodies.\", \"Write interface-level tests for both functions and the WordStats shape. They must fail now.\"], \"interfaces\": \"wordcount/count.py:\\nfrom collections import Counter\\nfrom typing import TypedDict\\nclass WordStats(TypedDict):\\n    total: int\\n    frequencies: Counter[str]\\ndef count_words(tokens: list[str]) -> WordStats:  # body: raise NotImplementedError\\ndef merge(stats_list: list[WordStats]) -> WordStats:  # body: raise NotImplementedError\\nErrors: none specified.\", \"test_command\": \"python -m pytest tests/test_count.py -q\", \"depends_on\": []},\n\n{\"id\": \"T4\", \"level\": 7, \"title\": \"counter: implement to pass interface tests\", \"goal\": \"Make the count tests pass by implementing count_words and merge in wordcount/count.py.\", \"contents\": [\"Spec (approved): count_words(tokens) -> WordStats; merge(stats_list) -> WordStats; WordStats = {total: int, frequencies: Counter[str]}.\", \"Planner's reading, not stated by the user: total is the number of tokens, and frequencies counts each token. Implement that reading.\", \"Planner's reading, not stated by the user: merge sums the totals and adds the frequency Counters together.\", \"OPEN, do not pick: what merge([]) returns. Leave that case unimplemented and report it as blocked.\", \"Keep the signatures and the WordStats shape exactly as in T3. Do not change them.\", \"Pure functions: no file or network access.\", \"Done when tests/test_count.py passes, apart from the blocked merge([]) case. Do not touch other modules. Commit to this task's own branch.\"], \"interfaces\": \"wordcount/count.py:\\nWordStats(TypedDict): total: int; frequencies: Counter[str]\\ndef count_words(tokens: list[str]) -> WordStats\\ndef merge(stats_list: list[WordStats]) -> WordStats\\nErrors: none specified.\", \"test_command\": \"python -m pytest tests/test_count.py -q\", \"depends_on\": [\"T3\"]},\n\n{\"id\": \"T5\", \"level\": 6, \"title\": \"report: hollow module and interface tests\", \"goal\": \"Commit wordcount/report.py with its public interface as real types and bodies that are not implemented yet, plus interface tests that fail until the module is built.\", \"contents\": [\"Module file: wordcount/report.py. Test file: tests/test_report.py. These paths are the planner's assumption; the user did not state them.\", \"Project: Python 3.11, standard library only, pytest for tests. Commit to this task's own branch.\", \"Spec (approved): format_report(name: str, stats: WordStats, top: int = 10) -> str. It returns a line '<name>: <total> words', then up to top lines '<word> <count>'. format_total(stats) -> str.\", \"WordStats is imported from wordcount.count (built in T3). Do not redefine it.\", \"Hollow stage: both functions exist with the signatures below and their bodies raise NotImplementedError. Do not implement the bodies.\", \"Write interface-level tests for both functions. They must fail now. Compare output by lines (splitlines), since the line separator and trailing newline are not specified.\"], \"interfaces\": \"wordcount/report.py:\\nfrom wordcount.count import WordStats\\ndef format_report(name: str, stats: WordStats, top: int = 10) -> str:  # body: raise NotImplementedError\\ndef format_total(stats: WordStats) -> str:  # body: raise NotImplementedError\\nErrors: none specified.\", \"test_command\": \"python -m pytest tests/test_report.py -q\", \"depends_on\": [\"T3\"]},\n\n{\"id\": \"T6\", \"level\": 7, \"title\": \"report: implement to pass interface tests\", \"goal\": \"Make the report tests pass by implementing format_report in wordcount/report.py. format_total is blocked on an open format question and stays unimplemented.\", \"contents\": [\"Spec (approved): format_report(name, stats, top=10) returns a line '<name>: <total> words', then up to top lines '<word> <count>'.\", \"Take the top words from stats['frequencies'].most_common(top), which gives a stable top-N (cited in the spike).\", \"Keep the signatures exactly as in T5. Pure functions: no file or network access.\", \"OPEN, blocked, do not pick: the exact text of format_total's output. The user has not stated it. Leave format_total's body raising NotImplementedError. Report it as blocked and do not substitute a format.\", \"Done when the format_report tests pass and the format_total tests are reported as blocked. Do not touch other modules. Commit to this task's own branch.\"], \"interfaces\": \"wordcount/report.py:\\nformat_report(name: str, stats: WordStats, top: int = 10) -> str\\nformat_total(stats: WordStats) -> str  # blocked: output text not stated\\nWordStats from wordcount.count.\\nErrors: none specified.\", \"test_command\": \"python -m pytest tests/test_report.py -q\", \"depends_on\": [\"T5\", \"T4\"]},\n\n{\"id\": \"T7\", \"level\": 6, \"title\": \"cli: hollow module, packaging, and interface tests\", \"goal\": \"Commit wordcount/cli.py with its public interface as a real type and a body that is not implemented yet, add the packaging that installs the wcount command, and write interface tests that fail until the module is built.\", \"contents\": [\"Module file: wordcount/cli.py. Test file: tests/test_cli.py. Packaging: pyproject.toml and wordcount/__init__.py. These paths are the planner's assumption; the user did not state them.\", \"Project: Python 3.11, standard library only, pytest for tests. Install with pip install -e . and it provides the command wcount. Commit to this task's own branch.\", \"Spec (approved): main(argv: list[str]) -> int. Arguments: files (default stdin) and --top N (default 10). Exit 1 with a message on an unreadable file. Print a total line when more than one file is given.\", \"Assumption, not user-stated: the wcount entry point is wired to wordcount.cli:main, and main's return value is used as the process exit code.\", \"Use argparse for the options (cited in the spike).\", \"Imports: wordcount.tokenize (T1), wordcount.count (T3), wordcount.report (T5).\", \"Hollow stage: main exists with the signature below and its body raises NotImplementedError. Do not implement it.\", \"Write interface-level tests for main. They must fail now.\"], \"interfaces\": \"wordcount/cli.py:\\ndef main(argv: list[str]) -> int:  # body: raise NotImplementedError\\npyproject.toml: console script wcount -> wordcount.cli:main (assumption as above).\\nErrors: exit code 1 on unreadable file (approved).\", \"test_command\": \"python -m pytest tests/test_cli.py -q\", \"depends_on\": [\"T1\", \"T3\", \"T5\"]},\n\n{\"id\": \"T8\", \"level\": 7, \"title\": \"cli: implement and run integration tests against real entry point\", \"goal\": \"Make the cli tests pass by implementing main in wordcount/cli.py, with integration tests that run the real wcount command on real files. Items not stated by the user are left open and reported.\", \"contents\": [\"Spec (approved): main(argv: list[str]) -> int. Files are positional and optional (default stdin). --top N is an integer, default 10. For each file: read it, tokenize (T2), count (T4), and print format_report(name, stats, top) (T6). If more than one file is given, print format_total of the merged stats (T4 merge, T6 format_total). Exit 1 with a message on an unreadable file.\", \"Keep the signature exactly as in T7.\", \"OPEN, do not pick, report as blocked: (a) the name used for stdin input; (b) the stream and wording of the unreadable-file message; (c) whether processing stops at the first unreadable file or continues; (d) behavior for an invalid --top value; (e) the exact format_total text (blocked in T6).\", \"Integration tests are fully real: run the installed wcount command via subprocess (run pip install -e . first), with real temporary files and real data. Unit tests passing do not count as done.\", \"Done when the tests pass, apart from the items blocked above. Do not touch other modules. Commit to this task's own branch.\"], \"interfaces\": \"wordcount/cli.py:\\ndef main(argv: list[str]) -> int\\nUses: wordcount.tokenize.tokenize; wordcount.count.count_words, merge; wordcount.report.format_report, format_total.\\nErrors: exit code 1 with a message on an unreadable file (approved).\", \"test_command\": \"pip install -e . && python -m pytest tests/test_cli.py -q\", \"depends_on\": [\"T2\", \"T4\", \"T6\", \"T7\"]}\n]"
+    }
+   ],
+   "container": null,
+   "stop_reason": null,
+   "stop_sequence": null,
+   "stop_details": null,
+   "usage": {
+    "input_tokens": 2,
+    "cache_creation_input_tokens": 4955,
+    "cache_read_input_tokens": 3233,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 4955
+    },
+    "output_tokens": 2,
+    "service_tier": "standard",
+    "inference_geo": "global",
+    "speed": "standard"
+   },
+   "input_transformations": [],
+   "diagnostics": null,
+   "context_management": null
+  },
+  "parent_tool_use_id": null,
+  "session_id": "d7925211-23dc-486f-9dec-3724de781751",
+  "uuid": "92c42d8b-5c8b-4678-a49e-e278b165ea5b",
+  "timestamp": "2026-12-02T18:40:28.116Z",
+  "request_id": "req_011ChdPQxEFJsn24Y956nESW"
+ },
+ {
+  "type": "rate_limit_event",
+  "rate_limit_info": {
+   "status": "allowed",
+   "resetsAt": 1796238000,
+   "rateLimitType": "five_hour",
+   "overageStatus": "rejected",
+   "overageDisabledReason": "out_of_credits",
+   "isUsingOverage": false,
+   "unifiedWindows": {
+    "five_hour": {
+     "utilization": 0.61,
+     "resetsAt": 1796238000,
+     "status": "allowed"
+    },
+    "seven_day": {
+     "utilization": 0.74,
+     "resetsAt": 1796259600,
+     "status": "allowed"
+    }
+   }
+  },
+  "uuid": "b79e263c-1455-48df-b78c-f506a4da379b",
+  "session_id": "d7925211-23dc-486f-9dec-3724de781751"
+ },
+ {
+  "duration_api_ms": 49185,
+  "stop_reason": "end_turn",
+  "session_id": "d7925211-23dc-486f-9dec-3724de781751",
+  "total_cost_usd": 0.006825029999999999,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 4955,
+   "cache_read_input_tokens": 3233,
+   "output_tokens": 11603,
+   "output_tokens_details": {
+    "thinking_tokens": 7590
+   },
+   "server_tool_use": {
+    "web_search_requests": 0,
+    "web_fetch_requests": 0
+   },
+   "service_tier": "standard",
+   "cache_creation": {
+    "ephemeral_1h_input_tokens": 4955,
+    "ephemeral_5m_input_tokens": 0
+   },
+   "inference_geo": "global",
+   "iterations": [
+    {
+     "input_tokens": 2,
+     "output_tokens": 11603,
+     "cache_read_input_tokens": 3233,
+     "cache_creation_input_tokens": 4955,
+     "cache_creation": {
+      "ephemeral_5m_input_tokens": 0,
+      "ephemeral_1h_input_tokens": 4955
+     },
+     "type": "message"
+    }
+   ],
+   "speed": "standard",
+   "fallback_credit": null
+  },
+  "modelUsage": {
+   "claude-haiku-5-5": {
+    "inputTokens": 2,
+    "outputTokens": 11603,
+    "cacheReadInputTokens": 3233,
+    "cacheCreationInputTokens": 4955,
+    "webSearchRequests": 0,
+    "costUSD": 0.006825029999999999,
+    "contextWindow": 1000000,
+    "maxOutputTokens": 128000,
+    "thinkingTokens": 7590,
+    "cacheCreationEphemeral5mInputTokens": 0,
+    "cacheCreationEphemeral1hInputTokens": 4955,
+    "canonicalModel": "claude-haiku-5-5",
+    "provider": "firstParty",
+    "costBasis": "list"
+   }
+  },
+  "permission_denials": [],
+  "terminal_reason": "completed",
+  "fast_mode_state": "off",
+  "fast_mode_disabled_reason": "sdk_opt_in_required",
+  "subagent_stats": {
+   "spawned": 0,
+   "requested": {
+    "background": 0,
+    "foreground": 0,
+    "unset": 0
+   },
+   "started_in_background": 0,
+   "max_depth": 0,
+   "spawned_by_subagents": 0,
+   "completed": 0,
+   "failed": 0,
+   "killed": {
+    "parent": 0,
+    "user": 0,
+    "system": 0
+   },
+   "refused": {
+    "depth_limit": 0,
+    "concurrency_limit": 0,
+    "budget": 0
+   },
+   "by_type": {}
+  },
+  "safety_stops": 0,
+  "is_error": false,
+  "num_turns": 1,
+  "subtype": "success",
+  "api_error_status": null,
+  "result": "[\n{\"id\": \"T1\", \"level\": 6, \"title\": \"tokenizer: hollow module and interface tests\", \"goal\": \"Commit wordcount/tokenize.py with its public interface as real types and a body that is not implemented yet, plus interface tests that fail until the module is built.\", \"contents\": [\"Module file: wordcount/tokenize.py. Test file: tests/test_tokenize.py. These paths are the planner's assumption; the user did not state them.\", \"Project: Python 3.11, standard library only, pytest for tests. Commit to this task's own branch.\", \"Spec (approved): tokenize(text: str) -> list[str]. A word is [A-Za-z']+, lowercased. Digits are separators.\", \"Hollow stage: the function exists with the signature below and its body raises NotImplementedError. Do not implement the body.\", \"Write interface-level tests for tokenize. They must fail now because the body is not implemented.\"], \"interfaces\": \"wordcount/tokenize.py:\\ndef tokenize(text: str) -> list[str]:  # body: raise NotImplementedError\\nErrors: none specified.\", \"test_command\": \"python -m pytest tests/test_tokenize.py -q\", \"depends_on\": []},\n\n{\"id\": \"T2\", \"level\": 7, \"title\": \"tokenizer: implement to pass interface tests\", \"goal\": \"Make the tokenize tests pass by implementing tokenize in wordcount/tokenize.py.\", \"contents\": [\"Spec (approved): tokenize(text: str) -> list[str]. A word is [A-Za-z']+, lowercased. Digits are separators.\", \"Use the regex [A-Za-z']+ on the text, then lowercase each match. Return the matches in order of appearance.\", \"Keep the signature exactly as in the hollow module from T1. Do not change it.\", \"Pure function: no file or network access.\", \"Done when tests/test_tokenize.py passes. Do not touch other modules or their tests. Commit to this task's own branch.\"], \"interfaces\": \"wordcount/tokenize.py:\\ndef tokenize(text: str) -> list[str]\\nErrors: none specified.\", \"test_command\": \"python -m pytest tests/test_tokenize.py -q\", \"depends_on\": [\"T1\"]},\n\n{\"id\": \"T3\", \"level\": 6, \"title\": \"counter: hollow module and interface tests\", \"goal\": \"Commit wordcount/count.py with its public interface and data shapes as real types and bodies that are not implemented yet, plus interface tests that fail until the module is built.\", \"contents\": [\"Module file: wordcount/count.py. Test file: tests/test_count.py. These paths are the planner's assumption; the user did not state them.\", \"Project: Python 3.11, standard library only, pytest for tests. Commit to this task's own branch.\", \"Spec (approved): count_words(tokens) -> WordStats. WordStats = {total: int, frequencies: Counter[str]}. merge(stats_list) -> WordStats.\", \"Shape used for WordStats: a TypedDict with fields total (int) and frequencies (collections.Counter[str]).\", \"Hollow stage: both functions exist with the signatures below and their bodies raise NotImplementedError. Do not implement the bodies.\", \"Write interface-level tests for both functions and the WordStats shape. They must fail now.\"], \"interfaces\": \"wordcount/count.py:\\nfrom collections import Counter\\nfrom typing import TypedDict\\nclass WordStats(TypedDict):\\n    total: int\\n    frequencies: Counter[str]\\ndef count_words(tokens: list[str]) -> WordStats:  # body: raise NotImplementedError\\ndef merge(stats_list: list[WordStats]) -> WordStats:  # body: raise NotImplementedError\\nErrors: none specified.\", \"test_command\": \"python -m pytest tests/test_count.py -q\", \"depends_on\": []},\n\n{\"id\": \"T4\", \"level\": 7, \"title\": \"counter: implement to pass interface tests\", \"goal\": \"Make the count tests pass by implementing count_words and merge in wordcount/count.py.\", \"contents\": [\"Spec (approved): count_words(tokens) -> WordStats; merge(stats_list) -> WordStats; WordStats = {total: int, frequencies: Counter[str]}.\", \"Planner's reading, not stated by the user: total is the number of tokens, and frequencies counts each token. Implement that reading.\", \"Planner's reading, not stated by the user: merge sums the totals and adds the frequency Counters together.\", \"OPEN, do not pick: what merge([]) returns. Leave that case unimplemented and report it as blocked.\", \"Keep the signatures and the WordStats shape exactly as in T3. Do not change them.\", \"Pure functions: no file or network access.\", \"Done when tests/test_count.py passes, apart from the blocked merge([]) case. Do not touch other modules. Commit to this task's own branch.\"], \"interfaces\": \"wordcount/count.py:\\nWordStats(TypedDict): total: int; frequencies: Counter[str]\\ndef count_words(tokens: list[str]) -> WordStats\\ndef merge(stats_list: list[WordStats]) -> WordStats\\nErrors: none specified.\", \"test_command\": \"python -m pytest tests/test_count.py -q\", \"depends_on\": [\"T3\"]},\n\n{\"id\": \"T5\", \"level\": 6, \"title\": \"report: hollow module and interface tests\", \"goal\": \"Commit wordcount/report.py with its public interface as real types and bodies that are not implemented yet, plus interface tests that fail until the module is built.\", \"contents\": [\"Module file: wordcount/report.py. Test file: tests/test_report.py. These paths are the planner's assumption; the user did not state them.\", \"Project: Python 3.11, standard library only, pytest for tests. Commit to this task's own branch.\", \"Spec (approved): format_report(name: str, stats: WordStats, top: int = 10) -> str. It returns a line '<name>: <total> words', then up to top lines '<word> <count>'. format_total(stats) -> str.\", \"WordStats is imported from wordcount.count (built in T3). Do not redefine it.\", \"Hollow stage: both functions exist with the signatures below and their bodies raise NotImplementedError. Do not implement the bodies.\", \"Write interface-level tests for both functions. They must fail now. Compare output by lines (splitlines), since the line separator and trailing newline are not specified.\"], \"interfaces\": \"wordcount/report.py:\\nfrom wordcount.count import WordStats\\ndef format_report(name: str, stats: WordStats, top: int = 10) -> str:  # body: raise NotImplementedError\\ndef format_total(stats: WordStats) -> str:  # body: raise NotImplementedError\\nErrors: none specified.\", \"test_command\": \"python -m pytest tests/test_report.py -q\", \"depends_on\": [\"T3\"]},\n\n{\"id\": \"T6\", \"level\": 7, \"title\": \"report: implement to pass interface tests\", \"goal\": \"Make the report tests pass by implementing format_report in wordcount/report.py. format_total is blocked on an open format question and stays unimplemented.\", \"contents\": [\"Spec (approved): format_report(name, stats, top=10) returns a line '<name>: <total> words', then up to top lines '<word> <count>'.\", \"Take the top words from stats['frequencies'].most_common(top), which gives a stable top-N (cited in the spike).\", \"Keep the signatures exactly as in T5. Pure functions: no file or network access.\", \"OPEN, blocked, do not pick: the exact text of format_total's output. The user has not stated it. Leave format_total's body raising NotImplementedError. Report it as blocked and do not substitute a format.\", \"Done when the format_report tests pass and the format_total tests are reported as blocked. Do not touch other modules. Commit to this task's own branch.\"], \"interfaces\": \"wordcount/report.py:\\nformat_report(name: str, stats: WordStats, top: int = 10) -> str\\nformat_total(stats: WordStats) -> str  # blocked: output text not stated\\nWordStats from wordcount.count.\\nErrors: none specified.\", \"test_command\": \"python -m pytest tests/test_report.py -q\", \"depends_on\": [\"T5\", \"T4\"]},\n\n{\"id\": \"T7\", \"level\": 6, \"title\": \"cli: hollow module, packaging, and interface tests\", \"goal\": \"Commit wordcount/cli.py with its public interface as a real type and a body that is not implemented yet, add the packaging that installs the wcount command, and write interface tests that fail until the module is built.\", \"contents\": [\"Module file: wordcount/cli.py. Test file: tests/test_cli.py. Packaging: pyproject.toml and wordcount/__init__.py. These paths are the planner's assumption; the user did not state them.\", \"Project: Python 3.11, standard library only, pytest for tests. Install with pip install -e . and it provides the command wcount. Commit to this task's own branch.\", \"Spec (approved): main(argv: list[str]) -> int. Arguments: files (default stdin) and --top N (default 10). Exit 1 with a message on an unreadable file. Print a total line when more than one file is given.\", \"Assumption, not user-stated: the wcount entry point is wired to wordcount.cli:main, and main's return value is used as the process exit code.\", \"Use argparse for the options (cited in the spike).\", \"Imports: wordcount.tokenize (T1), wordcount.count (T3), wordcount.report (T5).\", \"Hollow stage: main exists with the signature below and its body raises NotImplementedError. Do not implement it.\", \"Write interface-level tests for main. They must fail now.\"], \"interfaces\": \"wordcount/cli.py:\\ndef main(argv: list[str]) -> int:  # body: raise NotImplementedError\\npyproject.toml: console script wcount -> wordcount.cli:main (assumption as above).\\nErrors: exit code 1 on unreadable file (approved).\", \"test_command\": \"python -m pytest tests/test_cli.py -q\", \"depends_on\": [\"T1\", \"T3\", \"T5\"]},\n\n{\"id\": \"T8\", \"level\": 7, \"title\": \"cli: implement and run integration tests against real entry point\", \"goal\": \"Make the cli tests pass by implementing main in wordcount/cli.py, with integration tests that run the real wcount command on real files. Items not stated by the user are left open and reported.\", \"contents\": [\"Spec (approved): main(argv: list[str]) -> int. Files are positional and optional (default stdin). --top N is an integer, default 10. For each file: read it, tokenize (T2), count (T4), and print format_report(name, stats, top) (T6). If more than one file is given, print format_total of the merged stats (T4 merge, T6 format_total). Exit 1 with a message on an unreadable file.\", \"Keep the signature exactly as in T7.\", \"OPEN, do not pick, report as blocked: (a) the name used for stdin input; (b) the stream and wording of the unreadable-file message; (c) whether processing stops at the first unreadable file or continues; (d) behavior for an invalid --top value; (e) the exact format_total text (blocked in T6).\", \"Integration tests are fully real: run the installed wcount command via subprocess (run pip install -e . first), with real temporary files and real data. Unit tests passing do not count as done.\", \"Done when the tests pass, apart from the items blocked above. Do not touch other modules. Commit to this task's own branch.\"], \"interfaces\": \"wordcount/cli.py:\\ndef main(argv: list[str]) -> int\\nUses: wordcount.tokenize.tokenize; wordcount.count.count_words, merge; wordcount.report.format_report, format_total.\\nErrors: exit code 1 with a message on an unreadable file (approved).\", \"test_command\": \"pip install -e . && python -m pytest tests/test_cli.py -q\", \"depends_on\": [\"T2\", \"T4\", \"T6\", \"T7\"]}\n]",
+  "ttft_ms": 36338,
+  "type": "result",
+  "duration_ms": 49251,
+  "uuid": "80afa4ad-7d6e-4598-b08a-ae4ca5daab9d",
+  "ttft_stream_ms": 493,
+  "time_to_request_ms": 72,
+  "first_content_frame_ms": 493,
+  "queued_turn_count": 0,
+  "result_index": 0,
+  "credential_expires_at": "2026-12-16T09:34:09.054Z"
+ }
+]
