@@ -1,5 +1,17 @@
 # Roadmap: to usable
 
+## RESET (2026-12-04): test method first, then roll back and layer features on one by one
+User: "I think we need to break it down. we built a lot of good stuff but we need to define HOW we test furst, then roll back to good and layer on features one by one in a roadmap that builds them up in a logical way. The tests CANNOT be 'let it build something for 45 minutes' it MUST be quick simple 'here are some key tasks for agents to do in mocked scenarios' think unit tests but for live agents. they see the whole environment but we only watch them do a couple things at a time. We need to nail down this efficient and controlled test approach and make it crucially urgent and the most important aspect as we layer on changes. They should test just what is needed to test."
+
+Why: real use (postmortem, /home/aikenyon/planning-runs/rules-home-demo/postmortem-planning-system.md) failed more reviews than it passed. The system worked before the changes after build log #105. Features were stacked without a fixed live baseline and tested out of order.
+
+Order:
+1. Define the live-agent test method (agent "unit tests").
+2. Roll back to the last good version.
+3. Layer the features back one at a time, each gated by its agent tests.
+
+Everything below this section is history, kept for reference.
+
 Written 2026-12-01 at the user's request: "ok so make a roadmap doc to get to usable and follow".
 
 "Usable" means an unrelated agent (a separate instance, not part of our testing) can take a real project from level 1 through built, tested work. This must not need hand repair, the review gate must not trap it, and every claim must stay backed.
