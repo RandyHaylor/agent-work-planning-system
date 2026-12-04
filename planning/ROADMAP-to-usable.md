@@ -10,6 +10,24 @@ Order:
 2. Roll back to the last good version.
 3. Layer the features back one at a time, each gated by its agent tests.
 
+Baseline (decided 2026-12-04): commit `09b3226`, the system just before the GSN rework. User's answer: "09b3226 (pre-GSN)".
+
+**Test method (decided 2026-12-04):**
+- **Shape** (user: "Yes, that shape"):
+  - A script seeds a throwaway server with exactly the state the test needs, in seconds.
+  - A real agent session, which sees the whole environment, gets ONE small instruction.
+  - A script then checks the server state and the transcript: the right element, review passed, stayed in scope, turns and cost.
+  - Each test takes a few minutes and costs cents.
+- **First set:** the core loop (user: "Core loop tasks"):
+  1. The planner records a user answer with a citation.
+  2. The planner writes a level node that passes review.
+  3. The planner fixes one failed review.
+  4. The planner creates a task node a worker can start.
+  5. A worker turns in its work.
+- **Runs:** 3 per test, and a test passes only if all 3 pass (user: "3 runs, 3/3 to pass").
+- **Models:** Haiku for the agents and for the reviewer (user: "Haiku agents + Haiku reviewer").
+- **Gate:** every feature layered back on must keep the core-loop tests at 3/3 and add its own tests at 3/3.
+
 Everything below this section is history, kept for reference.
 
 Written 2026-12-01 at the user's request: "ok so make a roadmap doc to get to usable and follow".
