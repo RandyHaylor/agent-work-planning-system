@@ -28,6 +28,10 @@ Baseline (decided 2026-12-04): commit `09b3226`, the system just before the GSN 
 - **Models:** Haiku for the agents and for the reviewer (user: "Haiku agents + Haiku reviewer").
 - **Gate:** every feature layered back on must keep the core-loop tests at 3/3 and add its own tests at 3/3.
 
+**Planning structure (approved 2026-12-04):** `planning/section-by-section-planning.md` replaces the 7 levels. It is built section by section just in time, with sprint → feature → task language, a separate research and spike tree, and the user approving each section. No work runs without the user's permission.
+
+**Paused:** waiting for the user's further instructions before the rollback and any build. The current state is to be kept as the tag and branch `pre-reset-2026-12-04`.
+
 Everything below this section is history, kept for reference.
 
 Written 2026-12-01 at the user's request: "ok so make a roadmap doc to get to usable and follow".
